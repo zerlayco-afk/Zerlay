@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Bell } from "lucide-react";
+import { requireUser } from "@/lib/server/auth";
+import { sql } from "@/lib/server/db";
+import { EmptyState, PageHeader } from "@/components/app/ui";
+import { NotificationActions } from "@/components/app/settings/NotificationActions";
+
+export const metadata: Metadata = { title: "Notifications" };
+
+export default async function NotificationsPage() {
+  const user = await requireUser();
+  const rows = await sql<{ id: string; type: string; title: string; body: string; link: string | null; read_at: string | null; created_at: string }[]>`
+    select id::text as id, type, title, body, link, read_at::text as read_at, created_at::text as created_at from notifications where user_id = ${user.id} order by created_at desc limit 100`;
+  return (
+    <>
+      <PageHeader title="Notifications" subtitle={<>Choose what you’re notified about in <Link href="/app/settings#notifications" className="text-violet-3 hover:underline">Settings</Link>.</>} actions={rows.length ? <NotificationActions /> : null} />
+      {rows.length === 0 ? <EmptyState icon={<Bell className="size-5" />} title="No notifications" body="Reminders, achievements and challenge updates will appear here." /> : (
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
+          {rows.map((n) => (
+            <li key={n.id} className="flex gap-3 px-4 py-3.5">
+              <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-violet"}`} aria-label={n.read_at ? undefined : "Unread"} />
+              <div className="min-w-0 flex-1">
+                {n.link ? <Link href={n.link} className="text-[14px] font-medium hover:underline">{n.title}</Link> : <p className="text-[14px] font-medium">{n.title}</p>}
+                {n.body ? <p className="text-[13px] text-muted">{n.body}</p> : null}
+                <p className="mt-0.5 text-[11.5px] text-subtle">{new Date(n.created_at).toLocaleString()}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

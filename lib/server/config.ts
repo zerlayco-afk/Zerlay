@@ -1,0 +1,121 @@
+import "server-only";
+import { sql } from "./db";
+
+export type Tier = "free" | "silver" | "gold" | "diamond";
+export const TIERS: Tier[] = ["free", "silver", "gold", "diamond"];
+export const tierRank = (t: Tier) => TIERS.indexOf(t);
+
+export type Feature =
+  | "ai_planning" | "ai_prioritization" | "weekly_reports" | "advanced_categories" | "custom_themes"
+  | "detailed_stats" | "ai_coach_advanced" | "execution_mode" | "ai_long_plans" | "schedule_optimization"
+  | "advanced_analytics" | "unlimited_projects" | "custom_recurrence" | "ai_recommendations"
+  | "multi_goal" | "long_term_planning" | "insights" | "early_access";
+
+export type Plan = {
+  tier: Tier;
+  name: string;
+  tagline: string;
+  priceMonthly: number; // USD (Stripe)
+  priceYearly: number;
+  localPriceMonthly: number; // PAYMENT_CURRENCY (AZN by default), used by Epoint / PASHA Bank / sandbox
+  localPriceYearly: number;
+  aiDaily: number;
+  maxProjects: number | null; // null = unlimited
+  analyticsDays: number;
+  features: Feature[];
+  highlights: string[];
+};
+
+const free: Feature[] = [];
+const silver: Feature[] = [...free, "ai_planning", "ai_prioritization", "weekly_reports", "advanced_categories", "custom_themes", "detailed_stats"];
+const gold: Feature[] = [...silver, "ai_coach_advanced", "execution_mode", "ai_long_plans", "schedule_optimization", "advanced_analytics", "unlimited_projects", "custom_recurrence", "ai_recommendations"];
+const diamond: Feature[] = [...gold, "multi_goal", "long_term_planning", "insights", "early_access"];
+
+export const DEFAULT_PLANS: Record<Tier, Plan> = {
+  free: {
+    tier: "free", name: "Free", tagline: "For everyone starting their productivity journey.",
+    priceMonthly: 0, priceYearly: 0, localPriceMonthly: 0, localPriceYearly: 0, aiDaily: 5, maxProjects: 3, analyticsDays: 7, features: free,
+    highlights: ["Basic task management", "5 AI requests daily", "Basic AI task breakdown", "Daily dashboard", "Basic XP and leveling", "Standard achievements", "Basic focus timer", "Basic productivity analytics", "Selected challenges"],
+  },
+  silver: {
+    tier: "silver", name: "Silver", tagline: "For users who want to improve consistency.",
+    priceMonthly: 2.99, priceYearly: 24.99, localPriceMonthly: 4.99, localPriceYearly: 41.99, aiDaily: 20, maxProjects: 10, analyticsDays: 30, features: silver,
+    highlights: ["20 AI requests daily", "Personalized daily planning", "AI task prioritization", "Weekly productivity reports", "Advanced task categorization", "Custom themes", "Detailed statistics", "Additional challenges", "Silver profile badge"],
+  },
+  gold: {
+    tier: "gold", name: "Gold", tagline: "For ambitious students, professionals and entrepreneurs.",
+    priceMonthly: 5.99, priceYearly: 49.99, localPriceMonthly: 9.99, localPriceYearly: 84.99, aiDaily: 60, maxProjects: null, analyticsDays: 365, features: gold,
+    highlights: ["60 AI requests daily", "Advanced AI Accountability Coach", "Adaptive Execution Mode", "AI weekly and monthly plans", "Smart schedule optimization", "Advanced productivity analytics", "Unlimited active projects", "Custom recurring workflows", "Personalized AI recommendations", "Exclusive Gold achievements and themes", "Gold profile badge"],
+  },
+  diamond: {
+    tier: "diamond", name: "Diamond", tagline: "For users who want the complete ZERLAY experience.",
+    priceMonthly: 11.99, priceYearly: 99.99, localPriceMonthly: 19.99, localPriceYearly: 169.99, aiDaily: 150, maxProjects: null, analyticsDays: 3650, features: diamond,
+    highlights: ["150 AI requests daily", "Advanced personalized AI coaching", "Multi-goal optimization", "Long-term AI planning", "Advanced productivity insights", "Priority access to new features", "Exclusive Diamond themes and animations", "Premium challenges", "Early access to experimental features", "Diamond profile badge"],
+  },
+};
+
+export type XpRules = {
+  taskEasy: number; taskMedium: number; taskDifficult: number;
+  highPriorityBonus: number;   // extra XP for completing a high-priority task
+  dailyBonus: number; weeklyGoal: number; streak7: number;
+  dailyTaskXpCap: number;      // max XP from task completions per user per day (anti-farming)
+  projectComplete: number;     // completing a project (once per project)
+  projectMinTasks: number;     // a project needs at least this many tasks to earn XP
+  projectXpPerDay: number;     // max project completions rewarded per day
+  focusSession: number;        // XP for a confirmed focus session
+  focusMinMinutes: number;     // sessions shorter than this earn no XP
+  focusXpPerDay: number;       // max rewarded focus sessions per day
+};
+export const DEFAULT_XP: XpRules = {
+  taskEasy: 10, taskMedium: 20, taskDifficult: 40,
+  highPriorityBonus: 5,
+  dailyBonus: 50, weeklyGoal: 150, streak7: 100,
+  dailyTaskXpCap: 400,
+  projectComplete: 100, projectMinTasks: 3, projectXpPerDay: 2,
+  focusSession: 15, focusMinMinutes: 20, focusXpPerDay: 4,
+};
+
+export type LevelDef = { level: number; name: string; xp: number };
+export const DEFAULT_LEVELS: LevelDef[] = [
+  { level: 1, name: "Beginner", xp: 0 },
+  { level: 2, name: "Starter", xp: 100 },
+  { level: 3, name: "Builder", xp: 300 },
+  { level: 4, name: "Achiever", xp: 600 },
+  { level: 5, name: "Performer", xp: 1000 },
+  { level: 6, name: "Advanced", xp: 1600 },
+  { level: 7, name: "Expert", xp: 2500 },
+  { level: 8, name: "Master", xp: 3800 },
+  { level: 9, name: "Elite", xp: 5500 },
+  { level: 10, name: "Legend", xp: 8000 },
+];
+
+export type AppConfig = { plans: Record<Tier, Plan>; xp: XpRules; levels: LevelDef[] };
+
+let cache: { at: number; value: AppConfig } | null = null;
+
+/** Defaults merged with admin overrides from app_config. Cached for 30 seconds. */
+export async function getConfig(): Promise<AppConfig> {
+  if (cache && Date.now() - cache.at < 30_000) return cache.value;
+  const rows = await sql<{ key: string; value: unknown }[]>`select key, value from app_config where key in ('plans','xp','levels')`;
+  const o = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Partial<{ plans: Partial<Record<Tier, Partial<Plan>>>; xp: Partial<XpRules>; levels: LevelDef[] }>;
+  const plans = Object.fromEntries(
+    TIERS.map((t) => [t, { ...DEFAULT_PLANS[t], ...(o.plans?.[t] ?? {}), tier: t, features: DEFAULT_PLANS[t].features }]),
+  ) as Record<Tier, Plan>;
+  const levels = Array.isArray(o.levels) && o.levels.length ? [...o.levels].sort((a, b) => a.xp - b.xp) : DEFAULT_LEVELS;
+  const value = { plans, xp: { ...DEFAULT_XP, ...(o.xp ?? {}) }, levels };
+  cache = { at: Date.now(), value };
+  return value;
+}
+
+export function clearConfigCache() {
+  cache = null;
+}
+
+export function levelInfo(xpLifetime: number, levels: LevelDef[]) {
+  let idx = 0;
+  for (let i = 0; i < levels.length; i++) if (xpLifetime >= levels[i].xp) idx = i;
+  const cur = levels[idx];
+  const next = levels[idx + 1] ?? null;
+  const progress = next ? (xpLifetime - cur.xp) / (next.xp - cur.xp) : 1;
+  return { level: cur.level, name: cur.name, floor: cur.xp, next: next?.xp ?? null, nextName: next?.name ?? null, progress: Math.max(0, Math.min(1, progress)) };
+}

@@ -1,0 +1,23 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { LogoMark } from "@/components/ui/Logo";
+
+export function AuthCard({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+  return (
+    <main id="main" className="zapp relative grid min-h-dvh place-items-center px-4 py-12" data-theme="dark">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(50%_60%_at_50%_0%,rgba(139,92,246,0.25),transparent)]" />
+      <div className="relative w-full max-w-[400px]">
+        <Link href="/" className="mx-auto mb-8 flex w-fit items-center gap-2.5" aria-label="ZERLAY home">
+          <LogoMark size={36} /><span className="text-[15px] font-semibold tracking-[0.22em]">ZERLAY</span>
+        </Link>
+        <div className="rounded-3xl border border-line-strong bg-ink-900/90 p-6 shadow-2xl backdrop-blur sm:p-8">
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {subtitle ? <p className="mt-1.5 text-[14px] text-muted">{subtitle}</p> : null}
+          <div className="mt-6">{children}</div>
+        </div>
+        {footer ? <div className="mt-6 text-center text-[13.5px] text-muted">{footer}</div> : null}
+        <p className="mt-6 text-center text-[12px] text-subtle">Zero delay. Real progress.</p>
+      </div>
+    </main>
+  );
+}

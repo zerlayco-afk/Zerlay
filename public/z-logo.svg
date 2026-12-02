@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="z-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <polygon fill="#000" points="200,333 778,333 447,613 820,613 820,688 247,688 575,410 200,410"/>
+    </mask>
+  </defs>
+  <rect x="233" y="120" width="557" height="783" rx="278.5" ry="278.5" fill="#ffffff" mask="url(#z-cut)"/>
+</svg>

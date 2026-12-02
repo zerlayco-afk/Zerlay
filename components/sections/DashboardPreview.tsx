@@ -1,0 +1,343 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  CalendarDays, CheckCircle2, ChartNoAxesColumn, Circle, Flame, LayoutDashboard, ListTodo,
+  Sparkles, Timer, Clock3, ArrowUpRight, Plus, X, PartyPopper,
+} from "lucide-react";
+import { LogoMark } from "@/components/ui/Logo";
+import { FocusTimer } from "./FocusTimer";
+
+type Prio = "high" | "med" | "low";
+type Task = { id: number; title: string; tag: string; min: number; done: boolean; p: Prio; deferred?: boolean };
+
+const initialTasks: Task[] = [
+  { id: 1, title: "Read biology chapter 4", tag: "Biology", min: 30, done: true, p: "med" },
+  { id: 2, title: "Draft essay introduction", tag: "English", min: 25, done: true, p: "high" },
+  { id: 3, title: "Statistics problem set, Q1–Q5", tag: "Maths", min: 40, done: false, p: "high" },
+  { id: 4, title: "Review flashcards", tag: "Spanish", min: 15, done: false, p: "low" },
+  { id: 5, title: "Plan group project meeting", tag: "Personal", min: 10, done: false, p: "med" },
+];
+
+const deadlines = [
+  { title: "Statistics assignment", when: "Tomorrow", tone: "text-z-pink bg-z-pink/10" },
+  { title: "History essay", when: "In 3 days", tone: "text-z-orange bg-z-orange/10" },
+  { title: "Biology lab report", when: "Next week", tone: "text-z-blue bg-z-blue/10" },
+];
+
+const pastWeek = [0.55, 0.8, 0.4]; // Mon–Wed (sample); today is Thursday
+const prio: Record<Prio, string> = { high: "bg-z-pink", med: "bg-z-orange", low: "bg-z-blue" };
+const prioLabel: Record<Prio, string> = { high: "High priority", med: "Medium priority", low: "Low priority" };
+
+type Area = "tasks" | "progress" | "ai" | "focus" | "deadlines";
+const sidebar: { icon: typeof LayoutDashboard; label: string; area: Area | null }[] = [
+  { icon: LayoutDashboard, label: "Today", area: null },
+  { icon: ListTodo, label: "Tasks", area: "tasks" },
+  { icon: CalendarDays, label: "Planner", area: "deadlines" },
+  { icon: Timer, label: "Focus", area: "focus" },
+  { icon: ChartNoAxesColumn, label: "Progress", area: "progress" },
+  { icon: Sparkles, label: "Assistant", area: "ai" },
+];
+
+function fmtMin(m: number) {
+  if (m <= 0) return "0m";
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return h ? `${h}h ${String(r).padStart(2, "0")}m` : `${r}m`;
+}
+
+/** "Write report 30m" -> { title: "Write report", min: 30 } */
+function parseTask(input: string) {
+  const m = input.match(/\s*(\d{1,3})\s*(m|min|mins|minutes|h|hr|hrs|hours)\s*$/i);
+  if (!m) return { title: input.trim(), min: 25 };
+  const n = parseInt(m[1], 10);
+  const min = /^h/i.test(m[2]) ? n * 60 : n;
+  return { title: input.slice(0, m.index).trim(), min: Math.min(Math.max(min, 5), 240) };
+}
+
+export function DashboardPreview() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dashRef = useRef<HTMLDivElement>(null);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [draft, setDraft] = useState("");
+  const [sessions, setSessions] = useState(2);
+  const [focusMin, setFocusMin] = useState(55);
+  const [area, setArea] = useState<Area | null>(null);
+  const [activeNav, setActiveNav] = useState("Today");
+  const [aiState, setAiState] = useState<"ask" | "updated" | "kept">("ask");
+  const nextId = useRef(100);
+  const flashTimer = useRef<number | undefined>(undefined);
+
+  // Untilt the dashboard as it scrolls into view
+  useEffect(() => {
+    const stage = stageRef.current;
+    const dash = dashRef.current;
+    if (!stage || !dash) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dash.style.setProperty("--tilt", "0");
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = stage.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const t = Math.min(Math.max((r.top - vh * 0.2) / (vh * 0.65), 0), 1);
+      dash.style.setProperty("--tilt", t.toFixed(3));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const today = tasks.filter((t) => !t.deferred);
+  const total = today.reduce((a, t) => a + t.min, 0);
+  const doneMin = today.reduce((a, t) => a + (t.done ? t.min : 0), 0);
+  const doneCount = today.filter((t) => t.done).length;
+  const pct = total ? Math.round((doneMin / total) * 100) : 0;
+  const allDone = today.length > 0 && doneCount === today.length;
+  const nextTask = today.find((t) => !t.done);
+  const R = 2 * Math.PI * 40;
+
+  const toggle = (id: number) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  const remove = (id: number) => setTasks((ts) => ts.filter((t) => t.id !== id));
+
+  function add(e: FormEvent) {
+    e.preventDefault();
+    const { title, min } = parseTask(draft);
+    if (!title) return;
+    setTasks((ts) => [...ts, { id: nextId.current++, title: title.slice(0, 60), tag: "Added", min, done: false, p: "med" }]);
+    setDraft("");
+  }
+
+  function flash(a: Area | null, label: string) {
+    setActiveNav(label);
+    setArea(a);
+    window.clearTimeout(flashTimer.current);
+    if (a) flashTimer.current = window.setTimeout(() => setArea(null), 1800);
+  }
+
+  function updatePlan() {
+    setTasks((ts) => {
+      const fc = ts.find((t) => t.title === "Review flashcards");
+      if (!fc) return ts;
+      return [...ts.filter((t) => t !== fc), { ...fc, deferred: true, tag: "Tomorrow" }];
+    });
+    setAiState("updated");
+  }
+  function undoPlan() {
+    setTasks((ts) => ts.map((t) => (t.deferred ? { ...t, deferred: false, tag: "Spanish" } : t)));
+    setAiState("ask");
+  }
+
+  const onFocusComplete = useCallback((m: number) => {
+    setSessions((s) => s + 1);
+    setFocusMin((f) => f + m);
+  }, []);
+
+  const ring = (a: Area) =>
+    area === a ? "ring-2 ring-violet/60 shadow-[0_0_40px_-8px_rgba(139,92,246,0.6)]" : "ring-0";
+
+  return (
+    <div ref={stageRef} className="dash-stage relative" id="dashboard">
+      <div aria-hidden="true" className="absolute inset-x-[8%] top-[10%] h-[70%] rounded-full bg-violet/25 blur-[100px]" />
+      <div ref={dashRef} className="dash-3d relative">
+        <div
+          aria-label="Interactive preview of the ZERLAY dashboard"
+          role="region"
+          className="overflow-hidden rounded-[22px] border border-line-strong bg-ink-900/95 shadow-[0_50px_120px_-40px_rgba(0,0,0,0.9),0_0_0_1px_rgba(0,0,0,0.6)]"
+        >
+          {/* chrome */}
+          <div className="flex h-11 items-center gap-3 border-b border-line bg-ink-950/80 px-4">
+            <span className="flex gap-1.5" aria-hidden="true">
+              <i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" />
+            </span>
+            <span className="flex-1 truncate text-center text-xs text-muted">ZERLAY · Today</span>
+            <span className="rounded-full border border-line-strong px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted">Interactive preview</span>
+          </div>
+
+          <div className="flex">
+            {/* sidebar */}
+            <nav aria-label="Dashboard areas" className="hidden w-52 shrink-0 flex-col gap-1 border-r border-line bg-ink-950/50 p-3 lg:flex">
+              <div className="mb-3 flex items-center gap-2 px-2 pt-1">
+                <LogoMark size={26} />
+                <span className="text-xs font-semibold tracking-[0.2em]">ZERLAY</span>
+              </div>
+              {sidebar.map(({ icon: Icon, label, area: a }) => (
+                <button key={label} type="button" onClick={() => flash(a, label)} aria-pressed={activeNav === label}
+                  className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${activeNav === label ? "bg-white/[0.07] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg"}`}>
+                  <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" /> {label}
+                </button>
+              ))}
+              <div className="mt-auto rounded-xl border border-line bg-gradient-to-b from-z-orange/10 to-transparent p-3">
+                <div className="flex items-center gap-2 text-[13px] font-medium"><Flame className="size-4 text-z-orange" aria-hidden="true" /> {allDone ? "7-day streak" : "6-day streak"}</div>
+                <div className="mt-2 flex gap-1" aria-hidden="true">
+                  {Array.from({ length: 7 }).map((_, i) => (
+                    <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < (allDone ? 7 : 6) ? "bg-z-orange" : "bg-white/10"}`} />
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] text-muted">{allDone ? "Today counts. Nice." : "Finish today’s plan to keep it going."}</p>
+              </div>
+            </nav>
+
+            {/* main */}
+            <div className="min-w-0 flex-1 p-3 sm:p-5">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-xs text-muted">Thursday</p>
+                  <p className="text-lg font-semibold tracking-tight sm:text-xl">Good evening, Alex</p>
+                </div>
+                {allDone ? (
+                  <span className="inline-flex animate-bubble items-center gap-1.5 rounded-full bg-z-green/15 px-3 py-1 text-xs text-z-green">
+                    <PartyPopper className="size-3.5" aria-hidden="true" /> All done for today
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-xs text-violet-3">
+                    <Sparkles className="size-3.5" aria-hidden="true" /> Next: {nextTask?.title ?? "add a task"}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-12">
+                {/* Today's tasks */}
+                <section aria-labelledby="dash-tasks" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-7 ${ring("tasks")}`}>
+                  <header className="mb-3 flex items-center justify-between">
+                    <h3 id="dash-tasks" className="text-sm font-semibold">Today’s tasks</h3>
+                    <span className="text-xs tabular-nums text-muted" aria-live="polite">{doneCount} of {today.length} done</span>
+                  </header>
+                  <ul className="space-y-1">
+                    {tasks.map((t) => (
+                      <li key={t.id} className={`group flex animate-bubble items-center gap-1 rounded-xl transition-colors ${t.deferred ? "opacity-50" : "hover:bg-white/[0.03]"} ${!t.done && !t.deferred && t.id === nextTask?.id ? "bg-violet/10 ring-1 ring-violet/30" : ""}`}>
+                        <button type="button" onClick={() => !t.deferred && toggle(t.id)} disabled={t.deferred} aria-pressed={t.done}
+                          aria-label={`${t.title}, ${t.min} minutes, ${prioLabel[t.p]}. ${t.done ? "Completed" : "Not completed"}`}
+                          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2.5 py-2 text-left disabled:cursor-default">
+                          {t.done
+                            ? <CheckCircle2 className="size-[18px] shrink-0 text-z-green transition-transform duration-300 group-active:scale-90" aria-hidden="true" />
+                            : <Circle className="size-[18px] shrink-0 text-white/25 transition group-hover:text-z-green" aria-hidden="true" />}
+                          <span className={`min-w-0 flex-1 truncate text-[13px] transition-colors ${t.done ? "text-muted line-through decoration-white/25" : "text-fg"}`}>{t.title}</span>
+                          <span className="hidden text-[11px] text-muted sm:inline">{t.tag}</span>
+                          <span className={`size-1.5 shrink-0 rounded-full ${prio[t.p]}`} aria-hidden="true" />
+                          <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">{t.min}m</span>
+                        </button>
+                        <button type="button" onClick={() => remove(t.id)} aria-label={`Remove ${t.title}`}
+                          className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle opacity-100 transition hover:bg-white/[0.06] hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
+                          <X className="size-3.5" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <form onSubmit={add} className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-line-strong px-2.5 py-1.5 focus-within:border-violet/50">
+                    <Plus className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                    <label htmlFor="dash-new-task" className="sr-only">Add a task (optionally end with a duration, like 30m)</label>
+                    <input id="dash-new-task" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={70}
+                      placeholder="Add a task… e.g. Email tutor 10m"
+                      className="h-7 min-w-0 flex-1 bg-transparent text-[13px] text-fg placeholder:text-subtle focus:outline-none" />
+                    <button type="submit" disabled={!draft.trim()}
+                      className="h-7 shrink-0 rounded-lg bg-white px-2.5 text-[12px] font-medium text-ink-950 transition disabled:opacity-30">Add</button>
+                  </form>
+                </section>
+
+                {/* Daily progress */}
+                <section aria-labelledby="dash-progress" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-5 ${ring("progress")}`}>
+                  <header className="mb-3 flex items-center justify-between">
+                    <h3 id="dash-progress" className="text-sm font-semibold">Daily progress</h3>
+                    <span className="inline-flex items-center gap-0.5 text-xs text-z-green">{doneCount} done <ArrowUpRight className="size-3" aria-hidden="true" /></span>
+                  </header>
+                  <div className="flex items-center gap-4">
+                    <div className="relative size-20 shrink-0" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Today's progress">
+                      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="10" />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#4ade80" strokeWidth="10" strokeLinecap="round"
+                          strokeDasharray={R} strokeDashoffset={R * (1 - pct / 100)} style={{ transition: "stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)" }} />
+                      </svg>
+                      <span className="absolute inset-0 grid place-items-center text-base font-semibold tabular-nums">{pct}%</span>
+                    </div>
+                    <dl className="grid flex-1 gap-1.5 text-xs">
+                      <div className="flex justify-between"><dt className="text-muted">Focus time</dt><dd className="font-medium tabular-nums">{fmtMin(focusMin)}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted">Sessions</dt><dd className="font-medium tabular-nums">{sessions}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted">Left today</dt><dd className="font-medium tabular-nums">{fmtMin(total - doneMin)}</dd></div>
+                    </dl>
+                  </div>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]" aria-hidden="true">
+                    <div className="h-full rounded-full bg-gradient-to-r from-violet to-z-green" style={{ width: `${pct}%`, transition: "width .7s cubic-bezier(.2,.8,.2,1)" }} />
+                  </div>
+                  <div className="mt-3 flex h-12 items-end gap-1.5" aria-hidden="true">
+                    {[...pastWeek, Math.max(pct / 100, 0.06), 0, 0, 0].map((v, i) => (
+                      <span key={i} className={`flex-1 rounded-md ${i === 3 ? "bg-violet" : i > 3 ? "bg-white/[0.04]" : "bg-white/10"}`}
+                        style={{ height: `${Math.max(v, 0.06) * 100}%`, transition: "height .7s cubic-bezier(.2,.8,.2,1)" }} />
+                    ))}
+                  </div>
+                  <div className="mt-1 flex justify-between font-mono text-[9.5px] text-subtle" aria-hidden="true">
+                    {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className={`flex-1 text-center ${i === 3 ? "text-violet-3" : ""}`}>{d}</span>)}
+                  </div>
+                </section>
+
+                {/* AI assistant */}
+                <section aria-labelledby="dash-ai" className={`hidden rounded-2xl border border-violet/25 bg-gradient-to-b from-violet/[0.09] to-ink-850 p-4 transition sm:block md:col-span-5 ${ring("ai")}`}>
+                  <header className="mb-3 flex items-center gap-2">
+                    <span className="grid size-6 place-items-center rounded-lg bg-gradient-to-br from-[#9d74ff] to-violet-deep">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/z-logo.svg" alt="" className="size-3" />
+                    </span>
+                    <h3 id="dash-ai" className="text-sm font-semibold">ZERLAY AI</h3>
+                    <span className="ml-auto text-[10px] uppercase tracking-wider text-subtle">Demo</span>
+                  </header>
+                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-violet px-3 py-2 text-[12.5px] text-white">I only have an hour tonight.</p>
+                  <p className="mt-2 max-w-[92%] rounded-2xl rounded-tl-md border border-line bg-ink-800 px-3 py-2 text-[12.5px] text-fg-2" aria-live="polite">
+                    {aiState === "ask" && "Then let’s do the statistics set first. It’s due tomorrow. Flashcards can move to the morning."}
+                    {aiState === "updated" && "Done. Flashcards are moved to tomorrow morning, and tonight’s plan fits your hour."}
+                    {aiState === "kept" && "Okay, keeping tonight’s plan as it is. Start with the statistics set."}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {aiState === "ask" ? (
+                      <>
+                        <button type="button" onClick={updatePlan} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-ink-950 transition hover:bg-white/90">Update plan</button>
+                        <button type="button" onClick={() => setAiState("kept")} className="rounded-full border border-line-strong px-2.5 py-1 text-[11px] text-fg-2 transition hover:border-violet/50">Keep as is</button>
+                      </>
+                    ) : (
+                      <button type="button" onClick={aiState === "updated" ? undoPlan : () => setAiState("ask")} className="rounded-full border border-line-strong px-2.5 py-1 text-[11px] text-fg-2 transition hover:border-violet/50">
+                        {aiState === "updated" ? "Undo" : "Change my mind"}
+                      </button>
+                    )}
+                  </div>
+                </section>
+
+                {/* Focus */}
+                <section aria-labelledby="dash-focus" id="dashboard-focus" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-3 ${ring("focus")}`}>
+                  <header className="mb-2 flex items-center justify-between">
+                    <h3 id="dash-focus" className="text-sm font-semibold">Focus session</h3>
+                    <Timer className="size-3.5 text-muted" aria-hidden="true" />
+                  </header>
+                  <FocusTimer label={nextTask ? `${nextTask.tag} · ${nextTask.title}` : "Pick a task to focus on"} onComplete={onFocusComplete} />
+                </section>
+
+                {/* Deadlines */}
+                <section aria-labelledby="dash-deadlines" className={`hidden rounded-2xl border border-line bg-ink-850 p-4 transition sm:block md:col-span-4 ${ring("deadlines")}`}>
+                  <header className="mb-3 flex items-center justify-between">
+                    <h3 id="dash-deadlines" className="text-sm font-semibold">Upcoming deadlines</h3>
+                    <Clock3 className="size-3.5 text-muted" aria-hidden="true" />
+                  </header>
+                  <ul className="space-y-2">
+                    {deadlines.map((d) => (
+                      <li key={d.title} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2">
+                        <span className="truncate text-[12.5px]">{d.title}</span>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${d.tone}`}>{d.when}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+              <p className="mt-3 text-center text-[11px] text-subtle">Try it: tick tasks, add your own, or start a focus session. Sample data, nothing is saved.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

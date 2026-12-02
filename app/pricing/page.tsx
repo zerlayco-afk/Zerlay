@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Check, Minus } from "lucide-react";
+import { getUser } from "@/lib/server/auth";
+import { getConfig, TIERS } from "@/lib/server/config";
+import { getTier } from "@/lib/server/entitlements";
+import { paymentMode } from "@/lib/server/payments";
+import { hasDatabase } from "@/lib/server/db";
+import { Logo } from "@/components/ui/Logo";
+import { PricingTable } from "@/components/billing/PricingTable";
+import { DEFAULT_PLANS } from "@/lib/server/config";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: "ZERLAY plans: Free, Silver, Gold and Diamond. Start free; upgrade for more AI coaching, planning and analytics.",
+  alternates: { canonical: "/pricing" },
+};
+
+const ROWS: [string, (string | boolean)[]][] = [
+  ["AI requests per day", ["5", "20", "60", "150"]],
+  ["Task management, XP, levels, streaks", [true, true, true, true]],
+  ["AI task breakdown", [true, true, true, true]],
+  ["Personalized daily planning", [false, true, true, true]],
+  ["AI task prioritization", [false, true, true, true]],
+  ["Weekly productivity reports", [false, true, true, true]],
+  ["Active projects", ["3", "10", "Unlimited", "Unlimited"]],
+  ["Analytics history", ["7 days", "30 days", "1 year", "Full history"]],
+  ["Adaptive Execution Mode", [false, false, true, true]],
+  ["AI weekly & monthly plans", [false, false, true, true]],
+  ["Custom recurring workflows", [false, false, true, true]],
+  ["Multi-goal & long-term AI planning", [false, false, false, true]],
+  ["Exclusive themes", [false, "Silver", "Gold", "Diamond"]],
+  ["Premium challenges", ["Selected", "More", "More", "All"]],
+];
+
+export default async function PricingPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  const sp = await searchParams;
+  const user = hasDatabase() ? await getUser() : null;
+  const cfg = hasDatabase() ? await getConfig() : { plans: DEFAULT_PLANS };
+  const current = user ? await getTier(user.id) : null;
+  const plans = TIERS.map((t) => cfg.plans[t]);
+  const mode = paymentMode();
+  const local = mode.kind !== "stripe";
+  return (
+    <main id="main" className="zapp min-h-dvh pb-20" data-theme="dark">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
+          <Logo homePage={false} />
+          <nav className="flex items-center gap-2 text-[14px]">
+            {user ? <Link href="/app" className="rounded-full bg-fg px-4 py-2 font-medium text-ink-950">Open app</Link> : <><Link href="/login" className="px-3 py-2 text-muted hover:text-fg">Sign in</Link><Link href="/signup" className="rounded-full bg-fg px-4 py-2 font-medium text-ink-950">Start free</Link></>}
+          </nav>
+        </div>
+      </header>
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div className="mx-auto max-w-2xl py-14 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-violet-3">Pricing</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Zero delay. Real progress.</h1>
+          <p className="mt-4 text-[16px] text-muted">The Free plan is a complete productivity system. Upgrade when you want more AI coaching, planning and insight.</p>
+          {sp.checkout === "canceled" ? <p className="mt-4 text-[13.5px] text-z-orange">Checkout was canceled. You weren’t charged.</p> : null}
+        </div>
+        <PricingTable plans={plans.map((p) => ({ tier: p.tier, name: p.name, tagline: p.tagline, priceMonthly: local ? p.localPriceMonthly : p.priceMonthly, priceYearly: local ? p.localPriceYearly : p.priceYearly, aiDaily: p.aiDaily, highlights: p.highlights }))}
+          current={current} signedIn={!!user} paymentsEnabled={mode.kind !== "none"} currency={mode.currency} prepaid={mode.kind !== "stripe"} testMode={mode.kind === "prepaid" && mode.provider.testMode()} />
+
+        <section className="mt-20" aria-labelledby="compare">
+          <h2 id="compare" className="mb-6 text-center text-2xl font-semibold">Compare plans</h2>
+          <div className="overflow-x-auto rounded-2xl border border-line">
+            <table className="w-full min-w-[640px] text-[13.5px]">
+              <thead><tr className="border-b border-line bg-ink-900 text-left"><th className="px-4 py-3 font-medium">Feature</th>{plans.map((p) => <th key={p.tier} className={`px-4 py-3 text-center font-medium ${p.tier === "gold" ? "text-yellow-500" : ""}`}>{p.name}</th>)}</tr></thead>
+              <tbody>
+                {ROWS.map(([label, vals]) => (
+                  <tr key={label} className="border-b border-line last:border-0">
+                    <td className="px-4 py-3 text-fg-2">{label}</td>
+                    {vals.map((v, i) => <td key={i} className="px-4 py-3 text-center">{v === true ? <Check className="mx-auto size-4 text-z-green" aria-label="Included" /> : v === false ? <Minus className="mx-auto size-4 text-subtle" aria-label="Not included" /> : v}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { EyeOff } from "lucide-react";
+import { getUser } from "@/lib/server/auth";
+import { sql } from "@/lib/server/db";
+import { getTier } from "@/lib/server/entitlements";
+import { getEquipped } from "@/lib/server/queries";
+import { getConfig, levelInfo } from "@/lib/server/config";
+import { achievementGallery } from "@/lib/server/profile";
+import { friendIds } from "@/lib/server/social";
+import { UserAvatar, TierBadge } from "@/components/app/UserAvatar";
+import { AchievementGrid } from "@/components/app/profile/AchievementGrid";
+import { ReportButton } from "@/components/app/profile/ReportButton";
+import { LogoMark } from "@/components/ui/Logo";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
+  const { username } = await params;
+  return { title: `@${username}`, robots: { index: false } };
+}
+
+export default async function PublicProfile({ params }: { params: Promise<{ username: string }> }) {
+  const { username } = await params;
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) notFound();
+  const viewer = await getUser();
+  const [u] = await sql<{ id: string; username: string; display_name: string; bio: string; is_public: boolean; show_activity: boolean; xp_lifetime: number; best_streak: number; created_at: string }[]>`
+    select id, username::text as username, display_name, bio, is_public, show_activity, xp_lifetime, best_streak, created_at::text as created_at from users where username = ${username} and disabled_at is null`;
+  if (!u) notFound();
+  const isSelf = viewer?.id === u.id;
+  const isFriend = viewer ? (await friendIds(viewer.id)).includes(u.id) : false;
+  const canSee = isSelf || u.is_public || isFriend;
+  const showActivity = isSelf || (canSee && u.show_activity);
+  const tier = await getTier(u.id);
+  const eq = await getEquipped(u.id, tier);
+  const cfg = await getConfig();
+  const level = levelInfo(u.xp_lifetime, cfg.levels);
+  const gallery = showActivity ? await achievementGallery(u.id, tier) : null;
+
+  return (
+    <main id="main" className="zapp min-h-dvh px-4 py-10" data-theme="dark">
+      <div className="mx-auto max-w-4xl">
+        <Link href={viewer ? "/app" : "/"} className="mb-8 inline-flex items-center gap-2 text-[13px] text-muted hover:text-fg"><LogoMark size={26} />ZERLAY</Link>
+        {!canSee ? (
+          <div className="rounded-2xl border border-line bg-ink-900 p-10 text-center">
+            <EyeOff className="mx-auto size-8 text-subtle" />
+            <h1 className="mt-4 text-xl font-semibold">This profile is private</h1>
+            <p className="mt-1 text-[14px] text-muted">Only friends can see it.</p>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-ink-900 p-6">
+              <UserAvatar name={u.display_name} avatar={eq.avatar?.preview} frame={eq.frame?.preview} size={88} />
+              <div className="min-w-0 flex-1">
+                <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">{u.display_name} <TierBadge tier={tier} /></h1>
+                <p className="text-[14px] text-muted">@{u.username}{eq.title ? <> · <span className="text-violet-3">{String(eq.title.preview.text)}</span></> : null}</p>
+                {u.bio ? <p className="mt-2 text-[14.5px] text-fg-2">{u.bio}</p> : null}
+                <p className="mt-3 text-[13px] text-fg-2">Level {level.level} · {level.name}{showActivity ? ` · best streak ${u.best_streak} days` : ""}</p>
+              </div>
+              {viewer && !isSelf ? <ReportButton userId={u.id} /> : null}
+            </div>
+            {gallery ? (
+              <section className="mt-8" aria-labelledby="pa">
+                <h2 id="pa" className="mb-3 text-[15px] font-semibold">Achievements ({gallery.items.filter((a) => a.unlockedAt).length})</h2>
+                <AchievementGrid items={gallery.items.filter((a) => a.unlockedAt)} showProgress={false} />
+                {gallery.items.every((a) => !a.unlockedAt) ? <p className="text-[13.5px] text-muted">No achievements yet.</p> : null}
+              </section>
+            ) : <p className="mt-6 text-[13.5px] text-muted">{u.display_name} keeps their activity private.</p>}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

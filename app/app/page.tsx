@@ -1,0 +1,257 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Flame, Sparkles, Timer, Trophy, CalendarClock, ArrowRight, Zap, Crown } from "lucide-react";
+import { requireUser } from "@/lib/server/auth";
+import { sql } from "@/lib/server/db";
+import { getShell } from "@/lib/server/queries";
+import { listTasks, weekCompletion } from "@/lib/server/tasks";
+import { addDays } from "@/lib/server/time";
+import { updateChallenges } from "@/lib/server/engine";
+import { Card, CardHeader, ProgressBar, Ring, Alert } from "@/components/app/ui";
+import { BarChart, Heatmap } from "@/components/app/charts";
+import { Icon } from "@/components/app/Icon";
+import { TierBadge } from "@/components/app/UserAvatar";
+import { TodayWidget, CustomizeDashboard, OneThing } from "@/components/app/dashboard/DashboardClient";
+import { CHALLENGES, HOURS } from "@/lib/onboarding";
+import { Target } from "lucide-react";
+
+export const metadata: Metadata = { title: "Home" };
+
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ welcome?: string; devVerify?: string }> }) {
+  const user = await requireUser();
+  const sp = await searchParams;
+  const shell = await getShell(user);
+  const today = shell.today;
+  await updateChallenges(sql, user.id, today).catch(() => {});
+
+  const [todayTasks, upcoming, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
+    listTasks(user.id, today, { view: "today" }),
+    listTasks(user.id, today, { view: "upcoming", limit: 5 }),
+    weekCompletion(user.id, today),
+    sql<{ id: string; name: string; progress: number; target: number; status: string; window_end: string }[]>`
+      select cp.id::text as id, c.name, cp.progress, c.target, cp.status, cp.window_end::text as window_end
+      from challenge_participants cp join challenges c on c.id = cp.challenge_id
+      where cp.user_id = ${user.id} and cp.status in ('active','completed') order by cp.joined_at desc limit 3`,
+    sql<{ id: string; name: string; icon: string; unlocked_at: string }[]>`
+      select a.id, a.name, a.icon, ua.unlocked_at::text as unlocked_at from user_achievements ua join achievements a on a.id = ua.achievement_id
+      where ua.user_id = ${user.id} order by ua.unlocked_at desc limit 3`,
+    sql<{ done: number; week_done: number }[]>`
+      select count(*) filter (where completed_day = ${today})::int as done,
+             count(*) filter (where completed_day >= ${addDays(today, -6)})::int as week_done
+      from tasks where user_id = ${user.id} and parent_id is null and status = 'completed'`,
+    sql<{ day: string; n: number }[]>`
+      select completed_day::text as day, count(*)::int as n from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day >= ${addDays(today, -83)} group by completed_day`,
+    sql<{ title: string; due_date: string }[]>`
+      select title, due_date::text as due_date from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' and due_date >= ${today} order by due_date limit 1`,
+  ]);
+
+  const hidden = new Set(user.dashboard_widgets ?? []);
+  const onboarding = user.onboarding ?? {};
+  const fw = HOURS.find((h) => h.id === onboarding.preferredHours);
+  const focusWindow = fw ? `${fw.label} (${fw.range})` : null;
+  const tip = CHALLENGES.find((c) => c.id === onboarding.challenges?.[0])?.tip ?? null;
+  const owned = shell.owned;
+  const show = (id: string) => !hidden.has(id) && (id !== "heatmap" || owned.has("widget-heatmap")) && (id !== "countdown" || owned.has("widget-countdown"));
+
+  const pendingToday = todayTasks.filter((t) => t.status === "pending").length;
+  const totalToday = pendingToday + counts.done;
+  const pct = totalToday ? Math.round((counts.done / totalToday) * 100) : 0;
+  const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone });
+  const h = Number(hour);
+  const greeting = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", timeZone: user.timezone });
+  const heatDays = (() => {
+    const map = new Map(heat.map((r) => [r.day, r.n]));
+    return Array.from({ length: 84 }, (_, i) => { const d = addDays(today, i - 83); return { day: d, value: map.get(d) ?? 0 }; });
+  })();
+  const widgets = [
+    { id: "goals", label: "Your goals & focus window" }, { id: "today", label: "Today’s tasks" }, { id: "progress", label: "Daily progress & level" }, { id: "streak", label: "Streak" },
+    { id: "coach", label: "AI Coach" }, { id: "focus", label: "Focus Mode" }, { id: "upcoming", label: "Upcoming tasks" }, { id: "week", label: "Weekly chart" },
+    { id: "challenges", label: "Active challenges" }, { id: "achievements", label: "Recent achievements" }, { id: "plan", label: "Subscription" },
+    ...(owned.has("widget-heatmap") ? [{ id: "heatmap", label: "Activity heatmap" }] : []), ...(owned.has("widget-countdown") ? [{ id: "countdown", label: "Deadline countdown" }] : []),
+  ];
+
+  return (
+    <>
+      {sp.welcome ? (
+        <div className="mb-5 space-y-2">
+          <Alert tone="success"><strong className="text-fg">You’re all set, {user.display_name.split(" ")[0]}!</strong> Add your first task below. Completing it earns your first XP and the “First Step” achievement.</Alert>
+          {sp.devVerify ? <Alert tone="warning">Development mode (no email provider configured): <a href={sp.devVerify} className="break-all underline">verify your email</a></Alert> : null}
+        </div>
+      ) : null}
+
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-muted">{dateLabel}</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-[28px]">{greeting}, {user.display_name.split(" ")[0]}</h1>
+        </div>
+        <CustomizeDashboard widgets={widgets} hidden={[...hidden]} />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        {show("progress") ? (
+          <Card className="p-5 lg:col-span-8" aria-labelledby="w-progress">
+            <h2 id="w-progress" className="sr-only">Daily progress and level</h2>
+            <div className="flex flex-wrap items-center gap-6">
+              <Ring value={pct / 100} size={96} stroke={10}>
+                <div className="text-center"><p className="text-xl font-semibold tabular-nums">{pct}%</p><p className="text-[10.5px] text-muted">today</p></div>
+              </Ring>
+              <div className="min-w-[200px] flex-1">
+                <p className="text-[13px] text-muted">{counts.done} of {totalToday} tasks done today · goal {user.daily_goal}</p>
+                <div className="mt-3 flex items-center justify-between text-[13px]">
+                  <span className="font-medium">Level {shell.level.level} · {shell.level.name}</span>
+                  <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString()}{shell.level.next ? ` / ${shell.level.next.toLocaleString()}` : ""} XP</span>
+                </div>
+                <ProgressBar value={shell.level.progress * 100} className="mt-2" label="Level progress" />
+                <p className="mt-2 text-[12px] text-subtle">{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:w-48">
+                <div className="rounded-xl border border-line p-3"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>
+                <div className="rounded-xl border border-line p-3"><p className="text-[11.5px] text-muted">This week</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done}</p></div>
+              </div>
+            </div>
+          </Card>
+        ) : null}
+
+        {show("goals") && onboarding.goals?.length ? (
+          <Card className="p-5 lg:col-span-12" aria-labelledby="w-goals">
+            <CardHeader id="w-goals" title={<span className="inline-flex items-center gap-2"><Target className="size-4 text-violet-3" />Your goals</span>}
+              action={<Link href="/onboarding?edit=1" className="text-[12.5px] text-violet-3 hover:underline">Edit</Link>} />
+            <div className="grid gap-4 md:grid-cols-[1fr_280px]">
+              <ul className="grid gap-2 sm:grid-cols-3">
+                {onboarding.goals.map((g) => (
+                  <li key={g} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-3.5">
+                    <span className="text-[14px] font-medium">{g}</span>
+                    <Link href={`/app/coach?q=${encodeURIComponent(`Help me make progress on my goal: ${g}. Break it into the next few concrete steps that fit my schedule.`)}`} className="inline-flex w-fit items-center gap-1 text-[12.5px] font-medium text-violet-3 hover:underline">Plan it with the coach <ArrowRight className="size-3" /></Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="space-y-2 rounded-xl bg-fg/[0.03] p-3.5 text-[13px]">
+                {focusWindow ? <p><span className="text-muted">Your focus window:</span> <strong>{focusWindow}</strong></p> : null}
+                {onboarding.dayStart && onboarding.dayEnd ? <p><span className="text-muted">Working hours:</span> {onboarding.dayStart}–{onboarding.dayEnd}</p> : null}
+                {tip ? <p className="text-fg-2"><span className="text-muted">Tip for you:</span> {tip}</p> : null}
+              </div>
+            </div>
+          </Card>
+        ) : null}
+
+        {show("streak") ? (
+          <Card className="flex flex-col justify-between p-5 lg:col-span-4" aria-labelledby="w-streak">
+            <CardHeader id="w-streak" title="Streak" subtitle={`Best: ${user.best_streak} ${user.best_streak === 1 ? "day" : "days"}`} />
+            <div className="flex items-end gap-3">
+              <Flame className={`size-10 ${shell.streak ? "text-z-orange" : "text-subtle"}`} aria-hidden="true" />
+              <p className="text-4xl font-semibold tabular-nums">{shell.streak}<span className="ml-1 text-base font-normal text-muted">{shell.streak === 1 ? "day" : "days"}</span></p>
+            </div>
+            <p className="mt-3 text-[12.5px] text-muted">{shell.streak ? "Complete a task or a focus session today to keep it going." : "Complete one task today to start a streak."} Every 7 days earns a bonus.</p>
+          </Card>
+        ) : null}
+
+        {show("today") ? (
+          <Card className="p-5 lg:col-span-7" aria-labelledby="w-today">
+            <CardHeader id="w-today" title="Today’s tasks" subtitle={pendingToday ? `${pendingToday} left` : totalToday ? "All done. Nice work." : "Nothing planned yet"} action={<Link href="/app/tasks?view=today" className="text-[12.5px] text-violet-3 hover:underline">All tasks</Link>} />
+            <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} />
+          </Card>
+        ) : null}
+
+        <div className="grid gap-4 lg:col-span-5">
+          {show("coach") ? (
+            <Card className="relative overflow-hidden p-5" aria-labelledby="w-coach">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-violet/20 blur-3xl" />
+              <CardHeader id="w-coach" title={<span className="inline-flex items-center gap-2"><Sparkles className="size-4 text-violet-3" />AI Coach</span>} />
+              <OneThing />
+            </Card>
+          ) : null}
+          {show("focus") ? (
+            <Card className="flex items-center gap-4 p-5" aria-labelledby="w-focus">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-z-pink/12 text-z-pink"><Timer className="size-5" /></span>
+              <div className="min-w-0 flex-1"><h2 id="w-focus" className="text-[15px] font-semibold">Focus Mode</h2><p className="text-[12.5px] text-muted">Start a 25-minute session on your next task.</p></div>
+              <Link href="/app/focus" className="inline-flex h-9 items-center gap-1 rounded-xl bg-fg px-3.5 text-[13px] font-medium text-ink-950">Start <ArrowRight className="size-3.5" /></Link>
+            </Card>
+          ) : null}
+          {show("countdown") && nextDue ? (
+            <Card className="p-5" aria-labelledby="w-count">
+              <CardHeader id="w-count" title="Next deadline" />
+              <p className="truncate text-[15px] font-medium">{nextDue.title}</p>
+              <p className="mt-1 text-3xl font-semibold tabular-nums text-z-orange">{Math.round((new Date(`${nextDue.due_date}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400000)}<span className="ml-1 text-sm font-normal text-muted">days left</span></p>
+            </Card>
+          ) : null}
+        </div>
+
+        {show("week") ? (
+          <Card className="p-5 lg:col-span-7" aria-labelledby="w-week">
+            <CardHeader id="w-week" title="This week" subtitle="Tasks completed per day" action={<Link href="/app/analytics" className="text-[12.5px] text-violet-3 hover:underline">Analytics</Link>} />
+            <BarChart label="Tasks completed per day, last 7 days" highlight={6}
+              data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.n, title: d.day }))} />
+          </Card>
+        ) : null}
+
+        {show("upcoming") ? (
+          <Card className="p-5 lg:col-span-5" aria-labelledby="w-up">
+            <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-z-blue" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
+            {upcoming.length ? (
+              <ul className="space-y-2">
+                {upcoming.map((t) => (
+                  <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-[13.5px]">
+                    <span className="truncate">{t.title}</span>
+                    <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-[13px] text-muted">No upcoming deadlines. Add due dates to see them here.</p>}
+          </Card>
+        ) : null}
+
+        {show("challenges") ? (
+          <Card className="p-5 lg:col-span-6" aria-labelledby="w-ch">
+            <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />Active challenges</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">Browse</Link>} />
+            {challenges.length ? (
+              <ul className="space-y-3">
+                {challenges.map((c) => (
+                  <li key={c.id}>
+                    <div className="flex justify-between text-[13.5px]"><span className="truncate">{c.name}</span><span className="text-muted tabular-nums">{c.status === "completed" ? "Claim reward" : `${Math.min(c.progress, c.target)}/${c.target}`}</span></div>
+                    <ProgressBar value={(Math.min(c.progress, c.target) / c.target) * 100} className="mt-1.5" tone={c.status === "completed" ? "green" : "violet"} label={c.name} />
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-[13px] text-muted">Join a challenge to earn bonus XP for consistency.</p>}
+          </Card>
+        ) : null}
+
+        {show("achievements") ? (
+          <Card className="p-5 lg:col-span-6" aria-labelledby="w-ach">
+            <CardHeader id="w-ach" title="Recent achievements" action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">Gallery</Link>} />
+            {achievements.length ? (
+              <ul className="space-y-2">
+                {achievements.map((a) => (
+                  <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+                    <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>
+                    <span className="flex-1 text-[13.5px]">{a.name}</span>
+                    <span className="text-[12px] text-muted">{new Date(a.unlocked_at).toLocaleDateString()}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-[13px] text-muted">Complete your first task to unlock “First Step”.</p>}
+          </Card>
+        ) : null}
+
+        {show("heatmap") ? (
+          <Card className="p-5 lg:col-span-8" aria-labelledby="w-heat">
+            <CardHeader id="w-heat" title="Activity, last 12 weeks" />
+            <Heatmap days={heatDays} label="Tasks completed per day over the last 12 weeks" />
+          </Card>
+        ) : null}
+
+        {show("plan") ? (
+          <Card className="flex items-center gap-4 p-5 lg:col-span-4" aria-labelledby="w-plan">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-yellow-400/12 text-yellow-500"><Crown className="size-5" /></span>
+            <div className="min-w-0 flex-1">
+              <h2 id="w-plan" className="flex items-center gap-2 text-[15px] font-semibold">{shell.plan.name} plan <TierBadge tier={shell.tier} /></h2>
+              <p className="text-[12.5px] text-muted">{shell.plan.aiDaily} AI requests per day</p>
+            </div>
+            <Link href={shell.tier === "free" ? "/pricing" : "/app/billing"} className="text-[13px] font-medium text-violet-3 hover:underline">{shell.tier === "free" ? "Upgrade" : "Manage"}</Link>
+          </Card>
+        ) : null}
+      </div>
+    </>
+  );
+}
