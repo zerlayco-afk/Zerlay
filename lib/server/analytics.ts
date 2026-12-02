@@ -108,6 +108,7 @@ export async function analytics(userId: string, tz: string, today: string, days:
       onTimeRate: summary.with_due ? Math.round((summary.on_time / summary.with_due) * 100) : null,
       avgHours: summary.avg_hours === null ? null : Math.round(Number(summary.avg_hours) * 10) / 10,
       focusHours: Math.round((focus.sec / 3600) * 10) / 10,
+      focusMinutes: Math.round(focus.sec / 60),
       focusSessions: focus.sessions,
       avgSessionMin: focus.sessions ? Math.round(focus.sec / focus.sessions / 60) : null,
     },

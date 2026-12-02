@@ -24,8 +24,9 @@ function Locked({ plan, children }: { plan: string; children: React.ReactNode })
 
 function Delta({ now, prev }: { now: number; prev: number }) {
   if (!prev && !now) return <span className="text-muted">no change</span>;
+  if (!prev) return <span className="rounded-full bg-z-green/12 px-1.5 py-0.5 text-[11px] font-medium text-z-green">New</span>;
   const up = now >= prev;
-  const pct = prev ? Math.round(((now - prev) / prev) * 100) : 100;
+  const pct = Math.round(((now - prev) / prev) * 100);
   return <span className={`inline-flex items-center gap-0.5 ${up ? "text-z-green" : "text-z-orange"}`}>{up ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}{up ? "+" : ""}{pct}%</span>;
 }
 
@@ -43,9 +44,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     [CheckCircle2, "Tasks completed", String(s.completed), "text-z-green"],
     [Hourglass, "Pending now", `${s.pending}${s.overdue ? ` (${s.overdue} overdue)` : ""}`, "text-z-orange"],
     [Percent, "Completion rate", s.completionRate === null ? "–" : `${s.completionRate}%`, "text-z-blue", "Share of tasks due in this period that are done"],
-    [Timer, "Focus", s.focusHours < 1 ? `${Math.round(s.focusHours * 60)} min` : `${s.focusHours} h`, "text-z-pink", `${s.focusSessions} ${s.focusSessions === 1 ? "session" : "sessions"}`],
+    [Timer, "Focus", s.focusMinutes < 60 ? `${s.focusMinutes} min` : `${s.focusHours} h`, "text-z-pink", `${s.focusSessions} ${s.focusSessions === 1 ? "session" : "sessions"}`],
     [Hourglass, "Avg. time to complete", s.avgHours === null ? "–" : s.avgHours < 1 ? `${Math.max(1, Math.round(s.avgHours * 60))} min` : s.avgHours < 24 ? `${s.avgHours} h` : `${Math.round(s.avgHours / 24 * 10) / 10} days`, "text-violet-3", "From creating a task to finishing it"],
-    [Flame, "Current streak", `${shell.streak} ${shell.streak === 1 ? "day" : "days"}`, "text-z-orange", `Best ${user.best_streak}`],
+    [Flame, "Current streak", `${shell.streak} ${shell.streak === 1 ? "day" : "days"}`, "text-z-orange", `Best: ${user.best_streak} ${user.best_streak === 1 ? "day" : "days"}`],
   ] as const;
 
   return (
@@ -72,7 +73,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         ))}
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         <Card className="p-5 lg:col-span-7" aria-labelledby="a-prod">
           <CardHeader id="a-prod" title="Productivity" subtitle={`Tasks completed per ${a.bucket}`} />
           <BarChart label={`Tasks completed per ${a.bucket}`} data={a.tasksSeries} highlight={a.tasksSeries.length - 1} />
@@ -109,10 +110,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <Heatmap days={a.heatmap} label="Activity calendar" unit="activity points" />
         </Card>
         <Card className="p-5 lg:col-span-5" aria-labelledby="a-days">
-          <CardHeader id="a-days" title="Most productive days" subtitle={a.bestDay ? `You finish the most on ${a.bestDay}s.` : "Complete tasks to see your pattern."} />
+          <CardHeader id="a-days" title="Most productive days" subtitle={a.bestDay ? `You finish the most on ${({ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" } as Record<string, string>)[a.bestDay] ?? a.bestDay}s.` : "Complete tasks to see your pattern."} />
           <BarChart label="Tasks completed by weekday" height={130} data={a.weekdays} highlight={a.weekdays.findIndex((w) => w.label === a.bestDay)} />
         </Card>
-        <Card className="p-5 lg:col-span-6" aria-labelledby="a-ch">
+        <Card className="p-5 lg:col-span-7" aria-labelledby="a-ch">
           <CardHeader id="a-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />Challenges</span>} />
           <dl className="space-y-2 text-[13.5px]">
             <div className="flex justify-between"><dt className="text-muted">Joined</dt><dd className="tabular-nums">{a.challenges.joined}</dd></div>
@@ -122,7 +123,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </Card>
 
         {has("weekly_reports") ? (
-          <Card className="p-5 lg:col-span-6" aria-labelledby="a-week">
+          <Card className="p-5 lg:col-span-5" aria-labelledby="a-week">
             <CardHeader id="a-week" title="Weekly report" subtitle="This week vs last week" />
             <dl className="space-y-2 text-[13.5px]">
               <div className="flex justify-between"><dt className="text-muted">Tasks</dt><dd className="flex items-baseline gap-1.5">{a.weekly.this_week} <span className="text-[12px]"><Delta now={a.weekly.this_week} prev={a.weekly.last_week} /></span></dd></div>
@@ -130,7 +131,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             </dl>
           </Card>
         ) : (
-          <div className="lg:col-span-6"><Locked plan="Silver"><p className="h-24">Weekly report</p></Locked></div>
+          <div className="lg:col-span-5"><Locked plan="Silver"><p className="h-24">Weekly report</p></Locked></div>
         )}
 
         {has("weekly_reports") ? (
@@ -139,7 +140,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <dl className="grid grid-cols-2 gap-4 text-[13.5px] sm:grid-cols-5">
               <div><dt className="text-muted">Tasks completed</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{a.monthReport.tasks} <span className="align-baseline text-[12px] font-normal"><Delta now={a.monthReport.tasks} prev={a.monthReport.tasks_last} /></span></dd></div>
               <div><dt className="text-muted">XP earned</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{a.monthReport.xp} <span className="align-baseline text-[12px] font-normal"><Delta now={a.monthReport.xp} prev={a.monthReport.xp_last} /></span></dd></div>
-              <div><dt className="text-muted">Focus</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{Math.round(a.monthReport.focus_min / 6) / 10} h</dd></div>
+              <div><dt className="text-muted">Focus</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{a.monthReport.focus_min < 60 ? `${a.monthReport.focus_min} min` : `${Math.round(a.monthReport.focus_min / 6) / 10} h`}</dd></div>
               <div><dt className="text-muted">Projects finished</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{a.monthReport.projects}</dd></div>
               <div><dt className="text-muted">Active days</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{a.monthReport.active_days}</dd></div>
             </dl>
@@ -159,7 +160,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   <div key={title as string}>
                     <p className="mb-2 text-[13px] font-medium">{title as string}</p>
                     {list.length ? <ul className="space-y-2">{list.map((r) => (
-                      <li key={r.key} className="text-[12.5px]"><div className="flex justify-between"><span className="capitalize">{r.key}</span><span className="tabular-nums text-muted">{r.n}</span></div><div className="mt-1 h-1.5 rounded-full bg-fg/[0.08]"><div className="h-full rounded-full bg-violet" style={{ width: `${(r.n / max) * 100}%` }} /></div></li>
+                      <li key={r.key} className="text-[12.5px]"><div className="flex justify-between"><span>{r.key[0].toUpperCase() + r.key.slice(1)}</span><span className="tabular-nums text-muted">{r.n}</span></div><div className="mt-1 h-1.5 rounded-full bg-fg/[0.08]"><div className="h-full rounded-full bg-violet" style={{ width: `${(r.n / max) * 100}%` }} /></div></li>
                     ))}</ul> : <p className="text-[12.5px] text-muted">No data yet.</p>}
                   </div>
                 );

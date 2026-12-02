@@ -204,7 +204,7 @@ export function DashboardPreview() {
                 )}
               </div>
 
-              <div className="grid gap-3 md:grid-cols-12">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                 {/* Today's tasks */}
                 <section aria-labelledby="dash-tasks" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-7 ${ring("tasks")}`}>
                   <header className="mb-3 flex items-center justify-between">

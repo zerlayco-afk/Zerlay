@@ -125,7 +125,7 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive }: {
         </form>
       </section>
 
-      <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
+      <div className="mt-6 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center">
         <Button size="lg" onClick={() => setConfirm(true)} disabled={task.status === "completed"}><CheckCircle2 className="size-4" />{task.status === "completed" ? "Completed" : "Complete task"}</Button>
         {adaptive ? (
           <Link href={`/app/coach?q=${coachPrompt}`} className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-[15px] ${behind ? "border-z-orange/50 bg-z-orange/10 text-z-orange" : "border-line-strong text-fg-2 hover:bg-fg/[0.05]"}`}>

@@ -127,7 +127,7 @@ async function activate(tx: Tx, order: Order, eventKey: string, cardMask: string
     on conflict (user_id) do update set tier = excluded.tier, status = 'active', billing_interval = excluded.billing_interval, provider = excluded.provider,
       provider_subscription_id = null, current_period_end = excluded.current_period_end, cancel_at_period_end = true, renewal_reminded_for = null, updated_at = now()`;
   const name = cfg.plans[order.tier].name;
-  await notify(tx, order.user_id, { type: "subscription", title: `Your ${name} plan is active`, body: `Paid through ${new Date(p.end).toUTCString().slice(5, 16)}. Thanks for supporting ZERLAY.`, link: "/app/billing", dedupeKey: `order:${order.id}` });
+  await notify(tx, order.user_id, { type: "subscription", title: `Your ${name} plan is active`, body: `Paid through ${new Date(p.end).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}. Thanks for supporting ZERLAY.`, link: "/app/billing", dedupeKey: `order:${order.id}` });
 }
 
 /** Can this user start a prepaid checkout for this plan? Returns a reason when not. */

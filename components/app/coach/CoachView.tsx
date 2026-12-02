@@ -29,7 +29,7 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/z-logo.svg" alt="" className="size-3.5" />
       </span>
-      <div className="min-w-0 max-w-[min(90%,72ch)] flex-1">
+      <div className="min-w-0 max-w-[min(90%,65ch)] flex-1">
         <div className="rounded-[20px] rounded-tl-md border border-line bg-ink-900 px-4 py-3 text-[14.5px] leading-relaxed text-fg-2">
           <p className="whitespace-pre-wrap">{m.content}</p>
           {m.plan?.tasks.length ? (
@@ -96,7 +96,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
   };
 
   return (
-    <div className="flex h-[calc(100dvh-180px-var(--banner-h,0px))] min-h-[520px] flex-col lg:h-[calc(100dvh-130px-var(--banner-h,0px))]">
+    <div className="flex h-[calc(100dvh-192px-var(--banner-h,0px))] min-h-[520px] flex-col lg:h-[calc(100dvh-130px-var(--banner-h,0px))]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-5 text-violet-3" />AI Coach</h1>
@@ -111,7 +111,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/z-logo.svg" alt="" className="size-3.5" />
           </span>
-          <p className="max-w-[min(90%,72ch)] rounded-[20px] rounded-tl-md border border-violet/30 bg-violet/[0.07] px-4 py-3 text-[14.5px] text-fg-2">
+          <p className="max-w-[min(90%,65ch)] rounded-[20px] rounded-tl-md border border-violet/30 bg-violet/[0.07] px-4 py-3 text-[14.5px] text-fg-2">
             <strong className="text-fg">What’s the one thing you absolutely need to accomplish today?</strong> Tell me, and I’ll help you turn it into steps you can start right now.
           </p>
         </div>
@@ -147,7 +147,6 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
           className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-line-strong bg-ink-850 px-3.5 py-2.5 text-[14px] text-fg placeholder:text-subtle focus:border-violet/60 focus:outline-none focus:ring-4 focus:ring-violet/15" />
         <Button type="submit" size="lg" className="!h-11" loading={pending} disabled={!text.trim()} aria-label="Send"><SendHorizontal className="size-4" /></Button>
       </form>
-      {!aiOn ? <p className="mt-2 inline-flex items-center gap-1.5 text-[11.5px] text-subtle"><Info className="size-3" />Offline mode: plans come from ZERLAY’s built-in planner.</p> : null}
     </div>
   );
 }

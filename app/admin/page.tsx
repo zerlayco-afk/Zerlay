@@ -22,13 +22,16 @@ const TABS = [
   ["config", "XP, levels & plans", Settings2], ["reports", "Reports", Flag], ["audit", "Audit log", ScrollText],
 ] as const;
 
+/** "goal_days ≥ 7" → "Goal days ≥ 7" (internal metric keys read as words). */
+const humanize = (m: string) => m.replace(/^([a-z]+(?:_[a-z]+)+)/, (k) => k[0].toUpperCase() + k.slice(1).replace(/_/g, " "));
+
 /** One catalog row: name and facts on the left, status and edit on the right (the same place on every row). */
 function AdminRow({ title, meta, active, action }: { title: string; meta: string[]; active: boolean; action: React.ReactNode }) {
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 text-[13.5px]">
       <div className="min-w-0">
         <p className="font-semibold">{title}</p>
-        <p className="mt-0.5 flex flex-wrap gap-x-2 text-[12.5px] text-muted">{meta.map((m, i) => <span key={i} className="whitespace-nowrap">{i ? <span aria-hidden="true" className="mr-2">·</span> : null}{m}</span>)}</p>
+        <p className="mt-0.5 flex flex-wrap gap-x-2 text-[12.5px] text-muted">{meta.map((m, i) => <span key={i} className="whitespace-nowrap">{humanize(m)}{i < meta.length - 1 ? <span aria-hidden="true" className="ml-2">·</span> : null}</span>)}</p>
       </div>
       <div className="flex items-center gap-2">{active ? <Pill tone="green">Active</Pill> : <Pill tone="neutral">Hidden</Pill>}{action}</div>
     </li>
@@ -116,13 +119,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </Card>
           <Card className="p-5"><CardHeader title="Revenue (30 days)" subtitle="Verified payments only, net of refunds." />
             {revenue.length === 0 ? <p className="text-[13.5px] text-muted">No verified payments yet.</p> : (
-              <ul className="space-y-1.5 text-[14px]">{revenue.map((r) => <li key={r.provider + r.currency} className="flex justify-between">{r.provider}{r.provider === "sandbox" ? " (test)" : ""}<span className="tabular-nums">{new Intl.NumberFormat("en", { style: "currency", currency: r.currency }).format(r.net / 100)}</span></li>)}</ul>
+              <ul className="space-y-1.5 text-[14px]">{revenue.map((r) => <li key={r.provider + r.currency} className="flex justify-between"><span className="capitalize">{r.provider}{r.provider === "sandbox" ? " (test)" : ""}</span><span className="tabular-nums">{new Intl.NumberFormat("en", { style: "currency", currency: r.currency }).format(r.net / 100)}</span></li>)}</ul>
             )}
             <p className="mt-3 text-[12.5px] text-muted">AI cost (30 days): ${ai30.cost.toFixed(2)} across {ai30.n} requests{ai30.errors ? `, ${ai30.errors} errors` : ""}. <Link href="/admin?tab=ai" className="text-violet-3 hover:underline">Details</Link></p>
           </Card>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <Card className="p-5"><CardHeader title="Subscriptions" subtitle={mrr > 0 ? `Estimated MRR from active Stripe subscriptions: $${mrr.toFixed(2)}` : "Paid plans by tier (prepaid and admin grants included)."} />
+          <Card className="p-5"><CardHeader title="Subscriptions" subtitle={mrr > 0 ? `Estimated MRR from active Stripe subscriptions: $${mrr.toFixed(2)}` : "Users by plan (prepaid and admin grants included)."} />
             <ul className="space-y-1.5 text-[14px]">{TIERS.map((t) => <li key={t} className="flex justify-between capitalize"><span>{t}</span><span className="tabular-nums">{counts[t]}</span></li>)}</ul>
           </Card>
           <Card className="p-5"><CardHeader title="Integrations" subtitle="Service status on this server." />
@@ -148,7 +151,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const tierOf = new Map(subs.map((s) => [s.user_id, effectiveTier(s)]));
     body = (
       <Card className="p-5">
-        <form className="mb-4 flex gap-2" action="/admin"><input type="hidden" name="tab" value="users" /><input name="q" defaultValue={sp.q} placeholder="Search username, email or name" aria-label="Search users" className="h-10 flex-1 rounded-xl border border-line-strong bg-ink-850 px-3.5 text-[14px]" /><button className="h-10 shrink-0 rounded-xl border border-line-strong px-4 text-sm hover:bg-fg/[0.05]">Search</button></form>
+        <form className="mb-4 flex gap-2" action="/admin"><input type="hidden" name="tab" value="users" /><input name="q" defaultValue={sp.q} placeholder="Search users" aria-label="Search users" className="h-10 flex-1 rounded-xl border border-line-strong bg-ink-850 px-3.5 text-[14px]" /><button className="h-10 shrink-0 rounded-xl border border-line-strong px-4 text-sm hover:bg-fg/[0.05]">Search</button></form>
         <div className="text-[13.5px]">
           <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.6fr)_80px_130px_110px_90px_96px] gap-4 border-b border-line py-2 text-left text-[12.5px] text-muted lg:grid">
             <span>User</span><span>Email</span><span>Plan</span><span>XP balance / lifetime</span><span>Joined</span><span>Status</span><span className="sr-only">Actions</span>
@@ -161,7 +164,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted lg:contents lg:text-[13.5px]">
                 <span className="capitalize text-fg-2">{tierOf.get(u.id) ?? "free"}</span>
                 <span className="tabular-nums">{u.xp_balance} / {u.xp_lifetime} XP</span>
-                <span className="tabular-nums">{fmtDate(u.created_at)}</span>
+                <span className="hidden tabular-nums lg:block">{fmtDate(u.created_at)}</span>
                 <span>{u.disabled ? <Pill tone="pink">Disabled</Pill> : <Pill tone="green">Active</Pill>}</span>
               </span>
             </li>
@@ -175,7 +178,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         (select count(*)::int from challenge_participants p where p.challenge_id = c.id and p.status in ('completed','claimed')) as completed
       from challenges c order by c.created_at`;
     body = (
-      <Card className="p-5"><CardHeader title="Challenges" action={<ChallengeEditor />} />
+      <Card className="p-5"><CardHeader title="Challenges" subtitle="Time-boxed goals users can join." action={<ChallengeEditor />} />
         <ul className="divide-y divide-line">{rows.map((c) => (
           <AdminRow key={c.id} title={c.name} meta={[`${c.metric} ≥ ${c.target} in ${c.duration_days}d`, `${c.xp_reward} XP`, c.tier_required, ...(c.scope === "community" ? ["community"] : []), `${c.participants} joined`, `${c.completed} done`]} active={c.active} action={<ChallengeEditor c={c} />} />
         ))}</ul>
@@ -207,10 +210,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         select u.username::text as username, count(*)::int as n, coalesce(sum(r.cost_usd), 0)::float as cost from ai_requests r join users u on u.id = r.user_id
         where r.created_at > now() - interval '30 days' group by 1 order by 3 desc, 2 desc limit 10`,
     ]);
-    const usd = (n: number) => `$${n.toFixed(n < 1 ? 4 : 2)}`;
+    const usd = (n: number) => (n === 0 ? "$0.00" : n < 0.01 ? "<$0.01" : `$${n.toFixed(2)}`);
+    const kindLabel = (k: string) => ({ plan_day: "Plan my day", weekly_review: "Weekly review", next_step: "Next step", breakdown: "Task breakdown", prioritize: "Prioritize", behind: "Behind schedule", report: "End-of-day report", chat: "Chat" } as Record<string, string>)[k] ?? (k[0].toUpperCase() + k.slice(1).replace(/_/g, " "));
     body = (
       <div className="space-y-4">
-        {!aiConfigured() ? <Card className="p-4 text-[13.5px] text-muted">ANTHROPIC_API_KEY isn’t set, so every request uses the offline planner (no cost). Requests are still logged here.</Card> : null}
+        {!aiConfigured() ? <div role="note" className="flex items-start gap-3 rounded-2xl border border-z-orange/30 bg-z-orange/[0.07] p-4 text-[13.5px] text-fg-2"><Bot className="mt-0.5 size-4 shrink-0 text-z-orange" />ANTHROPIC_API_KEY isn’t set, so every request uses the offline planner (no cost). Requests are still logged here.</div> : null}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[["Requests (30 days)", String(tot.n)], ["Model / offline planner", `${tot.ai} / ${tot.planner}`], ["Cost (30 days)", usd(tot.cost)], ["Cost today", usd(tot.cost_today)],
             ["Input / output tokens", `${tot.tin.toLocaleString()} / ${tot.tout.toLocaleString()}`], ["Avg. model latency", tot.avg_ms ? `${(tot.avg_ms / 1000).toFixed(1)} s` : "–"], ["Errors / refusals", `${tot.errors} / ${tot.refused}`], ["Blocked by daily limit", String(tot.quota)]].map(([l, v]) => (
@@ -219,7 +223,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="p-5"><CardHeader title="By request type" subtitle="Requests and cost, 30 days." />
-            <ul className="space-y-1.5 text-[13.5px]">{byKind.map((k) => <li key={k.kind} className="flex justify-between"><span>{k.kind}</span><span className="tabular-nums text-muted">{k.n} · {usd(k.cost)}</span></li>)}</ul>
+            <ul className="space-y-1.5 text-[13.5px]">{byKind.map((k) => <li key={k.kind} className="flex justify-between"><span>{kindLabel(k.kind)}</span><span className="tabular-nums text-muted">{k.n} · {usd(k.cost)}</span></li>)}</ul>
           </Card>
           <Card className="p-5"><CardHeader title="Last 14 days" subtitle="Requests and cost per day." />
             <ul className="space-y-1.5 text-[13.5px]">{byDay.map((d) => <li key={d.day} className="flex justify-between"><span>{d.day}</span><span className="tabular-nums text-muted">{d.n} · {usd(d.cost)}</span></li>)}</ul>
@@ -228,7 +232,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <ul className="space-y-1.5 text-[13.5px]">{top.map((t) => <li key={t.username} className="flex justify-between"><span>@{t.username}</span><span className="tabular-nums text-muted">{t.n} · {usd(t.cost)}</span></li>)}</ul>
           </Card>
         </div>
-        <Card className="p-5"><CardHeader title="Recent errors" />
+        <Card className="p-5"><CardHeader title="Recent errors" subtitle="The latest failed model requests." />
           {errors.length === 0 ? <p className="text-[13.5px] text-muted">No errors.</p> : (
             <ul className="divide-y divide-line text-[13px]">{errors.map((e, i) => <li key={i} className="py-2"><span className="text-muted">{fmtDateTime(e.created_at)} · {e.kind} · {e.model ?? ""}</span><p className="mt-0.5 font-mono text-[12px]">{e.error}</p></li>)}</ul>
           )}
@@ -275,12 +279,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <ul className="divide-y divide-line">{orders.map((o) => (
               <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 lg:grid-cols-[150px_minmax(0,1fr)_120px_100px_80px_minmax(0,1.2fr)_84px]">
                 <span className="whitespace-nowrap tabular-nums text-muted">{fmtDateTime(o.created_at)}</span>
-                <span className="row-span-3 self-start justify-self-end text-right lg:order-last lg:row-span-1 lg:self-center">{o.status === "paid" ? <RefundButton id={o.id} label={`${money(o.amount_minor, o.currency)} from @${o.username} via ${o.provider}`} /> : null}</span>
+                <span className="row-span-3 flex min-h-8 items-center self-start justify-self-end lg:order-last lg:row-span-1 lg:self-center">{o.status === "paid" ? <RefundButton id={o.id} label={`${money(o.amount_minor, o.currency)} from @${o.username} via ${o.provider}`} /> : null}</span>
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 lg:contents">
                   <span className="truncate font-medium lg:font-normal">@{o.username}</span>
                   <span className="whitespace-nowrap text-muted lg:text-fg"><span className="capitalize">{o.tier}</span> · {o.billing_interval}</span>
-                  <span className="whitespace-nowrap tabular-nums">{money(o.amount_minor, o.currency)}</span>
-                  <span className="text-muted lg:text-fg">{o.provider}</span>
+                  <span className="basis-full whitespace-nowrap tabular-nums lg:basis-auto">{money(o.amount_minor, o.currency)}<span className="text-muted lg:hidden"> · {o.provider}</span></span>
+                  <span className="hidden lg:block">{o.provider}</span>
                 </span>
                 <span className="flex min-w-0 flex-wrap items-center gap-1.5"><Pill tone={tone(o.status)}>{cap(o.status)}</Pill>{o.failure_reason ? <span className="text-[12px] text-muted">{o.failure_reason}</span> : null}</span>
               </li>
@@ -320,7 +324,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       select r.id::text as id, r.reason, r.status, r.created_at::text as created_at, a.username::text as reporter, b.display_name as target, b.username::text as target_username
       from reports r join users a on a.id = r.reporter_id join users b on b.id = r.target_user order by (r.status = 'open') desc, r.created_at desc limit 100`;
     body = (
-      <Card className="p-5"><CardHeader title="Reports" />
+      <Card className="p-5"><CardHeader title="Reports" subtitle="Profiles reported by users." />
         {rows.length === 0 ? <div className="grid place-items-center gap-2 py-12 text-center"><span className="grid size-11 place-items-center rounded-xl bg-fg/[0.05] text-muted"><Flag className="size-5" /></span><p className="font-medium">No open reports</p><p className="max-w-sm text-[13px] text-muted">When someone reports a profile, it shows up here for review.</p></div> : <ul className="divide-y divide-line">{rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-[13.5px]">
             <span className="min-w-0 flex-1"><strong>{r.target}</strong> <Link href={`/u/${r.target_username}`} className="text-violet-3">@{r.target_username}</Link> <span className="text-muted">reported by @{r.reporter} · {fmtDateTime(r.created_at)}</span><span className="mt-1 block text-fg-2">{r.reason}</span></span>
@@ -333,7 +337,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const rows = await sql<{ id: string; action: string; target: string | null; detail: Record<string, unknown>; created_at: string; admin: string }[]>`
       select a.id::text as id, a.action, a.target, a.detail, a.created_at::text as created_at, u.username::text as admin from admin_audit a join users u on u.id = a.admin_id order by a.id desc limit 100`;
     body = (
-      <Card className="p-5"><CardHeader title="Audit log" />
+      <Card className="p-5"><CardHeader title="Audit log" subtitle="Every admin action, newest first." />
         <ul className="divide-y divide-line">{rows.map((r) => (
           <li key={r.id} className="grid gap-0.5 py-2.5 text-[13px] sm:grid-cols-[minmax(0,1fr)_150px] sm:gap-x-4">
             <span className="min-w-0"><strong className="font-medium">@{r.admin}</strong> <span className="text-fg-2">{r.action.replace(/_/g, " ")}</span>{r.target ? <span className="ml-1.5 font-mono text-[12px] text-muted" title={r.target}>{r.target.length > 24 ? `${r.target.slice(0, 8)}…` : r.target}</span> : null}</span>

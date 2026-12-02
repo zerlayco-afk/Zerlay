@@ -68,12 +68,12 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <h2 id="compare" className="mb-2 text-center text-2xl font-semibold">Compare plans</h2>
           <p className="mb-6 text-center text-[12.5px] text-subtle sm:hidden">Swipe the table sideways to see every plan.</p>
           <div className="overflow-x-auto rounded-2xl border border-line">
-            <table className="w-full min-w-[640px] text-[13.5px]">
-              <thead><tr className="border-b border-line bg-ink-900 text-left"><th className="sticky left-0 z-10 bg-ink-900 px-4 py-3 font-medium">Feature</th>{plans.map((p) => <th key={p.tier} className={`px-4 py-3 text-center font-medium ${p.tier === "gold" ? "text-yellow-500" : ""}`}>{p.name}</th>)}</tr></thead>
+            <table className="w-full min-w-[640px] table-fixed text-[13.5px]">
+              <thead><tr className="border-b border-line bg-ink-900 text-left"><th className="sticky left-0 z-10 w-[46%] bg-ink-900 px-4 py-3 font-medium sm:w-auto">Feature</th>{plans.map((p) => <th key={p.tier} className={`px-4 py-3 text-center font-medium ${p.tier === "gold" ? "text-yellow-500" : ""}`}>{p.name}</th>)}</tr></thead>
               <tbody>
                 {ROWS.map(([label, vals]) => (
                   <tr key={label} className="border-b border-line last:border-0">
-                    <td className="sticky left-0 z-10 bg-ink-950 px-4 py-3 text-fg-2 shadow-[1px_0_0_var(--color-line)]">{label}</td>
+                    <td className="sticky left-0 z-10 max-w-[170px] bg-ink-950 px-4 py-3 text-fg-2 shadow-[1px_0_0_var(--color-line)] sm:max-w-none">{label}</td>
                     {vals.map((v, i) => <td key={i} className="px-4 py-3 text-center">{v === true ? <Check className="mx-auto size-4 text-z-green" aria-label="Included" /> : v === false ? <Minus className="mx-auto size-4 text-subtle" aria-label="Not included" /> : v}</td>)}
                   </tr>
                 ))}

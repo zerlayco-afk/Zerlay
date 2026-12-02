@@ -19,7 +19,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
   const page = Math.max(1, Number(sp.page) || 1);
   const rows = await sql<{ id: string; amount: number; reason: string; meta: Record<string, string>; created_at: string; title: string | null }[]>`
     select x.id::text as id, x.amount, x.reason, x.meta, x.created_at::text as created_at,
-      (select t.title from tasks t where t.id::text = x.meta->>'task') as title
+      coalesce((select t.title from tasks t where t.id::text = x.meta->>'task'), (select a.name from achievements a where 'ach:' || a.id = x.ref_key)) as title
     from xp_transactions x where x.user_id = ${user.id}
       ${type === "earned" ? sql`and x.amount > 0` : type === "spent" ? sql`and x.amount < 0` : sql``}
     order by x.id desc limit 51 offset ${(page - 1) * 50}`;

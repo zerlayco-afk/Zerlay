@@ -80,21 +80,21 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
       ) : shown.length === 0 ? (
         <EmptyState icon={tab === "inventory" ? <Package className="size-5" /> : <ShoppingBag className="size-5" />} title={tab === "inventory" ? "Your inventory is empty" : "Nothing here yet"} body={tab === "inventory" ? "Complete tasks to earn XP, then unlock your first reward." : undefined} action={tab === "inventory" ? <Button onClick={() => setTab("all")}>Browse the store</Button> : undefined} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((i) => {
             const exclusive = i.tier_required !== "free";
             const short = Math.max(0, i.price_xp - balance);
             const levelLocked = !exclusive && !i.owned && level < i.min_level;
             return (
               <li key={i.id}>
-                <Card as="article" className={`flex h-full flex-col p-4 transition hover:-translate-y-0.5 hover:border-line-strong ${i.equipped ? "border-violet/50" : ""}`}>
+                <Card as="article" className={`flex h-full flex-col p-3 transition sm:p-4 hover:-translate-y-0.5 hover:border-line-strong ${i.equipped ? "border-violet/50" : ""}`}>
                   <ItemPreview category={i.category} preview={i.preview} name={i.name} />
                   <div className="mt-3 flex items-start justify-between gap-2">
                     <h3 className="text-[14.5px] font-semibold">{i.name}</h3>
                     {i.equipped ? <Pill tone="violet"><Check className="size-3" />Equipped</Pill> : i.owned ? <Pill tone="green">Owned</Pill> : exclusive ? <Pill tone="gold"><Crown className="size-3" />{i.tier_required}</Pill> : null}
                   </div>
-                  <p className="mt-1 flex-1 text-[12.5px] text-muted">{i.description}{!exclusive && i.min_level > 1 ? <span className="mt-1 block text-[11.5px] text-subtle">Requires level {i.min_level}</span> : null}</p>
-                  <div className="mt-4 flex items-center justify-between gap-2">
+                  <p className="mt-1 flex-1 text-[12.5px] text-muted"><span className="max-sm:line-clamp-2">{i.description}</span>{!exclusive && i.min_level > level && !i.owned ? <span className="mt-1 block text-[11.5px] text-subtle">Requires level {i.min_level}</span> : null}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-4">
                     {exclusive ? <span className="text-[12px] text-muted">{i.available ? "Included in your plan" : `${i.tier_required[0].toUpperCase() + i.tier_required.slice(1)} plan`}</span>
                       : <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{i.price_xp.toLocaleString()}</span>}
                     {i.owned || (exclusive && i.available) ? (

@@ -45,7 +45,7 @@ export function OneThing() {
       <label htmlFor="one-thing" className="text-[14px] text-fg-2">What’s the one thing you absolutely need to accomplish today?</label>
       <div className="mt-3 flex gap-2">
         <Input id="one-thing" value={v} onChange={(e) => setV(e.target.value)} placeholder="e.g. Finish my essay outline" maxLength={300} />
-        <Button type="submit" aria-label="Plan it with the coach"><ArrowRight className="size-4" /></Button>
+        <Button type="submit" disabled={!v.trim()} aria-label="Plan it with the coach"><ArrowRight className="size-4" /></Button>
       </div>
     </form>
   );

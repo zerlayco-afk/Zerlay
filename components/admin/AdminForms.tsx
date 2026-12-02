@@ -134,7 +134,7 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
       <Msg m={msg} />
       <section>
         <h3 className="mb-3 font-semibold">XP rewards</h3>
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">{Object.keys(labels).map((k) => <Field key={k} label={labels[k]} htmlFor={`x-${k}`}><Input id={`x-${k}`} type="number" min={0} value={x[k]} onChange={(e) => setX({ ...x, [k]: Number(e.target.value) })} /></Field>)}</div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{Object.keys(labels).map((k) => <Field key={k} label={labels[k]} htmlFor={`x-${k}`}><Input id={`x-${k}`} type="number" min={0} value={x[k]} onChange={(e) => setX({ ...x, [k]: Number(e.target.value) })} /></Field>)}</div>
         <Button className="mt-4" loading={pending} onClick={() => run(() => adminSaveConfig("xp", x), "XP rules saved")}>Save XP rules</Button>
       </section>
       <section>
@@ -151,9 +151,10 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
       <section>
         <h3 className="mb-1 font-semibold">Plans & AI quotas</h3>
         <p className="mb-3 text-[12.5px] text-muted">USD prices must match the Stripe prices in STRIPE_PRICE_* (only used when PAYMENT_PROVIDER=stripe). Local prices (PAYMENT_CURRENCY, AZN by default) are charged by Epoint, PASHA Bank or the sandbox. Price changes apply to new orders only.</p>
-        <div className="grid gap-3">{Object.entries(p).map(([t, v]) => (
+        <div className="grid gap-4">{Object.entries(p).map(([t, v]) => (
           <fieldset key={t} className="rounded-xl border border-line p-4">
-            <legend className="px-1 text-[13.5px] font-semibold capitalize">{t}</legend>
+            <legend className="sr-only">{t} plan</legend>
+            <h4 aria-hidden="true" className="mb-3 text-[13.5px] font-semibold capitalize">{t}</h4>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
               {([["priceMonthly", "Monthly, USD"], ["priceYearly", "Yearly, USD"], ["localPriceMonthly", "Monthly, local"], ["localPriceYearly", "Yearly, local"], ["aiDaily", "AI requests / day"], ["maxProjects", "Projects"], ["analyticsDays", "Analytics days"]] as const).map(([k, label]) => (
                 <Field key={k} label={label} htmlFor={`p-${t}-${k}`}>

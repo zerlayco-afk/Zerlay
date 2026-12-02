@@ -90,7 +90,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <div className="grid gap-4 lg:grid-cols-12">
         {show("progress") ? (
-          <Card className="flex flex-col justify-center p-5 lg:col-span-8" aria-labelledby="w-progress">
+          <Card className="flex flex-col justify-center p-5 lg:col-span-7" aria-labelledby="w-progress">
             <h2 id="w-progress" className="sr-only">Daily progress and level</h2>
             <div className="flex flex-wrap items-center gap-6">
               <Ring value={pct / 100} size={96} stroke={10}>
@@ -136,7 +136,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : null}
 
         {show("streak") ? (
-          <Card className="flex flex-col justify-between p-5 lg:col-span-4" aria-labelledby="w-streak">
+          <Card className="flex flex-col justify-between p-5 lg:col-span-5" aria-labelledby="w-streak">
             <CardHeader id="w-streak" title="Streak" subtitle={`Best: ${user.best_streak} ${user.best_streak === 1 ? "day" : "days"}`} />
             <div className="flex items-end gap-3">
               <Flame className={`size-10 ${shell.streak ? "text-z-orange" : "text-subtle"}`} aria-hidden="true" />
@@ -175,6 +175,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <p className="mt-1 text-3xl font-semibold tabular-nums text-z-orange">{Math.round((new Date(`${nextDue.due_date}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400000)}<span className="ml-1 text-sm font-normal text-muted">days left</span></p>
             </Card>
           ) : null}
+          {show("upcoming") ? (
+            <Card className="p-5" aria-labelledby="w-up">
+              <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-z-blue" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
+              {upcoming.length ? (
+                <ul className="space-y-2">
+                  {upcoming.map((t) => (
+                    <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-[13.5px]">
+                      <span className="truncate">{t.title}</span>
+                      <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-[13px] text-muted">No upcoming deadlines. Add due dates to see them here.</p>}
+            </Card>
+          ) : null}
         </div>
 
         {show("week") ? (
@@ -185,24 +200,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Card>
         ) : null}
 
-        {show("upcoming") ? (
-          <Card className="p-5 lg:col-span-5" aria-labelledby="w-up">
-            <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-z-blue" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
-            {upcoming.length ? (
-              <ul className="space-y-2">
-                {upcoming.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-[13.5px]">
-                    <span className="truncate">{t.title}</span>
-                    <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-[13px] text-muted">No upcoming deadlines. Add due dates to see them here.</p>}
-          </Card>
-        ) : null}
 
         {show("challenges") ? (
-          <Card className="p-5 lg:col-span-7" aria-labelledby="w-ch">
+          <Card className="flex flex-col p-5 lg:col-span-5" aria-labelledby="w-ch">
             <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />Active challenges</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">Browse</Link>} />
             {challenges.length ? (
               <ul className="space-y-3">
@@ -214,14 +214,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 ))}
               </ul>
             ) : <p className="text-[13px] text-muted">Join a challenge to earn bonus XP for consistency.</p>}
+            {challenges.length < 3 ? (
+              <div className="mt-auto pt-4">
+                <Link href="/app/challenges" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
+                  <span>Find another challenge for bonus XP</span><ArrowRight className="size-3.5 shrink-0" />
+                </Link>
+              </div>
+            ) : null}
           </Card>
         ) : null}
 
         {show("achievements") ? (
-          <Card className="p-5 lg:col-span-5" aria-labelledby="w-ach">
+          <Card className="p-5 lg:col-span-12" aria-labelledby="w-ach">
             <CardHeader id="w-ach" title="Recent achievements" action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">Gallery</Link>} />
             {achievements.length ? (
-              <ul className="space-y-2">
+              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {achievements.map((a) => (
                   <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                     <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>

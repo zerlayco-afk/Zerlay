@@ -78,7 +78,7 @@ export function ChallengesView({ challenges, mine, history }: { challenges: Chal
                 </div>
                 <h3 className="mt-3 font-semibold">{c.name}</h3>
                 <p className="mt-1 text-[13px] text-muted">{c.description}</p>
-                <p className="mt-3 text-[12px] text-subtle">Goal: {c.target} {c.target === 1 ? (unitOne[c.metric] ?? unit[c.metric]) : unit[c.metric]}{c.duration_days === 1 ? " today" : ""}</p>
+                <p className="mt-3 text-[12px] text-subtle">Goal: {c.metric === "focus_minutes" && c.target >= 60 && c.target % 60 === 0 ? `${c.target / 60} ${c.target === 60 ? "hour" : "hours"} of focus` : `${c.target} ${c.target === 1 ? (unitOne[c.metric] ?? unit[c.metric]) : unit[c.metric]}`}{c.duration_days === 1 ? " today" : ""}</p>
                 {c.scope === "community" ? (
                   <p className="mt-1 text-[12px] text-muted">{c.participants === 0 ? "No one has joined this round yet." : `${c.participants} ${c.participants === 1 ? "person" : "people"} taking part · ${c.combined.toLocaleString()} ${unit[c.metric]} together`}</p>
                 ) : null}

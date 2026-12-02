@@ -86,7 +86,7 @@ export function SettingsView(p: Props) {
       </Card>
 
       <Card className="p-5 sm:p-6" id="personalization" aria-labelledby="s-pers">
-        <CardHeader id="s-pers" title="Personalization" subtitle="Your goals, challenges, schedule and priorities. The dashboard and AI coach use them." action={<Link href="/onboarding?edit=1" className="whitespace-nowrap text-[13px] text-violet-3 hover:underline">Edit answers</Link>} />
+        <CardHeader id="s-pers" title="Personalization" subtitle="Your goals, challenges, schedule and priorities. The dashboard and AI coach use them." action={p.personalization ? <Link href="/onboarding?edit=1" className="whitespace-nowrap text-[13px] text-violet-3 hover:underline">Edit answers</Link> : null} />
         {p.personalizationSaved ? <div className="mb-3"><Alert tone="success">Personalization saved.</Alert></div> : null}
         {p.personalization ? <p className="text-[13.5px] text-fg-2">{p.personalization}</p> : (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong p-4">

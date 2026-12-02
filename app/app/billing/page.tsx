@@ -40,7 +40,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const mode = paymentMode();
   const prepaid = !!sub && sub.provider in PREPAID_PROVIDERS;
   const stripeSub = sub?.provider === "stripe" && !!sub.provider_subscription_id && ["active", "trialing", "past_due"].includes(sub.status);
-  const end = sub?.current_period_end ? new Date(sub.current_period_end).toLocaleDateString("en-GB", { dateStyle: "long" }) : null;
+  const end = sub?.current_period_end ? fmtDate(sub.current_period_end, user.timezone) : null;
   const statusTone = sub?.status === "past_due" ? "orange" : sub?.status === "active" || sub?.status === "trialing" ? "green" : "neutral";
   const usd = (n: number) => money(Math.round(n * 100), "usd");
   const price = prepaid
@@ -97,7 +97,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             {payments.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[13.5px]">
                 <span className="flex items-center gap-2">{p.provider === "sandbox" ? <FlaskConical className="size-4 text-z-orange" aria-label="Test payment" /> : <CreditCard className="size-4 text-muted" />}{p.description}{p.card_mask ? <span className="font-mono text-[12px] text-subtle">{p.card_mask.slice(-8)}</span> : null}</span>
-                <span className="flex items-center gap-3"><span className="text-muted">{fmtDate(p.created_at, user.timezone)}</span><span className="tabular-nums">{p.kind === "refund" ? "−" : ""}{money(p.amount_cents, p.currency)}</span><Pill tone={p.status === "paid" ? "green" : p.status === "refunded" ? "neutral" : "pink"}>{p.status}</Pill></span>
+                <span className="flex items-center gap-3"><span className="text-muted">{fmtDate(p.created_at, user.timezone)}</span><span className="tabular-nums">{p.kind === "refund" ? "−" : ""}{money(p.amount_cents, p.currency)}</span><Pill tone={p.status === "paid" ? "green" : p.status === "refunded" ? "neutral" : "pink"}>{p.status[0].toUpperCase() + p.status.slice(1)}</Pill></span>
               </li>
             ))}
           </ul>

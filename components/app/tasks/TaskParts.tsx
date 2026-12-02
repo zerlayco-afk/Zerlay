@@ -71,12 +71,12 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
         <span className={`block truncate text-[14.5px] font-medium transition-colors ${done ? "text-muted line-through decoration-fg/25" : "text-fg"}`}>{task.title}</span>
         <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
           <Pill tone={prioTone[task.priority]}><span className="size-1.5 rounded-full bg-current" aria-hidden="true" /><span className="sr-only">Priority: </span>{task.priority[0].toUpperCase() + task.priority.slice(1)}</Pill>
-          <Pill tone="neutral"><Gauge className="size-3" aria-hidden="true" /><span className="sr-only">Difficulty: </span>{diffXp[task.difficulty]}</Pill>
+          {task.difficulty !== "medium" ? <Pill tone="neutral"><Gauge className="size-3" aria-hidden="true" /><span className="sr-only">Difficulty: </span>{diffXp[task.difficulty]}</Pill> : null}
           {due ? <Pill tone={due.tone}><CalendarDays className="size-3" aria-hidden="true" />{due.text}</Pill> : null}
           {task.estimate_min || task.time_spent_sec ? <span className="inline-flex items-center gap-1" title="Time spent / estimate"><Clock3 className="size-3" aria-hidden="true" />{task.time_spent_sec && task.estimate_min ? `${Math.round(task.time_spent_sec / 60)}/${task.estimate_min}m` : task.time_spent_sec ? `${Math.round(task.time_spent_sec / 60)}m` : `${task.estimate_min}m`}</span> : null}
           {done && task.completed_day ? <span>Done {new Date(`${task.completed_day}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span> : null}
           {task.recurrence !== "none" ? <span className="inline-flex items-center gap-1"><Repeat className="size-3" aria-hidden="true" />{task.recurrence}</span> : null}
-          {task.subtasks_total ? <span className="inline-flex items-center gap-1"><ListChecks className="size-3" aria-hidden="true" />{task.subtasks_done}/{task.subtasks_total}</span> : null}
+          {task.subtasks_total && !done ? <span className="inline-flex items-center gap-1"><ListChecks className="size-3" aria-hidden="true" />{task.subtasks_done}/{task.subtasks_total}</span> : null}
           {showProject && task.project_name ? <span className="inline-flex items-center gap-1"><span className={`size-2 rounded-full ${colorDot[task.project_color ?? "violet"]}`} />{task.project_name}</span> : null}
           {task.category_name ? <span className="inline-flex items-center gap-1 rounded-md border border-line px-1.5">{task.category_name}</span> : null}
         </span>
@@ -90,7 +90,7 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
   );
 }
 
-export function QuickAdd({ defaultDue, projectId, placeholder = "Add a task… press Enter" }: { defaultDue?: string | null; projectId?: string | null; placeholder?: string }) {
+export function QuickAdd({ defaultDue, projectId, placeholder = "Add a task" }: { defaultDue?: string | null; projectId?: string | null; placeholder?: string }) {
   const [title, setTitle] = useState("");
   const [pending, start] = useTransition();
   const { toast } = useFeedback();

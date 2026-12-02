@@ -10,7 +10,7 @@ const bgStyle: Record<string, string> = {
 };
 
 export function ItemPreview({ category, preview, name }: { category: string; preview: Record<string, unknown>; name: string }) {
-  const box = "grid h-28 place-items-center rounded-xl border border-line bg-ink-850";
+  const box = "grid h-24 place-items-center rounded-xl border border-line bg-ink-850 sm:h-28";
   switch (category) {
     case "avatar": return <div className={box}><UserAvatar name={name} avatar={preview} size={64} /></div>;
     case "frame": return <div className={box}><UserAvatar name="Z" frame={preview} size={64} /></div>;
@@ -20,7 +20,7 @@ export function ItemPreview({ category, preview, name }: { category: string; pre
       const [a, b] = (preview.swatch as string[]) ?? ["#8b5cf6", "#6d28d9"];
       return <div className={box}><span className="flex items-center gap-2"><span className="size-10 rounded-full" style={{ background: `linear-gradient(135deg, ${a}, ${b})` }} /><span className="h-3 w-20 rounded-full" style={{ background: a }} /></span></div>;
     }
-    case "background": return <div className="h-28 rounded-xl border border-line" style={{ background: bgStyle[String(preview.bg)] ?? "#0d1019" }} />;
+    case "background": return <div className="h-24 rounded-xl sm:h-28 border border-line" style={{ background: bgStyle[String(preview.bg)] ?? "#0d1019" }} />;
     default: {
       const I = preview.widget === "heatmap" ? LayoutGrid : preview.widget === "countdown" ? CalendarClock : category === "effect" ? PartyPopper : Rows3;
       return <div className={box}><I className="size-9 text-violet-3" aria-hidden="true" /></div>;

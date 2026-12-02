@@ -39,7 +39,7 @@ export function BarChart({ data, height = 160, format = (n: number) => String(n)
         <div className="relative h-4 min-w-0" aria-hidden="true">
           {data.map((d, i) => {
             const last = i === n - 1;
-            if (!(i % step === 0 || last) || (!last && n - 1 - i < step / 2 && step > 1)) return null;
+            if (!(i % step === 0 || last) || (!last && n - 1 - i < step && step > 1)) return null;
             return <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${last && n > 12 ? "-translate-x-[70%]" : "-translate-x-1/2"} ${!last && step > 1 && (i / step) % 2 === 1 ? "max-sm:hidden" : ""}`} style={{ left: `${((i + 0.5) / n) * 100}%` }}>{d.label}</span>;
           })}
         </div>
@@ -75,7 +75,7 @@ export function LineChart({ data, height = 160, format = (n: number) => String(n
         <div className="relative h-4" aria-hidden="true">
           {data.map((d, i) => {
             const last = i === data.length - 1;
-            if (!(i % step === 0 || last) || (!last && data.length - 1 - i < step / 2)) return null;
+            if (!(i % step === 0 || last) || (!last && data.length - 1 - i < step)) return null;
             return <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${i === 0 ? "" : last ? "-translate-x-full" : "-translate-x-1/2"} ${!last && i !== 0 && (i / step) % 2 === 1 ? "max-sm:hidden" : ""}`} style={{ left: `${(i / n) * 100}%` }}>{d.label}</span>;
           })}
         </div>
@@ -92,10 +92,10 @@ export function Heatmap({ days, label, unit = "tasks" }: { days: { day: string; 
   return (
     <figure aria-label={label} className="min-w-0">
       <div className="overflow-x-auto pb-1">
-        <div className="inline-grid gap-[3px]" style={{ gridTemplateRows: "repeat(7, 14px)", gridTemplateColumns: `26px repeat(${weeks.length}, 14px)` }}>
-          {["Mon", "", "Wed", "", "Fri", "", ""].map((d, i) => <span key={i} className="text-[10px] leading-[14px] text-subtle" style={{ gridColumn: 1, gridRow: i + 1 }}>{d}</span>)}
+        <div className="grid w-fit max-w-full gap-1" style={{ gridTemplateRows: "repeat(7, auto)", gridTemplateColumns: `28px repeat(${weeks.length}, minmax(14px, ${weeks.length <= 8 ? 28 : 16}px))` }}>
+          {["Mon", "", "Wed", "", "Fri", "", ""].map((d, i) => <span key={i} className="self-center text-[10.5px] leading-4 text-subtle" style={{ gridColumn: 1, gridRow: i + 1 }}>{d}</span>)}
           {weeks.map((w, wi) => w.map((d, di) => (
-            <span key={d.day} title={`${d.day}: ${d.value} ${unit}`} className="size-[14px] rounded-[3px]" style={{ gridColumn: wi + 2, gridRow: di + 1, background: shade(d.value) }} />
+            <span key={d.day} title={`${d.day}: ${d.value} ${unit}`} className="aspect-square w-full min-w-[14px] rounded-[4px]" style={{ gridColumn: wi + 2, gridRow: di + 1, background: shade(d.value) }} />
           )))}
         </div>
       </div>
