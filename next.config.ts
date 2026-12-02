@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   ...(isExport ? { output: "export", images: { unoptimized: true } } : {}),
+  // The interactive demo is a static page in public/demo; serve it at /demo.
+  ...(isExport ? {} : { async rewrites() { return [{ source: "/demo", destination: "/demo/index.html" }]; } }),
 };
 
 export default nextConfig;

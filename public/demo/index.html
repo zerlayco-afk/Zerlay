@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Try ZERLAY in your browser: tasks with XP, Execution Mode, a focus timer, the AI coach planner, challenges and the rewards store. No account needed.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>Try ZERLAY · Interactive demo</title>
+<style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the real app shell (sidebar on desktop, bottom tabs on phones) in ZERLAY's own single dark look; every screen runs on local demo state. */
+:root {
+  --bg: #07080d; --panel: #0e1018; --panel-2: #141722; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+  --fg: #f2f2f7; --fg-2: #c9cad6; --muted: #8b8da1; --subtle: #5f6176;
+  --violet: #8b5cf6; --violet-2: #a78bfa; --violet-3: #c4b5fd; --green: #4ade80; --orange: #fb923c; --pink: #f472b6; --gold: #facc15;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--violet-2); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100%; }
+aside { position: sticky; top: 0; height: 100dvh; border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--bg); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font-weight: 600; letter-spacing: .2em; font-size: 13px; }
+.mark { width: 30px; height: 30px; border-radius: 9px; background: #fff; color: #07080d; display: grid; place-items: center; font-weight: 800; letter-spacing: 0; font-size: 16px; }
+.navlabel { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--subtle); padding: 12px 10px 4px; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--muted); text-decoration: none; border: 0; background: none; text-align: left; width: 100%; }
+.nav:hover { color: var(--fg); background: rgba(255,255,255,.04); }
+.nav[aria-current="page"] { color: var(--fg); background: rgba(139,92,246,.14); }
+.nav svg { width: 17px; height: 17px; flex: none; }
+.me { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 10px; border-top: 1px solid var(--line); }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; background: linear-gradient(135deg, var(--violet), #6d28d9); flex: none; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; gap: 14px; padding-block: 12px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); background: rgba(7,8,13,.88); backdrop-filter: blur(12px); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.lvl { min-width: 0; flex: 1; max-width: 260px; font-size: 11.5px; color: var(--muted); }
+.bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 4px; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--violet), var(--violet-2)); border-radius: inherit; transition: width .5s; }
+.bar.green > i { background: var(--green); }
+.chips { margin-left: auto; display: flex; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip.xp { border-color: rgba(139,92,246,.4); color: var(--violet-3); background: rgba(139,92,246,.1); }
+.proto { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: rgba(251,146,60,.09); border-bottom: 1px solid rgba(251,146,60,.25); font-size: 12.5px; color: var(--fg-2); text-align: center; }
+.proto b { color: var(--orange); }
+.linkbtn { background: none; border: 0; color: var(--violet-3); text-decoration: underline; padding: 0; font-size: inherit; }
+.page { padding-block: 26px 90px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); max-width: 1120px; width: 100%; }
+h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.ph { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.kpi .l { font-size: 12px; color: var(--muted); }
+.kpi .v { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 11px; border: 1px solid transparent; font-weight: 500; font-size: 14px; background: linear-gradient(180deg, var(--violet-2), #6d28d9); color: #fff; text-decoration: none; }
+.btn:hover { filter: brightness(1.1); }
+.btn.sec { background: transparent; border-color: var(--line-2); color: var(--fg-2); }
+.btn.sec:hover { background: rgba(255,255,255,.05); filter: none; }
+.btn.sm { height: 31px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.input, select.input { height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--panel-2); padding: 0 12px; min-width: 0; width: 100%; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 500; background: rgba(255,255,255,.07); color: var(--fg-2); white-space: nowrap; }
+.pill.high { background: rgba(244,114,182,.14); color: var(--pink); }
+.pill.medium { background: rgba(251,146,60,.14); color: var(--orange); }
+.pill.low { background: rgba(74,222,128,.12); color: var(--green); }
+.pill.v { background: rgba(139,92,246,.16); color: var(--violet-3); }
+.pill.gold { background: rgba(250,204,21,.14); color: var(--gold); }
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.task { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); min-width: 0; }
+.task .t { min-width: 0; flex: 1; }
+.task .t b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.task .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.task.done b { color: var(--muted); text-decoration: line-through; }
+.check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: none; flex: none; display: grid; place-items: center; }
+.check:hover { border-color: var(--green); }
+.done .check { background: var(--green); border-color: var(--green); color: #07080d; }
+.empty { text-align: center; color: var(--muted); padding: 28px 10px; border: 1px dashed var(--line-2); border-radius: 14px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tab { height: 32px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--muted); font-size: 13px; }
+.tab[aria-pressed="true"] { border-color: rgba(139,92,246,.45); background: rgba(139,92,246,.12); color: var(--fg); }
+.ring { position: relative; width: min(260px, 70vw); aspect-ratio: 1; max-width: 100%; margin: 0 auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .time { font-family: var(--mono); font-size: clamp(40px, 11vw, 58px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ring .state { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--violet-3); }
+.next { border: 1px solid rgba(139,92,246,.35); background: rgba(139,92,246,.07); border-radius: 16px; padding: 18px; }
+.eyebrow { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--violet-3); font-weight: 500; margin: 0; }
+.msgs { display: grid; gap: 12px; }
+.msg { max-width: 88%; padding: 12px 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+.msg.me { margin-left: auto; background: rgba(139,92,246,.16); border-color: rgba(139,92,246,.3); }
+.plan { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.plan li { padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.plan small { color: var(--muted); display: block; }
+.item .sw { height: 92px; border-radius: 12px; display: grid; place-items: center; font-size: 30px; font-weight: 700; margin-bottom: 12px; }
+.price { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 2px; }
+.plancard.rec { border-color: rgba(250,204,21,.45); background: linear-gradient(180deg, rgba(250,204,21,.07), var(--panel)); }
+ul.feat { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: 13px; color: var(--fg-2); }
+ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
+.toasts { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; z-index: 50; max-width: min(360px, calc(100vw - 32px)); }
+.toast { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 13px; padding: 11px 14px; box-shadow: 0 20px 40px -20px #000; animation: up .3s ease-out; }
+.toast b { color: var(--violet-3); }
+@keyframes up { from { transform: translateY(8px); opacity: 0; } }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 40; }
+.modal .card { width: 100%; max-width: 420px; }
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 260px; }
+.heat i { aspect-ratio: 1; border-radius: 4px; background: rgba(255,255,255,.07); }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 10px; }
+.bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; font-size: 11px; color: var(--muted); }
+.bars span { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--violet-2), #6d28d9); min-height: 3px; }
+.tabbar { display: none; }
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  aside { display: none; }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(7,8,13,.95); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; color: var(--muted); text-decoration: none; font-size: 10.5px; }
+  .tabbar a[aria-current="page"] { color: var(--violet-3); }
+  .tabbar svg { width: 20px; height: 20px; }
+  .lvl { max-width: none; }
+  .chip.hide-sm { display: none; }
+  .page { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="proto" role="note"><span><b>Interactive demo.</b> Sample data that stays in your browser. Nothing is saved to an account, and the coach uses a simple built-in planner.</span><button class="linkbtn" id="reset" type="button">Reset demo</button><a class="linkbtn" href="/signup">Create your free account</a></div>
+<div class="app">
+  <aside aria-label="Main navigation">
+    <div class="brand"><span class="mark">Z</span>ZERLAY</div>
+    <div class="navlabel">Work</div>
+    <a class="nav" href="#home" data-nav="home"></a><a class="nav" href="#tasks" data-nav="tasks"></a><a class="nav" href="#coach" data-nav="coach"></a><a class="nav" href="#focus" data-nav="focus"></a>
+    <div class="navlabel">Progress</div>
+    <a class="nav" href="#challenges" data-nav="challenges"></a><a class="nav" href="#store" data-nav="store"></a><a class="nav" href="#analytics" data-nav="analytics"></a>
+    <div class="navlabel">Account</div>
+    <a class="nav" href="#profile" data-nav="profile"></a><a class="nav" href="#plans" data-nav="plans"></a>
+    <div class="me"><span class="av">AR</span><span style="min-width:0"><b style="display:block;font-weight:500">Aysel R.</b><small style="color:var(--muted)" id="me-lvl"></small></span></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="lvl"><span id="lvl-label"></span><div class="bar"><i id="lvl-bar"></i></div></div>
+      <div class="chips"><span class="chip hide-sm" id="streak" title="Streak"></span><span class="chip xp" id="xp" title="XP balance"></span></div>
+    </header>
+    <main class="page" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="tabbar" aria-label="Main navigation"><a href="#home" data-nav="home"></a><a href="#tasks" data-nav="tasks"></a><a href="#coach" data-nav="coach"></a><a href="#focus" data-nav="focus"></a><a href="#profile" data-nav="profile"></a></nav>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+
+<script>
+(() => {
+  const ICON = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    tasks: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+    coach: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+    challenges: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+    store: '<path d="M4 7h16l-1 13H5zM9 7a3 3 0 0 1 6 0"/>',
+    analytics: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    plans: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  };
+  const LABEL = { home: "Home", tasks: "Tasks", coach: "AI Coach", focus: "Focus Mode", challenges: "Challenges", store: "Rewards Store", analytics: "Analytics", profile: "Profile", plans: "Plans" };
+  const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  document.querySelectorAll("[data-nav]").forEach((a) => { const k = a.dataset.nav; a.innerHTML = svg(k) + `<span>${a.closest(".tabbar") && k === "focus" ? "Focus" : a.closest(".tabbar") && k === "coach" ? "Coach" : LABEL[k]}</span>`; });
+
+  // Same rules as the real app's defaults
+  const XP = { easy: 10, medium: 20, difficult: 40, highBonus: 5, focus: 15, project: 100 };
+  const LEVELS = [["Beginner", 0], ["Starter", 100], ["Builder", 300], ["Achiever", 600], ["Performer", 1000], ["Advanced", 1600], ["Expert", 2500], ["Master", 3800], ["Elite", 5500], ["Legend", 8000]];
+  const ACH = [
+    { id: "first", name: "First Task", d: "Complete your first task.", xp: 10, test: (s) => s.doneCount >= 1 },
+    { id: "ten", name: "10 Tasks", d: "Complete 10 tasks.", xp: 30, test: (s) => s.doneCount >= 10 },
+    { id: "focus1", name: "First Focus Session", d: "Finish a focus session.", xp: 10, test: (s) => s.sessions >= 1 },
+    { id: "plan", name: "Planner", d: "Add a plan from the AI coach.", xp: 15, test: (s) => s.planned >= 1 },
+    { id: "shop", name: "First Reward", d: "Unlock something in the store.", xp: 10, test: (s) => s.owned.length >= 1 },
+    { id: "steps", name: "Step by Step", d: "Finish 5 steps in Execution Mode.", xp: 20, test: (s) => s.stepsDone >= 5 },
+  ];
+  const ITEMS = [
+    { id: "rocket", name: "Rocket avatar", p: 120, sw: "linear-gradient(135deg,#8b5cf6,#6d28d9)", g: "R" },
+    { id: "bolt", name: "Bolt avatar", p: 120, sw: "linear-gradient(135deg,#fb923c,#f472b6)", g: "Z" },
+    { id: "title", name: "Title: Zero Delay", p: 200, sw: "linear-gradient(135deg,#1f2233,#141722)", g: "Aa" },
+    { id: "aurora", name: "Aurora frame", p: 350, sw: "linear-gradient(135deg,#4ade80,#60a5fa,#8b5cf6)", g: "◯", lvl: 3 },
+    { id: "emerald", name: "Emerald accent", p: 250, sw: "linear-gradient(135deg,#34d399,#059669)", g: "●" },
+    { id: "heatmap", name: "Heatmap widget", p: 300, sw: "repeating-linear-gradient(90deg,#4ade8055 0 10px,#0e1018 10px 14px)", g: "" },
+  ];
+  const CHALLENGES = [
+    { id: "five", name: "Five Today", d: "Complete 5 tasks today.", target: 5, xp: 40, metric: "today" },
+    { id: "focus3", name: "Focus Three", d: "Finish 3 focus sessions.", target: 3, xp: 60, metric: "sessions" },
+    { id: "sprint", name: "Community Sprint", d: "Complete 10 tasks this week with everyone who joined.", target: 10, xp: 150, metric: "done", community: 37 },
+  ];
+  const PLANS = [
+    { id: "free", name: "Free", m: 0, y: 0, ai: 5, f: ["Tasks, projects and Execution Mode", "Focus Mode, XP, levels, challenges", "5 AI requests a day", "7 days of analytics"] },
+    { id: "silver", name: "Silver", m: 4.99, y: 41.99, ai: 20, f: ["20 AI requests a day", "Weekly and monthly reports", "AI prioritisation", "30 days of analytics"] },
+    { id: "gold", name: "Gold", m: 9.99, y: 84.99, ai: 60, rec: true, f: ["60 AI requests a day", "Adaptive replanning", "Unlimited projects", "1 year of analytics, breakdowns"] },
+    { id: "diamond", name: "Diamond", m: 19.99, y: 169.99, ai: 150, f: ["150 AI requests a day", "Long-term and multi-goal planning", "Insights from your data", "Exclusive themes"] },
+  ];
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const seed = () => ({
+    xp: 145, life: 145, streak: 3, plan: "free", owned: [], ach: ["first", "ten", "focus1"], joined: ["five"], sessions: 1, planned: 0, stepsDone: 2, coach: [],
+    week: [3, 5, 2, 4, 6, 1, 0],
+    tasks: [
+      { id: uid(), title: "Finish IELTS writing task 2 draft", prio: "high", diff: "difficult", est: 50, done: false, steps: [{ t: "Read the prompt and plan 4 paragraphs", d: true }, { t: "Write the introduction", d: true }, { t: "Write both body paragraphs", d: false }, { t: "Conclusion and proofread", d: false }] },
+      { id: uid(), title: "German vocabulary: 30 words", prio: "medium", diff: "easy", est: 20, done: false, steps: [] },
+      { id: uid(), title: "Send startup pitch deck to mentor", prio: "medium", diff: "medium", est: 30, done: false, steps: [] },
+      { id: uid(), title: "Math homework, chapter 6", prio: "low", diff: "medium", est: 40, done: true, steps: [] },
+    ],
+  });
+  let S;
+  try { S = JSON.parse(localStorage.getItem("zerlay-proto") || "null"); } catch { S = null; }
+  if (!S || !Array.isArray(S.tasks)) S = seed();
+  const save = () => { try { localStorage.setItem("zerlay-proto", JSON.stringify(S)); } catch {} };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const level = () => { let i = 0; LEVELS.forEach((l, j) => { if (S.life >= l[1]) i = j; }); const cur = LEVELS[i], nxt = LEVELS[i + 1]; return { n: i + 1, name: cur[0], pct: nxt ? (S.life - cur[1]) / (nxt[1] - cur[1]) : 1, next: nxt }; };
+  const stats = () => ({ doneCount: S.tasks.filter((t) => t.done).length + 11, sessions: S.sessions, planned: S.planned, owned: S.owned, stepsDone: S.stepsDone });
+  const toast = (html) => { const el = document.createElement("div"); el.className = "toast"; el.innerHTML = html; const box = $("#toasts"); box.append(el); while (box.children.length > 3) box.firstElementChild.remove(); setTimeout(() => el.remove(), 3800); };
+  function $(s) { return document.querySelector(s); }
+
+  function award(n, why) {
+    const before = level().n;
+    S.xp += n; S.life += n;
+    toast(`<b>+${n} XP</b> · ${esc(why)}`);
+    const after = level();
+    if (after.n > before) setTimeout(() => toast(`<b>Level ${after.n}</b> · ${after.name}. You leveled up.`), 500);
+  }
+  function checkAch() {
+    const s = stats();
+    ACH.forEach((a) => { if (!S.ach.includes(a.id) && a.test(s)) { S.ach.push(a.id); setTimeout(() => toast(`Achievement unlocked: <b>${a.name}</b>`), 300); award(a.xp, `Achievement: ${a.name}`); } });
+  }
+  function completeTask(t) {
+    if (t.done) { t.done = false; toast("Task reopened. XP is only earned once per task."); save(); render(); return; }
+    t.done = true;
+    if (!t.awarded) { t.awarded = true; award(XP[t.diff] + (t.prio === "high" ? XP.highBonus : 0), t.prio === "high" ? "Task done (+5 high-priority bonus)" : "Task done"); S.week[6]++; }
+    checkAch(); save(); render();
+  }
+
+  function shell() {
+    const L = level();
+    $("#lvl-label").textContent = `Level ${L.n} · ${L.name}${L.next ? ` · ${L.next[1] - S.life} XP to ${L.next[0]}` : ""}`;
+    $("#lvl-bar").style.width = `${Math.round(L.pct * 100)}%`;
+    $("#me-lvl").textContent = `Level ${L.n} · ${L.name}${S.plan !== "free" ? " · " + S.plan[0].toUpperCase() + S.plan.slice(1) : ""}`;
+    $("#xp").textContent = `⚡ ${S.xp.toLocaleString()} XP`;
+    $("#streak").textContent = `🔥 ${S.streak}-day streak`;
+  }
+  const taskRow = (t) => `<li class="task ${t.done ? "done" : ""}"><button class="check" type="button" data-done="${t.id}" aria-label="${t.done ? "Reopen" : "Complete"} ${esc(t.title)}">${t.done ? "✓" : ""}</button>
+    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio}</span><span>${t.diff} · ${XP[t.diff] + (t.prio === "high" ? XP.highBonus : 0)} XP</span>${t.est ? `<span>${t.est} min</span>` : ""}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
+    ${t.done ? "" : `<a class="btn sec sm" href="#execute-${t.id}">Execute</a>`}</li>`;
+
+  const V = {};
+  V.home = () => {
+    const open = S.tasks.filter((t) => !t.done), done = S.tasks.filter((t) => t.done).length;
+    const pct = Math.round((done / Math.max(1, S.tasks.length)) * 100);
+    const top = open.sort((a, b) => ["high", "medium", "low"].indexOf(a.prio) - ["high", "medium", "low"].indexOf(b.prio))[0];
+    return `<div class="ph"><div><h1>Good to see you, Aysel</h1><p class="sub">Other apps help you plan. ZERLAY helps you execute.</p></div><a class="btn" href="#coach">Plan my day</a></div>
+    <div class="grid g4" style="margin-bottom:14px">
+      <div class="card kpi"><div class="l">Today’s progress</div><div class="v">${pct}%</div><div class="bar green" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
+      <div class="card kpi"><div class="l">Open tasks</div><div class="v">${open.length}</div></div>
+      <div class="card kpi"><div class="l">Focus sessions</div><div class="v">${S.sessions}</div></div>
+      <div class="card kpi"><div class="l">Achievements</div><div class="v">${S.ach.length}/${ACH.length}</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Today <a class="btn sec sm" href="#tasks">All tasks</a></h2><ul class="tasks">${S.tasks.slice(0, 4).map(taskRow).join("") || '<li class="empty">No tasks yet.</li>'}</ul></div>
+      <div class="grid" style="align-content:start">
+        ${top ? `<div class="next"><p class="eyebrow">Do this next</p><p style="font-size:17px;font-weight:500;margin:8px 0 12px">${esc(top.title)}</p><a class="btn" href="#execute-${top.id}">Start in Execution Mode</a></div>` : ""}
+        <div class="card"><h2>This week</h2><div class="bars">${S.week.map((n, i) => `<div><span style="height:${Math.min(100, n * 14)}%"></span>${"MTWTFSS"[i]}</div>`).join("")}</div></div>
+      </div>
+    </div>`;
+  };
+  let filter = "open";
+  V.tasks = () => {
+    const list = S.tasks.filter((t) => (filter === "open" ? !t.done : filter === "done" ? t.done : true));
+    return `<div class="ph"><div><h1>Tasks</h1><p class="sub">Complete a task to earn XP once. High priority adds a 5 XP bonus.</p></div></div>
+    <form class="card" id="addtask" style="margin-bottom:14px"><div class="row">
+      <input class="input" id="t-title" placeholder="Add a task, e.g. Prepare biology presentation" style="flex:1 1 260px" required maxlength="120">
+      <select class="input" id="t-prio" style="width:auto" aria-label="Priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+      <select class="input" id="t-diff" style="width:auto" aria-label="Difficulty"><option value="medium">Medium · 20 XP</option><option value="easy">Easy · 10 XP</option><option value="difficult">Difficult · 40 XP</option></select>
+      <button class="btn" type="submit">Add task</button></div></form>
+    <div class="tabs" role="group" aria-label="Filter">${["open", "done", "all"].map((f) => `<button class="tab" type="button" data-filter="${f}" aria-pressed="${filter === f}">${{ open: "Open", done: "Completed", all: "All" }[f]}</button>`).join("")}</div>
+    <ul class="tasks">${list.map(taskRow).join("") || '<li class="empty">Nothing here. Add a task above.</li>'}</ul>`;
+  };
+  V.execute = (id) => {
+    const t = S.tasks.find((x) => x.id === id);
+    if (!t) return `<div class="empty">That task isn’t here anymore. <a href="#tasks" style="color:var(--violet-3)">Back to tasks</a></div>`;
+    const done = t.steps.filter((s) => s.d).length, next = t.steps.find((s) => !s.d);
+    const pct = t.steps.length ? Math.round((done / t.steps.length) * 100) : 0;
+    return `<a href="#tasks" style="color:var(--muted);text-decoration:none;font-size:13px">← Leave execution mode</a>
+    <div style="text-align:center;margin:18px 0 22px"><p class="eyebrow">Objective</p><h1 style="font-size:clamp(24px,4vw,34px);margin-top:8px">${esc(t.title)}</h1>
+    <p class="sub">${t.est ? `Estimate ${t.est} min · ` : ""}${done} of ${t.steps.length} steps done</p><div class="bar" style="max-width:420px;margin:10px auto 0"><i style="width:${pct}%"></i></div></div>
+    <div class="grid g2">
+      <div class="grid" style="align-content:start">
+        <div class="next"><p class="eyebrow">Your next step</p>
+          ${next ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="check" type="button" data-step="${t.steps.indexOf(next)}" aria-label="Mark step done"></button><span style="font-size:16px;font-weight:500">${esc(next.t)}</span></div>`
+            : `<p style="margin:10px 0 0">${t.steps.length ? "All steps done. Finish up and complete the task." : "No steps yet. Get a small first step, or add your own."}</p>`}
+          <button class="btn sec sm" type="button" id="suggest" style="margin-top:14px">${next ? "Too big? Get a smaller first step" : "Suggest a first step"}</button></div>
+        <div class="card"><h2>All steps</h2>
+          <ul class="tasks">${t.steps.map((s, i) => `<li class="task ${s.d ? "done" : ""}" style="padding:9px 12px"><button class="check" type="button" data-step="${i}" aria-label="Toggle step">${s.d ? "✓" : ""}</button><div class="t"><b>${esc(s.t)}</b></div></li>`).join("")}</ul>
+          <form id="addstep" class="row" style="margin-top:10px"><input class="input" id="s-title" placeholder="Add a step" style="flex:1" required maxlength="120"><button class="btn sec" type="submit">Add</button></form></div>
+      </div>
+      <div class="card" style="text-align:center">${timerHtml(t.title)}
+        <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" data-done="${t.id}">${t.done ? "Completed" : "Complete task"}</button></div></div>
+    </div>`;
+  };
+  // focus timer (shared)
+  let T = { mins: 25, left: 25 * 60, run: false, h: 0, task: "" };
+  function timerHtml(task) {
+    T.task = task || "";
+    const C = 2 * Math.PI * 46, pct = 1 - T.left / (T.mins * 60);
+    const mm = String(Math.floor(T.left / 60)).padStart(2, "0"), ss = String(T.left % 60).padStart(2, "0");
+    return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
+      <div class="c"><div class="time" id="clock" role="timer">${mm}:${ss}</div><div class="state" id="tstate">${T.run ? "Focus" : T.left === 0 ? "Time’s up" : "Ready"}</div></div></div>
+      <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${[1, 25, 50].map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min${m === 1 ? " (demo)" : ""}</button>`).join("")}</div>
+      <div class="row" style="justify-content:center;margin-top:12px">${T.left === 0 ? `<button class="btn" type="button" id="logsession">Log session · +${XP.focus} XP</button>` : `<button class="btn" type="button" id="startstop">${T.run ? "Pause" : "Start focus"}</button>`}<button class="btn sec" type="button" id="treset">Reset</button></div>`;
+  }
+  function tick() {
+    if (!T.run) return;
+    T.left = Math.max(0, T.left - 1);
+    const c = $("#clock"), arc = $("#arc");
+    if (c) c.textContent = `${String(Math.floor(T.left / 60)).padStart(2, "0")}:${String(T.left % 60).padStart(2, "0")}`;
+    if (arc) { const C = 2 * Math.PI * 46; arc.setAttribute("stroke-dashoffset", C * (T.left / (T.mins * 60))); }
+    if (T.left === 0) { T.run = false; clearInterval(T.h); toast("Time’s up. Log the session to earn XP."); render(); }
+  }
+  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">In the app, sessions of 20+ minutes earn XP, up to a daily limit, timed on the server. The 1-minute option is only for this demo.</p></div></div>
+    <div class="grid g2"><div class="card" style="text-align:center;padding-block:28px">${timerHtml()}</div>
+    <div class="card"><h2>Today</h2><div class="grid g4"><div class="kpi"><div class="l">Sessions</div><div class="v">${S.sessions}</div></div><div class="kpi"><div class="l">Focus XP each</div><div class="v">${XP.focus}</div></div></div>
+    <p class="sub" style="margin-top:14px">Tip: pick one task first. Execution Mode keeps the timer and the task’s next step on one screen.</p></div></div>`;
+
+  V.coach = () => `<div class="ph"><div><h1>AI Coach</h1><p class="sub">Describe what you need to get done. You get small steps, in order, and nothing is added until you accept it.</p></div><span class="pill v">${PLANS.find((p) => p.id === S.plan).ai} requests a day on ${S.plan[0].toUpperCase() + S.plan.slice(1)}</span></div>
+    <div class="card"><div class="msgs" id="msgs">
+      <div class="msg">Hi Aysel. What’s on your plate? Try: <i>IELTS essay, German words and my pitch deck</i>.</div>
+      ${S.coach.map((m) => m.me ? `<div class="msg me">${esc(m.text)}</div>` : `<div class="msg">${m.html}</div>`).join("")}
+    </div>
+    <div class="row" style="margin-top:12px">${["Plan my day", "What should I do first?", "I’m behind, help"].map((q) => `<button class="tab" type="button" data-quick="${q}">${q}</button>`).join("")}</div>
+    <form id="ask" class="row" style="margin-top:12px"><input class="input" id="q" placeholder="e.g. Biology test Friday and a history essay" style="flex:1 1 240px" required maxlength="300"><button class="btn" type="submit">Send</button></form></div>`;
+
+  function planFor(text) {
+    const parts = text.split(/,|\band\b|\+|;|\n/i).map((s) => s.trim()).filter((s) => s.length > 2).slice(0, 4);
+    if (/plan my day|first|behind/i.test(text)) {
+      const open = S.tasks.filter((t) => !t.done).sort((a, b) => ["high", "medium", "low"].indexOf(a.prio) - ["high", "medium", "low"].indexOf(b.prio));
+      if (!open.length) return { html: "You have nothing open. Add a task or tell me what’s coming up." };
+      const mins = open.reduce((a, t) => a + (t.est || 25), 0);
+      return { html: `Here’s a realistic order for today (${mins} min total):<ul class="plan">${open.map((t, i) => `<li><b>${i + 1}. ${esc(t.title)}</b><small>${t.est || 25} min · ${t.prio} priority${i === 0 ? " · start with this one" : ""}</small></li>`).join("")}</ul>${/behind/i.test(text) ? "<p style='margin:10px 0 0'>Drop or move the last item if the day is short. A finished small plan beats an unfinished big one.</p>" : ""}` };
+    }
+    if (!parts.length) return { html: "Tell me the tasks or goals in a sentence, separated by commas." };
+    const tasks = parts.map((p) => ({ title: p[0].toUpperCase() + p.slice(1), steps: [`Define what “done” looks like for ${p}`, `Do the first 25-minute block`, `Review and plan the next block`] }));
+    return { html: `I split that into ${tasks.length} task${tasks.length > 1 ? "s" : ""} with first steps:<ul class="plan">${tasks.map((t) => `<li><b>${esc(t.title)}</b><small>${t.steps.map(esc).join(" → ")}</small></li>`).join("")}</ul><button class="btn sm" type="button" data-accept='${esc(JSON.stringify(tasks))}' style="margin-top:10px">Add ${tasks.length} task${tasks.length > 1 ? "s" : ""} to my list</button>` };
+  }
+
+  V.challenges = () => {
+    const prog = (c) => Math.min(c.target, c.metric === "sessions" ? S.sessions : c.metric === "today" ? S.week[6] : S.tasks.filter((t) => t.done).length + 4);
+    return `<div class="ph"><div><h1>Challenges</h1><p class="sub">Time-boxed goals checked against your real activity.</p></div></div>
+    <div class="grid g3">${CHALLENGES.map((c) => { const p = prog(c), j = S.joined.includes(c.id), claimed = (S.claimed || []).includes(c.id); return `<div class="card">
+      <div class="row">${c.community ? `<span class="pill v">Community</span>` : ""}<span class="pill">${c.target} goal</span></div>
+      <h2 style="margin-top:10px">${c.name}</h2><p class="sub" style="margin:0 0 12px">${c.d}</p>
+      ${c.community ? `<p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">${c.community + (j ? 1 : 0)} people taking part (sample number)</p>` : ""}
+      ${j ? `<div class="row" style="justify-content:space-between;font-size:13px"><span>${p} / ${c.target}</span><span style="color:var(--muted)">${Math.round((p / c.target) * 100)}%</span></div><div class="bar" style="margin:6px 0 12px"><i style="width:${(p / c.target) * 100}%"></i></div>` : ""}
+      <div class="row" style="justify-content:space-between"><b style="color:var(--violet-3)">⚡ ${c.xp} XP</b>${claimed ? `<span class="pill low">Claimed</span>` : j ? (p >= c.target ? `<button class="btn sm" type="button" data-claim="${c.id}">Claim reward</button>` : `<span class="pill">Joined</span>`) : `<button class="btn sm" type="button" data-join="${c.id}">Join</button>`}</div></div>`; }).join("")}</div>`;
+  };
+  V.store = () => {
+    const L = level().n;
+    return `<div class="ph"><div><h1>Rewards Store</h1><p class="sub">Spend XP you’ve earned. Your level and leaderboard XP don’t go down when you buy.</p></div></div>
+    <div class="grid g3">${ITEMS.map((i) => { const own = S.owned.includes(i.id), short = i.p - S.xp, lock = i.lvl && L < i.lvl; return `<div class="card item"><div class="sw" style="background:${i.sw}">${i.g}</div>
+      <h2>${i.name}${own ? '<span class="pill low">Owned</span>' : ""}</h2>${i.lvl ? `<p class="sub" style="margin:-6px 0 8px;font-size:12px">Requires level ${i.lvl}</p>` : ""}
+      <div class="row" style="justify-content:space-between"><b>⚡ ${i.p}</b>${own ? "" : lock ? `<span class="pill">🔒 Level ${i.lvl}</span>` : `<button class="btn sm" type="button" data-buy="${i.id}" ${short > 0 ? "disabled" : ""}>${short > 0 ? `Need ${short} XP` : "Unlock"}</button>`}</div></div>`; }).join("")}</div>`;
+  };
+  V.analytics = () => {
+    const days = S.week, total = days.reduce((a, b) => a + b, 0);
+    return `<div class="ph"><div><h1>Analytics</h1><p class="sub">From your own activity. The first six days are sample data; today updates as you complete tasks.</p></div></div>
+    <div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><div class="l">Tasks this week</div><div class="v">${total}</div></div><div class="card kpi"><div class="l">Lifetime XP</div><div class="v">${S.life}</div></div><div class="card kpi"><div class="l">Focus sessions</div><div class="v">${S.sessions}</div></div><div class="card kpi"><div class="l">Best day</div><div class="v">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][days.indexOf(Math.max(...days))]}</div></div></div>
+    <div class="grid g2"><div class="card"><h2>Tasks per day</h2><div class="bars">${days.map((n, i) => `<div><span style="height:${Math.min(100, n * 14)}%"></span>${["M", "T", "W", "T", "F", "S", "Today"][i]}</div>`).join("")}</div></div>
+    <div class="card"><h2>Activity calendar</h2><div class="heat">${Array.from({ length: 28 }, (_, i) => { const v = i >= 21 ? days[i - 21] : [0, 2, 3, 1, 4, 0, 2, 5, 3, 0, 1, 4, 2, 3, 0, 1, 5, 2, 4, 3, 1][i]; return `<i style="background:${v ? `color-mix(in srgb, var(--green) ${20 + v * 14}%, transparent)` : ""}" title="${v} tasks"></i>`; }).join("")}</div><p class="sub" style="margin-top:10px;font-size:12.5px">Last 4 weeks. Weekly and monthly reports are on Silver and above.</p></div></div>`;
+  };
+  V.profile = () => {
+    const L = level();
+    return `<div class="ph"><div><h1>Profile</h1></div></div>
+    <div class="card row" style="gap:16px;margin-bottom:14px"><span class="av" style="width:64px;height:64px;font-size:20px">AR</span><div style="flex:1;min-width:200px"><b style="font-size:18px">Aysel R.</b>${S.owned.includes("title") ? ' <span class="pill v">Zero Delay</span>' : ""}<p class="sub" style="margin:2px 0 8px">Level ${L.n} · ${L.name} · ${S.life} lifetime XP</p><div class="bar" style="max-width:380px"><i style="width:${L.pct * 100}%"></i></div></div></div>
+    <div class="card"><h2>Achievements <span class="pill">${S.ach.length}/${ACH.length}</span></h2><div class="grid g3">${ACH.map((a) => { const u = S.ach.includes(a.id); return `<div style="padding:12px;border-radius:12px;border:1px solid var(--line);opacity:${u ? 1 : .55}"><b>${u ? "🏆" : "🔒"} ${a.name}</b><p class="sub" style="margin:2px 0 0;font-size:12.5px">${a.d} · ${a.xp} XP</p></div>`; }).join("")}</div></div>
+    <div class="card" style="margin-top:14px"><h2>Levels</h2><div class="row">${LEVELS.map((l, i) => `<span class="pill ${i < L.n ? "v" : ""}">${i + 1}. ${l[0]} · ${l[1]}</span>`).join("")}</div></div>`;
+  };
+  let yearly = false;
+  V.plans = () => `<div class="ph"><div><h1>Plans</h1><p class="sub">Prices in AZN. Prepaid for a month or a year, never renewed without you choosing to.</p></div>
+    <div class="tabs" role="group" aria-label="Billing period" style="margin:0"><button class="tab" type="button" data-yearly="0" aria-pressed="${!yearly}">Monthly</button><button class="tab" type="button" data-yearly="1" aria-pressed="${yearly}">Annual</button></div></div>
+    <div class="grid g4">${PLANS.map((p) => { const cur = S.plan === p.id; return `<div class="card plancard ${p.rec ? "rec" : ""}"><h2>${p.name}${p.rec ? '<span class="pill gold">Recommended</span>' : ""}${cur ? '<span class="pill low">Your plan</span>' : ""}</h2>
+      <div class="price">${p.m ? `₼${(yearly ? p.y : p.m).toFixed(2)}` : "₼0"}</div><div class="sub" style="margin:0">${p.m ? (yearly ? "per year" : "per month") : "forever"}</div>
+      <button class="btn ${p.id === "free" ? "sec" : ""}" type="button" style="width:100%;margin-top:14px" data-plan="${p.id}" ${cur || p.id === "free" ? "disabled" : ""}>${cur ? "Current plan" : p.id === "free" ? "Included" : `Get ${p.name}`}</button>
+      <ul class="feat">${p.f.map((x) => `<li>${x}</li>`).join("")}</ul></div>`; }).join("")}</div>
+    <p class="sub" style="margin-top:16px;font-size:12.5px">Payment happens on the bank’s secure page (Epoint or PASHA Bank), and ZERLAY never sees card details. Paid plans go on sale after merchant onboarding. This demo only simulates checkout.</p>`;
+
+  function checkout(id) {
+    const p = PLANS.find((x) => x.id === id), amt = yearly ? p.y : p.m;
+    $("#modal").innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="co-t"><div class="card">
+      <p style="margin:0 0 14px;padding:8px 12px;border-radius:10px;background:rgba(251,146,60,.12);color:var(--orange);font-weight:600;font-size:13px">TEST MODE · No real money moves</p>
+      <h2 id="co-t" style="font-size:18px">Simulated payment page</h2><p class="sub" style="margin:0 0 14px">In the real app this step happens on the bank’s secure page.</p>
+      <div class="row" style="justify-content:space-between;padding:10px 0;border-block:1px solid var(--line)"><span>${p.name} · 1 ${yearly ? "year" : "month"}</span><b>₼${amt.toFixed(2)}</b></div>
+      <div class="grid" style="margin-top:14px"><button class="btn" type="button" id="co-ok">Simulate successful payment</button><button class="btn sec" type="button" id="co-no">Simulate declined card</button><button class="linkbtn" type="button" id="co-x" style="margin-top:4px">Cancel</button></div></div></div>`;
+    const close = () => ($("#modal").innerHTML = "");
+    $("#co-ok").onclick = () => { S.plan = id; save(); close(); toast(`Payment confirmed. <b>${p.name}</b> is active (simulated).`); render(); };
+    $("#co-no").onclick = () => { close(); toast("The card was declined (simulated). No plan change was made."); };
+    $("#co-x").onclick = close;
+    $("#co-ok").focus();
+  }
+
+  let route = "home", arg = null;
+  function render() {
+    const h = (location.hash || "#home").slice(1);
+    const m = h.match(/^execute-([a-z0-9]+)$/);
+    route = m ? "execute" : V[h] && h !== "execute" ? h : "home"; arg = m ? m[1] : null;
+    document.querySelectorAll("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === (route === "execute" ? "tasks" : route) ? "page" : "false"));
+    shell();
+    $("#view").innerHTML = V[route](arg);
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.done) { const t = S.tasks.find((x) => x.id === d.done); if (t) completeTask(t); }
+    else if (d.filter) { filter = d.filter; render(); }
+    else if (d.step !== undefined) { const t = S.tasks.find((x) => x.id === arg); const s = t.steps[+d.step]; s.d = !s.d; if (s.d) { S.stepsDone++; toast("Step done. Keep the momentum."); checkAch(); } save(); render(); }
+    else if (b.id === "suggest") { const t = S.tasks.find((x) => x.id === arg); const nx = t.steps.find((s) => !s.d); const step = nx ? `Spend 5 minutes on the first part of “${nx.t.toLowerCase()}”` : "Write down what “done” looks like (5 min)"; t.steps.splice(nx ? t.steps.indexOf(nx) : 0, 0, { t: step, d: false }); save(); toast("Added a smaller first step."); render(); }
+    else if (d.mins) { if (T.run) return toast("Pause or reset the timer first."); T.mins = +d.mins; T.left = T.mins * 60; render(); }
+    else if (b.id === "startstop") { T.run = !T.run; clearInterval(T.h); if (T.run) T.h = setInterval(tick, 1000); render(); }
+    else if (b.id === "treset") { T.run = false; clearInterval(T.h); T.left = T.mins * 60; render(); }
+    else if (b.id === "logsession") { S.sessions++; award(XP.focus, "Focus session"); T.left = T.mins * 60; checkAch(); save(); render(); }
+    else if (d.quick) { coachSend(d.quick); }
+    else if (d.accept) { const tasks = JSON.parse(d.accept); tasks.forEach((t) => S.tasks.unshift({ id: uid(), title: t.title, prio: "medium", diff: "medium", est: 25, done: false, steps: t.steps.map((x) => ({ t: x, d: false })) })); S.planned++; b.disabled = true; b.textContent = "Added to your tasks"; toast(`${tasks.length} task${tasks.length > 1 ? "s" : ""} added with steps.`); checkAch(); save(); shell(); }
+    else if (d.join) { S.joined.push(d.join); save(); toast("Challenge joined."); render(); }
+    else if (d.claim) { const c = CHALLENGES.find((x) => x.id === d.claim); S.claimed = [...(S.claimed || []), c.id]; award(c.xp, `Challenge: ${c.name}`); save(); render(); }
+    else if (d.buy) { const i = ITEMS.find((x) => x.id === d.buy); if (S.xp < i.p) return; S.xp -= i.p; S.owned.push(i.id); toast(`<b>${i.name}</b> unlocked for ${i.p} XP.`); checkAch(); save(); render(); }
+    else if (d.yearly !== undefined) { yearly = d.yearly === "1"; render(); }
+    else if (d.plan) { checkout(d.plan); }
+    else if (b.id === "reset") { S = seed(); save(); filter = "open"; T.run = false; clearInterval(T.h); T.left = T.mins * 60; toast("Demo reset."); render(); }
+  });
+  function coachSend(text) {
+    S.coach.push({ me: true, text });
+    S.coach.push({ me: false, html: planFor(text).html });
+    S.coach = S.coach.slice(-8); save(); render();
+    const m = $("#msgs"); if (m) m.lastElementChild.scrollIntoView({ block: "nearest" });
+  }
+  document.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (e.target.id === "addtask") { const title = $("#t-title").value.trim(); if (!title) return; S.tasks.unshift({ id: uid(), title, prio: $("#t-prio").value, diff: $("#t-diff").value, est: 25, done: false, steps: [] }); save(); toast("Task added."); render(); $("#t-title").focus(); }
+    else if (e.target.id === "addstep") { const t = S.tasks.find((x) => x.id === arg); const v = $("#s-title").value.trim(); if (!v) return; t.steps.push({ t: v, d: false }); save(); render(); $("#s-title").focus(); }
+    else if (e.target.id === "ask") { const v = $("#q").value.trim(); if (v) coachSend(v); }
+  });
+  addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+  render();
+})();
+</script>
+
+</body>
+</html>

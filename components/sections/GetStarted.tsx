@@ -23,6 +23,7 @@ export function GetStarted() {
             </ul>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href="/signup" className={buttonClass("primary", "md", "w-full sm:w-auto")}>Create your free account <ArrowRight className="size-4" /></a>
+              <a href="/demo" className={buttonClass("ghost", "md", "w-full sm:w-auto")}>Try the demo</a>
               <a href="/pricing" className={buttonClass("ghost", "md", "w-full sm:w-auto")}>Compare plans</a>
             </div>
             <p className="mt-6 text-[13px] text-subtle">Questions? Email <a href={`mailto:${site.email}`} className="underline hover:text-fg">{site.email}</a>.</p>

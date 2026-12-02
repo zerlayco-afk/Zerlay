@@ -41,7 +41,7 @@ export function Hero() {
             </div>
 
             <p data-reveal style={{ ["--d" as string]: 4 }} className="mt-6 text-[13px] text-subtle">
-              Free plan available · No card needed
+              Free plan available · No card needed · <a href="/demo" className="text-fg-2 underline underline-offset-2 hover:text-fg">Try the demo first</a>
             </p>
           </div>
 
