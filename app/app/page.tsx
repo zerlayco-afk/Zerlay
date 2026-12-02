@@ -97,7 +97,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <div className="text-center"><p className="text-xl font-semibold tabular-nums">{pct}%</p><p className="text-[10.5px] text-muted">today</p></div>
               </Ring>
               <div className="min-w-[180px] flex-1">
-                <p className="text-[13px] text-muted">{counts.done} of {totalToday} tasks done today · goal {user.daily_goal}</p>
+                <p className="text-[13px] text-muted">{counts.done} of {totalToday} tasks done today <span className="whitespace-nowrap">· goal {user.daily_goal}</span></p>
                 <div className="mt-3 flex items-center justify-between text-[13px]">
                   <span className="font-medium">Level {shell.level.level} · {shell.level.name}</span>
                   <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString()}{shell.level.next ? ` / ${shell.level.next.toLocaleString()}` : ""} XP</span>
@@ -228,7 +228,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Card className="p-5 lg:col-span-12" aria-labelledby="w-ach">
             <CardHeader id="w-ach" title="Recent achievements" action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">Gallery</Link>} />
             {achievements.length ? (
-              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-2 sm:grid-cols-3">
                 {achievements.map((a) => (
                   <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                     <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>

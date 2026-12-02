@@ -45,7 +45,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     [Hourglass, "Pending now", `${s.pending}${s.overdue ? ` (${s.overdue} overdue)` : ""}`, "text-z-orange"],
     [Percent, "Completion rate", s.completionRate === null ? "–" : `${s.completionRate}%`, "text-z-blue", "Share of tasks due in this period that are done"],
     [Timer, "Focus", s.focusMinutes < 60 ? `${s.focusMinutes} min` : `${s.focusHours} h`, "text-z-pink", `${s.focusSessions} ${s.focusSessions === 1 ? "session" : "sessions"}`],
-    [Hourglass, "Avg. time to complete", s.avgHours === null ? "–" : s.avgHours < 1 ? `${Math.max(1, Math.round(s.avgHours * 60))} min` : s.avgHours < 24 ? `${s.avgHours} h` : `${Math.round(s.avgHours / 24 * 10) / 10} days`, "text-violet-3", "From creating a task to finishing it"],
+    [Hourglass, "Avg. completion", s.avgHours === null ? "–" : s.avgHours < 1 ? `${Math.max(1, Math.round(s.avgHours * 60))} min` : s.avgHours < 24 ? `${s.avgHours} h` : `${Math.round(s.avgHours / 24 * 10) / 10} days`, "text-violet-3", "From creating a task to finishing it"],
     [Flame, "Current streak", `${shell.streak} ${shell.streak === 1 ? "day" : "days"}`, "text-z-orange", `Best: ${user.best_streak} ${user.best_streak === 1 ? "day" : "days"}`],
   ] as const;
 
@@ -66,7 +66,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {kpis.map(([I, l, v, c, hint]) => (
           <Card key={l} className="p-4">
-            <p className="flex items-center gap-1.5 text-[12px] text-muted"><I className={`size-3.5 ${c}`} />{l}</p>
+            <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted"><I className={`size-3.5 shrink-0 ${c}`} /><span className="truncate">{l}</span></p>
             <p className="mt-1.5 text-lg font-semibold tabular-nums">{v}</p>
             {hint ? <p className="mt-0.5 text-[11px] text-subtle">{hint}</p> : null}
           </Card>

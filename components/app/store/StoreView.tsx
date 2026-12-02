@@ -89,11 +89,11 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
               <li key={i.id}>
                 <Card as="article" className={`flex h-full flex-col p-3 transition sm:p-4 hover:-translate-y-0.5 hover:border-line-strong ${i.equipped ? "border-violet/50" : ""}`}>
                   <ItemPreview category={i.category} preview={i.preview} name={i.name} />
-                  <div className="mt-3 flex items-start justify-between gap-2">
-                    <h3 className="text-[14.5px] font-semibold">{i.name}</h3>
-                    {i.equipped ? <Pill tone="violet"><Check className="size-3" />Equipped</Pill> : i.owned ? <Pill tone="green">Owned</Pill> : exclusive ? <Pill tone="gold"><Crown className="size-3" />{i.tier_required}</Pill> : null}
+                  <div className="mt-3 flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                    <h3 className="min-w-0 text-[14.5px] font-semibold">{i.name}</h3>
+                    {i.equipped ? <Pill tone="violet"><Check className="size-3" />Equipped</Pill> : i.owned ? <Pill tone="green">Owned</Pill> : exclusive ? <Pill tone="gold"><Crown className="size-3" />{i.tier_required[0].toUpperCase() + i.tier_required.slice(1)}</Pill> : null}
                   </div>
-                  <p className="mt-1 flex-1 text-[12.5px] text-muted"><span className="max-sm:line-clamp-2">{i.description}</span>{!exclusive && i.min_level > level && !i.owned ? <span className="mt-1 block text-[11.5px] text-subtle">Requires level {i.min_level}</span> : null}</p>
+                  <p className="mt-1 flex-1 text-[12.5px] text-muted">{i.description}{!exclusive && i.min_level > level && !i.owned ? <span className="mt-1 block text-[11.5px] text-subtle">Requires level {i.min_level}</span> : null}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-4">
                     {exclusive ? <span className="text-[12px] text-muted">{i.available ? "Included in your plan" : `${i.tier_required[0].toUpperCase() + i.tier_required.slice(1)} plan`}</span>
                       : <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{i.price_xp.toLocaleString()}</span>}
@@ -104,7 +104,7 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
                       <a href="/pricing" className="inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong px-3 text-[12.5px] text-fg-2 hover:border-violet/50"><Lock className="size-3" />Upgrade</a>
                     ) : (
                       levelLocked ? <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-3 text-[12.5px] text-muted" title={`You’re level ${level}`}><Lock className="size-3" />Level {i.min_level}</span>
-                        : <Button size="sm" onClick={() => setConfirm(i)} disabled={short > 0} title={short ? `You need ${short} more XP` : undefined}>{short ? `Need ${short} XP` : "Unlock"}</Button>
+                        : <Button size="sm" onClick={() => setConfirm(i)} disabled={short > 0} title={short ? `You need ${short} more XP` : undefined}>{short ? `Need ${short}` : "Unlock"}</Button>
                     )}
                   </div>
                 </Card>

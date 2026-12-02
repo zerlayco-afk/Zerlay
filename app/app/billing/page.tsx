@@ -67,7 +67,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       {sp.change === "requested" ? <div className="mb-4"><Alert>Your plan change was sent to Stripe. It appears here as soon as Stripe confirms it.</Alert></div> : null}
       {sub?.status === "past_due" ? <div className="mb-4"><Alert tone="warning">Your last payment failed. Update your payment method to keep your plan.</Alert></div> : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         <Card className="p-6 lg:col-span-2" aria-labelledby="b-plan">
           <CardHeader id="b-plan" title={<span className="flex items-center gap-2">{plan.name} plan <TierBadge tier={tier} /></span>} subtitle={plan.tagline} />
           <dl className="grid gap-3 text-[14px] sm:grid-cols-2">

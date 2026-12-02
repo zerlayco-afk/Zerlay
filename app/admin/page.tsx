@@ -28,12 +28,12 @@ const humanize = (m: string) => m.replace(/^([a-z]+(?:_[a-z]+)+)/, (k) => k[0].t
 /** One catalog row: name and facts on the left, status and edit on the right (the same place on every row). */
 function AdminRow({ title, meta, active, action }: { title: string; meta: string[]; active: boolean; action: React.ReactNode }) {
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 text-[13.5px]">
-      <div className="min-w-0">
-        <p className="font-semibold">{title}</p>
-        <p className="mt-0.5 flex flex-wrap gap-x-2 text-[12.5px] text-muted">{meta.map((m, i) => <span key={i} className="whitespace-nowrap">{humanize(m)}{i < meta.length - 1 ? <span aria-hidden="true" className="ml-2">·</span> : null}</span>)}</p>
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 text-[13.5px]">
+      <p className="min-w-0 font-semibold">{title}</p>
+      <div className="flex items-center gap-2 sm:row-span-2">{active ? <Pill tone="green">Active</Pill> : <Pill tone="neutral">Hidden</Pill>}{action}</div>
+      <div className="col-span-2 overflow-hidden sm:col-span-1">
+        <p className="-ml-3.5 flex flex-wrap text-[12.5px] text-muted">{meta.map((m, i) => <span key={i} className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">{humanize(m)}</span>)}</p>
       </div>
-      <div className="flex items-center gap-2">{active ? <Pill tone="green">Active</Pill> : <Pill tone="neutral">Hidden</Pill>}{action}</div>
     </li>
   );
 }
@@ -267,7 +267,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <Card className="p-5"><CardHeader title="Revenue from verified payments" subtitle="Only payments confirmed by a signed provider notification (or Stripe webhook) are counted. Sandbox rows are test data." />
           {revenue.length === 0 ? <p className="text-[13.5px] text-muted">No payments yet.</p> : (
             <ul className="divide-y divide-line text-[13.5px]">{revenue.map((r) => (
-              <li key={r.provider + r.currency} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5"><span><span className="capitalize">{r.provider}</span>{r.provider === "sandbox" ? " (test)" : ""} <span className="text-muted">· {r.n} paid</span></span><span className="tabular-nums"><span className="font-medium">{money(r.gross - r.refunded, r.currency)}</span> net <span className="whitespace-nowrap text-muted">· {money(r.refunded, r.currency)} refunded</span></span></li>
+              <li key={r.provider + r.currency} className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"><span><span className="capitalize">{r.provider}</span>{r.provider === "sandbox" ? " (test)" : ""} <span className="text-muted">· {r.n} paid</span></span><span className="tabular-nums"><span className="font-medium">{money(r.gross - r.refunded, r.currency)}</span> net <span className="whitespace-nowrap text-muted">· {money(r.refunded, r.currency)} refunded</span></span></li>
             ))}</ul>
           )}
         </Card>
@@ -294,7 +294,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <Card className="p-5"><CardHeader title="Notification log" subtitle="Every notification received, including rejected ones (bad signature, unknown order, amount mismatch)." />
           <ul className="divide-y divide-line text-[13px]">{events.map((e) => (
             <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_150px]">
-              <span className="flex min-w-0 flex-wrap items-center gap-1.5">{e.provider} <span className="truncate font-mono text-[12px] text-muted">{e.event_key ?? "no id"}</span>{e.verified ? <Pill tone="green">Signed</Pill> : <Pill tone="pink">Unverified</Pill>}{typeof e.detail.reason === "string" ? <span className="text-[12px] text-muted">{e.detail.reason}</span> : null}</span>
+              <span className="flex min-w-0 flex-wrap items-center gap-1.5">{e.provider} <span className="max-w-[11ch] truncate font-mono text-[12px] text-muted sm:max-w-[24ch]" title={e.event_key ?? undefined}>{e.event_key ?? "no id"}</span>{e.verified ? <Pill tone="green">Signed</Pill> : <Pill tone="pink">Unverified</Pill>}{typeof e.detail.reason === "string" ? <span className="text-[12px] text-muted">{e.detail.reason}</span> : null}</span>
               <Pill tone={tone(e.outcome)}>{cap(e.outcome.replace(/_/g, " "))}</Pill>
               <span className="col-span-2 whitespace-nowrap text-[12px] tabular-nums text-muted sm:col-span-1 sm:text-right">{fmtDateTime(e.received_at)}</span>
             </li>

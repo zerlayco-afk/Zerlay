@@ -65,11 +65,11 @@ export function ProjectsView({ projects, categories, maxProjects, planName }: { 
               <li key={p.id}>
                 <Card className="group flex h-full flex-col p-5 transition hover:border-line-strong">
                   <div className="flex items-start justify-between gap-2">
-                    <Link href={`/app/projects/${p.id}`} className="flex min-w-0 items-center gap-2.5">
+                    <Link href={`/app/projects/${p.id}`} className="flex min-h-8 min-w-0 items-center gap-2.5">
                       <span className={`size-3 shrink-0 rounded-full ${colorDot[p.color]}`} aria-hidden="true" />
                       <span className="truncate text-[15px] font-semibold hover:underline">{p.name}</span>
                     </Link>
-                    <span className="flex gap-0.5">
+                    <span className="-mr-1.5 flex gap-0.5">
                       <button type="button" onClick={() => setEdit(p)} aria-label={`Edit ${p.name}`} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-fg/[0.06] hover:text-fg"><Pencil className="size-3.5" /></button>
                       <button type="button" onClick={() => archive(p, true)} aria-label={`Archive ${p.name}`} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-fg/[0.06] hover:text-fg"><Archive className="size-3.5" /></button>
                       <button type="button" onClick={() => setConfirm(p)} aria-label={`Delete ${p.name}`} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-z-pink/10 hover:text-z-pink"><Trash2 className="size-3.5" /></button>

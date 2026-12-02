@@ -63,7 +63,7 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
               </div>
               <p className="mt-1 text-[13px] text-muted [text-wrap:pretty] md:min-h-[40px]">{p.tagline}</p>
               <p className="mt-4 whitespace-nowrap">
-                <span className="text-4xl font-semibold tracking-tight">{fmt(price)}</span>
+                <span className="text-[2rem] font-semibold tracking-tight xl:text-[2.1rem]">{fmt(price)}</span>
                 <span className="text-[13px] text-muted">{p.priceMonthly === 0 ? " forever" : interval === "month" ? " / month" : " / year"}</span>
               </p>
               <p className={`mt-1 text-[12.5px] text-z-green md:block md:h-5 ${perMonth ? "" : "hidden"}`}>{perMonth ? `${fmt(Math.round(perMonth * 100) / 100)}/mo · save ${saving}%` : ""}</p>

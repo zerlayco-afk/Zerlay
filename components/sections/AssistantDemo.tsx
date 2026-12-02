@@ -52,20 +52,20 @@ function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
 
 function PlanCards({ plan }: { plan: Plan }) {
   return (
-    <ol className="mt-3 grid gap-2">
+    <ol className="mt-3 grid grid-cols-1 gap-2">
       {plan.tasks.map((t, i) => (
         <li key={i} className="animate-bubble rounded-xl border border-line bg-ink-850 p-3" style={{ animationDelay: `${150 + i * 160}ms` }}>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <span className="grid size-5 shrink-0 place-items-center rounded-md bg-violet/15 font-mono text-[10.5px] text-violet-3">{i + 1}</span>
             <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-fg">{t.title}</span>
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${prioTone[t.prio]}`}><span className="size-1.5 rounded-full bg-current" />{t.prio}</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted"><Clock3 className="size-3" aria-hidden="true" />{fmt(todayMin(t))}</span>
+            <span className={`hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium sm:inline-flex ${prioTone[t.prio]}`}><span className="size-1.5 rounded-full bg-current" />{t.prio}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted"><Clock3 className="size-3" aria-hidden="true" />{fmt(todayMin(t))}</span>
           </div>
-          <ul className="mt-2 space-y-1 pl-7">
+          <ul className="mt-2 space-y-1 pl-7 max-sm:pl-0">
             {t.steps.map((s, j) => (
               <li key={j} className={`flex items-baseline gap-2 text-[12.5px] ${s.later ? "text-subtle" : "text-fg-2"}`}>
                 <span className={`mt-1.5 size-1 shrink-0 rounded-full ${s.later ? "bg-subtle" : "bg-violet-2"}`} aria-hidden="true" />
-                <span className={`flex-1 ${s.later ? "line-through decoration-white/20" : ""}`}>{s.text}</span>
+                <span className={`min-w-0 flex-1 ${s.later ? "line-through decoration-white/20" : ""}`}>{s.text}</span>
                 <span className="shrink-0 font-mono text-[10.5px]">{s.later ? <span className="inline-flex items-center gap-1"><Moon className="size-2.5" aria-hidden="true" />tomorrow</span> : `${s.min}m`}</span>
               </li>
             ))}
@@ -254,7 +254,7 @@ export function AssistantDemo() {
                     </div>
                   ) : (
                     <div key={m.id} className="flex animate-bubble gap-2.5">
-                      <Avatar />
+                      <span className="max-sm:hidden"><Avatar /></span>
                       <div className={`flex min-w-0 flex-col gap-1.5 ${m.plan ? "flex-1 sm:max-w-[92%]" : "max-w-[88%] sm:max-w-[78%]"}`}>
                         <div className={`rounded-[20px] rounded-tl-md border px-4 py-3 text-[15px] leading-relaxed text-fg-2 ${m.actions ? "border-violet/30 bg-gradient-to-b from-violet/[0.1] to-violet/[0.03]" : "border-line bg-ink-800"}`}>
                           <p>{m.text}</p>
@@ -294,7 +294,7 @@ export function AssistantDemo() {
 
               {/* Composer */}
               <div className="border-t border-line px-4 pb-4 pt-3 sm:px-6">
-                <div className="mb-2.5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Example prompts">
+                <div className="mb-2.5 flex gap-2 overflow-x-auto pb-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] [scrollbar-width:none]" role="group" aria-label="Example prompts">
                   {SUGGESTIONS.map((s) => (
                     <button key={s} type="button" onClick={() => send(s)} disabled={busy}
                       className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-white/[0.03] px-3 text-[12.5px] text-fg-2 transition hover:border-violet/50 hover:text-fg disabled:opacity-40">

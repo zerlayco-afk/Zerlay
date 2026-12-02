@@ -54,7 +54,7 @@ export function LineChart({ data, height = 160, format = (n: number) => String(n
   const pts = data.map((d, i) => [(i / n) * 100, 100 - (d.value / max) * 100] as const);
   const path = pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
   const area = `${path} L100,100 L0,100 Z`;
-  const step = Math.ceil(data.length / 6);
+  const step = Math.max(1, Math.ceil(data.length / 8));
   return (
     <figure aria-label={label} className="w-full">
       <div className="grid grid-cols-[36px_1fr] gap-2">

@@ -20,9 +20,9 @@ const initialTasks: Task[] = [
 ];
 
 const deadlines = [
-  { title: "Statistics assignment", when: "Tomorrow", tone: "text-z-pink bg-z-pink/10" },
+  { title: "Stats assignment", when: "Tomorrow", tone: "text-z-pink bg-z-pink/10" },
   { title: "History essay", when: "In 3 days", tone: "text-z-orange bg-z-orange/10" },
-  { title: "Biology lab report", when: "Next week", tone: "text-z-blue bg-z-blue/10" },
+  { title: "Biology lab", when: "Next week", tone: "text-z-blue bg-z-blue/10" },
 ];
 
 const pastWeek = [0.55, 0.8, 0.4]; // Mon–Wed (sample); today is Thursday

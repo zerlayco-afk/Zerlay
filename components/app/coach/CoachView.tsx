@@ -102,10 +102,11 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-5 text-violet-3" />AI Coach</h1>
           <p className="text-[13px] text-muted">{aiOn ? `${Math.max(0, limit - used)} of ${limit} AI requests left today (${planName})` : "Offline planner: AI isn’t configured on this server yet, so replies come from built-in planning rules."}</p>
         </div>
-        {messages.length ? <Button variant="ghost" size="sm" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />Clear chat</Button> : null}
+        {messages.length ? <Button variant="ghost" size="sm" className="-ml-3 sm:ml-0" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />Clear chat</Button> : null}
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto rounded-2xl border border-line bg-ink-950/40 p-4 [mask-image:linear-gradient(to_bottom,transparent,black_20px,black)] sm:p-5" aria-live="polite">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-line bg-ink-950/40">
+        <div className="h-full space-y-4 overflow-y-auto p-4 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black)] sm:p-5" aria-live="polite">
         <div className="flex gap-2.5">
           <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br from-violet-2 to-violet-deep">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,6 +127,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
           </>
         ) : null}
         <div ref={end} />
+        </div>
       </div>
 
       <ScrollRow className="mt-3 gap-2" role="group" label="Quick actions">

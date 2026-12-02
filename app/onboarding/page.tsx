@@ -25,7 +25,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(50%_60%_at_50%_0%,color-mix(in_srgb,var(--color-violet)_22%,transparent),transparent)]" />
       <RewardProvider>
         <div className="relative">
-          <div className="mx-auto mb-8 flex max-w-2xl items-center gap-2.5"><LogoMark size={32} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span>{edit ? <Link href="/app/settings#personalization" className="ml-auto inline-flex h-9 items-center rounded-lg px-3 text-[13px] text-muted hover:bg-fg/[0.05] hover:text-fg">Cancel</Link> : null}</div>
+          <div className="mx-auto mb-8 flex max-w-2xl items-center gap-2.5"><LogoMark size={32} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span>{edit ? <Link href="/app/settings#personalization" className="-mr-3 ml-auto inline-flex h-9 items-center rounded-lg px-3 text-[13px] text-muted hover:bg-fg/[0.05] hover:text-fg">Cancel</Link> : null}</div>
           {sp.devVerify ? <div className="mx-auto mb-6 max-w-2xl"><Alert tone="warning">Development mode (no email provider configured): <a href={sp.devVerify} className="break-all underline">verify your email</a></Alert></div> : null}
           <OnboardingWizard name={user.display_name} initial={initial} focusMinutes={focus_prefs?.focus ?? 25} dailyGoal={user.daily_goal} edit={edit} />
         </div>

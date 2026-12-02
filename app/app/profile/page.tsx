@@ -48,7 +48,7 @@ export default async function ProfilePage() {
           [Zap, "XP balance", user.xp_balance.toLocaleString(), "text-violet-3"],
         ].map(([I, l, v, c]) => {
           const C = I as typeof Flame;
-          return <Card key={l as string} className="p-4"><p className="flex items-center gap-1.5 text-[12px] text-muted"><C className={`size-3.5 ${c}`} />{l as string}</p><p className="mt-1.5 text-lg font-semibold tabular-nums">{v as string}</p></Card>;
+          return <Card key={l as string} className="p-4"><p className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted"><C className={`size-3.5 shrink-0 ${c}`} /><span className="truncate">{l as string}</span></p><p className="mt-1.5 text-lg font-semibold tabular-nums">{v as string}</p></Card>;
         })}
       </div>
       <section id="achievements" aria-labelledby="ach-h" className="scroll-mt-24">

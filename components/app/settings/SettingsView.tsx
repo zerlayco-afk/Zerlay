@@ -77,7 +77,7 @@ export function SettingsView(p: Props) {
         <form onSubmit={savePrefs} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Theme" htmlFor="appearance"><Select id="appearance" name="appearance" defaultValue={p.appearance}><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match system</option></Select></Field>
           <Field label="Timezone" htmlFor="tz"><Select id="tz" name="tz" defaultValue={p.timezone}>{zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}</Select></Field>
-          <Field label="Language" htmlFor="lang" hint="More languages are coming."><Select id="lang" name="lang" defaultValue="en"><option value="en">English</option></Select></Field>
+          <Field label="Language" htmlFor="lang" hint="More languages are coming." className="sm:col-span-2 lg:col-span-1"><Select id="lang" name="lang" defaultValue="en"><option value="en">English</option></Select></Field>
           <Field label="Daily goal (tasks)" htmlFor="daily"><Input id="daily" name="daily" type="number" min={1} max={20} defaultValue={p.dailyGoal} /></Field>
           <Field label="Weekly goal (tasks)" htmlFor="weekly"><Input id="weekly" name="weekly" type="number" min={1} max={100} defaultValue={p.weeklyGoal} /></Field>
           <div className="sm:col-span-2 lg:col-span-3"><Button type="submit" loading={pending}>Save preferences</Button></div>

@@ -14,6 +14,7 @@ import { AchievementGrid } from "@/components/app/profile/AchievementGrid";
 import { ReportButton } from "@/components/app/profile/ReportButton";
 import { LogoMark } from "@/components/ui/Logo";
 import { Footer } from "@/components/sections/Footer";
+import { Container } from "@/components/ui/Container";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
 
   return (
     <main id="main" className="zapp min-h-dvh pt-10" data-theme="dark">
-      <div className="mx-auto max-w-4xl px-4">
+      <Container><div className="max-w-4xl">
         <Link href={viewer ? "/app" : "/"} className="mb-8 inline-flex items-center gap-2.5" aria-label="ZERLAY"><LogoMark size={30} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span></Link>
         {!canSee ? (
           <div className="rounded-2xl border border-line bg-ink-900 p-10 text-center">
@@ -57,7 +58,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
                 <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">{u.display_name} <TierBadge tier={tier} /></h1>
                 <p className="text-[14px] text-muted">@{u.username}{eq.title ? <> · <span className="text-violet-3">{String(eq.title.preview.text)}</span></> : null}</p>
                 {u.bio ? <p className="mt-2 text-[14.5px] text-fg-2">{u.bio}</p> : null}
-                <p className="mt-3 flex flex-wrap gap-x-1 text-[13px] text-fg-2"><span className="whitespace-nowrap">Level {level.level} · {level.name}</span>{showActivity ? <span className="whitespace-nowrap"> · best streak {u.best_streak} {u.best_streak === 1 ? "day" : "days"}</span> : null}</p>
+                <div className="mt-3 overflow-hidden"><p className="-ml-3.5 flex flex-wrap text-[13px] text-fg-2"><span className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">Level {level.level} · {level.name}</span>{showActivity ? <span className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">Best streak {u.best_streak} {u.best_streak === 1 ? "day" : "days"}</span> : null}</p></div>
               </div>
               {viewer && !isSelf ? <ReportButton userId={u.id} /> : null}
             </div>
@@ -79,7 +80,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
             <Link href="/signup" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet-deep px-4 text-sm font-medium text-white">Start free</Link>
           </div>
         ) : null}
-      </div>
+      </div></Container>
       <div className="mt-20"><Footer homePage={false} /></div>
     </main>
   );
