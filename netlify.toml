@@ -1,0 +1,9 @@
+# Netlify: detects Next.js and runs server pages and actions as functions.
+# Set DATABASE_URL to Supabase's *transaction* pooler (port 6543) and DATABASE_POOL_SIZE=1 (see README).
+# Daily jobs run from .github/workflows/daily-jobs.yml.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
