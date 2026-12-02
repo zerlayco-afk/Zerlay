@@ -1,0 +1,24 @@
+# Render blueprint: Render → New → Blueprint → pick this repository.
+# Secrets are marked sync: false, so Render asks for them in its dashboard. They never live in this file.
+services:
+  - type: web
+    name: zerlay
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: CRON_SECRET
+        sync: false
