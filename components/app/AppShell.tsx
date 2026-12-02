@@ -12,6 +12,7 @@ import { UserAvatar, TierBadge } from "./UserAvatar";
 import { RewardProvider } from "./RewardProvider";
 import { listNotifications, markNotificationsRead, type NotificationRow } from "@/lib/actions/notifications";
 import { logout } from "@/lib/actions/auth";
+import { fmtDateTime } from "@/lib/format";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 export const NAV: { group: string; items: NavItem[] }[] = [
@@ -58,7 +59,7 @@ export function AppShell({ children, user, avatar, frame, theme }: ShellProps) {
   useEffect(() => setMoreOpen(false), [path]);
 
   return (
-    <div className="zapp relative min-h-dvh" data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
+    <div className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
       <div className="zapp-bg" aria-hidden="true" />
       <RewardProvider confetti={theme.confetti}>
         {/* Sidebar (desktop) */}
@@ -226,7 +227,7 @@ function NotificationBell({ unread }: { unread: number }) {
                   <span className="min-w-0">
                     <span className="block text-[13.5px] text-fg">{n.title}</span>
                     {n.body ? <span className="block text-[12.5px] text-muted">{n.body}</span> : null}
-                    <span className="mt-0.5 block text-[11px] text-subtle">{new Date(n.created_at).toLocaleString()}</span>
+                    <span className="mt-0.5 block text-[11px] text-subtle">{fmtDateTime(n.created_at)}</span>
                   </span>
                 </button>
               </li>

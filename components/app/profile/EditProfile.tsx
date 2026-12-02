@@ -24,7 +24,7 @@ export function EditProfile({ name, username, bio }: { name: string; username: s
   }
   return (
     <>
-      <Button onClick={() => { setError(null); setOpen(true); }}><Pencil className="size-4" />Edit profile</Button>
+      <Button variant="secondary" onClick={() => { setError(null); setOpen(true); }}><Pencil className="size-4" />Edit profile</Button>
       <Modal open={open} onClose={() => setOpen(false)} title="Edit profile">
         <form onSubmit={save} className="space-y-4">
           {error ? <p role="alert" className="rounded-lg bg-z-pink/10 px-3 py-2 text-[13px] text-z-pink">{error}</p> : null}

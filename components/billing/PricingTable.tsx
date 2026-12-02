@@ -61,12 +61,12 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
                 <h2 className="text-lg font-semibold">{p.name}</h2>
                 {isCurrent ? <span className="ml-auto rounded-full bg-z-green/15 px-2 py-0.5 text-[11px] font-medium text-z-green">Your plan</span> : null}
               </div>
-              <p className="mt-1 min-h-[40px] text-[13px] text-muted">{p.tagline}</p>
+              <p className="mt-1 text-[13px] text-muted [text-wrap:pretty] xl:min-h-[40px]">{p.tagline}</p>
               <p className="mt-4">
                 <span className="text-4xl font-semibold tracking-tight">{fmt(price)}</span>
                 <span className="text-[13px] text-muted">{p.priceMonthly === 0 ? " forever" : interval === "month" ? " / month" : " / year"}</span>
               </p>
-              <p className="mt-1 h-5 text-[12.5px] text-z-green">{perMonth ? `${fmt(Math.round(perMonth * 100) / 100)}/mo · save ${saving}%` : ""}</p>
+              <p className={`mt-1 text-[12.5px] text-z-green xl:block xl:h-5 ${perMonth ? "" : "hidden"}`}>{perMonth ? `${fmt(Math.round(perMonth * 100) / 100)}/mo · save ${saving}%` : ""}</p>
               <button type="button" onClick={() => choose(p.tier)} disabled={(isCurrent && !(prepaid && paymentsEnabled)) || pending}
                 className={`mt-5 inline-flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition disabled:cursor-default disabled:opacity-60 ${gold ? "bg-yellow-400 text-ink-950 hover:bg-yellow-300" : p.tier === "free" ? "border border-line-strong text-fg hover:bg-fg/[0.05]" : "bg-gradient-to-b from-violet-2 to-violet-deep text-white hover:brightness-110"}`}>
                 {busy === p.tier ? "Opening checkout…" : cta}

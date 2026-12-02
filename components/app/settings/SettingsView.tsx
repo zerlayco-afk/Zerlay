@@ -26,7 +26,12 @@ export function SettingsView(p: Props) {
   const [delOpen, setDelOpen] = useState(false);
   const [delName, setDelName] = useState("");
   const [emailP, setEmailP] = useState({ weeklySummary: p.emailPrefs.weekly_summary !== false, productUpdates: !!p.emailPrefs.product_updates });
-  const zones = useMemo(() => { try { return (Intl as unknown as { supportedValuesOf: (k: string) => string[] }).supportedValuesOf("timeZone"); } catch { return [p.timezone, "UTC"]; } }, [p.timezone]);
+  const zones = useMemo(() => {
+    let list: string[] = [];
+    try { list = (Intl as unknown as { supportedValuesOf: (k: string) => string[] }).supportedValuesOf("timeZone"); } catch {}
+    // Some browsers leave UTC (and the saved zone) out of the list; keep both selectable so the select shows the real value.
+    return [...new Set(["UTC", p.timezone, ...list])];
+  }, [p.timezone]);
 
   const done = (r: { ok: boolean; error?: string }, msg: string) => { if (!r.ok) toast("error", (r as { error: string }).error); else { toast("success", msg); router.refresh(); } };
 
@@ -59,10 +64,10 @@ export function SettingsView(p: Props) {
             </div>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await changePassword(pw); done(r, "Password changed"); if (r.ok) setPw({ current: "", next: "" }); }); }} className="space-y-3">
-            <p className="text-[13px] font-medium text-fg-2">Change password</p>
+            <h3 className="text-[14px] font-semibold">Change password</h3>
             <Field label="Current password" htmlFor="pw-c"><Input id="pw-c" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></Field>
             <Field label="New password" htmlFor="pw-n" hint="At least 8 characters. You’ll be signed out on other devices."><Input id="pw-n" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
-            <Button type="submit" size="sm" disabled={!pw.current || !pw.next} loading={pending}>Update password</Button>
+            <Button type="submit" variant="secondary" disabled={!pw.current || !pw.next} loading={pending}>Update password</Button>
           </form>
         </div>
       </Card>
@@ -75,15 +80,20 @@ export function SettingsView(p: Props) {
           <Field label="Language" htmlFor="lang" hint="More languages are coming."><Select id="lang" name="lang" defaultValue="en"><option value="en">English</option></Select></Field>
           <Field label="Daily goal (tasks)" htmlFor="daily"><Input id="daily" name="daily" type="number" min={1} max={20} defaultValue={p.dailyGoal} /></Field>
           <Field label="Weekly goal (tasks)" htmlFor="weekly"><Input id="weekly" name="weekly" type="number" min={1} max={100} defaultValue={p.weeklyGoal} /></Field>
-          <div className="flex items-end"><Button type="submit" loading={pending}>Save preferences</Button></div>
+          <div className="sm:col-span-2 lg:col-span-3"><Button type="submit" loading={pending}>Save preferences</Button></div>
         </form>
         <p className="mt-4 text-[12.5px] text-muted">Accent colors and backgrounds are in the <Link href="/app/store?tab=themes" className="text-violet-3 hover:underline">Rewards Store</Link>.</p>
       </Card>
 
       <Card className="p-5 sm:p-6" id="personalization" aria-labelledby="s-pers">
-        <CardHeader id="s-pers" title="Personalization" subtitle="Your goals, challenges, schedule and priorities. The dashboard and AI coach use them." action={<Link href="/onboarding?edit=1" className="text-[13px] text-violet-3 hover:underline">Edit answers</Link>} />
+        <CardHeader id="s-pers" title="Personalization" subtitle="Your goals, challenges, schedule and priorities. The dashboard and AI coach use them." action={<Link href="/onboarding?edit=1" className="whitespace-nowrap text-[13px] text-violet-3 hover:underline">Edit answers</Link>} />
         {p.personalizationSaved ? <div className="mb-3"><Alert tone="success">Personalization saved.</Alert></div> : null}
-        <p className="text-[13.5px] text-fg-2">{p.personalization}</p>
+        {p.personalization ? <p className="text-[13.5px] text-fg-2">{p.personalization}</p> : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong p-4">
+            <p className="text-[13.5px] text-muted">You haven’t added your goals yet. It takes about a minute and makes the coach’s plans fit you.</p>
+            <Link href="/onboarding?edit=1" className="inline-flex h-9 items-center rounded-lg bg-fg px-3.5 text-[13px] font-medium text-ink-950">Set up</Link>
+          </div>
+        )}
       </Card>
 
       <Card className="p-5 sm:p-6" id="email" aria-labelledby="s-email">

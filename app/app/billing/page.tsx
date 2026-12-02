@@ -13,6 +13,7 @@ import { Alert, Card, CardHeader, EmptyState, PageHeader, Pill } from "@/compone
 import { TierBadge } from "@/components/app/UserAvatar";
 import { BillingActions } from "@/components/billing/BillingActions";
 import { OrderStatusRefresher } from "@/components/billing/OrderStatusRefresher";
+import { fmtDate, fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Subscription" };
 
@@ -96,7 +97,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             {payments.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[13.5px]">
                 <span className="flex items-center gap-2">{p.provider === "sandbox" ? <FlaskConical className="size-4 text-z-orange" aria-label="Test payment" /> : <CreditCard className="size-4 text-muted" />}{p.description}{p.card_mask ? <span className="font-mono text-[12px] text-subtle">{p.card_mask.slice(-8)}</span> : null}</span>
-                <span className="flex items-center gap-3"><span className="text-muted">{new Date(p.created_at).toLocaleDateString()}</span><span className="tabular-nums">{p.kind === "refund" ? "−" : ""}{money(p.amount_cents, p.currency)}</span><Pill tone={p.status === "paid" ? "green" : p.status === "refunded" ? "neutral" : "pink"}>{p.status}</Pill></span>
+                <span className="flex items-center gap-3"><span className="text-muted">{fmtDate(p.created_at, user.timezone)}</span><span className="tabular-nums">{p.kind === "refund" ? "−" : ""}{money(p.amount_cents, p.currency)}</span><Pill tone={p.status === "paid" ? "green" : p.status === "refunded" ? "neutral" : "pink"}>{p.status}</Pill></span>
               </li>
             ))}
           </ul>

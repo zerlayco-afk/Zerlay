@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/ui/Logo";
 
 export function AuthCard({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main id="main" className="zapp relative grid min-h-dvh place-items-center px-4 py-12" data-theme="dark">
+    <main id="main" className="zapp relative grid min-h-dvh justify-items-center px-4 pb-12 pt-[clamp(48px,14vh,140px)]" data-theme="dark">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(50%_60%_at_50%_0%,rgba(139,92,246,0.25),transparent)]" />
       <div className="relative w-full max-w-[400px]">
         <Link href="/" className="mx-auto mb-8 flex w-fit items-center gap-2.5" aria-label="ZERLAY home">
@@ -15,7 +15,7 @@ export function AuthCard({ title, subtitle, children, footer }: { title: string;
           {subtitle ? <p className="mt-1.5 text-[14px] text-muted">{subtitle}</p> : null}
           <div className="mt-6">{children}</div>
         </div>
-        {footer ? <div className="mt-6 text-center text-[13.5px] text-muted">{footer}</div> : null}
+        {footer ? <div className="mt-6 text-center text-[13.5px] text-muted [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center">{footer}</div> : null}
         <p className="mt-6 text-center text-[12px] text-subtle">Zero delay. Real progress.</p>
       </div>
     </main>

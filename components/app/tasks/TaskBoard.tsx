@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Plus, Search, ListTodo, CalendarClock, AlertTriangle, Inbox, CheckCircle2, Layers } from "lucide-react";
+import { Plus, Search, SlidersHorizontal, ListTodo, CalendarClock, AlertTriangle, Inbox, CheckCircle2, Layers } from "lucide-react";
 import { Button, EmptyState, Input, PageHeader, Select } from "@/components/app/ui";
 import { QuickAdd, TaskCard, TaskEditor, type Option, type TaskLite } from "./TaskParts";
+import { ScrollRow } from "@/components/app/ScrollRow";
 
 const VIEWS = [
   { id: "today", label: "Today", icon: ListTodo },
@@ -24,10 +25,12 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
   const [editing, setEditing] = useState<TaskLite | null>(null);
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState(q);
+  const [showFilters, setShowFilters] = useState(false);
   const [prio, setPrio] = useState("");
   const [diff, setDiff] = useState("");
   const [proj, setProj] = useState("");
   const [cat, setCat] = useState("");
+  const activeFilters = [prio, diff, proj, cat].filter(Boolean).length;
   const [sort, setSort] = useState("due");
 
   const go = (next: Record<string, string>) => {
@@ -60,7 +63,7 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
     <>
       <PageHeader title="Tasks" subtitle="Organise everything in one place. Small steps, finished." actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />New task</Button>} />
 
-      <div className="mb-4 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist" aria-label="Task views">
+      <ScrollRow className="mb-4" role="tablist" label="Task views">
         {VIEWS.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => go({ view: id })}
             className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition ${view === id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>
@@ -68,21 +71,26 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
             <span className="rounded-full bg-fg/[0.07] px-1.5 text-[11px] tabular-nums">{counts[id] ?? 0}</span>
           </button>
         ))}
-      </div>
+      </ScrollRow>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto_auto]">
+      <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto_auto]">
         <form onSubmit={(e) => { e.preventDefault(); go({ q: search }); }} className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tasks" aria-label="Search tasks" className="pl-9" />
         </form>
+        <Button variant="secondary" className="sm:hidden" aria-expanded={showFilters} aria-controls="task-filters" onClick={() => setShowFilters((v) => !v)}>
+          <SlidersHorizontal className="size-4" />Filters{activeFilters ? <span className="rounded-full bg-violet/20 px-1.5 text-[11px] tabular-nums text-violet-3">{activeFilters}</span> : null}
+        </Button>
+        <div id="task-filters" className={`${showFilters ? "grid" : "hidden"} col-span-2 grid-cols-2 gap-2 sm:contents`}>
         <Select aria-label="Filter by priority" value={prio} onChange={(e) => setPrio(e.target.value)}><option value="">Any priority</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></Select>
         <Select aria-label="Filter by difficulty" value={diff} onChange={(e) => setDiff(e.target.value)}><option value="">Any difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="difficult">Difficult</option></Select>
         <Select aria-label="Filter by project" value={proj} onChange={(e) => setProj(e.target.value)}><option value="">All projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
         <Select aria-label="Filter by category" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-        <Select aria-label="Sort tasks" value={sort} onChange={(e) => setSort(e.target.value)}><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="newest">Sort: newest</option><option value="shortest">Sort: shortest first</option><option value="longest">Sort: longest first</option></Select>
+        <Select className="col-span-2 sm:col-span-1" aria-label="Sort tasks" value={sort} onChange={(e) => setSort(e.target.value)}><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="newest">Sort: newest</option><option value="shortest">Sort: shortest first</option><option value="longest">Sort: longest first</option></Select>
+        </div>
       </div>
 
-      {view !== "completed" ? <div className="mb-4"><QuickAdd defaultDue={view === "today" ? today : null} placeholder={view === "today" ? "Add a task for today… press Enter" : "Add a task… press Enter"} /></div> : null}
+      {view !== "completed" ? <div className="mb-4"><QuickAdd defaultDue={view === "today" ? today : null} placeholder={view === "today" ? "Add a task for today" : "Add a task"} /></div> : null}
 
       {filtered.length === 0 ? (
         <EmptyState icon={<ListTodo className="size-5" />}

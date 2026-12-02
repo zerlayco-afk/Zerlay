@@ -130,40 +130,41 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
   const [p, setP] = useState(plans);
   const labels: Record<string, string> = { taskEasy: "Easy task", taskMedium: "Medium task", taskDifficult: "Difficult task", highPriorityBonus: "High-priority bonus", dailyBonus: "All daily tasks bonus", weeklyGoal: "Weekly goal", streak7: "7-day streak", dailyTaskXpCap: "Daily task XP cap", projectComplete: "Project completed", projectMinTasks: "Min. tasks per project", projectXpPerDay: "Rewarded projects / day", focusSession: "Focus session", focusMinMinutes: "Min. focus minutes", focusXpPerDay: "Rewarded sessions / day" };
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-8">
       <Msg m={msg} />
       <section>
         <h3 className="mb-3 font-semibold">XP rewards</h3>
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">{Object.keys(labels).map((k) => <Field key={k} label={labels[k]} htmlFor={`x-${k}`}><Input id={`x-${k}`} type="number" min={0} value={x[k]} onChange={(e) => setX({ ...x, [k]: Number(e.target.value) })} /></Field>)}</div>
-        <Button className="mt-3" size="sm" loading={pending} onClick={() => run(() => adminSaveConfig("xp", x), "XP rules saved")}>Save XP rules</Button>
+        <Button className="mt-4" loading={pending} onClick={() => run(() => adminSaveConfig("xp", x), "XP rules saved")}>Save XP rules</Button>
       </section>
       <section>
         <h3 className="mb-3 font-semibold">Levels</h3>
-        <div className="grid gap-2 sm:grid-cols-2">{l.map((lv, i) => (
+        <div className="grid gap-x-10 gap-y-2 md:grid-cols-2">{l.map((lv, i) => (
           <div key={i} className="grid grid-cols-[50px_1fr_110px] items-center gap-2">
             <span className="text-[13px] text-muted">Lv {lv.level}</span>
             <Input aria-label={`Level ${lv.level} name`} value={lv.name} onChange={(e) => setL(l.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
             <Input aria-label={`Level ${lv.level} XP`} type="number" min={0} value={lv.xp} onChange={(e) => setL(l.map((y, j) => (j === i ? { ...y, xp: Number(e.target.value) } : y)))} />
           </div>
         ))}</div>
-        <Button className="mt-3" size="sm" loading={pending} onClick={() => run(() => adminSaveConfig("levels", l), "Levels saved")}>Save levels</Button>
+        <Button className="mt-4" loading={pending} onClick={() => run(() => adminSaveConfig("levels", l), "Levels saved")}>Save levels</Button>
       </section>
       <section>
         <h3 className="mb-1 font-semibold">Plans & AI quotas</h3>
         <p className="mb-3 text-[12.5px] text-muted">USD prices must match the Stripe prices in STRIPE_PRICE_* (only used when PAYMENT_PROVIDER=stripe). Local prices (PAYMENT_CURRENCY, AZN by default) are charged by Epoint, PASHA Bank or the sandbox. Price changes apply to new orders only.</p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-[13px]">
-            <thead><tr className="text-left text-muted"><th className="py-2">Plan</th><th>Monthly $</th><th>Yearly $</th><th>Monthly (local)</th><th>Yearly (local)</th><th>AI / day</th><th>Projects (blank = unlimited)</th><th>Analytics days</th></tr></thead>
-            <tbody>{Object.entries(p).map(([t, v]) => (
-              <tr key={t}><td className="py-1.5 capitalize">{t}</td>
-                {(["priceMonthly", "priceYearly", "localPriceMonthly", "localPriceYearly", "aiDaily", "maxProjects", "analyticsDays"] as const).map((k) => (
-                  <td key={k} className="pr-2"><Input aria-label={`${t} ${k}`} type="number" min={0} step={k.startsWith("price") ? "0.01" : "1"} value={v[k] ?? ""} onChange={(e) => setP({ ...p, [t]: { ...v, [k]: e.target.value === "" ? null : Number(e.target.value) } })} /></td>
-                ))}
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-        <Button className="mt-3" size="sm" loading={pending} onClick={() => run(() => adminSaveConfig("plans", p), "Plans saved")}>Save plans</Button>
+        <div className="grid gap-3">{Object.entries(p).map(([t, v]) => (
+          <fieldset key={t} className="rounded-xl border border-line p-4">
+            <legend className="px-1 text-[13.5px] font-semibold capitalize">{t}</legend>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+              {([["priceMonthly", "Monthly, USD"], ["priceYearly", "Yearly, USD"], ["localPriceMonthly", "Monthly, local"], ["localPriceYearly", "Yearly, local"], ["aiDaily", "AI requests / day"], ["maxProjects", "Projects"], ["analyticsDays", "Analytics days"]] as const).map(([k, label]) => (
+                <Field key={k} label={label} htmlFor={`p-${t}-${k}`}>
+                  <Input id={`p-${t}-${k}`} type="number" min={0} step={k.toLowerCase().includes("price") ? "0.01" : "1"} placeholder={k === "maxProjects" ? "Unlimited" : undefined} value={v[k] ?? ""}
+                    onChange={(e) => setP({ ...p, [t]: { ...v, [k]: e.target.value === "" ? null : Number(e.target.value) } })} />
+                </Field>
+              ))}
+            </div>
+          </fieldset>
+        ))}</div>
+        <Button className="mt-4" loading={pending} onClick={() => run(() => adminSaveConfig("plans", p), "Plans saved")}>Save plans</Button>
       </section>
     </div>
   );

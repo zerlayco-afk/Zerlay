@@ -18,7 +18,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
         <Container className="max-w-3xl">
           <h1 className="text-4xl font-semibold sm:text-5xl">{title}</h1>
           <p className="mt-3 text-sm text-subtle">Last updated: {updated}</p>
-          <div className={`mt-10 ${legalProse}`}>{children}</div>
+          <div className={`mt-10 max-w-[70ch] ${legalProse}`}>{children}</div>
         </Container>
       </main>
       <Footer homePage={false} />

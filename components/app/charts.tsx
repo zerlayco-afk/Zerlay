@@ -12,29 +12,36 @@ export function BarChart({ data, height = 160, format = (n: number) => String(n)
 }) {
   const max = niceMax(Math.max(1, ...data.map((d) => d.value)));
   const ticks = [0, max / 2, max];
-  const W = 100 / data.length;
+  const n = Math.max(1, data.length);
+  // Bars share the width equally; thinner bars and fewer labels as the series grows.
+  const barW = n > 20 ? "72%" : n > 10 ? "64%" : "56%";
+  const step = Math.max(1, Math.ceil(n / 8));
   return (
-    <figure aria-label={label} className="w-full">
-      <div className="grid grid-cols-[32px_1fr] gap-2">
+    <figure aria-label={label} className="w-full min-w-0">
+      <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2 gap-y-1.5">
         <div className="relative" style={{ height }} aria-hidden="true">
-          {ticks.map((t) => <span key={t} className="absolute right-0 translate-y-1/2 font-mono text-[10px] text-subtle" style={{ bottom: `${(t / max) * 100}%` }}>{format(t)}</span>)}
+          {ticks.map((t) => <span key={t} className="absolute right-0 translate-y-1/2 text-[10.5px] tabular-nums text-subtle" style={{ bottom: `${(t / max) * 100}%` }}>{format(t)}</span>)}
         </div>
-        <div className="relative" style={{ height }}>
+        <div className="relative min-w-0" style={{ height }}>
           {ticks.map((t) => <span key={t} aria-hidden="true" className="absolute inset-x-0 h-px bg-line" style={{ bottom: `${(t / max) * 100}%` }} />)}
-          <ul className="relative flex h-full items-end gap-[6%] px-[2%]">
+          <ul className="relative flex h-full items-end">
             {data.map((d, i) => (
-              <li key={i} className="group relative flex h-full flex-1 items-end" style={{ maxWidth: `${W}%` }}>
+              <li key={i} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
                 <span className="sr-only">{d.title ?? d.label}: {format(d.value)}</span>
                 <span aria-hidden="true" title={`${d.title ?? d.label}: ${format(d.value)}`}
-                  className={`w-full rounded-t-md transition-all duration-500 ${i === highlight ? "bg-gradient-to-t from-violet-deep to-violet-2" : "bg-violet/35 group-hover:bg-violet/55"}`}
-                  style={{ height: `${Math.max(d.value ? 3 : 0, (d.value / max) * 100)}%` }} />
+                  className={`max-w-10 rounded-t-[5px] transition-all duration-500 ${i === highlight ? "bg-gradient-to-t from-violet-deep to-violet-2" : "bg-violet/40 group-hover:bg-violet/60"}`}
+                  style={{ width: barW, height: `${Math.max(d.value ? 3 : 0, (d.value / max) * 100)}%` }} />
               </li>
             ))}
           </ul>
         </div>
         <span />
-        <div className="flex gap-[6%] px-[2%]" aria-hidden="true">
-          {data.map((d, i) => <span key={i} className="flex-1 truncate text-center text-[10.5px] text-subtle">{d.label}</span>)}
+        <div className="relative h-4 min-w-0" aria-hidden="true">
+          {data.map((d, i) => {
+            const last = i === n - 1;
+            if (!(i % step === 0 || last) || (!last && n - 1 - i < step / 2 && step > 1)) return null;
+            return <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${last && n > 12 ? "-translate-x-[70%]" : "-translate-x-1/2"} ${!last && step > 1 && (i / step) % 2 === 1 ? "max-sm:hidden" : ""}`} style={{ left: `${((i + 0.5) / n) * 100}%` }}>{d.label}</span>;
+          })}
         </div>
       </div>
     </figure>
@@ -52,7 +59,7 @@ export function LineChart({ data, height = 160, format = (n: number) => String(n
     <figure aria-label={label} className="w-full">
       <div className="grid grid-cols-[36px_1fr] gap-2">
         <div className="relative" style={{ height }} aria-hidden="true">
-          {[0, max / 2, max].map((t) => <span key={t} className="absolute right-0 translate-y-1/2 font-mono text-[10px] text-subtle" style={{ bottom: `${(t / max) * 100}%` }}>{format(t)}</span>)}
+          {[0, max / 2, max].map((t) => <span key={t} className="absolute right-0 translate-y-1/2 text-[10.5px] tabular-nums text-subtle" style={{ bottom: `${(t / max) * 100}%` }}>{format(t)}</span>)}
         </div>
         <div className="relative" style={{ height }}>
           {[0, 0.5, 1].map((t) => <span key={t} aria-hidden="true" className="absolute inset-x-0 h-px bg-line" style={{ bottom: `${t * 100}%` }} />)}
@@ -66,7 +73,11 @@ export function LineChart({ data, height = 160, format = (n: number) => String(n
         </div>
         <span />
         <div className="relative h-4" aria-hidden="true">
-          {data.map((d, i) => (i % step === 0 || i === data.length - 1 ? <span key={i} className="absolute -translate-x-1/2 whitespace-nowrap text-[10.5px] text-subtle" style={{ left: `${(i / n) * 100}%` }}>{d.label}</span> : null))}
+          {data.map((d, i) => {
+            const last = i === data.length - 1;
+            if (!(i % step === 0 || last) || (!last && data.length - 1 - i < step / 2)) return null;
+            return <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${i === 0 ? "" : last ? "-translate-x-full" : "-translate-x-1/2"} ${!last && i !== 0 && (i / step) % 2 === 1 ? "max-sm:hidden" : ""}`} style={{ left: `${(i / n) * 100}%` }}>{d.label}</span>;
+          })}
         </div>
       </div>
     </figure>
@@ -77,19 +88,21 @@ export function Heatmap({ days, label, unit = "tasks" }: { days: { day: string; 
   const max = Math.max(1, ...days.map((d) => d.value));
   const weeks: typeof days[] = [];
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+  const shade = (v: number) => (v ? `color-mix(in srgb, var(--color-violet-2) ${Math.round((0.25 + 0.75 * (v / max)) * 100)}%, transparent)` : "var(--color-line)");
   return (
-    <figure aria-label={label} className="overflow-x-auto">
-      <div className="flex gap-1">
-        {weeks.map((w, i) => (
-          <div key={i} className="flex flex-col gap-1">
-            {w.map((d) => {
-              const a = d.value ? 0.2 + 0.8 * (d.value / max) : 0;
-              return <span key={d.day} title={`${d.day}: ${d.value} ${unit}`} className="size-3 rounded-[3px]" style={{ background: d.value ? `color-mix(in srgb, var(--color-z-green) ${Math.round(a * 100)}%, transparent)` : "var(--color-line)" }} />;
-            })}
-          </div>
-        ))}
+    <figure aria-label={label} className="min-w-0">
+      <div className="overflow-x-auto pb-1">
+        <div className="inline-grid gap-[3px]" style={{ gridTemplateRows: "repeat(7, 14px)", gridTemplateColumns: `26px repeat(${weeks.length}, 14px)` }}>
+          {["Mon", "", "Wed", "", "Fri", "", ""].map((d, i) => <span key={i} className="text-[10px] leading-[14px] text-subtle" style={{ gridColumn: 1, gridRow: i + 1 }}>{d}</span>)}
+          {weeks.map((w, wi) => w.map((d, di) => (
+            <span key={d.day} title={`${d.day}: ${d.value} ${unit}`} className="size-[14px] rounded-[3px]" style={{ gridColumn: wi + 2, gridRow: di + 1, background: shade(d.value) }} />
+          )))}
+        </div>
       </div>
-      <figcaption className="sr-only">{days.filter((d) => d.value).length} active days</figcaption>
+      <figcaption className="mt-2 flex items-center gap-1.5 text-[11px] text-subtle">
+        <span className="sr-only">{days.filter((d) => d.value).length} active days.</span>
+        Less{[0, 0.25, 0.5, 0.75, 1].map((f) => <span key={f} aria-hidden="true" className="size-[11px] rounded-[3px]" style={{ background: shade(f * max) }} />)}More
+      </figcaption>
     </figure>
   );
 }

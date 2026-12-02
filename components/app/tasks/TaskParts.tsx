@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { Check, CalendarDays, Clock3, Repeat, Trash2, Plus, Play, ListChecks, X } from "lucide-react";
+import { Gauge, Check, CalendarDays, Clock3, Repeat, Trash2, Plus, Play, ListChecks, X } from "lucide-react";
 import { Button, Field, Input, Modal, Pill, Select, Textarea, type PillTone } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import {
@@ -55,7 +55,7 @@ export function CompleteButton({ task, size = 22, onDone }: { task: { id: string
         });
       }}
       style={{ width: size, height: size }}
-      className={`grid shrink-0 place-items-center rounded-full border-2 transition-all ${done ? "border-z-green bg-z-green text-ink-950" : "border-fg/25 hover:border-z-green hover:bg-z-green/10"} ${pending ? "opacity-70" : ""}`}>
+      className={`hit-expand relative grid shrink-0 place-items-center rounded-full border-2 transition-all before:absolute before:-inset-2.5 before:content-[''] ${done ? "border-z-green bg-z-green text-ink-950" : "border-fg/25 hover:border-z-green hover:bg-z-green/10"} ${pending ? "opacity-70" : ""}`}>
       {done ? <Check className="size-[60%] animate-[check-pop_.35s_ease-out]" strokeWidth={3.2} aria-hidden="true" /> : null}
     </button>
   );
@@ -70,10 +70,10 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
       <button type="button" onClick={() => onOpen(task)} className="min-w-0 flex-1 text-left">
         <span className={`block truncate text-[14.5px] font-medium transition-colors ${done ? "text-muted line-through decoration-fg/25" : "text-fg"}`}>{task.title}</span>
         <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
-          <Pill tone={prioTone[task.priority]}><span className="size-1.5 rounded-full bg-current" />{task.priority[0].toUpperCase() + task.priority.slice(1)}</Pill>
-          <Pill tone="neutral">{diffXp[task.difficulty]}</Pill>
+          <Pill tone={prioTone[task.priority]}><span className="size-1.5 rounded-full bg-current" aria-hidden="true" /><span className="sr-only">Priority: </span>{task.priority[0].toUpperCase() + task.priority.slice(1)}</Pill>
+          <Pill tone="neutral"><Gauge className="size-3" aria-hidden="true" /><span className="sr-only">Difficulty: </span>{diffXp[task.difficulty]}</Pill>
           {due ? <Pill tone={due.tone}><CalendarDays className="size-3" aria-hidden="true" />{due.text}</Pill> : null}
-          {task.estimate_min || task.time_spent_sec ? <span className="inline-flex items-center gap-1" title="Time spent / estimate"><Clock3 className="size-3" aria-hidden="true" />{task.time_spent_sec ? `${Math.round(task.time_spent_sec / 60)}m spent` : ""}{task.time_spent_sec && task.estimate_min ? " / " : ""}{task.estimate_min ? `${task.estimate_min}m est.` : ""}</span> : null}
+          {task.estimate_min || task.time_spent_sec ? <span className="inline-flex items-center gap-1" title="Time spent / estimate"><Clock3 className="size-3" aria-hidden="true" />{task.time_spent_sec && task.estimate_min ? `${Math.round(task.time_spent_sec / 60)}/${task.estimate_min}m` : task.time_spent_sec ? `${Math.round(task.time_spent_sec / 60)}m` : `${task.estimate_min}m`}</span> : null}
           {done && task.completed_day ? <span>Done {new Date(`${task.completed_day}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span> : null}
           {task.recurrence !== "none" ? <span className="inline-flex items-center gap-1"><Repeat className="size-3" aria-hidden="true" />{task.recurrence}</span> : null}
           {task.subtasks_total ? <span className="inline-flex items-center gap-1"><ListChecks className="size-3" aria-hidden="true" />{task.subtasks_done}/{task.subtasks_total}</span> : null}

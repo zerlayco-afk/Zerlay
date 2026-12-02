@@ -18,7 +18,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <SettingsView email={user.email} verified={!!user.email_verified_at} username={user.username} timezone={user.timezone} appearance={user.appearance} locale={user.locale}
         dailyGoal={user.daily_goal} weeklyGoal={user.weekly_goal} isPublic={user.is_public} showActivity={user.show_activity} prefs={user.notification_prefs ?? {}}
         planName={shell.plan.name} emailEnabled={emailConfigured()}
-        emailPrefs={user.email_prefs ?? {}} personalizationSaved={sp.saved === "personalization"} personalization={describeOnboarding(user.onboarding)} />
+        emailPrefs={user.email_prefs ?? {}} personalizationSaved={sp.saved === "personalization"} personalization={user.onboarding && !(user.onboarding as { skipped?: boolean }).skipped && Object.keys(user.onboarding).length ? describeOnboarding(user.onboarding) : ""} />
     </>
   );
 }

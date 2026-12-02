@@ -90,13 +90,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <div className="grid gap-4 lg:grid-cols-12">
         {show("progress") ? (
-          <Card className="p-5 lg:col-span-8" aria-labelledby="w-progress">
+          <Card className="flex flex-col justify-center p-5 lg:col-span-8" aria-labelledby="w-progress">
             <h2 id="w-progress" className="sr-only">Daily progress and level</h2>
             <div className="flex flex-wrap items-center gap-6">
               <Ring value={pct / 100} size={96} stroke={10}>
                 <div className="text-center"><p className="text-xl font-semibold tabular-nums">{pct}%</p><p className="text-[10.5px] text-muted">today</p></div>
               </Ring>
-              <div className="min-w-[200px] flex-1">
+              <div className="min-w-[180px] flex-1">
                 <p className="text-[13px] text-muted">{counts.done} of {totalToday} tasks done today · goal {user.daily_goal}</p>
                 <div className="mt-3 flex items-center justify-between text-[13px]">
                   <span className="font-medium">Level {shell.level.level} · {shell.level.name}</span>
@@ -105,7 +105,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <ProgressBar value={shell.level.progress * 100} className="mt-2" label="Level progress" />
                 <p className="mt-2 text-[12px] text-subtle">{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}</p>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:w-48">
+              <div className="grid w-full grid-cols-2 gap-3 sm:w-48">
                 <div className="rounded-xl border border-line p-3"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>
                 <div className="rounded-xl border border-line p-3"><p className="text-[11.5px] text-muted">This week</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done}</p></div>
               </div>
@@ -153,7 +153,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Card>
         ) : null}
 
-        <div className="grid gap-4 lg:col-span-5">
+        <div className="grid content-start gap-4 lg:col-span-5">
           {show("coach") ? (
             <Card className="relative overflow-hidden p-5" aria-labelledby="w-coach">
               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-violet/20 blur-3xl" />
@@ -202,7 +202,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : null}
 
         {show("challenges") ? (
-          <Card className="p-5 lg:col-span-6" aria-labelledby="w-ch">
+          <Card className="p-5 lg:col-span-7" aria-labelledby="w-ch">
             <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />Active challenges</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">Browse</Link>} />
             {challenges.length ? (
               <ul className="space-y-3">
@@ -218,7 +218,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : null}
 
         {show("achievements") ? (
-          <Card className="p-5 lg:col-span-6" aria-labelledby="w-ach">
+          <Card className="p-5 lg:col-span-5" aria-labelledby="w-ach">
             <CardHeader id="w-ach" title="Recent achievements" action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">Gallery</Link>} />
             {achievements.length ? (
               <ul className="space-y-2">
@@ -226,11 +226,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                     <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>
                     <span className="flex-1 text-[13.5px]">{a.name}</span>
-                    <span className="text-[12px] text-muted">{new Date(a.unlocked_at).toLocaleDateString()}</span>
+                    <span className="text-[12px] tabular-nums text-muted">{new Date(a.unlocked_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[13px] text-muted">Complete your first task to unlock “First Step”.</p>}
+            ) : <p className="text-[13px] text-muted">Complete your first task to unlock “First Task”.</p>}
           </Card>
         ) : null}
 
@@ -242,7 +242,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : null}
 
         {show("plan") ? (
-          <Card className="flex items-center gap-4 p-5 lg:col-span-4" aria-labelledby="w-plan">
+          <Card className={`flex items-center gap-4 p-5 ${show("heatmap") ? "lg:col-span-4" : "lg:col-span-12"}`} aria-labelledby="w-plan">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-yellow-400/12 text-yellow-500"><Crown className="size-5" /></span>
             <div className="min-w-0 flex-1">
               <h2 id="w-plan" className="flex items-center gap-2 text-[15px] font-semibold">{shell.plan.name} plan <TierBadge tier={shell.tier} /></h2>

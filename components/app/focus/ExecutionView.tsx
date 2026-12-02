@@ -72,9 +72,9 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive }: {
         <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-violet-3">Objective</p>
         <h1 className="mx-auto mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{task.title}</h1>
         {task.description ? <p className="mx-auto mt-3 max-w-xl whitespace-pre-line text-[15px] text-muted">{task.description}</p> : null}
-        <p className="mt-3 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
+        <p className="mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-muted">
           <span className="inline-flex items-center gap-1.5"><Clock3 className="size-3.5" />{spentMin} min spent{task.estimate_min ? ` · estimate ${task.estimate_min} min` : ""}</span>
-          {subs.length ? <span>{doneCount} of {subs.length} steps done</span> : null}
+          {subs.length ? <><span aria-hidden="true">·</span><span>{doneCount} of {subs.length} steps done</span></> : null}
         </p>
         <ProgressBar value={pct} className="mx-auto mt-3 max-w-md" tone={pct === 100 ? "green" : "violet"} label="Task progress" />
       </div>
@@ -101,7 +101,7 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive }: {
         <Button size="sm" variant="secondary" className="mt-4" onClick={ask} loading={asking}><Wand2 className="size-3.5" />{next ? "Too big? Get a smaller first step" : "Ask AI for the next small step"}</Button>
       </section>
 
-      <div className="mt-6 rounded-3xl border border-line bg-ink-900 p-6 sm:p-8">
+      <div className="mt-6 rounded-3xl border border-line bg-ink-900 px-5 py-6 sm:px-8">
         <FocusRunner initial={session} prefs={prefs} fixedTask={{ id: task.id, title: task.title }} onCompleteTask={() => setConfirm(true)} large />
       </div>
 
@@ -125,14 +125,14 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive }: {
         </form>
       </section>
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
         <Button size="lg" onClick={() => setConfirm(true)} disabled={task.status === "completed"}><CheckCircle2 className="size-4" />{task.status === "completed" ? "Completed" : "Complete task"}</Button>
         {adaptive ? (
-          <Link href={`/app/coach?q=${coachPrompt}`} className={`inline-flex h-12 items-center gap-2 rounded-xl border px-5 text-[15px] ${behind ? "border-z-orange/50 bg-z-orange/10 text-z-orange" : "border-line-strong text-fg-2 hover:bg-fg/[0.05]"}`}>
+          <Link href={`/app/coach?q=${coachPrompt}`} className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-[15px] ${behind ? "border-z-orange/50 bg-z-orange/10 text-z-orange" : "border-line-strong text-fg-2 hover:bg-fg/[0.05]"}`}>
             <Sparkles className="size-4" />{behind ? "Behind schedule? Adjust my plan" : "Adjust my plan with the coach"}
           </Link>
         ) : (
-          <Link href="/pricing" className="inline-flex h-12 items-center gap-2 rounded-xl border border-line-strong px-5 text-[14px] text-muted hover:text-fg" title="Adaptive replanning is part of Gold">
+          <Link href="/pricing" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-5 text-[14px] text-muted hover:text-fg" title="Adaptive replanning is part of Gold">
             <Lock className="size-4" />Adaptive replanning (Gold)
           </Link>
         )}

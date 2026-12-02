@@ -28,7 +28,7 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
       ) : (
         <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 text-[13.5px] text-muted"><ListTodo className="size-5 text-violet-3" />Plan one small thing for today.</div>
       )}
-      <QuickAdd defaultDue={today} placeholder="Add a task for today… press Enter" />
+      <QuickAdd defaultDue={today} placeholder="Add a task for today" />
     </div>
   );
 }

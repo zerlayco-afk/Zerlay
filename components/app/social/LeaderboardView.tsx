@@ -8,6 +8,7 @@ import { Button, Card, CardHeader, EmptyState, Field, Input, Modal, PageHeader, 
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { createCompetition, removeFriend, respondCompetition, respondFriendRequest, searchUsers, sendFriendRequest } from "@/lib/actions/social";
+import { ScrollRow } from "@/components/app/ScrollRow";
 
 type Row = { id: string; username: string; display_name: string; xp: number; rank: number; avatar: Record<string, unknown> | null; frame: Record<string, unknown> | null; me: boolean };
 type Person = { fid: string; id: string; username: string; display_name: string };
@@ -33,7 +34,7 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
           <li key={r.id} className={`flex items-center gap-3 px-4 py-2.5 ${r.me ? "bg-violet/[0.07]" : ""}`}>
             <span className="w-7 text-right font-mono text-[13px] text-muted tabular-nums">{r.rank}</span>
             <UserAvatar name={r.display_name} avatar={r.avatar ?? undefined} frame={r.frame ?? undefined} size={30} />
-            <Link href={`/u/${r.username}`} className="min-w-0 flex-1 truncate text-[14px] hover:underline">{r.display_name} <span className="text-muted">@{r.username}</span>{r.me ? <span className="ml-1.5 text-[11px] text-violet-3">you</span> : null}</Link>
+            <Link href={`/u/${r.username}`} className="min-w-0 flex-1 truncate text-[14px] hover:underline">{r.display_name} <span className="text-muted">@{r.username}</span>{r.me ? <span className="ml-1.5 rounded-full bg-violet/15 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-3">You</span> : null}</Link>
             <span className="text-[13.5px] font-medium tabular-nums">{r.xp.toLocaleString()} XP</span>
           </li>
         ))}
@@ -74,17 +75,17 @@ export function LeaderboardView(p: {
   return (
     <>
       <PageHeader title="ZERLAY League" subtitle="Compete on real effort. Rankings use XP earned in the period. Purchases and subscriptions never count." />
-      <div className="mb-5 flex gap-1" role="tablist">
+      <ScrollRow className="mb-5" role="tablist" label="League sections">
         {[["rankings", "Leaderboard", Medal], ["friends", "Friends", Users], ["competitions", "Competitions", Swords]].map(([id, label, I]) => {
           const Icon = I as typeof Medal;
           return (
             <button key={id as string} role="tab" aria-selected={p.tab === id} type="button" onClick={() => nav({ tab: id as string })}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-[13px] ${p.tab === id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[13px] ${p.tab === id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>
               <Icon className="size-3.5" />{label as string}{id === "friends" && p.incoming.length ? <span className="rounded-full bg-z-pink px-1.5 text-[10px] font-bold text-white">{p.incoming.length}</span> : null}
             </button>
           );
         })}
-      </div>
+      </ScrollRow>
 
       {p.tab === "rankings" ? (
         <>

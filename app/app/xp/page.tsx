@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, Zap } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { Card, PageHeader, EmptyState } from "@/components/app/ui";
+import { fmtDate, fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "XP history" };
 const LABEL: Record<string, string> = {
@@ -28,9 +29,9 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <PageHeader title="XP history" subtitle="Every XP change on your account. XP is a progress currency and has no cash value." />
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
         {[["Balance", user.xp_balance, "text-violet-3"], ["Earned (lifetime)", earned, "text-z-green"], ["Spent in store", spent, "text-z-orange"]].map(([l, v, c]) => (
-          <Card key={l as string} className="p-4"><p className="text-[12.5px] text-muted">{l}</p><p className={`mt-1 text-2xl font-semibold tabular-nums ${c}`}>{(v as number).toLocaleString()}</p></Card>
+          <Card key={l as string} className="p-3 sm:p-4"><p className="text-[11.5px] text-muted sm:text-[12.5px]">{l}</p><p className={`mt-1 text-lg font-semibold tabular-nums sm:text-2xl ${c}`}>{(v as number).toLocaleString()}</p></Card>
         ))}
       </div>
       <div className="mb-3 flex gap-1">
@@ -43,7 +44,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
               <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${r.amount > 0 ? "bg-z-green/12 text-z-green" : "bg-z-orange/12 text-z-orange"}`}>{r.amount > 0 ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px]">{LABEL[r.reason] ?? r.reason}{r.title ? `: ${r.title}` : r.meta?.name ? `: ${r.meta.name}` : ""}</span>
-                <span className="text-[12px] text-subtle">{new Date(r.created_at).toLocaleString()}</span>
+                <span className="text-[12px] text-subtle">{fmtDateTime(r.created_at, user.timezone)}</span>
               </span>
               <span className={`font-medium tabular-nums ${r.amount > 0 ? "text-z-green" : "text-z-orange"}`}>{r.amount > 0 ? "+" : ""}{r.amount}</span>
             </li>

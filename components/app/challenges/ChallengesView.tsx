@@ -11,6 +11,8 @@ export type ChallengeRow = { id: string; name: string; description: string; metr
 export type ParticipationRow = { id: string; challenge_id: string; name: string; target: number; progress: number; status: string; window_start: string; window_end: string; xp_reward: number; days_left: number };
 
 const diffTone: Record<string, PillTone> = { easy: "green", medium: "orange", hard: "pink" };
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+const unitOne: Record<string, string> = { tasks_completed: "task", active_days: "active day", goal_days: "goal day", focus_minutes: "focus minute", weekend_tasks: "weekend task", category_days: "day", focus_sessions: "focus session", projects_completed: "project" };
 const unit: Record<string, string> = { tasks_completed: "tasks", active_days: "active days", goal_days: "goal days", focus_minutes: "focus minutes", weekend_tasks: "weekend tasks", category_days: "days", focus_sessions: "focus sessions", projects_completed: "projects" };
 
 export function ChallengesView({ challenges, mine, history }: { challenges: ChallengeRow[]; mine: ParticipationRow[]; history: ParticipationRow[] }) {
@@ -69,20 +71,20 @@ export function ChallengesView({ challenges, mine, history }: { challenges: Chal
             <li key={c.id}>
               <Card as="article" className="flex h-full flex-col p-5 transition hover:border-line-strong">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Pill tone={diffTone[c.difficulty]}>{c.difficulty}</Pill>
+                  <Pill tone={diffTone[c.difficulty]}>{cap(c.difficulty)}</Pill>
                   <Pill tone="neutral"><CalendarRange className="size-3" />{c.duration_days} {c.duration_days === 1 ? "day" : "days"}</Pill>
-                  {c.tier_required !== "free" ? <Pill tone="gold">{c.tier_required}</Pill> : null}
+                  {c.tier_required !== "free" ? <Pill tone="gold">{cap(c.tier_required)}</Pill> : null}
                   {c.scope === "community" ? <Pill tone="violet"><Users className="size-3" />Community</Pill> : null}
                 </div>
                 <h3 className="mt-3 font-semibold">{c.name}</h3>
-                <p className="mt-1 flex-1 text-[13px] text-muted">{c.description}</p>
-                <p className="mt-3 text-[12px] text-subtle">Goal: {c.target} {unit[c.metric]}{c.duration_days === 1 ? " today" : ""}</p>
+                <p className="mt-1 text-[13px] text-muted">{c.description}</p>
+                <p className="mt-3 text-[12px] text-subtle">Goal: {c.target} {c.target === 1 ? (unitOne[c.metric] ?? unit[c.metric]) : unit[c.metric]}{c.duration_days === 1 ? " today" : ""}</p>
                 {c.scope === "community" ? (
                   <p className="mt-1 text-[12px] text-muted">{c.participants === 0 ? "No one has joined this round yet." : `${c.participants} ${c.participants === 1 ? "person" : "people"} taking part · ${c.combined.toLocaleString()} ${unit[c.metric]} together`}</p>
                 ) : null}
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{c.xp_reward} XP</span>
-                  {c.joined ? <Pill tone="violet">Joined</Pill> : c.locked ? (
+                <div className="mt-auto flex h-12 items-end justify-between pt-4">
+                  <span className="inline-flex h-8 items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{c.xp_reward} XP</span>
+                  {c.joined ? <span className="inline-flex h-8 items-center gap-1 rounded-lg bg-violet/12 px-3 text-[12.5px] font-medium text-violet-3"><CheckCircle2 className="size-3.5" />Joined</span> : c.locked ? (
                     <a href="/pricing" className="inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong px-3 text-[12.5px] text-fg-2 hover:border-violet/50"><Lock className="size-3" />Upgrade</a>
                   ) : <Button size="sm" loading={pending} onClick={() => run(() => joinChallenge(c.id), `Joined “${c.name}”`)}>Join</Button>}
                 </div>
@@ -100,7 +102,7 @@ export function ChallengesView({ challenges, mine, history }: { challenges: Chal
               <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]">
                 <span>{h.name}</span>
                 <span className="flex items-center gap-2 text-muted">{h.progress}/{h.target}
-                  <Pill tone={h.status === "claimed" ? "green" : h.status === "expired" ? "pink" : "neutral"}>{h.status === "claimed" ? `+${h.xp_reward} XP` : h.status}</Pill>
+                  <Pill tone={h.status === "claimed" ? "green" : h.status === "expired" ? "pink" : "neutral"}>{h.status === "claimed" ? `+${h.xp_reward} XP` : cap(h.status)}</Pill>
                 </span>
               </li>
             ))}

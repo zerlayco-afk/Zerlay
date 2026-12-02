@@ -66,7 +66,7 @@ export function SignupForm() {
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" htmlFor="displayName"><Input id="displayName" name="displayName" autoComplete="name" maxLength={40} required /></Field>
+        <Field label="Name" htmlFor="displayName" hint="Shown on your profile"><Input id="displayName" name="displayName" autoComplete="name" maxLength={40} required /></Field>
         <Field label="Username" htmlFor="username" hint="Letters, numbers, _"><Input id="username" name="username" autoComplete="username" maxLength={24} required /></Field>
       </div>
       <Field label="Email" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required /></Field>

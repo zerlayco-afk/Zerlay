@@ -7,6 +7,8 @@ import { Button, Card, EmptyState, Modal, PageHeader, Pill } from "@/components/
 import { useFeedback } from "@/components/app/RewardProvider";
 import { equipItem, purchaseItem, unequipSlot } from "@/lib/actions/store";
 import { ItemPreview } from "./ItemPreview";
+import { ScrollRow } from "@/components/app/ScrollRow";
+import { fmtDateTime } from "@/lib/format";
 
 export type StoreItem = { id: string; name: string; description: string; category: string; price_xp: number; tier_required: string; preview: Record<string, unknown>; min_level: number; owned: boolean; equipped: boolean; available: boolean };
 
@@ -57,19 +59,19 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
     <>
       <PageHeader title="Rewards Store" subtitle="Spend XP you’ve earned on profile and workspace upgrades. XP has no cash value."
         actions={<span className="inline-flex h-10 items-center gap-2 rounded-xl border border-violet/30 bg-violet/10 px-4 text-[14px] font-semibold text-violet-3"><Zap className="size-4" />{balance.toLocaleString()} XP</span>} />
-      <div className="mb-5 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist">
+      <ScrollRow className="mb-5" role="tablist" label="Store sections">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className={`h-9 shrink-0 rounded-full border px-4 text-[13px] transition ${tab === t.id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>{t.label}</button>
         ))}
-      </div>
+      </ScrollRow>
       {tab === "plan" ? <p className="mb-4 text-[13px] text-muted">These come with Silver, Gold or Diamond and can’t be bought with XP. You keep everything you bought with XP if your plan changes.</p> : null}
       {tab === "history" ? (
         history.length === 0 ? <EmptyState icon={<ShoppingBag className="size-5" />} title="No purchases yet" body="Items you unlock with XP appear here." /> : (
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
             {history.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
-                <span className="min-w-0"><span className="block truncate">{h.name}</span><span className="text-[12px] capitalize text-subtle">{h.category} · {new Date(h.created_at).toLocaleString()}</span></span>
+                <span className="min-w-0"><span className="block truncate">{h.name}</span><span className="text-[12px] capitalize text-subtle">{h.category} · {fmtDateTime(h.created_at)}</span></span>
                 <span className="font-medium tabular-nums text-z-orange">−{h.price_xp.toLocaleString()} XP</span>
               </li>
             ))}

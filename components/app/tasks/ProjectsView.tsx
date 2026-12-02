@@ -53,7 +53,7 @@ export function ProjectsView({ projects, categories, maxProjects, planName }: { 
   return (
     <>
       <PageHeader title="Projects" subtitle={maxProjects === null ? "Group related tasks and track each project’s progress." : `Your ${planName} plan includes ${maxProjects} active projects (${active.length} used).`}
-        actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />New project</Button>} />
+        actions={active.length || archived.length ? <Button onClick={() => setCreating(true)}><Plus className="size-4" />New project</Button> : null} />
 
       {active.length === 0 ? (
         <EmptyState icon={<FolderKanban className="size-5" />} title="No projects yet" body="Projects group tasks for a goal, like an essay, an exam or a side project." action={<Button onClick={() => setCreating(true)}><Plus className="size-4" />Create a project</Button>} />

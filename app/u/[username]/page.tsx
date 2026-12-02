@@ -41,7 +41,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
   return (
     <main id="main" className="zapp min-h-dvh px-4 py-10" data-theme="dark">
       <div className="mx-auto max-w-4xl">
-        <Link href={viewer ? "/app" : "/"} className="mb-8 inline-flex items-center gap-2 text-[13px] text-muted hover:text-fg"><LogoMark size={26} />ZERLAY</Link>
+        <Link href={viewer ? "/app" : "/"} className="mb-8 inline-flex items-center gap-2.5" aria-label="ZERLAY"><LogoMark size={30} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span></Link>
         {!canSee ? (
           <div className="rounded-2xl border border-line bg-ink-900 p-10 text-center">
             <EyeOff className="mx-auto size-8 text-subtle" />
@@ -56,7 +56,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
                 <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">{u.display_name} <TierBadge tier={tier} /></h1>
                 <p className="text-[14px] text-muted">@{u.username}{eq.title ? <> · <span className="text-violet-3">{String(eq.title.preview.text)}</span></> : null}</p>
                 {u.bio ? <p className="mt-2 text-[14.5px] text-fg-2">{u.bio}</p> : null}
-                <p className="mt-3 text-[13px] text-fg-2">Level {level.level} · {level.name}{showActivity ? ` · best streak ${u.best_streak} days` : ""}</p>
+                <p className="mt-3 text-[13px] text-fg-2">Level {level.level} · {level.name}{showActivity ? <span className="whitespace-nowrap"> · best streak {u.best_streak} {u.best_streak === 1 ? "day" : "days"}</span> : null}</p>
               </div>
               {viewer && !isSelf ? <ReportButton userId={u.id} /> : null}
             </div>
@@ -69,6 +69,15 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
             ) : <p className="mt-6 text-[13.5px] text-muted">{u.display_name} keeps their activity private.</p>}
           </>
         )}
+        {!viewer ? (
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet/30 bg-violet/[0.06] p-6">
+            <div>
+              <p className="text-[16px] font-semibold">Zero delay. Real progress.</p>
+              <p className="mt-1 text-[13.5px] text-muted">Turn big tasks into small steps, focus, and earn XP for real progress.</p>
+            </div>
+            <Link href="/signup" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet-deep px-4 text-sm font-medium text-white">Start free</Link>
+          </div>
+        ) : null}
       </div>
     </main>
   );

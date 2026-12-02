@@ -3,12 +3,21 @@ import { Icon } from "./Icon";
 type Preview = Record<string, unknown> | undefined;
 
 /** Avatar with optional store avatar + frame. Pure component (server or client). */
+const PALETTE = [["#a78bfa", "#6d28d9"], ["#fb923c", "#db2777"], ["#4ade80", "#0f766e"], ["#60a5fa", "#4338ca"], ["#f472b6", "#9d174d"], ["#facc15", "#c2410c"], ["#22d3ee", "#0e7490"]];
+/** A stable colour per name, so people are easy to tell apart without a custom avatar. */
+function initialsGradient(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const [a, b] = PALETTE[h % PALETTE.length];
+  return `linear-gradient(135deg, ${a}, ${b})`;
+}
+
 export function UserAvatar({ name, avatar, frame, size = 36, className = "" }: { name: string; avatar?: Preview; frame?: Preview; size?: number; className?: string }) {
   const initials = name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "?";
   const ring = frame?.ring as string | undefined;
   const inner = (
     <span className="grid size-full place-items-center overflow-hidden rounded-full text-white"
-      style={{ background: avatar ? `linear-gradient(135deg, ${avatar.from as string}, ${avatar.to as string})` : "linear-gradient(135deg, var(--color-violet-2), var(--color-violet-deep))", fontSize: size * 0.38 }}>
+      style={{ background: avatar ? `linear-gradient(135deg, ${avatar.from as string}, ${avatar.to as string})` : initialsGradient(name), fontSize: size * 0.38 }}>
       {avatar?.icon ? <Icon name={avatar.icon as string} className="size-[55%]" /> : <span className="font-semibold">{initials}</span>}
     </span>
   );

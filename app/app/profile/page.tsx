@@ -10,6 +10,7 @@ import { UserAvatar, TierBadge } from "@/components/app/UserAvatar";
 import { Icon } from "@/components/app/Icon";
 import { AchievementGrid } from "@/components/app/profile/AchievementGrid";
 import { EditProfile } from "@/components/app/profile/EditProfile";
+import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -32,17 +33,17 @@ export default async function ProfilePage() {
           </h2>
           <p className="text-[13.5px] text-muted">@{user.username}{eq.title ? <> · <span className="text-violet-3">{String(eq.title.preview.text)}</span></> : null}</p>
           {user.bio ? <p className="mt-2 max-w-xl text-[14px] text-fg-2">{user.bio}</p> : null}
-          <div className="mt-4 max-w-md">
+          <div className="mt-4 max-w-xl">
             <div className="flex justify-between text-[12.5px]"><span>Level {shell.level.level} · {shell.level.name}</span><span className="text-muted">{user.xp_lifetime.toLocaleString()} XP lifetime</span></div>
             <ProgressBar value={shell.level.progress * 100} className="mt-1.5" label="Level progress" />
           </div>
         </div>
       </Card>
-      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
         {[
           [CheckCircle2, "Tasks completed", stats.tasks_completed, "text-z-green"],
           [Flame, "Best streak", `${stats.best_streak} ${stats.best_streak === 1 ? "day" : "days"}`, "text-z-orange"],
-          [Timer, "Focus time", `${Math.round(stats.focus_seconds / 360) / 10} h`, "text-z-pink"],
+          [Timer, "Focus time", stats.focus_seconds < 3600 ? `${Math.round(stats.focus_seconds / 60)} min` : `${Math.round(stats.focus_seconds / 360) / 10} h`, "text-z-pink"],
           [Trophy, "Achievements", `${unlocked}/${items.length}`, "text-yellow-500"],
           [Zap, "XP balance", user.xp_balance.toLocaleString(), "text-violet-3"],
         ].map(([I, l, v, c]) => {
@@ -57,9 +58,9 @@ export default async function ProfilePage() {
       <section aria-labelledby="lvl-h" className="mt-8">
         <CardHeader id="lvl-h" title="Level history" subtitle={nextLevel ? `Next: level ${nextLevel.level}, ${nextLevel.name}, at ${nextLevel.xp.toLocaleString()} lifetime XP.` : "You’ve reached the top level."} />
         <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
-          <li className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]"><span>Level 1 · {cfg.levels[0]?.name}</span><span className="text-[12.5px] text-muted">Joined {new Date(user.created_at).toLocaleDateString()}</span></li>
+          <li className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]"><span>Level 1 · {cfg.levels[0]?.name}</span><span className="text-[12.5px] text-muted">Joined {fmtDate(user.created_at, user.timezone)}</span></li>
           {levels.map((l) => (
-            <li key={l.level} className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]"><span>Level {l.level} · {l.name}</span><span className="text-[12.5px] text-muted">Reached {new Date(l.reachedAt).toLocaleDateString()}</span></li>
+            <li key={l.level} className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]"><span>Level {l.level} · {l.name}</span><span className="text-[12.5px] text-muted">Reached {fmtDate(l.reachedAt, user.timezone)}</span></li>
           ))}
         </ol>
       </section>

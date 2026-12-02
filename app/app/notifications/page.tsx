@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { NotificationActions } from "@/components/app/settings/NotificationActions";
+import { fmtDate, fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -18,12 +19,12 @@ export default async function NotificationsPage() {
       {rows.length === 0 ? <EmptyState icon={<Bell className="size-5" />} title="No notifications" body="Reminders, achievements and challenge updates will appear here." /> : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
           {rows.map((n) => (
-            <li key={n.id} className="flex gap-3 px-4 py-3.5">
+            <li key={n.id} className={`relative flex gap-3 px-4 py-3.5 ${n.link ? "transition hover:bg-fg/[0.03]" : ""}`}>
               <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-violet"}`} aria-label={n.read_at ? undefined : "Unread"} />
               <div className="min-w-0 flex-1">
-                {n.link ? <Link href={n.link} className="text-[14px] font-medium hover:underline">{n.title}</Link> : <p className="text-[14px] font-medium">{n.title}</p>}
+                {n.link ? <Link href={n.link} className="hit-expand text-[14px] font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-violet/60">{n.title}</Link> : <p className="text-[14px] font-medium">{n.title}</p>}
                 {n.body ? <p className="text-[13px] text-muted">{n.body}</p> : null}
-                <p className="mt-0.5 text-[11.5px] text-subtle">{new Date(n.created_at).toLocaleString()}</p>
+                <p className="mt-0.5 text-[11.5px] text-subtle">{fmtDateTime(n.created_at, user.timezone)}</p>
               </div>
             </li>
           ))}

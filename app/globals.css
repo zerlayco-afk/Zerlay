@@ -89,6 +89,9 @@ html.js [data-reveal] {
   transition-delay: calc(var(--d, 0) * 90ms);
 }
 html.js [data-reveal].is-in { opacity: 1; transform: none; }
+/* Safety net: if the reveal script never starts (slow or blocked JS), show everything after 2.5s. */
+@keyframes reveal-fallback { to { opacity: 1; transform: none; } }
+html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-out 2.5s forwards; }
 
 /* ---------- 3D tilt cards ---------- */
 .tilt {
@@ -121,6 +124,10 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html.js [data-reveal] { opacity: 1; transform: none; }
+  .dash-3d { --tilt: 0 !important; }
+}
+/* The tilted preview is clipped on narrow screens: show it flat below the desktop breakpoint. */
+@media (max-width: 1023px) {
   .dash-3d { --tilt: 0 !important; }
 }
 

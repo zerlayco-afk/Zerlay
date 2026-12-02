@@ -1,11 +1,12 @@
 import { Lock, Crown } from "lucide-react";
 import { Icon } from "@/components/app/Icon";
+import { fmtDate } from "@/lib/format";
 
 export type Ach = { id: string; name: string; description: string; icon: string; xp: number; tier: string; unlockedAt: string | null; progress: number; target: number; available: boolean };
 
 export function AchievementGrid({ items, showProgress = true }: { items: Ach[]; showProgress?: boolean }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
       {items.map((a) => {
         const done = !!a.unlockedAt;
         return (
@@ -16,7 +17,7 @@ export function AchievementGrid({ items, showProgress = true }: { items: Ach[]; 
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-1.5 text-[14px] font-medium">{a.name}{a.tier !== "free" ? <Crown className="size-3.5 text-yellow-500" aria-label={`${a.tier} exclusive`} /> : null}</p>
               <p className="text-[12.5px] text-muted">{a.description}</p>
-              {done ? <p className="mt-1.5 text-[11.5px] text-yellow-500">Unlocked {new Date(a.unlockedAt!).toLocaleDateString()} · +{a.xp} XP</p>
+              {done ? <p className="mt-1.5 text-[11.5px] text-yellow-500">Unlocked {fmtDate(a.unlockedAt!)} · +{a.xp} XP</p>
                 : !a.available ? <p className="mt-1.5 text-[11.5px] text-subtle">Requires the {a.tier} plan</p>
                 : showProgress ? (
                   <div className="mt-2">

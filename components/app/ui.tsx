@@ -6,7 +6,7 @@ import { Loader2, X } from "lucide-react";
 
 /* ------------------------------------------------------------------ Button */
 const variants = {
-  primary: "bg-gradient-to-b from-violet-2 to-violet-deep text-white shadow-[0_8px_24px_-10px_var(--color-violet)] hover:brightness-110",
+  primary: "bg-gradient-to-b from-violet-2 to-violet-deep text-white shadow-[0_8px_24px_-10px_var(--color-violet)] hover:brightness-110 disabled:bg-none disabled:bg-fg/[0.08] disabled:text-muted disabled:shadow-none disabled:hover:brightness-100",
   secondary: "border border-line-strong bg-fg/[0.03] text-fg hover:bg-fg/[0.07]",
   ghost: "text-fg-2 hover:bg-fg/[0.06] hover:text-fg",
   danger: "border border-z-pink/40 bg-z-pink/10 text-z-pink hover:bg-z-pink/15",
@@ -21,7 +21,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   return (
     <button ref={ref} type={type} disabled={disabled || loading} aria-busy={loading || undefined}
-      className={`inline-flex shrink-0 items-center justify-center font-medium transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center font-medium transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${className}`}
       {...rest}>
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
       {children}
@@ -34,16 +34,17 @@ export function ButtonLink({ href, variant = "primary", size = "md", className =
 }
 
 /* ------------------------------------------------------------------ Form fields */
+const SELECT_CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238b8da1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")`;
 const fieldCls = "w-full rounded-xl border border-line-strong bg-ink-850 px-3.5 text-[14px] text-fg placeholder:text-subtle transition focus:border-violet/60 focus:outline-none focus:ring-4 focus:ring-violet/15 disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className = "", ...p }, ref) {
   return <input ref={ref} className={`h-10 ${fieldCls} ${className}`} {...p} />;
 });
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className = "", ...p }, ref) {
-  return <textarea ref={ref} className={`min-h-[90px] py-2.5 ${fieldCls} ${className}`} {...p} />;
+  return <textarea ref={ref} className={`min-h-[90px] resize-none py-2.5 ${fieldCls} ${className}`} {...p} />;
 });
 export function Select({ className = "", children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={`h-10 ${fieldCls} pr-8 ${className}`} {...p}>{children}</select>;
+  return <select className={`h-10 appearance-none bg-[length:14px_14px] bg-[right_12px_center] bg-no-repeat ${fieldCls} pr-9 ${className}`} {...p} style={{ backgroundImage: SELECT_CHEVRON, ...p.style }}>{children}</select>;
 }
 export function Field({ label, htmlFor, hint, error, children, className = "" }: { label: string; htmlFor?: string; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string }) {
   return (
@@ -63,7 +64,7 @@ export function Toggle({ checked, onChange, label, description, disabled }: { ch
       </span>
       <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
         className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-violet" : "bg-fg/15"}`}>
-        <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+        <span aria-hidden="true" className={`absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[22px]" : "translate-x-0.5"}`} />
       </button>
     </label>
   );
@@ -75,12 +76,12 @@ export function Card({ children, className = "", as: As = "section", ...rest }: 
 }
 export function CardHeader({ title, action, subtitle, id }: { title: ReactNode; action?: ReactNode; subtitle?: ReactNode; id?: string }) {
   return (
-    <header className="mb-4 flex items-start justify-between gap-3">
-      <div className="min-w-0">
+    <header className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+      <div className="min-w-0 flex-1 basis-56">
         <h2 id={id} className="text-[15px] font-semibold tracking-tight text-fg">{title}</h2>
         {subtitle ? <p className="mt-0.5 text-[12.5px] text-muted">{subtitle}</p> : null}
       </div>
-      {action}
+      {action ? <div className="flex shrink-0 items-center [&>a]:inline-flex [&>a]:min-h-8 [&>a]:items-center">{action}</div> : null}
     </header>
   );
 }
