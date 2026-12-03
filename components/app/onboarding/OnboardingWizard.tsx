@@ -53,7 +53,7 @@ export function OnboardingWizard({ name, initial, focusMinutes, dailyGoal, edit 
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="mb-8">
-        <p className="text-[13px] text-muted">{edit ? "Update your personalization" : `Welcome, ${name.split(" ")[0]}. Let’s set ZERLAY up for you.`}</p>
+        <p className="text-[13px] text-muted">{edit ? "Update your personalisation" : `Welcome, ${name.split(" ")[0]}. Let’s set ZERLAY up for you.`}</p>
         <ol className="mt-4 grid grid-cols-5 gap-2" aria-label="Progress">
           {STEPS.map((label, i) => (
             <li key={label} className="min-w-0">

@@ -50,7 +50,7 @@ export const DEFAULT_PLANS: Record<Tier, Plan> = {
   diamond: {
     tier: "diamond", name: "Diamond", tagline: "For users who want the complete ZERLAY experience.",
     priceMonthly: 11.99, priceYearly: 99.99, localPriceMonthly: 19.99, localPriceYearly: 169.99, aiDaily: 150, maxProjects: null, analyticsDays: 3650, features: diamond,
-    highlights: ["150 AI requests daily", "Advanced personalized AI coaching", "Multi-goal optimization", "Long-term AI planning", "Advanced productivity insights", "Priority access to new features", "Exclusive Diamond themes and animations", "Premium challenges", "Early access to experimental features", "Diamond profile badge"],
+    highlights: ["150 AI requests daily", "Advanced personalised AI coaching", "Multi-goal optimisation", "Long-term AI planning", "Advanced productivity insights", "Priority access to new features", "Exclusive Diamond themes and animations", "Premium challenges", "Early access to experimental features", "Diamond profile badge"],
   },
 };
 
