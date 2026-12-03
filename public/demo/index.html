@@ -179,6 +179,12 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 
   // Same rules as the real app's defaults
   const XP = { easy: 10, medium: 20, difficult: 40, highBonus: 5, focus: 15, project: 100 };
+  // Task XP needs focus time on that task: 80% of its target (by difficulty, or the AI coach's longer estimate).
+  const FOCUS = { easy: 10, medium: 25, difficult: 45 }, FOCUS_PCT = 0.8;
+  const SPEED = 30; // demo only: each real second of the timer counts as 30 seconds
+  const targetMin = (t) => Math.max(FOCUS[t.diff], t.ai || 0);
+  const needSec = (t) => Math.ceil(targetMin(t) * 60 * FOCUS_PCT);
+  const taskXp = (t) => XP[t.diff] + (t.prio === "high" ? XP.highBonus : 0);
   const LEVELS = [["Beginner", 0], ["Starter", 100], ["Builder", 300], ["Achiever", 600], ["Performer", 1000], ["Advanced", 1600], ["Expert", 2500], ["Master", 3800], ["Elite", 5500], ["Legend", 8000]];
   const ACH = [
     { id: "first", name: "First Task", d: "Complete your first task.", xp: 10, test: (s) => s.doneCount >= 1 },
@@ -212,19 +218,19 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     xp: 145, life: 145, streak: 3, plan: "free", owned: [], ach: ["first", "ten", "focus1"], joined: ["five"], sessions: 1, planned: 0, stepsDone: 2, coach: [],
     week: [3, 5, 2, 4, 6, 1, 0],
     tasks: [
-      { id: uid(), title: "Finish IELTS writing task 2 draft", prio: "high", diff: "difficult", est: 50, done: false, steps: [{ t: "Read the prompt and plan 4 paragraphs", d: true }, { t: "Write the introduction", d: true }, { t: "Write both body paragraphs", d: false }, { t: "Conclusion and proofread", d: false }] },
+      { id: uid(), title: "Finish IELTS writing task 2 draft", prio: "high", diff: "difficult", est: 50, ai: 50, spent: 900, done: false, steps: [{ t: "Read the prompt and plan 4 paragraphs", d: true }, { t: "Write the introduction", d: true }, { t: "Write both body paragraphs", d: false }, { t: "Conclusion and proofread", d: false }] },
       { id: uid(), title: "German vocabulary: 30 words", prio: "medium", diff: "easy", est: 20, done: false, steps: [] },
       { id: uid(), title: "Send startup pitch deck to mentor", prio: "medium", diff: "medium", est: 30, done: false, steps: [] },
-      { id: uid(), title: "Math homework, chapter 6", prio: "low", diff: "medium", est: 40, done: true, steps: [] },
+      { id: uid(), title: "Math homework, chapter 6", prio: "low", diff: "medium", est: 40, spent: 2400, done: true, awarded: true, steps: [] },
     ],
   });
   let S;
-  try { S = JSON.parse(localStorage.getItem("zerlay-proto") || "null"); } catch { S = null; }
+  try { S = JSON.parse(localStorage.getItem("zerlay-proto-2") || "null"); } catch { S = null; }
   if (!S || !Array.isArray(S.tasks)) S = seed();
-  const save = () => { try { localStorage.setItem("zerlay-proto", JSON.stringify(S)); } catch {} };
+  const save = () => { try { localStorage.setItem("zerlay-proto-2", JSON.stringify(S)); } catch {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const level = () => { let i = 0; LEVELS.forEach((l, j) => { if (S.life >= l[1]) i = j; }); const cur = LEVELS[i], nxt = LEVELS[i + 1]; return { n: i + 1, name: cur[0], pct: nxt ? (S.life - cur[1]) / (nxt[1] - cur[1]) : 1, next: nxt }; };
-  const stats = () => ({ doneCount: S.tasks.filter((t) => t.done).length + 11, sessions: S.sessions, planned: S.planned, owned: S.owned, stepsDone: S.stepsDone });
+  const stats = () => ({ doneCount: S.tasks.filter((t) => t.done && t.awarded).length + 11, sessions: S.sessions, planned: S.planned, owned: S.owned, stepsDone: S.stepsDone });
   const toast = (html) => { const el = document.createElement("div"); el.className = "toast"; el.innerHTML = html; const box = $("#toasts"); box.append(el); while (box.children.length > 3) box.firstElementChild.remove(); setTimeout(() => el.remove(), 3800); };
   function $(s) { return document.querySelector(s); }
 
@@ -242,7 +248,10 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   function completeTask(t) {
     if (t.done) { t.done = false; toast("Task reopened. XP is only earned once per task."); save(); render(); return; }
     t.done = true;
-    if (!t.awarded) { t.awarded = true; award(XP[t.diff] + (t.prio === "high" ? XP.highBonus : 0), t.prio === "high" ? "Task done (+5 high-priority bonus)" : "Task done"); S.week[6]++; }
+    if (!t.awarded) {
+      if ((t.spent || 0) >= needSec(t)) { t.awarded = true; award(taskXp(t), t.prio === "high" ? "Task done (+5 high-priority bonus)" : "Task done"); S.week[6]++; }
+      else toast(`<b>Done, but no XP yet.</b> XP comes from focus: ${Math.floor((t.spent || 0) / 60)} of ${Math.ceil(needSec(t) / 60)} min on this task so far. Reopen it and focus in Execution Mode to earn it.`);
+    }
     checkAch(); save(); render();
   }
 
@@ -255,9 +264,14 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     $("#streak").textContent = `🔥 ${S.streak}-day streak`;
   }
   const taskRow = (t) => `<li class="task ${t.done ? "done" : ""}"><button class="check" type="button" data-done="${t.id}" aria-label="${t.done ? "Reopen" : "Complete"} ${esc(t.title)}">${t.done ? "✓" : ""}</button>
-    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio}</span><span>${t.diff} · ${XP[t.diff] + (t.prio === "high" ? XP.highBonus : 0)} XP</span>${t.est ? `<span>${t.est} min</span>` : ""}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
+    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio}</span><span>${t.diff} · ${taskXp(t)} XP</span>${focusChip(t)}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
     ${t.done ? "" : `<a class="btn sec sm" href="#execute-${t.id}">Execute</a>`}</li>`;
 
+  function focusChip(t) {
+    if (t.awarded) return `<span style="color:var(--green)">XP earned</span>`;
+    const need = Math.ceil(needSec(t) / 60), spent = Math.min(need, Math.floor((t.spent || 0) / 60));
+    return (t.spent || 0) >= needSec(t) ? `<span style="color:var(--green)">${need}/${need} min focus · XP ready</span>` : `<span title="Focus this long on the task to earn its XP">${spent}/${need} min focus</span>`;
+  }
   const V = {};
   V.home = () => {
     const open = S.tasks.filter((t) => !t.done), done = S.tasks.filter((t) => t.done).length;
@@ -281,7 +295,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   let filter = "open";
   V.tasks = () => {
     const list = S.tasks.filter((t) => (filter === "open" ? !t.done : filter === "done" ? t.done : true));
-    return `<div class="ph"><div><h1>Tasks</h1><p class="sub">Complete a task to earn XP once. High priority adds a 5 XP bonus.</p></div></div>
+    return `<div class="ph"><div><h1>Tasks</h1><p class="sub">XP comes from focus: spend at least 80% of a task’s focus time on it in Execution Mode, then complete it. High priority adds 5 XP.</p></div></div>
     <form class="card" id="addtask" style="margin-bottom:14px"><div class="row">
       <input class="input" id="t-title" placeholder="Add a task, e.g. Prepare biology presentation" style="flex:1 1 260px" required maxlength="120">
       <select class="input" id="t-prio" style="width:auto" aria-label="Priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
@@ -298,6 +312,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     return `<a href="#tasks" style="color:var(--muted);text-decoration:none;font-size:13px">← Leave execution mode</a>
     <div style="text-align:center;margin:18px 0 22px"><p class="eyebrow">Objective</p><h1 style="font-size:clamp(24px,4vw,34px);margin-top:8px">${esc(t.title)}</h1>
     <p class="sub">${t.est ? `Estimate ${t.est} min · ` : ""}${done} of ${t.steps.length} steps done</p><div class="bar" style="max-width:420px;margin:10px auto 0"><i style="width:${pct}%"></i></div></div>
+    ${xpGoal(t)}
     <div class="grid g2">
       <div class="grid" style="align-content:start">
         <div class="next"><p class="eyebrow">Your next step</p>
@@ -308,30 +323,48 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
           <ul class="tasks">${t.steps.map((s, i) => `<li class="task ${s.d ? "done" : ""}" style="padding:9px 12px"><button class="check" type="button" data-step="${i}" aria-label="Toggle step">${s.d ? "✓" : ""}</button><div class="t"><b>${esc(s.t)}</b></div></li>`).join("")}</ul>
           <form id="addstep" class="row" style="margin-top:10px"><input class="input" id="s-title" placeholder="Add a step" style="flex:1" required maxlength="120"><button class="btn sec" type="submit">Add</button></form></div>
       </div>
-      <div class="card" style="text-align:center">${timerHtml(t.title)}
+      <div class="card" style="text-align:center">${timerHtml(t.title, t.id)}
         <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" data-done="${t.id}">${t.done ? "Completed" : "Complete task"}</button></div></div>
     </div>`;
   };
+  function xpGoal(t) {
+    if (t.awarded) return `<div class="card" style="margin-bottom:14px;color:var(--green)">XP for this task is already earned.</div>`;
+    const need = Math.ceil(needSec(t) / 60), ready = (t.spent || 0) >= needSec(t);
+    return `<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>Focus to earn ${taskXp(t)} XP</b><span class="sub" style="margin:0" id="xpg-n">${Math.min(need, Math.floor((t.spent || 0) / 60))} of ${need} min</span></div>
+      <div class="bar ${ready ? "green" : ""}" style="margin:8px 0"><i id="xpg-bar" style="width:${Math.min(100, ((t.spent || 0) / needSec(t)) * 100)}%"></i></div>
+      <p class="sub" style="margin:0;font-size:12.5px">${ready ? "Enough focus. Complete the task to collect the XP." : `This task needs ${targetMin(t)} minutes of focus (${t.ai && t.ai >= FOCUS[t.diff] ? "set by the AI coach" : "set by its difficulty"}). XP unlocks at ${need} min. Ticking it earlier completes it without XP.`}</p></div>`;
+  }
   // focus timer (shared)
-  let T = { mins: 25, left: 25 * 60, run: false, h: 0, task: "" };
-  function timerHtml(task) {
-    T.task = task || "";
+  let T = { mins: 25, left: 25 * 60, run: false, h: 0, task: "", taskId: null };
+  function timerHtml(task, taskId) {
+    T.task = task || ""; if (!T.run) T.taskId = taskId || null;
     const C = 2 * Math.PI * 46, pct = 1 - T.left / (T.mins * 60);
     const mm = String(Math.floor(T.left / 60)).padStart(2, "0"), ss = String(T.left % 60).padStart(2, "0");
     return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
       <div class="c"><div class="time" id="clock" role="timer">${mm}:${ss}</div><div class="state" id="tstate">${T.run ? "Focus" : T.left === 0 ? "Time’s up" : "Ready"}</div></div></div>
-      <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${[1, 25, 50].map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min${m === 1 ? " (demo)" : ""}</button>`).join("")}</div>
+      <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${[10, 25, 50].map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min</button>`).join("")}</div>
+      <p class="sub" style="margin:10px 0 0;font-size:12px">Demo speed: 1 second counts as ${SPEED}. In the app the timer runs in real time on the server.</p>
       <div class="row" style="justify-content:center;margin-top:12px">${T.left === 0 ? `<button class="btn" type="button" id="logsession">Log session · +${XP.focus} XP</button>` : `<button class="btn" type="button" id="startstop">${T.run ? "Pause" : "Start focus"}</button>`}<button class="btn sec" type="button" id="treset">Reset</button></div>`;
   }
   function tick() {
     if (!T.run) return;
-    T.left = Math.max(0, T.left - 1);
+    const step = Math.min(SPEED, T.left);
+    T.left = Math.max(0, T.left - SPEED);
+    const ft = T.taskId && S.tasks.find((x) => x.id === T.taskId);
+    if (ft && !ft.awarded) {
+      const before = (ft.spent || 0) >= needSec(ft);
+      ft.spent = (ft.spent || 0) + step; save();
+      const n = $("#xpg-n"), bar = $("#xpg-bar");
+      if (n) n.textContent = `${Math.min(Math.ceil(needSec(ft) / 60), Math.floor(ft.spent / 60))} of ${Math.ceil(needSec(ft) / 60)} min`;
+      if (bar) bar.style.width = `${Math.min(100, (ft.spent / needSec(ft)) * 100)}%`;
+      if (!before && ft.spent >= needSec(ft)) { toast("<b>Enough focus.</b> Complete the task to collect the XP."); if (route === "execute") render(); }
+    }
     const c = $("#clock"), arc = $("#arc");
     if (c) c.textContent = `${String(Math.floor(T.left / 60)).padStart(2, "0")}:${String(T.left % 60).padStart(2, "0")}`;
     if (arc) { const C = 2 * Math.PI * 46; arc.setAttribute("stroke-dashoffset", C * (T.left / (T.mins * 60))); }
     if (T.left === 0) { T.run = false; clearInterval(T.h); toast("Time’s up. Log the session to earn XP."); render(); }
   }
-  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">In the app, sessions of 20+ minutes earn XP, up to a daily limit, timed on the server. The 1-minute option is only for this demo.</p></div></div>
+  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">In the app, sessions of 20+ minutes earn XP, up to a daily limit, timed on the server. This demo’s timer runs 30× faster.</p></div></div>
     <div class="grid g2"><div class="card" style="text-align:center;padding-block:28px">${timerHtml()}</div>
     <div class="card"><h2>Today</h2><div class="grid g4"><div class="kpi"><div class="l">Sessions</div><div class="v">${S.sessions}</div></div><div class="kpi"><div class="l">Focus XP each</div><div class="v">${XP.focus}</div></div></div>
     <p class="sub" style="margin-top:14px">Tip: pick one task first. Execution Mode keeps the timer and the task’s next step on one screen.</p></div></div>`;
@@ -358,7 +391,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   }
 
   V.challenges = () => {
-    const prog = (c) => Math.min(c.target, c.metric === "sessions" ? S.sessions : c.metric === "today" ? S.week[6] : S.tasks.filter((t) => t.done).length + 4);
+    const prog = (c) => Math.min(c.target, c.metric === "sessions" ? S.sessions : c.metric === "today" ? S.week[6] : S.tasks.filter((t) => t.done && t.awarded).length + 4);
     return `<div class="ph"><div><h1>Challenges</h1><p class="sub">Time-boxed goals checked against your real activity.</p></div></div>
     <div class="grid g3">${CHALLENGES.map((c) => { const p = prog(c), j = S.joined.includes(c.id), claimed = (S.claimed || []).includes(c.id); return `<div class="card">
       <div class="row">${c.community ? `<span class="pill v">Community</span>` : ""}<span class="pill">${c.target} goal</span></div>
@@ -433,7 +466,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     else if (b.id === "treset") { T.run = false; clearInterval(T.h); T.left = T.mins * 60; render(); }
     else if (b.id === "logsession") { S.sessions++; award(XP.focus, "Focus session"); T.left = T.mins * 60; checkAch(); save(); render(); }
     else if (d.quick) { coachSend(d.quick); }
-    else if (d.accept) { const tasks = JSON.parse(d.accept); tasks.forEach((t) => S.tasks.unshift({ id: uid(), title: t.title, prio: "medium", diff: "medium", est: 25, done: false, steps: t.steps.map((x) => ({ t: x, d: false })) })); S.planned++; b.disabled = true; b.textContent = "Added to your tasks"; toast(`${tasks.length} task${tasks.length > 1 ? "s" : ""} added with steps.`); checkAch(); save(); shell(); }
+    else if (d.accept) { const tasks = JSON.parse(d.accept); tasks.forEach((t) => S.tasks.unshift({ id: uid(), title: t.title, prio: "medium", diff: "medium", est: 30, ai: 30, spent: 0, done: false, steps: t.steps.map((x) => ({ t: x, d: false })) })); S.planned++; b.disabled = true; b.textContent = "Added to your tasks"; toast(`${tasks.length} task${tasks.length > 1 ? "s" : ""} added with steps.`); checkAch(); save(); shell(); }
     else if (d.join) { S.joined.push(d.join); save(); toast("Challenge joined."); render(); }
     else if (d.claim) { const c = CHALLENGES.find((x) => x.id === d.claim); S.claimed = [...(S.claimed || []), c.id]; award(c.xp, `Challenge: ${c.name}`); save(); render(); }
     else if (d.buy) { const i = ITEMS.find((x) => x.id === d.buy); if (S.xp < i.p) return; S.xp -= i.p; S.owned.push(i.id); toast(`<b>${i.name}</b> unlocked for ${i.p} XP.`); checkAch(); save(); render(); }

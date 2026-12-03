@@ -9,7 +9,8 @@ Status of the "Complete Master Development Prompt" build. Everything listed as w
 - **Onboarding:** goals, challenges, schedule and working hours, priorities, preferences. Skippable, editable later in Settings. Answers feed the dashboard and the AI context.
 - **Tasks and projects:**
   - subtasks, recurrence, priorities, sorting, time spent vs estimate;
-  - project completion with XP (≥3 tasks, daily limit, once per project) and reopen (no XP again).
+  - project completion with XP (≥3 tasks, daily limit, once per project) and reopen (no XP again);
+  - task XP only after focus: server-timed focus on the task must reach 80% of its target (difficulty default 10/25/45 min, or the AI coach's longer estimate). Cards, the dashboard and Execution Mode show the progress; ticking earlier completes the task without XP.
 - **Smart Execution Mode** (all plans): objective, progress, "your next step", AI or offline next-step suggestion, add steps, built-in focus timer. Adaptive replanning is Gold.
 - **Focus Mode:** server-timed sessions, pause/extend, chime option, XP for sessions of 20+ minutes with a daily cap.
 - **AI coach:** task breakdown with dependencies, prioritisation, daily plan with a time-realism check (all plans), weekly review (Silver+). Personalised from onboarding and real stats. Per-plan quotas; every request logged with tokens and cost. Offline planner when no API key.
@@ -74,7 +75,7 @@ PostgreSQL. 9 plain SQL migrations in `supabase/migrations/` (001 waitlist → 0
 DATABASE_URL=postgres://... node scripts/migrate.mjs
 ```
 
-Verified on an empty database: all 9 apply in order, seed 17+1 achievements (the brief's 12 + extras), 13 challenges and the store catalog, and leave 0 tables without row-level security. Main tables: users, sessions, tasks, projects, categories, xp_transactions, user_achievements, activity_days, store_items, purchases, equipped_items, challenges, challenge_participants, friendships, competitions, focus_sessions, notifications, ai_usage, ai_messages, ai_requests, subscriptions, payment_orders, payment_events, payments, webhook_events, admin_audit, app_config, cron_runs.
+Verified on an empty database: all 10 apply in order, seed 17+1 achievements (the brief's 12 + extras), 13 challenges and the store catalog, and leave 0 tables without row-level security. Main tables: users, sessions, tasks, projects, categories, xp_transactions, user_achievements, activity_days, store_items, purchases, equipped_items, challenges, challenge_participants, friendships, competitions, focus_sessions, notifications, ai_usage, ai_messages, ai_requests, subscriptions, payment_orders, payment_events, payments, webhook_events, admin_audit, app_config, cron_runs.
 
 ## 4. Environment variables
 
@@ -124,7 +125,8 @@ See `docs/PAYMENTS.md`: architecture, test mode, Epoint and PASHA Bank go-live s
 | Stage 4: achievements, level history, store level requirement (UI and server), purchase history, community challenges, admin achievements | 23 | 23 passed |
 | Stage 5: sandbox checkout, forged/mismatched/unknown/replayed notifications, activation, extension, downgrade block, decline, isolation, upgrade conversion, refunds, revenue | 34 | 34 passed |
 | Stage 6–7: landing copy, mobile layout, cron auth and effects, analytics, data isolation, admin monitoring, secret scan | 30 | 30 passed |
-| Fresh-database migration chain | 9 migrations | all applied, RLS on every table |
+| Task XP needs focus: tick without focus pays nothing and counts nowhere, server-timed focus unlocks it, no double pay, difficulty and AI targets, confirm warning | 21 | 21 passed |
+| Fresh-database migration chain | 10 migrations | all applied, RLS on every table |
 
 TypeScript (`tsc --noEmit`) and `next build` complete without errors. Test scripts live outside the repo (session scratchpad). They aren't part of the codebase yet.
 

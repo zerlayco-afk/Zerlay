@@ -128,7 +128,7 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
   const [x, setX] = useState(xp);
   const [l, setL] = useState(levels);
   const [p, setP] = useState(plans);
-  const labels: Record<string, string> = { taskEasy: "Easy task", taskMedium: "Medium task", taskDifficult: "Difficult task", highPriorityBonus: "High-priority bonus", dailyBonus: "All daily tasks bonus", weeklyGoal: "Weekly goal", streak7: "7-day streak", dailyTaskXpCap: "Daily task XP cap", projectComplete: "Project completed", projectMinTasks: "Min. tasks per project", projectXpPerDay: "Projects / day", focusSession: "Focus session", focusMinMinutes: "Min. focus minutes", focusXpPerDay: "Sessions / day" };
+  const labels: Record<string, string> = { taskEasy: "Easy task", taskMedium: "Medium task", taskDifficult: "Difficult task", highPriorityBonus: "High-priority bonus", dailyBonus: "All daily tasks bonus", weeklyGoal: "Weekly goal", streak7: "7-day streak", dailyTaskXpCap: "Daily task XP cap", projectComplete: "Project completed", projectMinTasks: "Min. tasks per project", projectXpPerDay: "Projects / day", focusSession: "Focus session", focusMinMinutes: "Min. focus minutes", focusXpPerDay: "Sessions / day", taskFocusEasy: "Focus for easy task (min)", taskFocusMedium: "Focus for medium task (min)", taskFocusDifficult: "Focus for difficult task (min)", taskFocusPercent: "Focus needed for XP (%)" };
   return (
     <div className="space-y-8 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-8">
       <Msg m={msg} />

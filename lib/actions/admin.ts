@@ -185,6 +185,7 @@ const XpRules = z.object({
   highPriorityBonus: z.coerce.number().int().min(0).max(1000),
   projectComplete: z.coerce.number().int().min(0).max(10000), projectMinTasks: z.coerce.number().int().min(1).max(100), projectXpPerDay: z.coerce.number().int().min(0).max(50),
   focusSession: z.coerce.number().int().min(0).max(1000), focusMinMinutes: z.coerce.number().int().min(5).max(240), focusXpPerDay: z.coerce.number().int().min(0).max(50),
+  taskFocusEasy: z.coerce.number().int().min(1).max(480), taskFocusMedium: z.coerce.number().int().min(1).max(480), taskFocusDifficult: z.coerce.number().int().min(1).max(480), taskFocusPercent: z.coerce.number().int().min(0).max(100),
 });
 const Levels = z.array(z.object({ level: z.coerce.number().int().min(1).max(100), name: z.string().trim().min(1).max(40), xp: z.coerce.number().int().min(0) })).min(2).max(100)
   .refine((l) => l[0].xp === 0, "Level 1 must start at 0 XP.")

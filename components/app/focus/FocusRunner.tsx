@@ -48,12 +48,12 @@ const fmt = (s: number) => {
   return `${h ? `${h}:` : ""}${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 };
 
-export function FocusRunner({ initial, prefs, tasks, fixedTask, onCompleteTask, large }: {
+export function FocusRunner({ initial, prefs, tasks, fixedTask, onCompleteTask, large, defaultMinutes }: {
   initial: FocusSession | null; prefs: Prefs; tasks?: { id: string; title: string }[]; fixedTask?: { id: string; title: string };
-  onCompleteTask?: () => void; large?: boolean;
+  onCompleteTask?: () => void; large?: boolean; defaultMinutes?: number;
 }) {
   const [session, setSession] = useState<FocusSession | null>(initial);
-  const [minutes, setMinutes] = useState(prefs.focus);
+  const [minutes, setMinutes] = useState(Math.min(240, defaultMinutes ?? prefs.focus));
   const [taskId, setTaskId] = useState<string>(fixedTask?.id ?? "");
   const [pending, start] = useTransition();
   const { toast, reward } = useFeedback();
@@ -125,7 +125,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, onCompleteTask, 
             </Select>
           ) : null}
           <div className="flex justify-center gap-1.5" role="group" aria-label="Session length">
-            {[prefs.focus, 50, 15].filter((v, i, a) => a.indexOf(v) === i).map((m) => (
+            {[...(defaultMinutes ? [Math.min(240, defaultMinutes)] : []), prefs.focus, 50, 15].filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).map((m) => (
               <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`h-8 rounded-lg px-3 text-[13px] ${minutes === m ? "bg-violet/15 text-violet-3" : "text-muted hover:bg-fg/[0.05]"}`}>{m} min</button>
             ))}
             <label className="flex items-center gap-1 text-[12px] text-muted">

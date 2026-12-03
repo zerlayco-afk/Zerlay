@@ -81,6 +81,7 @@ Authentication is ZERLAY's own: scrypt password hashes and hashed session tokens
 - **XP is server-side only.** Amounts come from server config. Every grant goes through `awardXp` with a unique `(user_id, ref_key)`, so a reward can't be granted twice (e.g. `task:<id>`, `project:<id>`, `focus:<session>`, `ach:<id>`). Every change is in `xp_transactions`.
 - **Anti-farming:**
   - XP only for top-level tasks, once per task, with a daily cap.
+  - **Task XP needs focus time.** A task pays XP only when server-timed focus sessions on it reach 80% of its focus target: 10/25/45 min for easy/medium/difficult, or the AI coach's estimate when longer. Ticking earlier completes the task without XP, and it doesn't count toward bonuses, streak activity, achievements or challenges. Admin → Config tunes the minutes and the percentage (migration `010_task_focus.sql`).
   - Project XP needs at least 3 tasks and is limited per day.
   - Focus XP needs a server-timed session of 20+ minutes (planned and actual) and is limited per day.
   - Reopening never re-awards XP.

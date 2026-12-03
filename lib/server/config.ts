@@ -65,6 +65,10 @@ export type XpRules = {
   focusSession: number;        // XP for a confirmed focus session
   focusMinMinutes: number;     // sessions shorter than this earn no XP
   focusXpPerDay: number;       // max rewarded focus sessions per day
+  taskFocusEasy: number;       // minutes of focus a task needs before it pays XP, by difficulty
+  taskFocusMedium: number;
+  taskFocusDifficult: number;
+  taskFocusPercent: number;    // share of that target that must be focused (0 = no requirement)
 };
 export const DEFAULT_XP: XpRules = {
   taskEasy: 10, taskMedium: 20, taskDifficult: 40,
@@ -73,6 +77,7 @@ export const DEFAULT_XP: XpRules = {
   dailyTaskXpCap: 400,
   projectComplete: 100, projectMinTasks: 3, projectXpPerDay: 2,
   focusSession: 15, focusMinMinutes: 20, focusXpPerDay: 4,
+  taskFocusEasy: 10, taskFocusMedium: 25, taskFocusDifficult: 45, taskFocusPercent: 80,
 };
 
 export type LevelDef = { level: number; name: string; xp: number };
@@ -118,4 +123,12 @@ export function levelInfo(xpLifetime: number, levels: LevelDef[]) {
   const next = levels[idx + 1] ?? null;
   const progress = next ? (xpLifetime - cur.xp) / (next.xp - cur.xp) : 1;
   return { level: cur.level, name: cur.name, floor: cur.xp, next: next?.xp ?? null, nextName: next?.name ?? null, progress: Math.max(0, Math.min(1, progress)) };
+}
+
+/** Focus minutes a task needs (difficulty default, or the AI coach's longer estimate), and the seconds required for XP. */
+export function taskFocusTarget(rules: XpRules, difficulty: string, aiTargetMin: number | null | undefined) {
+  const byDifficulty = difficulty === "easy" ? rules.taskFocusEasy : difficulty === "difficult" ? rules.taskFocusDifficult : rules.taskFocusMedium;
+  const targetMin = Math.min(480, Math.max(byDifficulty, aiTargetMin ?? 0));
+  const requiredSec = Math.ceil(targetMin * 60 * (Math.max(0, Math.min(100, rules.taskFocusPercent)) / 100));
+  return { targetMin, requiredSec };
 }

@@ -11,6 +11,7 @@ export type RewardPayload = {
   achievements: { id: string; name: string; icon: string; xp: number }[];
   challengesCompleted: string[];
   capped: boolean;
+  focusNeeded?: { targetMin: number; requiredMin: number; spentMin: number };
 };
 
 type Toast = { id: number; tone: "success" | "error" | "info" | "xp" | "achievement"; title: string; body?: string; icon?: string };
@@ -46,6 +47,7 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
       const extras = r.items.filter((i) => !/^Task completed$/.test(i.label) && !i.label.startsWith("Achievement"));
       for (const e of extras) toast("xp", `+${e.xp} XP · ${e.label}`);
     }
+    if (r.focusNeeded) toast("info", "Done, but no XP yet", `XP comes from focus: ${r.focusNeeded.spentMin} of ${r.focusNeeded.requiredMin} min on this task so far. Reopen it and focus in Execution Mode to earn it.`);
     if (r.capped && r.xp === 0) toast("info", "Daily task XP limit reached", "Tasks still count for streaks, goals and challenges.");
     for (const a of r.achievements) toast("achievement", `Achievement unlocked: ${a.name}`, a.xp ? `+${a.xp} XP` : undefined, a.icon);
     for (const c of r.challengesCompleted) toast("success", `Challenge complete: ${c}`, "Claim your reward on the Challenges page.");

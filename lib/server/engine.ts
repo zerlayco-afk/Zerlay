@@ -1,7 +1,7 @@
 import "server-only";
 import type { Tx, Db } from "./db";
 import { ActionError } from "./auth";
-import { getConfig, levelInfo, tierRank, type Tier } from "./config";
+import { getConfig, levelInfo, taskFocusTarget, tierRank, type Tier } from "./config";
 import { getTier } from "./entitlements";
 import { notify } from "./notify";
 import { addDays, diffDays, localDay, weekStart } from "./time";
@@ -14,6 +14,8 @@ export type Reward = {
   achievements: { id: string; name: string; icon: string; xp: number }[];
   challengesCompleted: string[];
   capped: boolean;
+  /** Set when a task was completed without enough focus time to earn XP. */
+  focusNeeded?: { targetMin: number; requiredMin: number; spentMin: number };
 };
 
 export const emptyReward = (): Reward => ({ xp: 0, items: [], levelUp: null, achievements: [], challengesCompleted: [], capped: false });
@@ -82,26 +84,13 @@ export async function completeTask(tx: Tx, userId: string, taskId: string): Prom
   const lvlBefore = levelInfo(user.xp_lifetime, cfg.levels).level;
   const today = localDay(user.timezone);
 
-  const [task] = await tx<{ id: string; status: string; difficulty: string; priority: string; parent_id: string | null; recurrence: string; due_date: string | null; title: string }[]>`
-    select id, status, difficulty, priority, parent_id, recurrence, due_date::text as due_date, title from tasks where id = ${taskId} and user_id = ${userId} for update`;
+  const [task] = await tx<{ id: string; status: string; difficulty: string; priority: string; parent_id: string | null; recurrence: string; due_date: string | null; title: string; time_spent_sec: number; ai_target_min: number | null; xp_earned: boolean }[]>`
+    select id, status, difficulty, priority, parent_id, recurrence, due_date::text as due_date, title, time_spent_sec, ai_target_min, xp_earned
+    from tasks where id = ${taskId} and user_id = ${userId} for update`;
   if (!task) throw new ActionError("Task not found.");
   if (task.status === "completed") return reward; // idempotent: repeated requests do nothing
 
   await tx`update tasks set status = 'completed', completed_at = now(), completed_day = ${today}, updated_at = now() where id = ${taskId}`;
-  await tx`insert into activity_days (user_id, day, tasks_completed) values (${userId}, ${today}, 1)
-           on conflict (user_id, day) do update set tasks_completed = activity_days.tasks_completed + 1`;
-
-  // XP for top-level tasks only (subtasks are steps of the same task), with a daily cap against farming.
-  if (!task.parent_id) {
-    const bonus = task.priority === "high" ? cfg.xp.highPriorityBonus : 0;
-    const base = TASK_XP(cfg.xp, task.difficulty) + bonus;
-    const [{ used }] = await tx<{ used: number }[]>`
-      select coalesce(sum(amount), 0)::int as used from xp_transactions
-      where user_id = ${userId} and reason = 'task_complete' and meta->>'day' = ${today}`;
-    const grant = Math.max(0, Math.min(base, cfg.xp.dailyTaskXpCap - used));
-    if (grant < base) reward.capped = true;
-    await awardXp(tx, userId, grant, "task_complete", `task:${taskId}`, { day: today, meta: { day: today, task: taskId, difficulty: task.difficulty, priority_bonus: bonus }, label: bonus && grant === base ? "Task completed (high-priority bonus)" : "Task completed", reward });
-  }
 
   // Recurring: create the next occurrence once.
   if (task.recurrence !== "none" && !task.parent_id) {
@@ -114,6 +103,34 @@ export async function completeTask(tx: Tx, userId: string, taskId: string): Prom
         select user_id, project_id, category_id, title, description, priority, difficulty, ${next}, estimate_min, recurrence, id
         from tasks where id = ${taskId}`;
     }
+  }
+
+  // A top-level task pays XP only after enough focus time on it (measured by the server's focus timer).
+  // Ticking a task without focusing completes it but earns nothing, and doesn't count toward bonuses,
+  // streaks, achievements or challenges. Subtasks are steps of the same task and never pay XP.
+  const { targetMin, requiredSec } = taskFocusTarget(cfg.xp, task.difficulty, task.ai_target_min);
+  const verified = !task.parent_id && (task.xp_earned || task.time_spent_sec >= requiredSec);
+  if (!task.parent_id && !verified) {
+    reward.focusNeeded = { targetMin, requiredMin: Math.ceil(requiredSec / 60), spentMin: Math.floor(task.time_spent_sec / 60) };
+  }
+  if (!verified) {
+    await finalizeReward(tx, userId, lvlBefore, reward);
+    return reward;
+  }
+  if (!task.xp_earned) await tx`update tasks set xp_earned = true where id = ${taskId}`;
+  await tx`insert into activity_days (user_id, day, tasks_completed) values (${userId}, ${today}, 1)
+           on conflict (user_id, day) do update set tasks_completed = activity_days.tasks_completed + 1`;
+
+  // XP for top-level tasks, with a daily cap against farming.
+  {
+    const bonus = task.priority === "high" ? cfg.xp.highPriorityBonus : 0;
+    const base = TASK_XP(cfg.xp, task.difficulty) + bonus;
+    const [{ used }] = await tx<{ used: number }[]>`
+      select coalesce(sum(amount), 0)::int as used from xp_transactions
+      where user_id = ${userId} and reason = 'task_complete' and meta->>'day' = ${today}`;
+    const grant = Math.max(0, Math.min(base, cfg.xp.dailyTaskXpCap - used));
+    if (grant < base) reward.capped = true;
+    await awardXp(tx, userId, grant, "task_complete", `task:${taskId}`, { day: today, meta: { day: today, task: taskId, difficulty: task.difficulty, priority_bonus: bonus }, label: bonus && grant === base ? "Task completed (high-priority bonus)" : "Task completed", reward });
   }
 
   await afterActivity(tx, user, today, reward);
@@ -216,7 +233,7 @@ export async function afterActivity(tx: Tx, user: LockedUser, today: string, rew
   // ---- daily bonus: daily goal reached and nothing due today (or earlier) left open
   const [{ done_today, open_due }] = await tx<{ done_today: number; open_due: number }[]>`
     select
-      (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day = ${today}) as done_today,
+      (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and xp_earned and completed_day = ${today}) as done_today,
       (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' and due_date <= ${today}) as open_due`;
   if (done_today >= user.daily_goal && open_due === 0) {
     const ok = await awardXp(tx, user.id, cfg.xp.dailyBonus, "daily_bonus", `daily:${today}`, { day: today, label: "All daily tasks done", reward });
@@ -226,7 +243,7 @@ export async function afterActivity(tx: Tx, user: LockedUser, today: string, rew
   // ---- weekly goal
   const ws = weekStart(today);
   const [{ done_week }] = await tx<{ done_week: number }[]>`
-    select count(*)::int as done_week from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day >= ${ws}`;
+    select count(*)::int as done_week from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and xp_earned and completed_day >= ${ws}`;
   if (done_week >= user.weekly_goal) {
     const ok = await awardXp(tx, user.id, cfg.xp.weeklyGoal, "weekly_goal", `weekly:${ws}`, { day: today, label: "Weekly goal reached", reward });
     if (ok) await notify(tx, user.id, { type: "xp", title: `Weekly goal reached! +${cfg.xp.weeklyGoal} XP`, link: "/app/analytics", dedupeKey: `weekly:${ws}` });
@@ -256,13 +273,13 @@ export async function achievementStats(db: Db, userId: string) {
     weekly_goals: number; perfect_days: number; on_time: number; xp_lifetime: number; projects_completed: number;
   }[]>`
     select
-      (select count(*)::int from tasks where user_id = ${userId} and parent_id is null and status = 'completed') as tasks_completed,
+      (select count(*)::int from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and xp_earned) as tasks_completed,
       (select best_streak from users where id = ${userId}) as best_streak,
       (select count(*)::int from focus_sessions where user_id = ${userId} and kind = 'focus' and status = 'completed' and actual_sec >= 600) as focus_sessions,
       (select coalesce(sum(actual_sec), 0)::int from focus_sessions where user_id = ${userId} and kind = 'focus' and status = 'completed') as focus_seconds,
       (select count(*)::int from xp_transactions where user_id = ${userId} and reason = 'weekly_goal') as weekly_goals,
       (select count(*)::int from xp_transactions where user_id = ${userId} and reason = 'daily_bonus') as perfect_days,
-      (select count(*)::int from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and due_date is not null and completed_day <= due_date) as on_time,
+      (select count(*)::int from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and xp_earned and due_date is not null and completed_day <= due_date) as on_time,
       (select xp_lifetime from users where id = ${userId}) as xp_lifetime,
       (select count(*)::int from projects where user_id = ${userId} and completed_at is not null) as projects_completed`;
   return s;
@@ -312,7 +329,7 @@ export async function challengeProgress(db: Db, userId: string, p: Pick<Particip
   if (end < start) return 0;
   switch (p.metric) {
     case "tasks_completed": {
-      const [r] = await db<{ v: number }[]>`select count(*)::int as v from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and completed_day between ${start} and ${end}`;
+      const [r] = await db<{ v: number }[]>`select count(*)::int as v from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and xp_earned and completed_day between ${start} and ${end}`;
       return r.v;
     }
     case "active_days": {
@@ -322,7 +339,7 @@ export async function challengeProgress(db: Db, userId: string, p: Pick<Particip
     case "goal_days": {
       const [r] = await db<{ v: number }[]>`
         select count(*)::int as v from (
-          select completed_day from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and completed_day between ${start} and ${end}
+          select completed_day from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and xp_earned and completed_day between ${start} and ${end}
           group by completed_day having count(*) >= ${dailyGoal}) d`;
       return r.v;
     }
@@ -339,13 +356,13 @@ export async function challengeProgress(db: Db, userId: string, p: Pick<Particip
       return r.v;
     }
     case "weekend_tasks": {
-      const [r] = await db<{ v: number }[]>`select count(*)::int as v from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and completed_day between ${start} and ${end} and extract(dow from completed_day) in (0, 6)`;
+      const [r] = await db<{ v: number }[]>`select count(*)::int as v from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and xp_earned and completed_day between ${start} and ${end} and extract(dow from completed_day) in (0, 6)`;
       return r.v;
     }
     case "category_days": {
       const [r] = await db<{ v: number }[]>`
         select count(distinct t.completed_day)::int as v from tasks t join categories c on c.id = t.category_id
-        where t.user_id = ${userId} and t.status = 'completed' and t.completed_day between ${start} and ${end} and lower(c.name) = lower(${p.metric_param ?? ""})`;
+        where t.user_id = ${userId} and t.status = 'completed' and t.xp_earned and t.completed_day between ${start} and ${end} and lower(c.name) = lower(${p.metric_param ?? ""})`;
       return r.v;
     }
   }

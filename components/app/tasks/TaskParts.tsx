@@ -16,6 +16,7 @@ export type TaskLite = {
   category_id: string | null; category_name: string | null; category_color: string | null;
   subtasks_total: number; subtasks_done: number;
   time_spent_sec?: number; created_at?: string; completed_day?: string | null;
+  xp_earned?: boolean; focus_target_min?: number; focus_required_sec?: number;
 };
 export type Option = { id: string; name: string; color?: string };
 
@@ -61,6 +62,22 @@ export function CompleteButton({ task, size = 22, onDone }: { task: { id: string
   );
 }
 
+/** Focus progress toward the task's XP (XP is earned by focusing on a task, not by ticking it). */
+export function FocusChip({ task }: { task: TaskLite }) {
+  const spent = Math.floor((task.time_spent_sec ?? 0) / 60);
+  if (task.xp_earned || task.focus_required_sec === undefined) {
+    return spent ? <span className="inline-flex items-center gap-1" title="Focus time on this task"><Clock3 className="size-3" aria-hidden="true" />{spent}m focused</span> : null;
+  }
+  const need = Math.ceil(task.focus_required_sec / 60);
+  const ready = (task.time_spent_sec ?? 0) >= task.focus_required_sec;
+  if (need === 0) return null;
+  return (
+    <span className={`inline-flex items-center gap-1 ${ready ? "text-z-green" : ""}`} title={ready ? "Enough focus: completing this task earns XP" : `Focus ${need} min on this task to earn its XP`}>
+      <Clock3 className="size-3" aria-hidden="true" />{Math.min(spent, need)}/{need}m{ready ? " · XP ready" : " focus"}
+    </span>
+  );
+}
+
 export function TaskCard({ task, today, onOpen, showProject = true }: { task: TaskLite; today: string; onOpen: (t: TaskLite) => void; showProject?: boolean }) {
   const due = task.status === "pending" ? dueLabel(task.due_date, today) : null;
   const done = task.status === "completed";
@@ -73,7 +90,7 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
           <Pill tone={prioTone[task.priority]}><span className="size-1.5 rounded-full bg-current" aria-hidden="true" /><span className="sr-only">Priority: </span>{task.priority[0].toUpperCase() + task.priority.slice(1)}</Pill>
           {task.difficulty !== "medium" ? <Pill tone="neutral"><Gauge className="size-3" aria-hidden="true" /><span className="sr-only">Difficulty: </span>{diffXp[task.difficulty]}</Pill> : null}
           {due ? <Pill tone={due.tone}><CalendarDays className="size-3" aria-hidden="true" />{due.text}</Pill> : null}
-          {task.estimate_min || task.time_spent_sec ? <span className="inline-flex items-center gap-1" title="Time spent / estimate"><Clock3 className="size-3" aria-hidden="true" />{task.time_spent_sec && task.estimate_min ? `${Math.round(task.time_spent_sec / 60)}/${task.estimate_min}m` : task.time_spent_sec ? `${Math.round(task.time_spent_sec / 60)}m` : `${task.estimate_min}m`}</span> : null}
+          <FocusChip task={task} />
           {done && task.completed_day ? <span>Done {new Date(`${task.completed_day}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span> : null}
           {task.recurrence !== "none" ? <span className="inline-flex items-center gap-1"><Repeat className="size-3" aria-hidden="true" />{task.recurrence}</span> : null}
           {task.subtasks_total && !done ? <span className="inline-flex items-center gap-1"><ListChecks className="size-3" aria-hidden="true" />{task.subtasks_done}/{task.subtasks_total}</span> : null}

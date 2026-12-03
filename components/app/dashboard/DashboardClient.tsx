@@ -8,6 +8,17 @@ import { useFeedback } from "@/components/app/RewardProvider";
 import { setHiddenWidgets } from "@/lib/actions/profile";
 import { CompleteButton, QuickAdd, dueLabel, type TaskLite } from "@/components/app/tasks/TaskParts";
 
+/** "+20 XP" once earned; otherwise how much focus the task still needs, linking to Execution Mode. */
+function TaskXpHint({ task }: { task: TaskLite }) {
+  const xp = task.difficulty === "easy" ? 10 : task.difficulty === "difficult" ? 40 : 20;
+  const spent = Math.floor((task.time_spent_sec ?? 0) / 60);
+  const need = Math.ceil((task.focus_required_sec ?? 0) / 60);
+  const ready = task.xp_earned || (task.time_spent_sec ?? 0) >= (task.focus_required_sec ?? 0);
+  if (task.status === "completed") return <span className="shrink-0 text-[11px] text-subtle">{task.xp_earned ? `+${xp} XP` : "No XP"}</span>;
+  if (ready) return <span className="shrink-0 text-[11px] text-z-green">+{xp} XP ready</span>;
+  return <a href={`/app/execute/${task.id}`} className="shrink-0 rounded-md px-1.5 py-1 text-[11px] text-subtle hover:bg-fg/[0.05] hover:text-fg" title={`Focus ${need} min on this task to earn ${xp} XP`}>{spent}/{need}m · +{xp} XP</a>;
+}
+
 export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string }) {
   return (
     <div className="flex flex-1 flex-col gap-3">
@@ -20,7 +31,7 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
                 <CompleteButton task={t} size={20} />
                 <span className={`min-w-0 flex-1 truncate text-[14px] ${t.status === "completed" ? "text-muted line-through decoration-fg/25" : ""}`}>{t.title}</span>
                 {due && due.text !== "Today" ? <span className="shrink-0 text-[11.5px] text-z-pink">{due.text}</span> : null}
-                <span className="shrink-0 text-[11px] text-subtle">{t.difficulty === "easy" ? "+10" : t.difficulty === "difficult" ? "+40" : "+20"} XP</span>
+                <TaskXpHint task={t} />
               </li>
             );
           })}

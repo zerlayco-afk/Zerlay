@@ -37,7 +37,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
       <div className="mb-3 flex gap-1">
         {["all", "earned", "spent"].map((t) => <Link key={t} href={`/app/xp?type=${t}`} className={`h-8 rounded-full border px-3.5 text-[13px] leading-8 ${type === t ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted"}`}>{t[0].toUpperCase() + t.slice(1)}</Link>)}
       </div>
-      {rows.length === 0 ? <EmptyState icon={<Zap className="size-5" />} title="No XP activity yet" body="Complete a task to earn your first XP." /> : (
+      {rows.length === 0 ? <EmptyState icon={<Zap className="size-5" />} title="No XP activity yet" body="Focus on a task in Execution Mode, then complete it to earn your first XP." /> : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
           {rows.slice(0, 50).map((r) => (
             <li key={r.id} className="flex items-center gap-3 px-4 py-3">

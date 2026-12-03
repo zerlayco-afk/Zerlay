@@ -89,8 +89,8 @@ export async function acceptCoachPlan(messageId: string, indices: number[]) {
         if (!t) continue;
         const due = t.when === "today" ? today : t.when === "tomorrow" ? addDays(today, 1) : t.when === "this_week" ? addDays(today, 5) : null;
         const [row] = await tx<{ id: string }[]>`
-          insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, description)
-          values (${u.id}, ${t.title.slice(0, 160)}, ${t.priority}, ${t.difficulty}, ${due}, ${t.estimate_min}, ${"Planned with the ZERLAY coach."}) returning id`;
+          insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, ai_target_min, description)
+          values (${u.id}, ${t.title.slice(0, 160)}, ${t.priority}, ${t.difficulty}, ${due}, ${t.estimate_min}, ${t.estimate_min ? Math.min(480, Math.max(1, Math.round(t.estimate_min))) : null}, ${"Planned with the ZERLAY coach."}) returning id`;
         for (const s of t.steps.slice(0, 8)) await tx`insert into tasks (user_id, parent_id, title, difficulty) values (${u.id}, ${row.id}, ${s.slice(0, 160)}, 'easy')`;
         n++;
       }
