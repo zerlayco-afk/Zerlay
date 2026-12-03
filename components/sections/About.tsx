@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Container";
 const values = [
   { title: "Clarity over chaos", body: "A clear next step is worth more than a perfect plan you never start." },
   { title: "Progress over perfection", body: "Small, consistent actions build momentum. Missing a day doesn’t erase your progress." },
-  { title: "Supportive, never judgemental", body: "ZERLAY encourages you. It doesn’t guilt you." },
+  { title: "Kind, never judgemental", body: "ZERLAY encourages you. It doesn’t guilt you." },
 ];
 
 export function About() {
