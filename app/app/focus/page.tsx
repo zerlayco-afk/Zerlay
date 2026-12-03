@@ -40,7 +40,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Focus Mode" subtitle="One task, one timer. Breaks are part of the plan." actions={<FocusPrefs prefs={prefs} />} />
-      <div className="grid items-start gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7" aria-label="Timer">
           <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tasks={preTask ? [preTask, ...tasks.filter((t) => t.id !== preTask.id)] : tasks} />
         </Card>
@@ -51,9 +51,9 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
             return <Card key={l as string} className="p-4"><p className="flex items-center gap-1.5 whitespace-nowrap text-[12px] text-muted"><C className="size-3.5 shrink-0 text-z-pink" />{l as string}</p><p className="mt-1.5 text-lg font-semibold tabular-nums">{v as string}</p></Card>;
           })}
         </div>
-        <Card className="p-5" aria-labelledby="fw">
+        <Card className="flex flex-1 flex-col p-5" aria-labelledby="fw">
           <CardHeader id="fw" title="Focus minutes, last 7 days" />
-          <BarChart label="Focus minutes per day" highlight={6} height={130} data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.min, title: d.day }))} />
+          <div className="flex flex-1 flex-col justify-center"><BarChart label="Focus minutes per day" highlight={6} height={130} data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.min, title: d.day }))} /></div>
         </Card>
         </div>
         <Card className="p-5 lg:col-span-12" aria-labelledby="fh">

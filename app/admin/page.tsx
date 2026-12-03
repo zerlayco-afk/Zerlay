@@ -180,7 +180,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     body = (
       <Card className="p-5"><CardHeader title="Challenges" subtitle="Time-boxed goals users can join." action={<ChallengeEditor />} />
         <ul className="divide-y divide-line">{rows.map((c) => (
-          <AdminRow key={c.id} title={c.name} meta={[`${c.metric} ≥ ${c.target} in ${c.duration_days}d`, `${c.xp_reward} XP`, c.tier_required, ...(c.scope === "community" ? ["community"] : []), `${c.participants} joined`, `${c.completed} done`]} active={c.active} action={<ChallengeEditor c={c} />} />
+          <AdminRow key={c.id} title={c.name} meta={[`${c.metric} ≥ ${c.target} in ${c.duration_days}d`, `${c.xp_reward} XP`, c.tier_required, ...(c.scope === "community" ? ["community"] : []), `${c.participants} joined, ${c.completed} done`]} active={c.active} action={<ChallengeEditor c={c} />} />
         ))}</ul>
       </Card>
     );
@@ -280,9 +280,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 lg:grid-cols-[150px_minmax(0,1fr)_120px_100px_80px_minmax(0,1.2fr)_84px]">
                 <span className="whitespace-nowrap tabular-nums text-muted">{fmtDateTime(o.created_at)}</span>
                 <span className="row-span-3 flex min-h-8 items-center self-start justify-self-end lg:order-last lg:row-span-1 lg:self-center">{o.status === "paid" ? <RefundButton id={o.id} label={`${money(o.amount_minor, o.currency)} from @${o.username} via ${o.provider}`} /> : null}</span>
-                <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 lg:contents">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 lg:contents">
                   <span className="truncate font-medium lg:font-normal">@{o.username}</span>
-                  <span className="whitespace-nowrap text-muted lg:text-fg"><span className="capitalize">{o.tier}</span> · {o.billing_interval}</span>
+                  <span className="whitespace-nowrap text-muted lg:text-fg"><span className="lg:hidden">· </span><span className="capitalize">{o.tier}</span> · {o.billing_interval}</span>
                   <span className="basis-full whitespace-nowrap tabular-nums lg:basis-auto">{money(o.amount_minor, o.currency)}<span className="text-muted lg:hidden"> · {o.provider}</span></span>
                   <span className="hidden lg:block">{o.provider}</span>
                 </span>
@@ -292,6 +292,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </div>
         </Card>
         <Card className="p-5"><CardHeader title="Notification log" subtitle="Every notification received, including rejected ones (bad signature, unknown order, amount mismatch)." />
+          {events.length === 0 ? <p className="py-6 text-center text-[13.5px] text-muted">No notifications received yet.</p> : null}
           <ul className="divide-y divide-line text-[13px]">{events.map((e) => (
             <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_150px]">
               <span className="flex min-w-0 flex-wrap items-center gap-1.5">{e.provider} <span className="max-w-[11ch] truncate font-mono text-[12px] text-muted sm:max-w-[24ch]" title={e.event_key ?? undefined}>{e.event_key ?? "no id"}</span>{e.verified ? <Pill tone="green">Signed</Pill> : <Pill tone="pink">Unverified</Pill>}{typeof e.detail.reason === "string" ? <span className="text-[12px] text-muted">{e.detail.reason}</span> : null}</span>

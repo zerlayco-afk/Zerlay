@@ -7,6 +7,16 @@ function niceMax(v: number) {
   return (n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 }
 
+
+/** Tick indices counted back from the latest point at an even step, so the end label never crowds its neighbour.
+ *  The returned flag marks every other tick, which is hidden on phones. */
+function ticksFromEnd(len: number, target = 7) {
+  const step = Math.max(1, Math.ceil(len / target));
+  const out: { i: number; alt: boolean }[] = [];
+  for (let i = len - 1, k = 0; i >= 0; i -= step, k++) out.push({ i, alt: len > 10 && k % 2 === 1 });
+  return out.reverse();
+}
+
 export function BarChart({ data, height = 160, format = (n: number) => String(n), highlight, label }: {
   data: { label: string; value: number; title?: string }[]; height?: number; format?: (n: number) => string; highlight?: number; label: string;
 }) {
@@ -15,7 +25,6 @@ export function BarChart({ data, height = 160, format = (n: number) => String(n)
   const n = Math.max(1, data.length);
   // Bars share the width equally; thinner bars and fewer labels as the series grows.
   const barW = n > 20 ? "72%" : n > 10 ? "64%" : "56%";
-  const step = Math.max(1, Math.ceil(n / 8));
   return (
     <figure aria-label={label} className="w-full min-w-0">
       <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2 gap-y-1.5">
@@ -37,11 +46,9 @@ export function BarChart({ data, height = 160, format = (n: number) => String(n)
         </div>
         <span />
         <div className="relative h-4 min-w-0" aria-hidden="true">
-          {data.map((d, i) => {
-            const last = i === n - 1;
-            if (!(i % step === 0 || last) || (!last && n - 1 - i < step && step > 1)) return null;
-            return <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${last && n > 12 ? "-translate-x-[70%]" : "-translate-x-1/2"} ${!last && step > 1 && (i / step) % 2 === 1 ? "max-sm:hidden" : ""}`} style={{ left: `${((i + 0.5) / n) * 100}%` }}>{d.label}</span>;
-          })}
+          {ticksFromEnd(n).map(({ i, alt }) => (
+            <span key={i} className={`absolute -translate-x-1/2 whitespace-nowrap text-[10.5px] text-subtle ${alt ? "max-sm:hidden" : ""}`} style={{ left: `${((i + 0.5) / n) * 100}%` }}>{data[i].label}</span>
+          ))}
         </div>
       </div>
     </figure>
@@ -54,7 +61,6 @@ export function LineChart({ data, height = 160, format = (n: number) => String(n
   const pts = data.map((d, i) => [(i / n) * 100, 100 - (d.value / max) * 100] as const);
   const path = pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
   const area = `${path} L100,100 L0,100 Z`;
-  const step = Math.max(1, Math.ceil(data.length / 8));
   return (
     <figure aria-label={label} className="w-full">
       <div className="grid grid-cols-[36px_1fr] gap-2">
@@ -73,11 +79,9 @@ export function LineChart({ data, height = 160, format = (n: number) => String(n
         </div>
         <span />
         <div className="relative h-4" aria-hidden="true">
-          {data.map((d, i) => {
-            const last = i === data.length - 1;
-            if (!(i % step === 0 || last) || (!last && data.length - 1 - i < step)) return null;
-            return <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${i === 0 ? "" : last ? "-translate-x-full" : "-translate-x-1/2"} ${!last && i !== 0 && (i / step) % 2 === 1 ? "max-sm:hidden" : ""}`} style={{ left: `${(i / n) * 100}%` }}>{d.label}</span>;
-          })}
+          {ticksFromEnd(data.length).map(({ i, alt }) => (
+            <span key={i} className={`absolute -translate-x-1/2 whitespace-nowrap text-[10.5px] text-subtle ${alt ? "max-sm:hidden" : ""}`} style={{ left: `${(i / n) * 100}%` }}>{data[i].label}</span>
+          ))}
         </div>
       </div>
     </figure>

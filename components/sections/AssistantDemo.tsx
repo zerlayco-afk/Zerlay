@@ -243,7 +243,7 @@ export function AssistantDemo() {
 
               <div ref={threadRef} aria-live="polite" aria-label="Conversation"
                 className="flex h-[460px] flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-6 sm:h-[520px] sm:px-6 lg:h-[560px]">
-                <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-subtle">
+                <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-subtle pt-2">
                   <span className="h-px flex-1 bg-line" />Today<span className="h-px flex-1 bg-line" />
                 </div>
                 {msgs.map((m) =>

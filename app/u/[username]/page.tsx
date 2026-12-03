@@ -42,7 +42,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
 
   return (
     <main id="main" className="zapp min-h-dvh pt-10" data-theme="dark">
-      <Container><div className="max-w-4xl">
+      <Container><div>
         <Link href={viewer ? "/app" : "/"} className="mb-8 inline-flex items-center gap-2.5" aria-label="ZERLAY"><LogoMark size={30} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span></Link>
         {!canSee ? (
           <div className="rounded-2xl border border-line bg-ink-900 p-10 text-center">

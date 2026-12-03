@@ -41,7 +41,7 @@ export default async function ProfilePage() {
       </Card>
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
         {[
-          [CheckCircle2, "Tasks completed", stats.tasks_completed, "text-z-green"],
+          [CheckCircle2, "Tasks done", stats.tasks_completed, "text-z-green"],
           [Flame, "Best streak", `${stats.best_streak} ${stats.best_streak === 1 ? "day" : "days"}`, "text-z-orange"],
           [Timer, "Focus time", stats.focus_seconds < 3600 ? `${Math.round(stats.focus_seconds / 60)} min` : `${Math.round(stats.focus_seconds / 360) / 10} h`, "text-z-pink"],
           [Trophy, "Achievements", `${unlocked}/${items.length}`, "text-yellow-500"],

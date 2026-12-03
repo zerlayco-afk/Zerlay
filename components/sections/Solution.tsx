@@ -39,7 +39,7 @@ export function Solution() {
                   </span>
                   <div>
                     <h3 className="font-medium text-fg">{title}</h3>
-                    <p className="mt-0.5 text-[15px] text-muted">{body}</p>
+                    <p className="mt-0.5 text-[15px] text-muted"><span className="[text-wrap:pretty]">{body}</span></p>
                   </div>
                 </li>
               ))}

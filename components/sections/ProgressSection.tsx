@@ -63,12 +63,12 @@ export function ProgressSection() {
 
             <div className="mt-3 grid gap-3 lg:grid-cols-12">
               {/* Weekly chart */}
-              <figure className="rounded-2xl border border-line bg-ink-850 p-4 lg:col-span-7">
+              <figure className="flex flex-col rounded-2xl border border-line bg-ink-850 p-4 lg:col-span-7">
                 <figcaption className="mb-4 flex items-center justify-between">
                   <span className="text-sm font-semibold">Weekly focus</span>
                   <span className="text-xs text-muted">minutes per day · 7 h 30 m total</span>
                 </figcaption>
-                <div className="relative grid grid-cols-[28px_1fr] gap-2">
+                <div className="relative my-auto grid grid-cols-[28px_1fr] gap-2">
                   <div className="relative h-48" aria-hidden="true">
                     {ticks.map((t) => (
                       <span key={t} className="absolute right-0 font-mono text-[10px] text-subtle" style={{ bottom: `${(t / MAX) * 100}%`, transform: "translateY(50%)" }}>{t}</span>

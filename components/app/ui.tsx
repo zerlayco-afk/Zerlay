@@ -72,7 +72,7 @@ export function Toggle({ checked, onChange, label, description, disabled }: { ch
 
 /* ------------------------------------------------------------------ Layout */
 export function Card({ children, className = "", as: As = "section", ...rest }: { children: ReactNode; className?: string; as?: "section" | "div" | "article" | "li"; id?: string; "aria-labelledby"?: string }) {
-  return <As className={`rounded-2xl border border-line bg-ink-900 ${className}`} {...rest}>{children}</As>;
+  return <As className={`rounded-2xl border border-line bg-ink-900 ${className} [&>header:last-child]:mb-0`} {...rest}>{children}</As>;
 }
 export function CardHeader({ title, action, subtitle, id }: { title: ReactNode; action?: ReactNode; subtitle?: ReactNode; id?: string }) {
   return (
