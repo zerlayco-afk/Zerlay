@@ -147,13 +147,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : null}
 
         {show("today") ? (
-          <Card className="flex flex-col p-5 lg:col-span-7 lg:self-start" aria-labelledby="w-today">
+          <Card className="flex flex-col p-5 lg:col-span-7 lg:min-h-[440px]" aria-labelledby="w-today">
             <CardHeader id="w-today" title="Today’s tasks" subtitle={pendingToday ? `${pendingToday} left` : totalToday ? "All done. Nice work." : "Nothing planned yet"} action={<Link href="/app/tasks?view=today" className="text-[12.5px] text-violet-3 hover:underline">All tasks</Link>} />
             <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} />
           </Card>
         ) : null}
 
-        <div className="grid content-start gap-4 lg:col-span-5">
+        <div className="flex flex-col gap-4 lg:col-span-5 lg:h-0 lg:min-h-full">
           {show("coach") ? (
             <Card className="relative overflow-hidden p-5" aria-labelledby="w-coach">
               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-violet/20 blur-3xl" />
@@ -176,10 +176,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </Card>
           ) : null}
           {show("upcoming") ? (
-            <Card className="p-5" aria-labelledby="w-up">
+            <Card className="flex min-h-0 flex-col p-5 lg:flex-1" aria-labelledby="w-up">
               <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-z-blue" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
               {upcoming.length ? (
-                <ul className="space-y-2">
+                <ul className="min-h-0 space-y-2 lg:overflow-y-auto">
                   {upcoming.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-[13.5px]">
                       <span className="truncate">{t.title}</span>
