@@ -59,7 +59,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone });
   const h = Number(hour);
   const greeting = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", timeZone: user.timezone });
+  const dateLabel = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: user.timezone });
   const heatDays = (() => {
     const map = new Map(heat.map((r) => [r.day, r.n]));
     return Array.from({ length: 84 }, (_, i) => { const d = addDays(today, i - 83); return { day: d, value: map.get(d) ?? 0 }; });
@@ -97,7 +97,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <div className="text-center"><p className="text-xl font-semibold tabular-nums">{pct}%</p><p className="text-[10.5px] text-muted">today</p></div>
               </Ring>
               <div className="min-w-[180px] flex-1">
-                <p className="text-[13px] text-muted">{counts.done} of {totalToday} tasks done today <span className="whitespace-nowrap">· goal {user.daily_goal}</span></p>
+                <p className="text-[13px] text-muted">{counts.done} of {totalToday} done today <span className="whitespace-nowrap">· goal {user.daily_goal}</span></p>
                 <div className="mt-3 flex items-center justify-between text-[13px]">
                   <span className="font-medium">Level {shell.level.level} · {shell.level.name}</span>
                   <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString()}{shell.level.next ? ` / ${shell.level.next.toLocaleString()}` : ""} XP</span>
@@ -177,7 +177,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           ) : null}
           {show("upcoming") ? (
             <Card className="flex min-h-0 flex-col p-5 lg:flex-1" aria-labelledby="w-up">
-              <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-z-blue" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
+              <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-violet-3" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
               {upcoming.length ? (
                 <ul className="space-y-2">
                   {upcoming.map((t) => (

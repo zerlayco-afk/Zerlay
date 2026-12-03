@@ -25,8 +25,8 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
     sql<{ focus_prefs: { focus: number; short: number; long: number; sound?: boolean } }[]>`select focus_prefs from users where id = ${user.id}`,
     sql<{ id: string; title: string }[]>`select id, title from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' order by due_date asc nulls last, created_at desc limit 50`,
     sql<{ id: string; kind: string; actual_sec: number; started_at: string; title: string | null; verified: boolean; xp: number }[]>`
-      select f.id, f.kind, f.actual_sec, f.started_at::text as started_at, t.title, f.verified, f.xp from focus_sessions f left join tasks t on t.id = f.task_id
-      where f.user_id = ${user.id} and f.status = 'completed' order by f.started_at desc limit 15`,
+      select f.id, f.kind, f.actual_sec, coalesce(f.ended_at, f.started_at)::text as started_at, t.title, f.verified, f.xp from focus_sessions f left join tasks t on t.id = f.task_id
+      where f.user_id = ${user.id} and f.status = 'completed' order by coalesce(f.ended_at, f.started_at) desc limit 15`,
     sql<{ day: string; sec: number; n: number }[]>`
       select local_day::text as day, sum(actual_sec)::int as sec, count(*)::int as n from focus_sessions
       where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day >= ${addDays(today, -6)} group by local_day`,

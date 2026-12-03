@@ -53,7 +53,7 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
     if ((view !== "upcoming" && view !== "all") || sort !== "due") return [{ key: "", items: filtered }];
     const map = new Map<string, TaskLite[]>();
     for (const t of filtered) {
-      const k = t.status === "completed" ? "Completed" : t.due_date ? new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }) : "No date";
+      const k = t.status === "completed" ? "Completed" : t.due_date ? new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }) : "No date";
       map.set(k, [...(map.get(k) ?? []), t]);
     }
     return [...map.entries()].map(([key, items]) => ({ key, items }));

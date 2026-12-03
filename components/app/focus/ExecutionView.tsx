@@ -93,9 +93,10 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
             <span className="text-muted">Focus on this task</span>
             <span className="tabular-nums text-muted">{focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? `${spentMin} min` : `${spentMin} of ${Math.ceil(focusGoal.requiredSec / 60)} min`}</span>
           </div>
-          <ProgressBar value={focusGoal.verified || !focusGoal.requiredSec ? 100 : Math.min(100, (task.time_spent_sec / focusGoal.requiredSec) * 100)} className="mt-1.5" tone={focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? "green" : "violet"} label="Focus time on this task" />
+          {focusGoal.requiredSec > 0 ? <ProgressBar value={focusGoal.verified ? 100 : Math.min(100, (task.time_spent_sec / focusGoal.requiredSec) * 100)} className="mt-1.5" tone={focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? "green" : "violet"} label="Focus time on this task" /> : null}
           <p className="mt-1.5 text-[12.5px] text-muted">
-            {focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec
+            {!focusGoal.requiredSec ? "No focus minimum is set: completing this task counts toward your goals, bonuses and achievements."
+              : focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec
               ? "Enough focus logged: this task counts toward your goals, bonuses and achievements."
               : `Counts toward goals, bonuses and achievements after ${Math.ceil(focusGoal.requiredSec / 60)} focused minutes (80% of its ${focusGoal.targetMin}-minute ${focusGoal.fromAi ? "AI estimate" : "target"}).`}
           </p>

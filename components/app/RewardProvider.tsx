@@ -160,7 +160,7 @@ function FocusCelebration({ d, confetti, onClose }: { d: FocusDone & { levelUp: 
             <div className="h-full rounded-full bg-gradient-to-r from-violet-2 to-violet-3 transition-[width] duration-1000 ease-out" style={{ width: `${Math.round(bar * 100)}%` }} />
           </div>
         </div>
-        <button type="button" autoFocus onClick={onClose} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950">Continue</button>
+        <button type="button" autoFocus onClick={onClose} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950 outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900">Continue</button>
       </div>
     </div>
   );
