@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql } from "@/lib/server/db";
 import { ActionError, actionUser } from "@/lib/server/auth";
-import { afterActivity, awardFocusXp, emptyReward, finalizeReward, lockUser, type Reward } from "@/lib/server/engine";
-import { getConfig, levelInfo } from "@/lib/server/config";
+import { finishFocusSession, settleExpiredFocus, type Reward } from "@/lib/server/engine";
 import { localDay } from "@/lib/server/time";
 import { act } from "./result";
 
@@ -37,10 +36,12 @@ export async function startFocus(input: z.input<typeof StartInput>) {
       const [t] = await sql`select 1 from tasks where id = ${d.taskId} and user_id = ${u.id}`;
       if (!t) throw new ActionError("Task not found.");
     }
-    // Only one live session at a time: close any previous one without counting it.
+    // Only one live session at a time. A previous session whose timer already ran out is paid first;
+    // one still running is discarded without counting.
+    await settleExpiredFocus(u.id);
     await sql`update focus_sessions set status = 'abandoned', ended_at = now() where user_id = ${u.id} and status in ('running','paused')`;
     await sql`insert into focus_sessions (user_id, task_id, kind, planned_sec, local_day) values (${u.id}, ${d.taskId ?? null}, ${d.kind}, ${Math.max(60, d.minutes * 60)}, ${localDay(u.timezone)})`;
-    revalidatePath("/app/focus");
+    revalidatePath("/app", "layout");
     return current(u.id);
   });
 }
@@ -49,6 +50,7 @@ export async function pauseFocus(id: string) {
   return act(async () => {
     const u = await actionUser();
     await sql`update focus_sessions set status = 'paused', paused_at = now() where id = ${z.uuid().parse(id)} and user_id = ${u.id} and status = 'running'`;
+    revalidatePath("/app", "layout");
     return current(u.id);
   });
 }
@@ -58,6 +60,7 @@ export async function resumeFocus(id: string) {
     const u = await actionUser();
     await sql`update focus_sessions set status = 'running', paused_sec = paused_sec + extract(epoch from now() - paused_at)::int, paused_at = null
               where id = ${z.uuid().parse(id)} and user_id = ${u.id} and status = 'paused'`;
+    revalidatePath("/app", "layout");
     return current(u.id);
   });
 }
@@ -72,37 +75,16 @@ export async function extendFocus(id: string, minutes: number) {
 }
 
 /**
- * Completes a session the user confirms. Counted time is measured on the server and capped
- * at the planned length (+10%), so leaving a timer running can't inflate stats. Sessions of at least
- * the configured minimum earn XP, up to a daily limit.
+ * Ends the user's session. The server decides everything: a focus session whose full timer ran pays
+ * its tier XP once; one ended early logs its time without XP. Called automatically when the timer hits zero.
  */
-export async function completeFocus(id: string) {
-  return act<{ reward: Reward; minutes: number }>(async () => {
+export async function completeFocus(id: string, auto = false) {
+  return act<{ reward: Reward; minutes: number; finished: boolean; xp: number } | { notYet: number }>(async () => {
     const u = await actionUser();
     const sid = z.uuid().parse(id);
-    const out = await sql.begin(async (tx) => {
-      const user = await lockUser(tx, u.id);
-      const [s] = await tx<{ kind: string; planned_sec: number; elapsed: number; task_id: string | null }[]>`
-        select kind, planned_sec, task_id,
-          greatest(0, extract(epoch from now() - started_at)::int - paused_sec - coalesce(extract(epoch from now() - paused_at)::int, 0)) as elapsed
-        from focus_sessions where id = ${sid} and user_id = ${u.id} and status in ('running','paused') for update`;
-      if (!s) throw new ActionError("This session has already ended.");
-      const actual = Math.min(s.elapsed, Math.round(s.planned_sec * 1.1));
-      await tx`update focus_sessions set status = 'completed', ended_at = now(), actual_sec = ${actual}, paused_at = null where id = ${sid}`;
-      const reward = emptyReward();
-      if (s.kind === "focus" && actual >= 60) {
-        const today = localDay(user.timezone);
-        const cfg = await getConfig();
-        const lvl = levelInfo(user.xp_lifetime, cfg.levels).level;
-        if (s.task_id) await tx`update tasks set time_spent_sec = time_spent_sec + ${actual} where id = ${s.task_id} and user_id = ${u.id}`;
-        await tx`insert into activity_days (user_id, day, focus_seconds) values (${u.id}, ${today}, ${actual})
-                 on conflict (user_id, day) do update set focus_seconds = activity_days.focus_seconds + ${actual}`;
-        await awardFocusXp(tx, u.id, sid, actual, s.planned_sec, today, reward);
-        await afterActivity(tx, user, today, reward);
-        await finalizeReward(tx, u.id, lvl, reward);
-      }
-      return { reward, minutes: Math.round(actual / 60) };
-    });
+    const out = await sql.begin((tx) => finishFocusSession(tx, u.id, sid, { onlyIfFinished: z.boolean().parse(auto) }));
+    if (!out) throw new ActionError("This session has already ended.");
+    if ("notYet" in out) return out;
     revalidatePath("/app", "layout");
     return out;
   });
@@ -112,7 +94,7 @@ export async function abandonFocus(id: string) {
   return act(async () => {
     const u = await actionUser();
     await sql`update focus_sessions set status = 'abandoned', ended_at = now(), paused_at = null where id = ${z.uuid().parse(id)} and user_id = ${u.id} and status in ('running','paused')`;
-    revalidatePath("/app/focus");
+    revalidatePath("/app", "layout");
     return null;
   });
 }

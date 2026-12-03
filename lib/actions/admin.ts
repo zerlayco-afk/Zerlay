@@ -179,12 +179,14 @@ export async function adminSaveAchievement(input: z.input<typeof AchievementInpu
 }
 
 const XpRules = z.object({
-  taskEasy: z.coerce.number().int().min(0).max(1000), taskMedium: z.coerce.number().int().min(0).max(1000), taskDifficult: z.coerce.number().int().min(0).max(1000),
+  focusTier1Min: z.coerce.number().int().min(1).max(240), focusTier1Xp: z.coerce.number().int().min(0).max(1000),
+  focusTier2Min: z.coerce.number().int().min(1).max(240), focusTier2Xp: z.coerce.number().int().min(0).max(1000),
+  focusTier3Min: z.coerce.number().int().min(1).max(240), focusTier3Xp: z.coerce.number().int().min(0).max(1000),
+  focusTier4Min: z.coerce.number().int().min(1).max(240), focusTier4Xp: z.coerce.number().int().min(0).max(1000),
+  focusTier5Min: z.coerce.number().int().min(1).max(240), focusTier5Xp: z.coerce.number().int().min(0).max(1000),
+  focusXpPerDay: z.coerce.number().int().min(0).max(50),
   dailyBonus: z.coerce.number().int().min(0).max(5000), weeklyGoal: z.coerce.number().int().min(0).max(5000), streak7: z.coerce.number().int().min(0).max(5000),
-  dailyTaskXpCap: z.coerce.number().int().min(0).max(100000),
-  highPriorityBonus: z.coerce.number().int().min(0).max(1000),
   projectComplete: z.coerce.number().int().min(0).max(10000), projectMinTasks: z.coerce.number().int().min(1).max(100), projectXpPerDay: z.coerce.number().int().min(0).max(50),
-  focusSession: z.coerce.number().int().min(0).max(1000), focusMinMinutes: z.coerce.number().int().min(5).max(240), focusXpPerDay: z.coerce.number().int().min(0).max(50),
   taskFocusEasy: z.coerce.number().int().min(1).max(480), taskFocusMedium: z.coerce.number().int().min(1).max(480), taskFocusDifficult: z.coerce.number().int().min(1).max(480), taskFocusPercent: z.coerce.number().int().min(0).max(100),
 });
 const Levels = z.array(z.object({ level: z.coerce.number().int().min(1).max(100), name: z.string().trim().min(1).max(40), xp: z.coerce.number().int().min(0) })).min(2).max(100)

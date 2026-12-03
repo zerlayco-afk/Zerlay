@@ -10,6 +10,8 @@ import {
 import { LogoMark } from "@/components/ui/Logo";
 import { UserAvatar, TierBadge } from "./UserAvatar";
 import { RewardProvider } from "./RewardProvider";
+import { FocusWatcher } from "./focus/FocusWatcher";
+import type { FocusSession } from "@/lib/actions/focus";
 import { listNotifications, markNotificationsRead, type NotificationRow } from "@/lib/actions/notifications";
 import { logout } from "@/lib/actions/auth";
 import { fmtDateTime } from "@/lib/format";
@@ -24,6 +26,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/app/focus", label: "Focus Mode", icon: Timer },
   ] },
   { group: "Progress", items: [
+    { href: "/app/xp", label: "XP & focus", icon: Zap },
     { href: "/app/challenges", label: "Challenges", icon: Trophy },
     { href: "/app/store", label: "Rewards Store", icon: Store },
     { href: "/app/leaderboard", label: "Leaderboard", icon: Medal },
@@ -49,11 +52,12 @@ type ShellProps = {
   avatar?: Record<string, unknown>;
   frame?: Record<string, unknown>;
   theme: { appearance: string; accent?: string; bg?: string; compact: boolean; confetti: boolean };
+  focus?: FocusSession | null;
 };
 
 const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/"));
 
-export function AppShell({ children, user, avatar, frame, theme }: ShellProps) {
+export function AppShell({ children, user, avatar, frame, theme, focus }: ShellProps) {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => setMoreOpen(false), [path]);
@@ -62,6 +66,7 @@ export function AppShell({ children, user, avatar, frame, theme }: ShellProps) {
     <div className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
       <div className="zapp-bg" aria-hidden="true" />
       <RewardProvider confetti={theme.confetti}>
+        <FocusWatcher initial={focus ?? null} />
         {/* Sidebar (desktop) */}
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-ink-900/80 backdrop-blur-xl lg:flex">
           <Link href="/app" className="flex h-16 items-center gap-2.5 px-5" aria-label="ZERLAY home">

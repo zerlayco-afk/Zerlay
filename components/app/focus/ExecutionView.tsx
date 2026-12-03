@@ -8,15 +8,15 @@ import { Button, Modal, Input, ProgressBar } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { addSubtask, setTaskDone } from "@/lib/actions/tasks";
 import { suggestNextStep } from "@/lib/actions/coach";
-import { FocusRunner } from "./FocusRunner";
+import { FocusRunner, type FocusTier } from "./FocusRunner";
 import type { FocusSession } from "@/lib/actions/focus";
 
 type Prefs = { focus: number; short: number; long: number; sound?: boolean };
 
-export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusGoal }: {
+export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusGoal, tiers }: {
   task: { id: string; title: string; description: string; status: string; estimate_min: number | null; time_spent_sec: number; due_date: string | null };
   subtasks: { id: string; title: string; status: string }[]; session: FocusSession | null; prefs: Prefs; adaptive: boolean;
-  focusGoal: { targetMin: number; requiredSec: number; earned: boolean; xp: number; fromAi: boolean };
+  focusGoal: { targetMin: number; requiredSec: number; verified: boolean; fromAi: boolean }; tiers: FocusTier[];
 }) {
   const [subs, setSubs] = useState(subtasks);
   const [confirm, setConfirm] = useState(false);
@@ -81,20 +81,25 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
       </div>
 
       <section className="mt-6 rounded-2xl border border-line bg-ink-900 p-4" aria-labelledby="xp-goal">
-        {focusGoal.earned ? (
-          <p id="xp-goal" className="text-[13.5px] text-z-green">XP for this task is already earned.</p>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <p id="xp-goal" className="text-[13.5px] font-medium">Focus to earn {focusGoal.xp} XP</p>
-              <p className="text-[12.5px] tabular-nums text-muted">{Math.min(spentMin, Math.ceil(focusGoal.requiredSec / 60))} of {Math.ceil(focusGoal.requiredSec / 60)} min</p>
-            </div>
-            <ProgressBar value={focusGoal.requiredSec ? Math.min(100, (task.time_spent_sec / focusGoal.requiredSec) * 100) : 100} className="mt-2" tone={task.time_spent_sec >= focusGoal.requiredSec ? "green" : "violet"} label="Focus time toward XP" />
-            <p className="mt-2 text-[12px] text-subtle">
-              {task.time_spent_sec >= focusGoal.requiredSec ? "Enough focus. Complete the task to collect the XP." : `This task needs ${focusGoal.targetMin} minutes of focus${focusGoal.fromAi ? " (set by the AI coach)" : " (set by its difficulty)"}. XP unlocks at ${Math.ceil(focusGoal.requiredSec / 60)} min. Ticking it earlier completes it without XP.`}
-            </p>
-          </>
-        )}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p id="xp-goal" className="text-[13.5px] font-medium">Earn XP by focusing</p>
+          <p className="text-[12px] text-subtle">XP is paid when a focus timer finishes. Completing the task doesn’t pay XP.</p>
+        </div>
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="XP per session length">
+          {tiers.map((t) => <li key={t.min} className="rounded-lg border border-line px-2.5 py-1 text-[12px] tabular-nums text-muted">{t.min} min <span className="font-medium text-violet-3">+{t.xp} XP</span></li>)}
+        </ul>
+        <div className="mt-4 border-t border-line pt-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[12.5px]">
+            <span className="text-muted">Focus on this task</span>
+            <span className="tabular-nums text-muted">{focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? `${spentMin} min` : `${spentMin} of ${Math.ceil(focusGoal.requiredSec / 60)} min`}</span>
+          </div>
+          <ProgressBar value={focusGoal.verified || !focusGoal.requiredSec ? 100 : Math.min(100, (task.time_spent_sec / focusGoal.requiredSec) * 100)} className="mt-1.5" tone={focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? "green" : "violet"} label="Focus time on this task" />
+          <p className="mt-1.5 text-[12px] text-subtle">
+            {focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec
+              ? "Enough focus logged: this task counts toward your goals, bonuses and achievements."
+              : `It counts toward goals, bonuses and achievements after ${Math.ceil(focusGoal.requiredSec / 60)} min (${focusGoal.targetMin} min target${focusGoal.fromAi ? " from the AI coach" : " for its difficulty"}).`}
+          </p>
+        </div>
       </section>
 
       <section className="mt-8 rounded-2xl border border-violet/30 bg-violet/[0.06] p-5" aria-labelledby="next-step">
@@ -120,7 +125,7 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
       </section>
 
       <div className="mt-6 rounded-3xl border border-line bg-ink-900 px-5 py-6 sm:px-8">
-        <FocusRunner initial={session} prefs={prefs} fixedTask={{ id: task.id, title: task.title }} onCompleteTask={() => setConfirm(true)} large defaultMinutes={focusGoal.earned ? undefined : Math.max(1, Math.ceil((focusGoal.requiredSec - task.time_spent_sec) / 60)) || undefined} />
+        <FocusRunner initial={session} prefs={prefs} fixedTask={{ id: task.id, title: task.title }} large tiers={tiers} />
       </div>
 
       <section className="mt-6 rounded-2xl border border-line bg-ink-900 p-5" aria-labelledby="steps">
@@ -157,7 +162,7 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
       </div>
 
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Complete this task?">
-        <p className="text-[14px] text-muted">Mark “{task.title}” as done. Only confirm if it’s really finished. You can reopen it later.{!focusGoal.earned && task.time_spent_sec < focusGoal.requiredSec ? ` You haven’t focused long enough yet, so it won’t earn XP.` : ""}</p>
+        <p className="text-[14px] text-muted">Mark “{task.title}” as done. Only confirm if it’s really finished. You can reopen it later. Completing a task doesn’t pay XP: XP comes from finished focus sessions.</p>
         <div className="mt-5 flex justify-end gap-2"><Button variant="secondary" onClick={() => setConfirm(false)}>Not yet</Button><Button onClick={complete} loading={pending}>Yes, it’s done</Button></div>
       </Modal>
     </div>

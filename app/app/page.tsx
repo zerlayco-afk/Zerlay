@@ -75,7 +75,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       {sp.welcome ? (
         <div className="mb-5 space-y-2">
-          <Alert tone="success"><strong className="text-fg">You’re all set, {user.display_name.split(" ")[0]}!</strong> Add your first task below. Completing it earns your first XP and the “First Step” achievement.</Alert>
+          <Alert tone="success"><strong className="text-fg">You’re all set, {user.display_name.split(" ")[0]}!</strong> Add your first task below, then press play on it. When the focus timer finishes, you earn your first XP.</Alert>
           {sp.devVerify ? <Alert tone="warning">Development mode (no email provider configured): <a href={sp.devVerify} className="break-all underline">verify your email</a></Alert> : null}
         </div>
       ) : null}

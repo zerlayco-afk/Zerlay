@@ -23,7 +23,7 @@ export type TaskRow = {
   category_name: string | null;
   category_color: string | null;
   time_spent_sec: number;
-  xp_earned: boolean;
+  focus_verified: boolean;
   focus_target_min: number;
   focus_required_sec: number;
   subtasks_total: number;
@@ -39,7 +39,7 @@ export async function listTasks(userId: string, today: string, opts: { view?: Ta
   const rows = await sql<TaskRow[]>`
     select t.id, t.title, t.description, t.priority, t.difficulty, t.due_date::text as due_date, t.estimate_min, t.recurrence, t.status,
            t.completed_day::text as completed_day, t.project_id, p.name as project_name, p.color as project_color,
-           t.category_id, c.name as category_name, c.color as category_color, t.time_spent_sec, t.xp_earned, t.ai_target_min, t.created_at::text as created_at,
+           t.category_id, c.name as category_name, c.color as category_color, t.time_spent_sec, t.focus_verified, t.ai_target_min, t.created_at::text as created_at,
            (select count(*)::int from tasks s where s.parent_id = t.id) as subtasks_total,
            (select count(*)::int from tasks s where s.parent_id = t.id and s.status = 'completed') as subtasks_done
     from tasks t

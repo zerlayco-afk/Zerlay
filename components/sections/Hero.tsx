@@ -28,7 +28,7 @@ export function Hero() {
             </h1>
 
             <p data-reveal style={{ ["--d" as string]: 2 }} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
-              Other apps help you plan. ZERLAY helps you execute. Turn overwhelming tasks into small steps, work through them in Smart Execution Mode, and earn XP for real progress every day.
+              Other apps help you plan. ZERLAY helps you execute. Turn overwhelming tasks into small steps, work through them in Smart Execution Mode, and earn XP for every focus session you finish.
             </p>
 
             <div data-reveal style={{ ["--d" as string]: 3 }} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">

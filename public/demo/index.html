@@ -114,6 +114,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 @keyframes up { from { transform: translateY(8px); opacity: 0; } }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 40; }
 .modal .card { width: 100%; max-width: 420px; }
+@keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
 .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 260px; }
 .heat i { aspect-ratio: 1; border-radius: 4px; background: rgba(255,255,255,.07); }
 .bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 10px; }
@@ -179,12 +180,10 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 
   // Same rules as the real app's defaults
   const XP = { easy: 10, medium: 20, difficult: 40, highBonus: 5, focus: 15, project: 100 };
-  // Task XP needs focus time on that task: 80% of its target (by difficulty, or the AI coach's longer estimate).
-  const FOCUS = { easy: 10, medium: 25, difficult: 45 }, FOCUS_PCT = 0.8;
+  // XP comes only from finished focus sessions, by length (same defaults as the app). Ticking tasks pays nothing.
+  const TIERS = [[10, 10], [25, 15], [60, 25], [90, 35], [120, 45]];
+  const tierXp = (min) => TIERS.reduce((x, [m, v]) => (min >= m ? v : x), 0);
   const SPEED = 30; // demo only: each real second of the timer counts as 30 seconds
-  const targetMin = (t) => Math.max(FOCUS[t.diff], t.ai || 0);
-  const needSec = (t) => Math.ceil(targetMin(t) * 60 * FOCUS_PCT);
-  const taskXp = (t) => XP[t.diff] + (t.prio === "high" ? XP.highBonus : 0);
   const LEVELS = [["Beginner", 0], ["Starter", 100], ["Builder", 300], ["Achiever", 600], ["Performer", 1000], ["Advanced", 1600], ["Expert", 2500], ["Master", 3800], ["Elite", 5500], ["Legend", 8000]];
   const ACH = [
     { id: "first", name: "First Task", d: "Complete your first task.", xp: 10, test: (s) => s.doneCount >= 1 },
@@ -225,9 +224,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     ],
   });
   let S;
-  try { S = JSON.parse(localStorage.getItem("zerlay-proto-2") || "null"); } catch { S = null; }
+  try { S = JSON.parse(localStorage.getItem("zerlay-proto-3") || "null"); } catch { S = null; }
   if (!S || !Array.isArray(S.tasks)) S = seed();
-  const save = () => { try { localStorage.setItem("zerlay-proto-2", JSON.stringify(S)); } catch {} };
+  const save = () => { try { localStorage.setItem("zerlay-proto-3", JSON.stringify(S)); } catch {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const level = () => { let i = 0; LEVELS.forEach((l, j) => { if (S.life >= l[1]) i = j; }); const cur = LEVELS[i], nxt = LEVELS[i + 1]; return { n: i + 1, name: cur[0], pct: nxt ? (S.life - cur[1]) / (nxt[1] - cur[1]) : 1, next: nxt }; };
   const stats = () => ({ doneCount: S.tasks.filter((t) => t.done && t.awarded).length + 11, sessions: S.sessions, planned: S.planned, owned: S.owned, stepsDone: S.stepsDone });
@@ -248,10 +247,8 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   function completeTask(t) {
     if (t.done) { t.done = false; toast("Task reopened. XP is only earned once per task."); save(); render(); return; }
     t.done = true;
-    if (!t.awarded) {
-      if ((t.spent || 0) >= needSec(t)) { t.awarded = true; award(taskXp(t), t.prio === "high" ? "Task done (+5 high-priority bonus)" : "Task done"); S.week[6]++; }
-      else toast(`<b>Done, but no XP yet.</b> XP comes from focus: ${Math.floor((t.spent || 0) / 60)} of ${Math.ceil(needSec(t) / 60)} min on this task so far. Reopen it and focus in Execution Mode to earn it.`);
-    }
+    if (!t.awarded) { t.awarded = true; S.week[6]++; }
+    toast("<b>Task completed.</b> XP comes from finished focus sessions, not from ticking tasks.");
     checkAch(); save(); render();
   }
 
@@ -264,13 +261,12 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     $("#streak").textContent = `🔥 ${S.streak}-day streak`;
   }
   const taskRow = (t) => `<li class="task ${t.done ? "done" : ""}"><button class="check" type="button" data-done="${t.id}" aria-label="${t.done ? "Reopen" : "Complete"} ${esc(t.title)}">${t.done ? "✓" : ""}</button>
-    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio}</span><span>${t.diff} · ${taskXp(t)} XP</span>${focusChip(t)}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
+    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio}</span><span>${t.diff}</span>${focusChip(t)}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
     ${t.done ? "" : `<a class="btn sec sm" href="#execute-${t.id}">Execute</a>`}</li>`;
 
   function focusChip(t) {
-    if (t.awarded) return `<span style="color:var(--green)">XP earned</span>`;
-    const need = Math.ceil(needSec(t) / 60), spent = Math.min(need, Math.floor((t.spent || 0) / 60));
-    return (t.spent || 0) >= needSec(t) ? `<span style="color:var(--green)">${need}/${need} min focus · XP ready</span>` : `<span title="Focus this long on the task to earn its XP">${spent}/${need} min focus</span>`;
+    const m = Math.floor((t.spent || 0) / 60);
+    return m ? `<span>${m} min focused</span>` : "";
   }
   const V = {};
   V.home = () => {
@@ -295,7 +291,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   let filter = "open";
   V.tasks = () => {
     const list = S.tasks.filter((t) => (filter === "open" ? !t.done : filter === "done" ? t.done : true));
-    return `<div class="ph"><div><h1>Tasks</h1><p class="sub">XP comes from focus: spend at least 80% of a task’s focus time on it in Execution Mode, then complete it. High priority adds 5 XP.</p></div></div>
+    return `<div class="ph"><div><h1>Tasks</h1><p class="sub">XP comes from focus sessions: start the timer on a task and earn XP when it finishes. Ticking a task off doesn’t pay XP.</p></div></div>
     <form class="card" id="addtask" style="margin-bottom:14px"><div class="row">
       <input class="input" id="t-title" placeholder="Add a task, e.g. Prepare biology presentation" style="flex:1 1 260px" required maxlength="120">
       <select class="input" id="t-prio" style="width:auto" aria-label="Priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
@@ -328,11 +324,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     </div>`;
   };
   function xpGoal(t) {
-    if (t.awarded) return `<div class="card" style="margin-bottom:14px;color:var(--green)">XP for this task is already earned.</div>`;
-    const need = Math.ceil(needSec(t) / 60), ready = (t.spent || 0) >= needSec(t);
-    return `<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>Focus to earn ${taskXp(t)} XP</b><span class="sub" style="margin:0" id="xpg-n">${Math.min(need, Math.floor((t.spent || 0) / 60))} of ${need} min</span></div>
-      <div class="bar ${ready ? "green" : ""}" style="margin:8px 0"><i id="xpg-bar" style="width:${Math.min(100, ((t.spent || 0) / needSec(t)) * 100)}%"></i></div>
-      <p class="sub" style="margin:0;font-size:12.5px">${ready ? "Enough focus. Complete the task to collect the XP." : `This task needs ${targetMin(t)} minutes of focus (${t.ai && t.ai >= FOCUS[t.diff] ? "set by the AI coach" : "set by its difficulty"}). XP unlocks at ${need} min. Ticking it earlier completes it without XP.`}</p></div>`;
+    return `<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>Earn XP by focusing</b><span class="sub" style="margin:0" id="xpg-n">${Math.floor((t.spent || 0) / 60)} min focused on this task</span></div>
+      <div class="row" style="margin-top:10px">${TIERS.map(([m, v]) => `<span class="pill">${m} min · <b style="color:var(--violet-3)">+${v} XP</b></span>`).join("")}</div>
+      <p class="sub" style="margin:10px 0 0;font-size:12.5px">XP is paid when the focus timer finishes. Completing the task doesn’t pay XP.</p></div>`;
   }
   // focus timer (shared)
   let T = { mins: 25, left: 25 * 60, run: false, h: 0, task: "", taskId: null };
@@ -344,29 +338,48 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       <div class="c"><div class="time" id="clock" role="timer">${mm}:${ss}</div><div class="state" id="tstate">${T.run ? "Focus" : T.left === 0 ? "Time’s up" : "Ready"}</div></div></div>
       <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${[10, 25, 50].map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min</button>`).join("")}</div>
       <p class="sub" style="margin:10px 0 0;font-size:12px">Demo speed: 1 second counts as ${SPEED}. In the app the timer runs in real time on the server.</p>
-      <div class="row" style="justify-content:center;margin-top:12px">${T.left === 0 ? `<button class="btn" type="button" id="logsession">Log session · +${XP.focus} XP</button>` : `<button class="btn" type="button" id="startstop">${T.run ? "Pause" : "Start focus"}</button>`}<button class="btn sec" type="button" id="treset">Reset</button></div>`;
+      <p class="sub" style="margin:8px 0 0;font-size:13px">${tierXp(T.mins) ? `<b style="color:var(--violet-3)">+${tierXp(T.mins)} XP</b> when the timer finishes` : "Sessions of 10+ minutes earn XP"}</p>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="startstop">${T.run ? "Pause" : T.left < T.mins * 60 ? "Resume" : "Start focus"}</button><button class="btn sec" type="button" id="treset">${T.left < T.mins * 60 ? "Cancel" : "Reset"}</button></div>`;
+  }
+  // The timer finished: the session completes automatically and pays its tier XP once.
+  function focusDone() {
+    const xp = tierXp(T.mins), task = T.taskId && S.tasks.find((x) => x.id === T.taskId);
+    S.sessions++;
+    const before = level();
+    if (xp) { S.xp += xp; S.life += xp; }
+    const L = level();
+    T.left = T.mins * 60; checkAch(); save(); render();
+    $("#modal").innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="fd-t"><div class="card" style="text-align:center;padding:28px">
+      <div style="width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(var(--green),rgba(74,222,128,.6));font-size:30px;animation:pop .45s ease-out">⏱</div>
+      <h2 id="fd-t" style="font-size:20px;margin-top:16px">Focus session completed! 🎉</h2>
+      <p class="sub" style="margin:6px 0 0">You focused for ${T.mins} minutes${task ? ` on <b style="color:var(--fg)">${esc(task.title)}</b>` : ""}.</p>
+      ${xp ? `<p style="font-size:34px;font-weight:600;color:var(--violet-3);margin:14px 0 0">+<span id="fd-n">0</span> XP <span style="font-size:15px;color:var(--muted);font-weight:500">earned!</span></p>` : `<p class="sub" style="margin-top:14px">Sessions of 10 minutes or more earn XP.</p>`}
+      ${L.n > before.n ? `<p class="pill v" style="display:inline-block;margin-top:10px">Level up: ${L.n} · ${L.name}</p>` : ""}
+      <div style="text-align:left;margin-top:16px"><div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)"><span>Level ${L.n} · ${L.name}</span><span>${L.next ? `${L.next[1] - S.life} XP to ${L.next[0]}` : "Top level"}</span></div>
+      <div class="bar" style="margin-top:6px"><i id="fd-bar" style="width:${Math.round((L.n > before.n ? 0 : before.pct) * 100)}%;transition:width 1s ease-out"></i></div></div>
+      <button class="btn" type="button" id="fd-ok" style="margin-top:20px">Continue</button></div></div>`;
+    setTimeout(() => { const bar = $("#fd-bar"); if (bar) bar.style.width = `${Math.round(L.pct * 100)}%`; }, 300);
+    if (xp) { let k = 0; const n = $("#fd-n"); const h = setInterval(() => { k++; if (n) n.textContent = Math.round(xp * Math.min(1, k / 18)); if (k >= 18) clearInterval(h); }, 40); }
+    $("#fd-ok").onclick = () => ($("#modal").innerHTML = "");
+    $("#fd-ok").focus();
   }
   function tick() {
     if (!T.run) return;
     const step = Math.min(SPEED, T.left);
     T.left = Math.max(0, T.left - SPEED);
     const ft = T.taskId && S.tasks.find((x) => x.id === T.taskId);
-    if (ft && !ft.awarded) {
-      const before = (ft.spent || 0) >= needSec(ft);
+    if (ft) {
       ft.spent = (ft.spent || 0) + step; save();
-      const n = $("#xpg-n"), bar = $("#xpg-bar");
-      if (n) n.textContent = `${Math.min(Math.ceil(needSec(ft) / 60), Math.floor(ft.spent / 60))} of ${Math.ceil(needSec(ft) / 60)} min`;
-      if (bar) bar.style.width = `${Math.min(100, (ft.spent / needSec(ft)) * 100)}%`;
-      if (!before && ft.spent >= needSec(ft)) { toast("<b>Enough focus.</b> Complete the task to collect the XP."); if (route === "execute") render(); }
+      const n = $("#xpg-n"); if (n) n.textContent = `${Math.floor(ft.spent / 60)} min focused on this task`;
     }
     const c = $("#clock"), arc = $("#arc");
     if (c) c.textContent = `${String(Math.floor(T.left / 60)).padStart(2, "0")}:${String(T.left % 60).padStart(2, "0")}`;
     if (arc) { const C = 2 * Math.PI * 46; arc.setAttribute("stroke-dashoffset", C * (T.left / (T.mins * 60))); }
-    if (T.left === 0) { T.run = false; clearInterval(T.h); toast("Time’s up. Log the session to earn XP."); render(); }
+    if (T.left === 0) { T.run = false; clearInterval(T.h); focusDone(); }
   }
-  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">In the app, sessions of 20+ minutes earn XP, up to a daily limit, timed on the server. This demo’s timer runs 30× faster.</p></div></div>
+  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">XP is paid when the timer finishes: 10 min +10, 25 min +15, 60 min +25, 90 min +35, 120 min +45. In the app the server times every session; this demo’s timer runs 30× faster.</p></div></div>
     <div class="grid g2"><div class="card" style="text-align:center;padding-block:28px">${timerHtml()}</div>
-    <div class="card"><h2>Today</h2><div class="grid g4"><div class="kpi"><div class="l">Sessions</div><div class="v">${S.sessions}</div></div><div class="kpi"><div class="l">Focus XP each</div><div class="v">${XP.focus}</div></div></div>
+    <div class="card"><h2>Today</h2><div class="grid g4"><div class="kpi"><div class="l">Sessions</div><div class="v">${S.sessions}</div></div><div class="kpi"><div class="l">This session</div><div class="v">+${tierXp(T.mins)}</div></div></div>
     <p class="sub" style="margin-top:14px">Tip: pick one task first. Execution Mode keeps the timer and the task’s next step on one screen.</p></div></div>`;
 
   V.coach = () => `<div class="ph"><div><h1>AI Coach</h1><p class="sub">Describe what you need to get done. You get small steps, in order, and nothing is added until you accept it.</p></div><span class="pill v">${PLANS.find((p) => p.id === S.plan).ai} requests a day on ${S.plan[0].toUpperCase() + S.plan.slice(1)}</span></div>
@@ -464,7 +477,6 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     else if (d.mins) { if (T.run) return toast("Pause or reset the timer first."); T.mins = +d.mins; T.left = T.mins * 60; render(); }
     else if (b.id === "startstop") { T.run = !T.run; clearInterval(T.h); if (T.run) T.h = setInterval(tick, 1000); render(); }
     else if (b.id === "treset") { T.run = false; clearInterval(T.h); T.left = T.mins * 60; render(); }
-    else if (b.id === "logsession") { S.sessions++; award(XP.focus, "Focus session"); T.left = T.mins * 60; checkAch(); save(); render(); }
     else if (d.quick) { coachSend(d.quick); }
     else if (d.accept) { const tasks = JSON.parse(d.accept); tasks.forEach((t) => S.tasks.unshift({ id: uid(), title: t.title, prio: "medium", diff: "medium", est: 30, ai: 30, spent: 0, done: false, steps: t.steps.map((x) => ({ t: x, d: false })) })); S.planned++; b.disabled = true; b.textContent = "Added to your tasks"; toast(`${tasks.length} task${tasks.length > 1 ? "s" : ""} added with steps.`); checkAch(); save(); shell(); }
     else if (d.join) { S.joined.push(d.join); save(); toast("Challenge joined."); render(); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckCircle2, AlertCircle, Sparkles, X, Trophy } from "lucide-react";
+import { CheckCircle2, AlertCircle, Sparkles, X, Trophy, Timer } from "lucide-react";
 import { Icon } from "./Icon";
 
 export type RewardPayload = {
@@ -12,6 +12,12 @@ export type RewardPayload = {
   challengesCompleted: string[];
   capped: boolean;
   focusNeeded?: { targetMin: number; requiredMin: number; spentMin: number };
+  focusComplete?: FocusDone;
+};
+
+export type FocusDone = {
+  minutes: number; plannedMinutes: number; finished: boolean; xp: number; capped: boolean; task: string | null;
+  level: number; levelName: string; nextName: string | null; toNext: number; progressBefore: number; progressAfter: number;
 };
 
 type Toast = { id: number; tone: "success" | "error" | "info" | "xp" | "achievement"; title: string; body?: string; icon?: string };
@@ -31,6 +37,7 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [float, setFloat] = useState<{ id: number; xp: number } | null>(null);
   const [level, setLevel] = useState<{ level: number; name: string } | null>(null);
+  const [done, setDone] = useState<(FocusDone & { levelUp: { level: number; name: string } | null }) | null>(null);
   const id = useRef(1);
 
   const dismiss = useCallback((tid: number) => setToasts((t) => t.filter((x) => x.id !== tid)), []);
@@ -42,16 +49,19 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
 
   const reward = useCallback((r: RewardPayload | null | undefined) => {
     if (!r) return;
+    const fc = r.focusComplete;
+    const celebrate = !!fc && fc.finished;
+    if (celebrate) setDone({ ...fc!, levelUp: r.levelUp });
     if (r.xp > 0) {
-      setFloat({ id: id.current++, xp: r.xp });
-      const extras = r.items.filter((i) => !/^Task completed$/.test(i.label) && !i.label.startsWith("Achievement"));
+      if (!celebrate) setFloat({ id: id.current++, xp: r.xp });
+      const extras = r.items.filter((i) => !i.label.startsWith("Achievement") && !i.label.startsWith("Focus session"));
       for (const e of extras) toast("xp", `+${e.xp} XP · ${e.label}`);
     }
-    if (r.focusNeeded) toast("info", "Done, but no XP yet", `XP comes from focus: ${r.focusNeeded.spentMin} of ${r.focusNeeded.requiredMin} min on this task so far. Reopen it and focus in Execution Mode to earn it.`);
-    if (r.capped && r.xp === 0) toast("info", "Daily task XP limit reached", "Tasks still count for streaks, goals and challenges.");
+    if (fc && !fc.finished && fc.minutes > 0) toast("info", `Session ended early · ${fc.minutes} min logged`, "XP is only earned when the timer finishes.");
+    if (r.focusNeeded) toast("success", "Task completed", `XP comes from finished focus sessions. This task counts toward goals and achievements after ${r.focusNeeded.requiredMin} min of focus on it (${r.focusNeeded.spentMin} so far).`);
     for (const a of r.achievements) toast("achievement", `Achievement unlocked: ${a.name}`, a.xp ? `+${a.xp} XP` : undefined, a.icon);
     for (const c of r.challengesCompleted) toast("success", `Challenge complete: ${c}`, "Claim your reward on the Challenges page.");
-    if (r.levelUp) window.setTimeout(() => setLevel(r.levelUp), 600);
+    if (r.levelUp && !celebrate) window.setTimeout(() => setLevel(r.levelUp), 600);
   }, [toast]);
 
   useEffect(() => {
@@ -88,6 +98,8 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
         ))}
       </div>
 
+      {done ? <FocusCelebration d={done} confetti={confetti !== false} onClose={() => setDone(null)} /> : null}
+
       {/* Level-up celebration */}
       {level ? (
         <div className="fixed inset-0 z-[90] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="lvl-title" onClick={() => setLevel(null)}>
@@ -102,6 +114,55 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
         </div>
       ) : null}
     </Ctx.Provider>
+  );
+}
+
+/** Counts from 0 to `to` once, for the XP number in the celebration. */
+function useCountUp(to: number, ms = 900) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
+    let raf = 0; const t0 = performance.now();
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return v;
+}
+
+function FocusCelebration({ d, confetti, onClose }: { d: FocusDone & { levelUp: { level: number; name: string } | null }; confetti: boolean; onClose: () => void }) {
+  const shown = useCountUp(d.xp);
+  const [bar, setBar] = useState(d.progressBefore);
+  useEffect(() => { const t = window.setTimeout(() => setBar(d.progressAfter), 350); return () => window.clearTimeout(t); }, [d.progressAfter]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[95] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="focus-done-title" onClick={onClose}>
+      {confetti && d.xp > 0 ? <Confetti /> : null}
+      <div className="relative w-full max-w-sm animate-[pop-in_.45s_ease-out] rounded-3xl border border-line-strong bg-ink-900 p-7 text-center shadow-2xl sm:p-8" onClick={(e) => e.stopPropagation()}>
+        <div className="relative mx-auto grid size-20 place-items-center">
+          <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-z-green/20 [animation-iteration-count:2] motion-reduce:hidden" />
+          <span className="relative grid size-20 place-items-center rounded-full bg-gradient-to-b from-z-green to-z-green/60 text-ink-950 shadow-[0_20px_50px_-12px_var(--color-z-green)]"><Timer className="size-9" aria-hidden="true" /></span>
+        </div>
+        <h2 id="focus-done-title" className="mt-5 text-xl font-semibold">Focus session completed! <span aria-hidden="true">🎉</span></h2>
+        <p className="mt-1.5 text-[14px] text-muted">You focused for {d.plannedMinutes} {d.plannedMinutes === 1 ? "minute" : "minutes"}{d.task ? <> on <span className="text-fg">{d.task}</span></> : null}.</p>
+        {d.xp > 0 ? (
+          <p className="mt-4 text-4xl font-semibold tabular-nums text-violet-3" aria-live="polite">+{shown} XP <span className="text-[15px] font-medium text-muted">earned!</span></p>
+        ) : (
+          <p className="mt-4 text-[13.5px] text-muted">{d.capped ? "You’ve reached today’s limit of rewarded sessions. The time still counts toward your stats." : "Sessions of 10 minutes or more earn XP."}</p>
+        )}
+        {d.levelUp ? <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-[12.5px] font-medium text-violet-3"><Trophy className="size-3.5" aria-hidden="true" />Level up: {d.levelUp.level} · {d.levelUp.name}</p> : null}
+        <div className="mt-5 text-left">
+          <div className="flex justify-between text-[12px] text-muted"><span>Level {d.level} · {d.levelName}</span><span>{d.nextName ? `${d.toNext.toLocaleString()} XP to ${d.nextName}` : "Top level"}</span></div>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-label="Progress to the next level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(d.progressAfter * 100)}>
+            <div className="h-full rounded-full bg-gradient-to-r from-violet-2 to-violet-3 transition-[width] duration-1000 ease-out" style={{ width: `${Math.round(bar * 100)}%` }} />
+          </div>
+        </div>
+        <button type="button" autoFocus onClick={onClose} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950">Continue</button>
+      </div>
+    </div>
   );
 }
 

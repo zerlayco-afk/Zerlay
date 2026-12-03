@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/server/auth";
 import { getShell } from "@/lib/server/queries";
 import { ensureReminders } from "@/lib/server/reminders";
 import { AppShell } from "@/components/app/AppShell";
+import { sql } from "@/lib/server/db";
+import type { FocusSession } from "@/lib/actions/focus";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s | ZERLAY" }, robots: { index: false, follow: false } };
@@ -12,10 +14,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   if (!user.onboarded_at) redirect("/onboarding");
   await ensureReminders(user.id, user.timezone).catch((e) => console.error("[reminders]", e));
-  const shell = await getShell(user);
+  const [shell, [focus]] = await Promise.all([
+    getShell(user),
+    sql<FocusSession[]>`
+      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, now()::text as server_now
+      from focus_sessions f left join tasks t on t.id = f.task_id where f.user_id = ${user.id} and f.status in ('running','paused') order by f.started_at desc limit 1`,
+  ]);
   const eq = shell.equipped;
   return (
     <AppShell
+      focus={focus ?? null}
       user={{
         name: user.display_name, username: user.username, isAdmin: user.role === "admin", xp: user.xp_balance, streak: shell.streak,
         tier: shell.tier, level: shell.level.level, levelName: shell.level.name, levelProgress: shell.level.progress, unread: shell.unread,

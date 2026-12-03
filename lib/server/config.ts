@@ -54,31 +54,52 @@ export const DEFAULT_PLANS: Record<Tier, Plan> = {
   },
 };
 
+/**
+ * XP is earned by finished focus sessions. A session pays the XP of the longest tier its planned
+ * length reaches, and only when the full timer ran on the server. Ticking tasks never pays XP.
+ */
 export type XpRules = {
-  taskEasy: number; taskMedium: number; taskDifficult: number;
-  highPriorityBonus: number;   // extra XP for completing a high-priority task
-  dailyBonus: number; weeklyGoal: number; streak7: number;
-  dailyTaskXpCap: number;      // max XP from task completions per user per day (anti-farming)
-  projectComplete: number;     // completing a project (once per project)
-  projectMinTasks: number;     // a project needs at least this many tasks to earn XP
-  projectXpPerDay: number;     // max project completions rewarded per day
-  focusSession: number;        // XP for a confirmed focus session
-  focusMinMinutes: number;     // sessions shorter than this earn no XP
+  focusTier1Min: number; focusTier1Xp: number;
+  focusTier2Min: number; focusTier2Xp: number;
+  focusTier3Min: number; focusTier3Xp: number;
+  focusTier4Min: number; focusTier4Xp: number;
+  focusTier5Min: number; focusTier5Xp: number;
   focusXpPerDay: number;       // max rewarded focus sessions per day
-  taskFocusEasy: number;       // minutes of focus a task needs before it pays XP, by difficulty
+  dailyBonus: number; weeklyGoal: number; streak7: number;
+  projectComplete: number;     // finishing a project (once per project)
+  projectMinTasks: number;     // a project needs at least this many focused tasks to earn XP
+  projectXpPerDay: number;     // max project completions rewarded per day
+  taskFocusEasy: number;       // minutes of focus a task needs to count toward goals and achievements, by difficulty
   taskFocusMedium: number;
   taskFocusDifficult: number;
-  taskFocusPercent: number;    // share of that target that must be focused (0 = no requirement)
+  taskFocusPercent: number;    // share of that target that must be focused
 };
 export const DEFAULT_XP: XpRules = {
-  taskEasy: 10, taskMedium: 20, taskDifficult: 40,
-  highPriorityBonus: 5,
+  focusTier1Min: 10, focusTier1Xp: 10,
+  focusTier2Min: 25, focusTier2Xp: 15,
+  focusTier3Min: 60, focusTier3Xp: 25,
+  focusTier4Min: 90, focusTier4Xp: 35,
+  focusTier5Min: 120, focusTier5Xp: 45,
+  focusXpPerDay: 16,
   dailyBonus: 50, weeklyGoal: 150, streak7: 100,
-  dailyTaskXpCap: 400,
   projectComplete: 100, projectMinTasks: 3, projectXpPerDay: 2,
-  focusSession: 15, focusMinMinutes: 20, focusXpPerDay: 4,
   taskFocusEasy: 10, taskFocusMedium: 25, taskFocusDifficult: 45, taskFocusPercent: 80,
 };
+
+export type FocusTier = { min: number; xp: number };
+/** The configured tiers, shortest first, without empty ones. */
+export function focusTiers(rules: XpRules): FocusTier[] {
+  return ([1, 2, 3, 4, 5] as const)
+    .map((i) => ({ min: rules[`focusTier${i}Min`], xp: rules[`focusTier${i}Xp`] }))
+    .filter((t) => t.min > 0 && t.xp > 0)
+    .sort((a, b) => a.min - b.min);
+}
+/** XP for a finished session of this many minutes: the longest tier it reaches, 0 below the first. */
+export function focusXpFor(rules: XpRules, minutes: number) {
+  let xp = 0;
+  for (const t of focusTiers(rules)) if (minutes >= t.min) xp = t.xp;
+  return xp;
+}
 
 export type LevelDef = { level: number; name: string; xp: number };
 export const DEFAULT_LEVELS: LevelDef[] = [

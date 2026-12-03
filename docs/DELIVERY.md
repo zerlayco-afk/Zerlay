@@ -10,9 +10,9 @@ Status of the "Complete Master Development Prompt" build. Everything listed as w
 - **Tasks and projects:**
   - subtasks, recurrence, priorities, sorting, time spent vs estimate;
   - project completion with XP (≥3 tasks, daily limit, once per project) and reopen (no XP again);
-  - task XP only after focus: server-timed focus on the task must reach 80% of its target (difficulty default 10/25/45 min, or the AI coach's longer estimate). Cards, the dashboard and Execution Mode show the progress; ticking earlier completes the task without XP.
+  - completing a task never pays XP; a task counts toward goals, bonuses, achievements and challenges once focus on it reaches 80% of its target (10/25/45 min by difficulty, or the AI coach's longer estimate).
 - **Smart Execution Mode** (all plans): objective, progress, "your next step", AI or offline next-step suggestion, add steps, built-in focus timer. Adaptive replanning is Gold.
-- **Focus Mode:** server-timed sessions, pause/extend, chime option, XP for sessions of 20+ minutes with a daily cap.
+- **Focus Mode and time-based XP:** server-timed sessions with pause/resume, cancel and end early. XP only when the full timer ran: 10 min +10, 25 +15, 60 +25, 90 +35, 120 +45 (configurable). Completes automatically at zero with a celebration (XP count-up, level progress), on any app page; the daily job settles sessions nobody came back to. Paid once per session (row locks + unique ledger key). **XP & focus** page: total, today, this week, focus time, sessions, level, and the full history with duration and task.
 - **AI coach:** task breakdown with dependencies, prioritisation, daily plan with a time-realism check (all plans), weekly review (Silver+). Personalised from onboarding and real stats. Per-plan quotas; every request logged with tokens and cost. Offline planner when no API key.
 - **XP and levels:**
   - server-side, idempotent ledger;
@@ -121,11 +121,11 @@ See `docs/PAYMENTS.md`: architecture, test mode, Epoint and PASHA Bank go-live s
 | --- | --- | --- |
 | Full regression (auth, tasks, XP, achievements, levels, store, leaderboards, friends, coach, Gold features, Stripe webhook signatures/idempotency, settings, password flows, admin) | 85 | 85 passed |
 | Stage 2: onboarding, personalization, email preferences | 13 | 13 passed |
-| Stage 3: priority bonus, project XP, Execution Mode, next step, focus XP and limits, coach access, sorting | 16 | 16 passed |
+| Stage 3: no task XP, project XP, Execution Mode, next step, focus XP, auto-completion and limits, coach access, sorting | 17 | 17 passed |
 | Stage 4: achievements, level history, store level requirement (UI and server), purchase history, community challenges, admin achievements | 23 | 23 passed |
 | Stage 5: sandbox checkout, forged/mismatched/unknown/replayed notifications, activation, extension, downgrade block, decline, isolation, upgrade conversion, refunds, revenue | 34 | 34 passed |
 | Stage 6–7: landing copy, mobile layout, cron auth and effects, analytics, data isolation, admin monitoring, secret scan | 30 | 30 passed |
-| Task XP needs focus: tick without focus pays nothing and counts nowhere, server-timed focus unlocks it, no double pay, difficulty and AI targets, confirm warning | 21 | 21 passed |
+| Time-based XP: ticking pays nothing; tier preview; end early and cancel pay nothing; fast-forwarded browser clock refused; auto-completion after refresh with celebration and header update; two tabs paid once; pause excluded; completion on another page; daily job settles and notifies; time capped; XP dashboard and history; isolation between users | 33 | 33 passed |
 | Fresh-database migration chain | 10 migrations | all applied, RLS on every table |
 
 TypeScript (`tsc --noEmit`) and `next build` complete without errors. Test scripts live outside the repo (session scratchpad). They aren't part of the codebase yet.

@@ -8,6 +8,7 @@ import { BarChart } from "@/components/app/charts";
 import { FocusRunner } from "@/components/app/focus/FocusRunner";
 import { FocusPrefs } from "@/components/app/focus/FocusPrefs";
 import type { FocusSession } from "@/lib/actions/focus";
+import { focusTiers, getConfig } from "@/lib/server/config";
 
 export const metadata: Metadata = { title: "Focus Mode" };
 
@@ -15,16 +16,15 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
   const user = await requireUser();
   const sp = await searchParams;
   const today = localDay(user.timezone);
-  // Sessions left running far beyond their length are closed without counting.
-  await sql`update focus_sessions set status = 'abandoned', ended_at = now() where user_id = ${user.id} and status in ('running','paused') and started_at < now() - make_interval(secs => planned_sec * 3 + 3600)`;
+  // A session whose timer ran out while the user was away is completed by the timer on this page (with its XP).
   const [[active], [prefsRow], tasks, history, perDay] = await Promise.all([
     sql<FocusSession[]>`
       select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, now()::text as server_now
       from focus_sessions f left join tasks t on t.id = f.task_id where f.user_id = ${user.id} and f.status in ('running','paused') order by f.started_at desc limit 1`,
     sql<{ focus_prefs: { focus: number; short: number; long: number; sound?: boolean } }[]>`select focus_prefs from users where id = ${user.id}`,
     sql<{ id: string; title: string }[]>`select id, title from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' order by due_date asc nulls last, created_at desc limit 50`,
-    sql<{ id: string; kind: string; actual_sec: number; started_at: string; title: string | null }[]>`
-      select f.id, f.kind, f.actual_sec, f.started_at::text as started_at, t.title from focus_sessions f left join tasks t on t.id = f.task_id
+    sql<{ id: string; kind: string; actual_sec: number; started_at: string; title: string | null; verified: boolean; xp: number }[]>`
+      select f.id, f.kind, f.actual_sec, f.started_at::text as started_at, t.title, f.verified, f.xp from focus_sessions f left join tasks t on t.id = f.task_id
       where f.user_id = ${user.id} and f.status = 'completed' order by f.started_at desc limit 15`,
     sql<{ day: string; sec: number; n: number }[]>`
       select local_day::text as day, sum(actual_sec)::int as sec, count(*)::int as n from focus_sessions
@@ -42,7 +42,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Focus Mode" subtitle="One task, one timer. Breaks are part of the plan." actions={<FocusPrefs prefs={prefs} />} />
       <div className="grid gap-4 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7" aria-label="Timer">
-          <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tasks={preTask ? [preTask, ...tasks.filter((t) => t.id !== preTask.id)] : tasks} />
+          <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tiers={focusTiers((await getConfig()).xp)} tasks={preTask ? [preTask, ...tasks.filter((t) => t.id !== preTask.id)] : tasks} />
         </Card>
         <div className="flex flex-col gap-4 lg:col-span-5">
         <div className="grid grid-cols-3 gap-3">
@@ -57,13 +57,16 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
         </Card>
         </div>
         <Card className="p-5 lg:col-span-12" aria-labelledby="fh">
-          <CardHeader id="fh" title="Session history" subtitle="Only sessions you log count toward stats and challenges." />
-          {history.length === 0 ? <EmptyState icon={<Timer className="size-5" />} title="No sessions yet" body="Start a 25-minute focus session. When it ends, log it to track your progress." /> : (
+          <CardHeader id="fh" title="Session history" subtitle="XP is paid for sessions whose timer finished. Ended-early sessions still count as focus time." action={<a href="/app/xp" className="text-[13px] text-violet-3 hover:underline">XP history →</a>} />
+          {history.length === 0 ? <EmptyState icon={<Timer className="size-5" />} title="No sessions yet" body="Start a 25-minute focus session. When the timer finishes, it’s saved and you earn XP." /> : (
             <ul className="divide-y divide-line">
               {history.map((h) => (
-                <li key={h.id} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
+                <li key={h.id} className="flex flex-col gap-0.5 py-2.5 text-[13.5px] sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <span className="min-w-0 truncate">{h.kind === "break" ? "Break" : h.title ?? "Focus session"}</span>
-                  <span className="shrink-0 text-muted">{Math.round(h.actual_sec / 60)} min · {new Date(h.started_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
+                  <span className="shrink-0 text-[12.5px] text-muted sm:text-right sm:text-[13.5px]">
+                    {Math.round(h.actual_sec / 60)} min · {new Date(h.started_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                    {h.kind === "focus" ? (h.xp > 0 ? <span className="ml-2 font-medium text-violet-3">+{h.xp} XP</span> : <span className="ml-2 text-subtle">{h.verified ? "No XP" : "Ended early"}</span>) : null}
+                  </span>
                 </li>
               ))}
             </ul>

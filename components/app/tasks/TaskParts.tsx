@@ -16,7 +16,7 @@ export type TaskLite = {
   category_id: string | null; category_name: string | null; category_color: string | null;
   subtasks_total: number; subtasks_done: number;
   time_spent_sec?: number; created_at?: string; completed_day?: string | null;
-  xp_earned?: boolean; focus_target_min?: number; focus_required_sec?: number;
+  focus_verified?: boolean; focus_target_min?: number; focus_required_sec?: number;
 };
 export type Option = { id: string; name: string; color?: string };
 
@@ -62,18 +62,17 @@ export function CompleteButton({ task, size = 22, onDone }: { task: { id: string
   );
 }
 
-/** Focus progress toward the task's XP (XP is earned by focusing on a task, not by ticking it). */
+/** Focus logged on a task. It counts toward goals and achievements once it reaches the task's focus target. */
 export function FocusChip({ task }: { task: TaskLite }) {
   const spent = Math.floor((task.time_spent_sec ?? 0) / 60);
-  if (task.xp_earned || task.focus_required_sec === undefined) {
-    return spent ? <span className="inline-flex items-center gap-1" title="Focus time on this task"><Clock3 className="size-3" aria-hidden="true" />{spent}m focused</span> : null;
+  if (task.focus_verified || task.focus_required_sec === undefined || (task.time_spent_sec ?? 0) >= task.focus_required_sec) {
+    return spent ? <span className={`inline-flex items-center gap-1 ${task.focus_required_sec !== undefined ? "text-z-green" : ""}`} title="Focus time on this task"><Clock3 className="size-3" aria-hidden="true" />{spent}m focused</span> : null;
   }
   const need = Math.ceil(task.focus_required_sec / 60);
-  const ready = (task.time_spent_sec ?? 0) >= task.focus_required_sec;
   if (need === 0) return null;
   return (
-    <span className={`inline-flex items-center gap-1 ${ready ? "text-z-green" : ""}`} title={ready ? "Enough focus: completing this task earns XP" : `Focus ${need} min on this task to earn its XP`}>
-      <Clock3 className="size-3" aria-hidden="true" />{Math.min(spent, need)}/{need}m{ready ? " · XP ready" : " focus"}
+    <span className="inline-flex items-center gap-1" title={`Focus time on this task. It counts toward goals and achievements at ${need} min. Finished focus sessions earn XP.`}>
+      <Clock3 className="size-3" aria-hidden="true" />{Math.min(spent, need)}/{need}m focus
     </span>
   );
 }
@@ -224,7 +223,7 @@ export function TaskEditor({ open, onClose, task, projects, categories, today, d
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Due date" htmlFor="t-due"><Input id="t-due" name="dueDate" type="date" defaultValue={task?.due_date ?? d.dueDate ?? ""} min="2000-01-01" /></Field>
           <Field label="Priority" htmlFor="t-prio"><Select id="t-prio" name="priority" defaultValue={task?.priority ?? "medium"}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></Select></Field>
-          <Field label="Difficulty" htmlFor="t-diff" hint="Easy 10 XP · Medium 20 · Difficult 40"><Select id="t-diff" name="difficulty" defaultValue={task?.difficulty ?? "medium"}><option value="easy">Easy</option><option value="medium">Medium</option><option value="difficult">Difficult</option></Select></Field>
+          <Field label="Difficulty" htmlFor="t-diff" hint="Sets how much focus the task needs: easy 10, medium 25, difficult 45 min"><Select id="t-diff" name="difficulty" defaultValue={task?.difficulty ?? "medium"}><option value="easy">Easy</option><option value="medium">Medium</option><option value="difficult">Difficult</option></Select></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Estimate (min)" htmlFor="t-est"><Input id="t-est" name="estimate" type="number" min={1} max={1440} defaultValue={task?.estimate_min ?? ""} /></Field>
@@ -271,7 +270,7 @@ export function TaskEditor({ open, onClose, task, projects, categories, today, d
             <Button type="submit" loading={pending}>{task ? "Save changes" : "Create task"}</Button>
           </div>
         </div>
-        {task ? <p className="text-[12px] text-subtle">Today is {today}. XP is earned once per task when you complete it.</p> : null}
+        {task ? <p className="text-[12px] text-subtle">Today is {today}. XP comes from finished focus sessions, not from completing tasks.</p> : null}
       </form>
     </Modal>
   );

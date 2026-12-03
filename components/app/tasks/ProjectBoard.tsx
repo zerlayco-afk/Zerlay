@@ -23,11 +23,11 @@ export function ProjectBoard({ project, tasks, today, projects, categories, xp }
         actions={project.completed ? (
           <Button variant="secondary" loading={pending} onClick={() => start(async () => { const r = await reopenProject(project.id); if (!r.ok) toast("error", r.error); else router.refresh(); })}><RotateCcw className="size-4" />Reopen project</Button>
         ) : tasks.length > 0 && done === tasks.length ? (
-          <Button loading={pending} onClick={() => start(async () => { const r = await markProjectComplete(project.id); if (!r.ok) { toast("error", r.error); return; } toast("success", `“${project.name}” completed`, tasks.length < xp.minTasks ? `Projects with ${xp.minTasks}+ tasks earn ${xp.reward} XP.` : undefined); reward(r.data); router.refresh(); })}><Flag className="size-4" />Complete project</Button>
+          <Button loading={pending} onClick={() => start(async () => { const r = await markProjectComplete(project.id); if (!r.ok) { toast("error", r.error); return; } toast("success", `“${project.name}” completed`, r.data.xp === 0 ? `Projects with ${xp.minTasks}+ focused tasks earn ${xp.reward} XP.` : undefined); reward(r.data); router.refresh(); })}><Flag className="size-4" />Complete project</Button>
         ) : undefined} />
       <ProgressBar value={tasks.length ? (done / tasks.length) * 100 : 0} className="mb-6" label="Project progress" />
       {!project.completed ? <div className="mb-4"><QuickAdd projectId={project.id} placeholder={`Add a task to ${project.name}`} /></div> : null}
-      {!project.completed && tasks.length > 0 && done < tasks.length ? <p className="mb-4 text-[12.5px] text-muted">Finish every task to complete this project{tasks.length >= xp.minTasks ? ` and earn ${xp.reward} XP` : ` (projects with ${xp.minTasks}+ tasks earn ${xp.reward} XP)`}.</p> : null}
+      {!project.completed && tasks.length > 0 && done < tasks.length ? <p className="mb-4 text-[12.5px] text-muted">Finish every task to complete this project. Projects with {xp.minTasks}+ focused tasks earn {xp.reward} XP.</p> : null}
       {tasks.length === 0 ? (
         <EmptyState icon={<ListTodo className="size-5" />} title="This project is empty" body="Break the project into the first three things you’d need to do." />
       ) : (

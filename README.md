@@ -78,11 +78,14 @@ Authentication is ZERLAY's own: scrypt password hashes and hashed session tokens
 
 ## Security and fairness rules (enforced on the server)
 
-- **XP is server-side only.** Amounts come from server config. Every grant goes through `awardXp` with a unique `(user_id, ref_key)`, so a reward can't be granted twice (e.g. `task:<id>`, `project:<id>`, `focus:<session>`, `ach:<id>`). Every change is in `xp_transactions`.
+- **XP is server-side only.** Amounts come from server config. Every grant goes through `awardXp` with a unique `(user_id, ref_key)`, so a reward can't be granted twice (e.g. `focus:<session>`, `project:<id>`, `ach:<id>`). Every change is in `xp_transactions`.
 - **Anti-farming:**
-  - XP only for top-level tasks, once per task, with a daily cap.
-  - **Task XP needs focus time.** A task pays XP only when server-timed focus sessions on it reach 80% of its focus target: 10/25/45 min for easy/medium/difficult, or the AI coach's estimate when longer. Ticking earlier completes the task without XP, and it doesn't count toward bonuses, streak activity, achievements or challenges. Admin → Config tunes the minutes and the percentage (migration `010_task_focus.sql`).
-  - Project XP needs at least 3 tasks and is limited per day.
+  - **XP is time-based.** XP comes from finished focus sessions, never from ticking tasks. A session pays by its length: 10 min = 10 XP, 25 = 15, 60 = 25, 90 = 35, 120 = 45 (tiers editable in Admin → Config), and only when the full timer ran.
+  - **Verified on the server** (`finishFocusSession` in `lib/server/engine.ts`): elapsed time is `now() - started_at - paused time` from the database clock, so the browser countdown, devtools and the device clock can't change it. The automatic completion at zero asks the server to finish only if the time is really up; otherwise the server refuses and says how long is left. Ending early logs the time without XP; cancelling logs nothing.
+  - **Paid once:** the session row is locked (`for update`), the user row is locked, and the ledger key `focus:<session>` is unique. Two tabs or replays can't claim it twice.
+  - **Leaving the page:** the timer runs on the server. The session completes on the next app page the user opens (a floating timer shows it everywhere), and the daily job settles sessions nobody came back to, with a notification.
+  - **Tasks** count toward the streak, daily/weekly bonuses, achievements and challenges once focus sessions on them cover 80% of their focus target (10/25/45 min by difficulty, or the AI coach's longer estimate). Project XP needs 3+ such tasks and is limited per day.
+  - Migration `010_task_focus.sql` adds `tasks.ai_target_min`, `tasks.focus_verified`, `focus_sessions.verified` and `focus_sessions.xp`.
   - Focus XP needs a server-timed session of 20+ minutes (planned and actual) and is limited per day.
   - Reopening never re-awards XP.
 - **No negative balances** (database check plus a conditional update). Purchases run in one locked transaction, with level requirements checked on the server.

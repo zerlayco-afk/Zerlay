@@ -128,12 +128,20 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
   const [x, setX] = useState(xp);
   const [l, setL] = useState(levels);
   const [p, setP] = useState(plans);
-  const labels: Record<string, string> = { taskEasy: "Easy task", taskMedium: "Medium task", taskDifficult: "Difficult task", highPriorityBonus: "High-priority bonus", dailyBonus: "All daily tasks bonus", weeklyGoal: "Weekly goal", streak7: "7-day streak", dailyTaskXpCap: "Daily task XP cap", projectComplete: "Project completed", projectMinTasks: "Min. tasks per project", projectXpPerDay: "Projects / day", focusSession: "Focus session", focusMinMinutes: "Min. focus minutes", focusXpPerDay: "Sessions / day", taskFocusEasy: "Focus for easy task (min)", taskFocusMedium: "Focus for medium task (min)", taskFocusDifficult: "Focus for difficult task (min)", taskFocusPercent: "Focus needed for XP (%)" };
+  const labels: Record<string, string> = {
+    focusTier1Min: "Tier 1 length (min)", focusTier1Xp: "Tier 1 XP", focusTier2Min: "Tier 2 length (min)", focusTier2Xp: "Tier 2 XP",
+    focusTier3Min: "Tier 3 length (min)", focusTier3Xp: "Tier 3 XP", focusTier4Min: "Tier 4 length (min)", focusTier4Xp: "Tier 4 XP",
+    focusTier5Min: "Tier 5 length (min)", focusTier5Xp: "Tier 5 XP", focusXpPerDay: "Rewarded sessions / day",
+    dailyBonus: "All daily tasks bonus", weeklyGoal: "Weekly goal", streak7: "7-day streak",
+    projectComplete: "Project completed", projectMinTasks: "Min. focused tasks per project", projectXpPerDay: "Projects / day",
+    taskFocusEasy: "Task counts after (easy, min)", taskFocusMedium: "Task counts after (medium, min)", taskFocusDifficult: "Task counts after (difficult, min)", taskFocusPercent: "Share of that focus needed (%)",
+  };
   return (
     <div className="space-y-8 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-8">
       <Msg m={msg} />
       <section>
-        <h3 className="mb-3 font-semibold">XP rewards</h3>
+        <h3 className="font-semibold">XP rewards</h3>
+        <p className="mb-3 mt-1 text-[13px] text-muted">XP comes only from finished focus sessions: a session pays the XP of the longest tier its length reaches. Ticking tasks pays nothing. A task counts toward goals, bonuses, achievements and challenges once enough focus time is logged on it.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{Object.keys(labels).map((k) => <Field key={k} label={labels[k]} htmlFor={`x-${k}`}><Input id={`x-${k}`} type="number" min={0} value={x[k]} onChange={(e) => setX({ ...x, [k]: Number(e.target.value) })} /></Field>)}</div>
         <Button className="mt-4" loading={pending} onClick={() => run(() => adminSaveConfig("xp", x), "XP rules saved")}>Save XP rules</Button>
       </section>
