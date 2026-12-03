@@ -80,13 +80,13 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
         <ProgressBar value={pct} className="mx-auto mt-3 max-w-md" tone={pct === 100 ? "green" : "violet"} label="Task progress" />
       </div>
 
-      <section className="mt-6 rounded-2xl border border-line bg-ink-900 p-4" aria-labelledby="xp-goal">
+      <section className="mt-6 rounded-2xl border border-line bg-ink-900 p-5" aria-labelledby="xp-goal">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p id="xp-goal" className="text-[13.5px] font-medium">Earn XP by focusing</p>
-          <p className="text-[12px] text-subtle">XP is paid when a focus timer finishes. Completing the task doesn’t pay XP.</p>
+          <p className="text-[12.5px] text-muted">XP is paid when a focus timer finishes. Completing the task doesn’t pay XP.</p>
         </div>
-        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="XP per session length">
-          {tiers.map((t) => <li key={t.min} className="rounded-lg border border-line px-2.5 py-1 text-[12px] tabular-nums text-muted">{t.min} min <span className="font-medium text-violet-3">+{t.xp} XP</span></li>)}
+        <ul className="mt-3 grid grid-cols-5 gap-1.5" aria-label="XP per session length">
+          {tiers.map((t) => <li key={t.min} className="flex flex-col items-center rounded-lg border border-line py-1.5 text-[11.5px] tabular-nums leading-tight text-muted sm:text-[12px]">{t.min} min<span className="text-[13px] font-semibold text-violet-3">+{t.xp} XP</span></li>)}
         </ul>
         <div className="mt-4 border-t border-line pt-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[12.5px]">
@@ -94,10 +94,10 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
             <span className="tabular-nums text-muted">{focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? `${spentMin} min` : `${spentMin} of ${Math.ceil(focusGoal.requiredSec / 60)} min`}</span>
           </div>
           <ProgressBar value={focusGoal.verified || !focusGoal.requiredSec ? 100 : Math.min(100, (task.time_spent_sec / focusGoal.requiredSec) * 100)} className="mt-1.5" tone={focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec ? "green" : "violet"} label="Focus time on this task" />
-          <p className="mt-1.5 text-[12px] text-subtle">
+          <p className="mt-1.5 text-[12.5px] text-muted">
             {focusGoal.verified || task.time_spent_sec >= focusGoal.requiredSec
               ? "Enough focus logged: this task counts toward your goals, bonuses and achievements."
-              : `It counts toward goals, bonuses and achievements after ${Math.ceil(focusGoal.requiredSec / 60)} min (${focusGoal.targetMin} min target${focusGoal.fromAi ? " from the AI coach" : " for its difficulty"}).`}
+              : `Counts toward goals, bonuses and achievements after ${Math.ceil(focusGoal.requiredSec / 60)} focused minutes (80% of its ${focusGoal.targetMin}-minute ${focusGoal.fromAi ? "AI estimate" : "target"}).`}
           </p>
         </div>
       </section>

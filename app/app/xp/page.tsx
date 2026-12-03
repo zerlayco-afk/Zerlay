@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownRight, Clock3, Timer, Zap, CalendarDays, CalendarRange, Trophy } from "lucide-react";
+import { ArrowDownRight, Clock3, Timer, Zap, CalendarDays, CalendarRange, Trophy, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { focusTiers, getConfig, levelInfo } from "@/lib/server/config";
@@ -51,6 +51,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
     [Zap, "Total XP earned", user.xp_lifetime.toLocaleString(), "text-violet-3"],
     [CalendarDays, "Today", `+${stats.today.toLocaleString()}`, "text-z-green"],
     [CalendarRange, "This week", `+${stats.week.toLocaleString()}`, "text-z-green"],
+    [Wallet, "Balance to spend", user.xp_balance.toLocaleString(), "text-fg"],
     [Clock3, "Total focus time", fmtMin(focus.sec), "text-fg"],
     [Timer, "Sessions completed", focus.sessions.toLocaleString(), "text-fg"],
   ];
@@ -60,26 +61,25 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
       <PageHeader title="XP & focus" subtitle="XP comes from finished focus sessions. Every change is recorded here. XP has no cash value." />
 
       <div className="grid gap-3 lg:grid-cols-12">
-        <Card className="p-5 lg:col-span-5" aria-labelledby="lvl">
+        <Card className="flex flex-col p-4 sm:p-5 lg:col-span-5" aria-labelledby="lvl">
           <p className="flex items-center gap-1.5 text-[12.5px] text-muted"><Trophy className="size-3.5 text-yellow-500" aria-hidden="true" />Current level</p>
           <p id="lvl" className="mt-1.5 text-2xl font-semibold">Level {lvl.level} · {lvl.name}</p>
           <ProgressBar value={lvl.progress * 100} className="mt-3" label="Progress to the next level" />
-          <p className="mt-2 text-[12.5px] text-muted">{lvl.next ? `${(lvl.next - user.xp_lifetime).toLocaleString()} XP to ${lvl.nextName}` : "You’ve reached the top level."}</p>
-          <p className="mt-4 text-[12.5px] text-muted">Balance to spend: <span className="font-medium tabular-nums text-fg">{user.xp_balance.toLocaleString()} XP</span>{stats.spent ? <> · spent in store: <span className="tabular-nums">{stats.spent.toLocaleString()}</span></> : null}</p>
+          <p className="mt-2 text-[12.5px] text-muted">{lvl.next ? `${(lvl.next - user.xp_lifetime).toLocaleString()} XP to ${lvl.nextName}` : "You’ve reached the top level."}{stats.spent ? ` · ${stats.spent.toLocaleString()} XP spent in the store` : ""}</p>
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="text-[12px] text-muted">XP per finished focus session</p>
+            <ul className="mt-2 grid grid-cols-5 gap-1.5" aria-label="XP per session length">
+              {focusTiers(cfg.xp).map((t) => <li key={t.min} className="flex flex-col items-center rounded-lg border border-line py-1.5 text-[11.5px] tabular-nums leading-tight text-muted">{t.min} min<span className="text-[13px] font-semibold text-violet-3">+{t.xp}</span></li>)}
+            </ul>
+          </div>
         </Card>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
           {tiles.map(([I, l, v, c]) => (
-            <Card key={l} className="p-4">
+            <Card key={l} className="flex flex-col justify-between gap-3 p-4 sm:p-5">
               <p className="flex items-center gap-1.5 text-[12px] text-muted"><I className="size-3.5 shrink-0 text-violet-3" aria-hidden="true" /><span className="truncate">{l}</span></p>
-              <p className={`mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl ${c}`}>{v}</p>
+              <p className={`text-xl font-semibold tabular-nums sm:text-2xl ${c}`}>{v}</p>
             </Card>
           ))}
-          <Card className="p-4">
-            <p className="text-[12px] text-muted">XP per session</p>
-            <ul className="mt-1.5 space-y-0.5 text-[12px] tabular-nums">
-              {focusTiers(cfg.xp).map((t) => <li key={t.min} className="flex justify-between gap-2"><span className="text-muted">{t.min} min</span><span className="font-medium text-violet-3">+{t.xp}</span></li>)}
-            </ul>
-          </Card>
         </div>
       </div>
 
@@ -93,7 +93,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
           {rows.slice(0, 50).map((r) => {
             const focusRow = r.reason === "focus_session";
-            const detail = focusRow ? [r.minutes ? `${r.minutes} min` : null, r.task].filter(Boolean).join(" · ") : r.title ?? r.task ?? r.meta?.name ?? "";
+            const detail = focusRow ? (r.minutes ? `${r.minutes} min` : "") : r.title ?? r.task ?? r.meta?.name ?? "";
             return (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3">
                 <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${r.amount > 0 ? (focusRow ? "bg-violet/12 text-violet-3" : "bg-z-green/12 text-z-green") : "bg-z-orange/12 text-z-orange"}`}>
@@ -101,7 +101,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px]">{LABEL[r.reason] ?? r.reason}{detail ? <span className="text-muted">{` · ${detail}`}</span> : null}</span>
-                  <span className="text-[12px] text-subtle">{fmtDateTime(r.created_at, user.timezone)}</span>
+                  <span className="block truncate text-[12px] text-subtle">{fmtDateTime(r.created_at, user.timezone)}{focusRow && r.task ? <span className="text-muted">{` · ${r.task}`}</span> : null}</span>
                 </span>
                 <span className={`font-medium tabular-nums ${r.amount > 0 ? "text-z-green" : "text-z-orange"}`}>{r.amount > 0 ? "+" : ""}{r.amount}</span>
               </li>

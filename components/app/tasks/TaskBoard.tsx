@@ -10,11 +10,11 @@ import { ScrollRow } from "@/components/app/ScrollRow";
 
 const VIEWS = [
   { id: "today", label: "Today", icon: ListTodo },
+  { id: "all", label: "All", icon: Layers },
   { id: "upcoming", label: "Upcoming", icon: CalendarClock },
   { id: "overdue", label: "Overdue", icon: AlertTriangle },
   { id: "nodate", label: "No date", icon: Inbox },
   { id: "completed", label: "Completed", icon: CheckCircle2 },
-  { id: "all", label: "All", icon: Layers },
 ] as const;
 
 export function TaskBoard({ tasks, counts, view, q, projects, categories, today }: {

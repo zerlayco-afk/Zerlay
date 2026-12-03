@@ -8,6 +8,7 @@ import { BarChart } from "@/components/app/charts";
 import { FocusRunner } from "@/components/app/focus/FocusRunner";
 import { FocusPrefs } from "@/components/app/focus/FocusPrefs";
 import type { FocusSession } from "@/lib/actions/focus";
+import { fmtDateTime } from "@/lib/format";
 import { focusTiers, getConfig } from "@/lib/server/config";
 
 export const metadata: Metadata = { title: "Focus Mode" };
@@ -48,7 +49,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
         <div className="grid grid-cols-3 gap-3">
           {[[Timer, "Today", `${todayStats.min} min`], [Flame, "Sessions", String(todayStats.n)], [Clock3, "This week", weekMin < 60 ? `${weekMin} min` : `${Math.round(weekMin / 6) / 10} h`]].map(([I, l, v]) => {
             const C = I as typeof Timer;
-            return <Card key={l as string} className="p-4"><p className="flex items-center gap-1.5 whitespace-nowrap text-[12px] text-muted"><C className="size-3.5 shrink-0 text-z-pink" />{l as string}</p><p className="mt-1.5 text-lg font-semibold tabular-nums">{v as string}</p></Card>;
+            return <Card key={l as string} className="p-4"><p className="flex items-center gap-1.5 whitespace-nowrap text-[12px] text-muted"><C className="size-3.5 shrink-0 text-violet-3" />{l as string}</p><p className="mt-1.5 text-lg font-semibold tabular-nums">{v as string}</p></Card>;
           })}
         </div>
         <Card className="flex flex-1 flex-col p-5" aria-labelledby="fw">
@@ -64,7 +65,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
                 <li key={h.id} className="flex flex-col gap-0.5 py-2.5 text-[13.5px] sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <span className="min-w-0 truncate">{h.kind === "break" ? "Break" : h.title ?? "Focus session"}</span>
                   <span className="shrink-0 text-[12.5px] text-muted sm:text-right sm:text-[13.5px]">
-                    {Math.round(h.actual_sec / 60)} min · {new Date(h.started_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                    {Math.round(h.actual_sec / 60)} min · {fmtDateTime(h.started_at, user.timezone)}
                     {h.kind === "focus" ? (h.xp > 0 ? <span className="ml-2 font-medium text-violet-3">+{h.xp} XP</span> : <span className="ml-2 text-subtle">{h.verified ? "No XP" : "Ended early"}</span>) : null}
                   </span>
                 </li>

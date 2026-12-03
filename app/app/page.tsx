@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Sparkles, Timer, Trophy, CalendarClock, ArrowRight, Zap, Crown } from "lucide-react";
+import { Flame, Sparkles, Timer, Trophy, CalendarClock, ArrowRight, Zap, Crown, CheckCircle2 } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getShell } from "@/lib/server/queries";
@@ -26,7 +26,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const [todayTasks, upcoming, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
     listTasks(user.id, today, { view: "today" }),
-    listTasks(user.id, today, { view: "upcoming", limit: 5 }),
+    listTasks(user.id, today, { view: "upcoming", limit: 3 }),
     weekCompletion(user.id, today),
     sql<{ id: string; name: string; progress: number; target: number; status: string; window_end: string }[]>`
       select cp.id::text as id, c.name, cp.progress, c.target, cp.status, cp.window_end::text as window_end
@@ -105,9 +105,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <ProgressBar value={shell.level.progress * 100} className="mt-2" label="Level progress" />
                 <p className="mt-2 text-[12px] text-subtle">{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}</p>
               </div>
-              <div className="grid w-full grid-cols-2 gap-3 sm:w-48">
-                <div className="rounded-xl border border-line p-3"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>
-                <div className="rounded-xl border border-line p-3"><p className="text-[11.5px] text-muted">This week</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done}</p></div>
+              <div className="grid w-full grid-cols-2 gap-2 sm:w-48">
+                <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>
+                <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted"><CheckCircle2 className="size-3" />This week</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done} <span className="text-[12px] font-normal text-muted">{counts.week_done === 1 ? "task" : "tasks"}</span></p></div>
               </div>
             </div>
           </Card>
@@ -153,7 +153,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Card>
         ) : null}
 
-        <div className="flex flex-col gap-4 lg:col-span-5 lg:h-0 lg:min-h-full">
+        <div className="flex flex-col gap-4 lg:col-span-5">
           {show("coach") ? (
             <Card className="relative overflow-hidden p-5" aria-labelledby="w-coach">
               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-violet/20 blur-3xl" />
@@ -179,11 +179,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <Card className="flex min-h-0 flex-col p-5 lg:flex-1" aria-labelledby="w-up">
               <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-z-blue" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
               {upcoming.length ? (
-                <ul className="min-h-0 space-y-2 lg:overflow-y-auto">
+                <ul className="space-y-2">
                   {upcoming.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-[13.5px]">
                       <span className="truncate">{t.title}</span>
-                      <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span>
+                      <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                     </li>
                   ))}
                 </ul>

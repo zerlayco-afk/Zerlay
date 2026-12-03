@@ -45,7 +45,7 @@ export function ChallengesView({ challenges, mine, history }: { challenges: Chal
                       <h3 className="font-semibold">{p.name}</h3>
                       {p.status === "completed" ? <Pill tone="green"><CheckCircle2 className="size-3" />Complete</Pill> : <Pill tone="neutral">{p.days_left} {p.days_left === 1 ? "day" : "days"} left</Pill>}
                     </div>
-                    <p className="mt-1 text-[12.5px] text-muted">{new Date(`${p.window_start}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })} – {new Date(`${p.window_end}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</p>
+                    <p className="mt-1 text-[12.5px] text-muted">{new Date(`${p.window_start}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} – {new Date(`${p.window_end}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</p>
                     <div className="mt-4 flex justify-between text-[13px]"><span className="tabular-nums">{Math.min(p.progress, p.target)} / {p.target}</span><span className="text-muted">{Math.round(pct)}%</span></div>
                     <ProgressBar value={pct} className="mt-1.5" tone={p.status === "completed" ? "green" : "violet"} label={`${p.name} progress`} />
                     <div className="mt-4 flex items-center justify-between">

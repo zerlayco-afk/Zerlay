@@ -14,7 +14,16 @@ export function ScrollRow({ children, className = "", label, role, as: Tag = "di
     if (!el) return;
     const update = () => setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
     const active = el.querySelector<HTMLElement>('[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-pressed="true"]');
-    if (active && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, active.offsetLeft - el.clientWidth / 2 + active.offsetWidth / 2);
+    if (active && el.scrollWidth > el.clientWidth) {
+      // Scroll only as far as needed to show the active item whole, starting at an item edge so nothing is cut at the left.
+      const box = el.getBoundingClientRect(), pos = (n: Element) => n.getBoundingClientRect().left - box.left + el.scrollLeft;
+      const end = pos(active) + active.getBoundingClientRect().width + 28;
+      if (end > el.scrollLeft + el.clientWidth || pos(active) < el.scrollLeft) {
+        // Leave the edge fade over the gap before the first whole item, so a faded sliver hints at more without hiding a label.
+        const start = [...el.children].map(pos).find((x) => x >= end - el.clientWidth + 28) ?? pos(active);
+        el.scrollLeft = Math.max(0, Math.min(start, pos(active)) - 28);
+      }
+    }
     update();
     el.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);

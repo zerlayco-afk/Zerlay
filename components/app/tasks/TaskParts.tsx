@@ -32,7 +32,7 @@ export function dueLabel(due: string | null, today: string) {
   const d = Math.round((new Date(`${due}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400000);
   if (d < 0) return { text: d === -1 ? "Yesterday" : `${-d} days overdue`, tone: "pink" as PillTone };
   if (d === 1) return { text: "Tomorrow", tone: "blue" as PillTone };
-  return { text: new Date(`${due}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }), tone: "neutral" as PillTone };
+  return { text: new Date(`${due}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), tone: "neutral" as PillTone };
 }
 
 /** Round checkbox that completes a task with a server-validated reward. */
@@ -90,7 +90,7 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
           {task.difficulty !== "medium" ? <Pill tone="neutral"><Gauge className="size-3" aria-hidden="true" /><span className="sr-only">Difficulty: </span>{diffXp[task.difficulty]}</Pill> : null}
           {due ? <Pill tone={due.tone}><CalendarDays className="size-3" aria-hidden="true" />{due.text}</Pill> : null}
           <FocusChip task={task} />
-          {done && task.completed_day ? <span>Done {new Date(`${task.completed_day}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</span> : null}
+          {done && task.completed_day ? <span>Done {new Date(`${task.completed_day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</span> : null}
           {task.recurrence !== "none" ? <span className="inline-flex items-center gap-1"><Repeat className="size-3" aria-hidden="true" />{task.recurrence}</span> : null}
           {task.subtasks_total && !done ? <span className="inline-flex items-center gap-1"><ListChecks className="size-3" aria-hidden="true" />{task.subtasks_done}/{task.subtasks_total}</span> : null}
           {showProject && task.project_name ? <span className="inline-flex items-center gap-1"><span className={`size-2 rounded-full ${colorDot[task.project_color ?? "violet"]}`} />{task.project_name}</span> : null}

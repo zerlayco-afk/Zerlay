@@ -115,7 +115,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .dash-stage { perspective: 1800px; }
 .dash-3d {
   --tilt: 1;
-  transform: rotateX(calc(var(--tilt) * 22deg)) scale(calc(1 - var(--tilt) * 0.06)) translateY(calc(var(--tilt) * -10px));
+  transform: rotateX(calc(var(--tilt) * 22deg)) scale(calc(1 - var(--tilt) * 0.14)) translateY(calc(var(--tilt) * -10px));
   transform-origin: 50% 0%;
   transform-style: preserve-3d;
   will-change: transform;

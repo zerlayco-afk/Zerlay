@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { Play, Pause, Square, CheckCircle2, Coffee, RotateCcw, Zap } from "lucide-react";
+import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap } from "lucide-react";
 import { Button, Select } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { abandonFocus, completeFocus, pauseFocus, resumeFocus, startFocus, type FocusSession } from "@/lib/actions/focus";
@@ -184,7 +184,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
             ? <Button size="lg" variant="secondary" onClick={() => call(() => pauseFocus(session.id))} loading={pending}><Pause className="size-4" />Pause</Button>
             : <Button size="lg" onClick={() => call(() => resumeFocus(session.id))} loading={pending}><Play className="size-4 fill-current" />Resume</Button>}
           <Button size="lg" variant="secondary" onClick={() => finish(session)} disabled={pending} title={isBreak ? "End the break now" : "End now: the time so far is logged, without XP"}><CheckCircle2 className="size-4" />{isBreak ? "End break" : "End early"}</Button>
-          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); router.refresh(); })} disabled={pending} title="Cancel this session: nothing is logged"><Square className="size-4" />Cancel</Button>
+          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); router.refresh(); })} disabled={pending} title="Cancel this session: nothing is logged"><X className="size-4" />Cancel</Button>
           {!isBreak ? (
             <p className="w-full text-center text-[13px] text-muted">
               {session.task_title ? <>Focusing on <span className="text-fg">{session.task_title}</span> · </> : null}

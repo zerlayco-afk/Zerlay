@@ -50,8 +50,6 @@ export function HowItWorks() {
         <SectionHeading id="how-title" eyebrow="How it works" title="Three steps from overwhelmed to on track." />
 
         <ol className="relative mt-16 grid gap-5 lg:grid-cols-3 [perspective:1400px]">
-          {/* connector */}
-          <span aria-hidden="true" className="absolute left-[16%] right-[16%] top-[44px] hidden h-px bg-gradient-to-r from-violet/0 via-violet/50 to-violet/0 lg:block" />
           {steps.map(({ n, icon: Icon, title, body, visual }, i) => (
             <li key={n} data-reveal style={{ ["--d" as string]: i * 2 }} className="relative">
               <TiltCard className="surface h-full p-6 hover:border-line-strong" max={5}>
