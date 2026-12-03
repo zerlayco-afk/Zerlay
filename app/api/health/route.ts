@@ -11,7 +11,12 @@ export async function GET() {
       select max(name) as latest, count(*)::int as count from schema_migrations`;
     return Response.json({ ok: true, db: "ok", migrations: row?.count ?? 0, latest: row?.latest ?? null, ms: Date.now() - started });
   } catch (e) {
-    const err = e as { code?: string; errno?: string; severity?: string };
-    return Response.json({ ok: false, db: "error", code: err.code ?? err.errno ?? "unknown", ms: Date.now() - started }, { status: 503 });
+    const err = e as { code?: string; errno?: string; message?: string };
+    const url = process.env.DATABASE_URL;
+    let config = "set";
+    if (!url) config = "missing";
+    else { try { const u = new URL(url); if (!/^postgres(ql)?:$/.test(u.protocol)) config = "wrong_scheme"; else if (!u.password) config = "no_password"; } catch { config = "invalid_url"; } }
+    const kind = /password authentication/i.test(err.message ?? "") ? "auth_failed" : /ENOTFOUND|getaddrinfo/i.test(err.message ?? "") ? "host_not_found" : /timeout/i.test(err.message ?? "") ? "timeout" : undefined;
+    return Response.json({ ok: false, db: "error", config, code: err.code ?? err.errno ?? kind ?? "unknown", ms: Date.now() - started }, { status: 503 });
   }
 }
