@@ -10,7 +10,7 @@ import { ScrollRow } from "@/components/app/ScrollRow";
 
 const QUICK = [
   { id: "plan_day", label: "Plan my day", icon: CalendarDays, feature: null },
-  { id: "prioritize", label: "Prioritize my tasks", icon: ListOrdered, feature: "ai_prioritization" },
+  { id: "prioritize", label: "Prioritise my tasks", icon: ListOrdered, feature: "ai_prioritization" },
   { id: "plan_week", label: "Plan my week", icon: CalendarRange, feature: "ai_long_plans" },
   { id: "behind", label: "I’m falling behind", icon: LifeBuoy, feature: "ai_coach_advanced" },
   { id: "report", label: "End-of-day report", icon: FileText, feature: null },

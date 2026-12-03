@@ -45,7 +45,7 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
     const r = await purchaseItem(i.id);
     setConfirm(null);
     if (!r.ok) { toast("error", r.error); return; }
-    toast("success", `${r.data.name} unlocked`, r.data.slot ? "Equip it from here or your Inventory." : "Turn it on from the dashboard’s Customize menu.");
+    toast("success", `${r.data.name} unlocked`, r.data.slot ? "Equip it from here or your Inventory." : "Turn it on from the dashboard’s Customise menu.");
     router.refresh();
   });
   const equip = (i: StoreItem) => start(async () => {

@@ -17,8 +17,8 @@ export function GetStarted() {
           <div className="relative mx-auto max-w-2xl">
             <LogoMark className="mx-auto size-12" />
             <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-violet-3">Zero delay. Real progress.</p>
-            <h2 id="start-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Other apps help you plan. ZERLAY helps you execute.</h2>
-            <ul className="mx-auto mt-8 grid max-w-lg gap-2 text-left text-[15px] text-fg-2">
+            <h2 id="start-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl"><span className="block sm:inline">Other apps help you plan.</span> <span className="block sm:inline">ZERLAY helps you execute.</span></h2>
+            <ul className="mx-auto mt-8 grid w-fit max-w-lg gap-2 text-left text-[15px] text-fg-2">
               {points.map((p) => <li key={p} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-z-green" aria-hidden="true" />{p}</li>)}
             </ul>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">

@@ -211,7 +211,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         where r.created_at > now() - interval '30 days' group by 1 order by 3 desc, 2 desc limit 10`,
     ]);
     const usd = (n: number) => (n === 0 ? "$0.00" : n < 0.01 ? "<$0.01" : `$${n.toFixed(2)}`);
-    const kindLabel = (k: string) => ({ plan_day: "Plan my day", weekly_review: "Weekly review", next_step: "Next step", breakdown: "Task breakdown", prioritize: "Prioritize", behind: "Behind schedule", report: "End-of-day report", chat: "Chat" } as Record<string, string>)[k] ?? (k[0].toUpperCase() + k.slice(1).replace(/_/g, " "));
+    const kindLabel = (k: string) => ({ plan_day: "Plan my day", weekly_review: "Weekly review", next_step: "Next step", breakdown: "Task breakdown", prioritize: "Prioritise", behind: "Behind schedule", report: "End-of-day report", chat: "Chat" } as Record<string, string>)[k] ?? (k[0].toUpperCase() + k.slice(1).replace(/_/g, " "));
     body = (
       <div className="space-y-4">
         {!aiConfigured() ? <div role="note" className="flex items-start gap-3 rounded-2xl border border-z-orange/30 bg-z-orange/[0.07] p-4 text-[13.5px] text-fg-2"><Bot className="mt-0.5 size-4 shrink-0 text-z-orange" />ANTHROPIC_API_KEY isn’t set, so every request uses the offline planner (no cost). Requests are still logged here.</div> : null}

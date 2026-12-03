@@ -82,12 +82,12 @@ export function SettingsView(p: Props) {
           <Field label="Weekly goal (tasks)" htmlFor="weekly"><Input id="weekly" name="weekly" type="number" min={1} max={100} defaultValue={p.weeklyGoal} /></Field>
           <div className="sm:col-span-2 lg:col-span-3"><Button type="submit" loading={pending}>Save preferences</Button></div>
         </form>
-        <p className="mt-4 text-[12.5px] text-muted">Accent colors and backgrounds are in the <Link href="/app/store?tab=themes" className="text-violet-3 hover:underline">Rewards Store</Link>.</p>
+        <p className="mt-4 text-[12.5px] text-muted">Accent colours and backgrounds are in the <Link href="/app/store?tab=themes" className="text-violet-3 hover:underline">Rewards Store</Link>.</p>
       </Card>
 
       <Card className="p-5 sm:p-6" id="personalization" aria-labelledby="s-pers">
-        <CardHeader id="s-pers" title="Personalization" subtitle="Your goals, challenges, schedule and priorities. The dashboard and AI coach use them." action={p.personalization ? <Link href="/onboarding?edit=1" className="whitespace-nowrap text-[13px] text-violet-3 hover:underline">Edit answers</Link> : null} />
-        {p.personalizationSaved ? <div className="mb-3"><Alert tone="success">Personalization saved.</Alert></div> : null}
+        <CardHeader id="s-pers" title="Personalisation" subtitle="Your goals, challenges, schedule and priorities. The dashboard and AI coach use them." action={p.personalization ? <Link href="/onboarding?edit=1" className="whitespace-nowrap text-[13px] text-violet-3 hover:underline">Edit answers</Link> : null} />
+        {p.personalizationSaved ? <div className="mb-3"><Alert tone="success">Personalisation saved.</Alert></div> : null}
         {p.personalization ? <p className="text-[13.5px] text-fg-2">{p.personalization}</p> : (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong p-4">
             <p className="text-[13.5px] text-muted">You haven’t added your goals yet. It takes about a minute and makes the coach’s plans fit you.</p>

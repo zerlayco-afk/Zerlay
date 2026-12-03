@@ -122,7 +122,7 @@ export function ProjectsView({ projects, categories, maxProjects, planName }: { 
       <Modal open={creating || !!edit} onClose={() => { setCreating(false); setEdit(null); }} title={edit ? "Edit project" : "New project"}>
         <form onSubmit={save} className="space-y-4" key={edit?.id ?? "new"}>
           <Field label="Name" htmlFor="p-name"><Input id="p-name" name="name" required maxLength={60} defaultValue={edit?.name ?? ""} autoFocus /></Field>
-          <Field label="Color" htmlFor="p-color"><Select id="p-color" name="color" defaultValue={edit?.color ?? "violet"}>{COLORS.map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}</Select></Field>
+          <Field label="Colour" htmlFor="p-color"><Select id="p-color" name="color" defaultValue={edit?.color ?? "violet"}>{COLORS.map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}</Select></Field>
           <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => { setCreating(false); setEdit(null); }}>Cancel</Button><Button type="submit" loading={pending}>{edit ? "Save" : "Create project"}</Button></div>
         </form>
       </Modal>

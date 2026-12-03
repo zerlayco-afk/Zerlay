@@ -77,8 +77,8 @@ export function CustomizeDashboard({ widgets, hidden }: { widgets: { id: string;
   });
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => { setH(hidden); setOpen(true); }}><SlidersHorizontal className="size-3.5" />Customize</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Customize your dashboard">
+      <Button variant="secondary" size="sm" onClick={() => { setH(hidden); setOpen(true); }}><SlidersHorizontal className="size-3.5" />Customise</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Customise your dashboard">
         <p className="text-[13.5px] text-muted">Choose what appears on Home. Extra widgets can be unlocked in the Rewards Store.</p>
         <div className="mt-3 divide-y divide-line">
           {widgets.map((w) => (

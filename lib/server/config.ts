@@ -35,17 +35,17 @@ export const DEFAULT_PLANS: Record<Tier, Plan> = {
   free: {
     tier: "free", name: "Free", tagline: "For everyone starting their productivity journey.",
     priceMonthly: 0, priceYearly: 0, localPriceMonthly: 0, localPriceYearly: 0, aiDaily: 5, maxProjects: 3, analyticsDays: 7, features: free,
-    highlights: ["Basic task management", "5 AI requests daily", "Basic AI task breakdown", "Daily dashboard", "Basic XP and leveling", "Standard achievements", "Basic focus timer", "Basic productivity analytics", "Selected challenges"],
+    highlights: ["Basic task management", "5 AI requests daily", "Basic AI task breakdown", "Daily dashboard", "Basic XP and levelling", "Standard achievements", "Basic focus timer", "Basic productivity analytics", "Selected challenges"],
   },
   silver: {
     tier: "silver", name: "Silver", tagline: "For users who want to improve consistency.",
     priceMonthly: 2.99, priceYearly: 24.99, localPriceMonthly: 4.99, localPriceYearly: 41.99, aiDaily: 20, maxProjects: 10, analyticsDays: 30, features: silver,
-    highlights: ["20 AI requests daily", "Personalized daily planning", "AI task prioritization", "Weekly productivity reports", "Advanced task categorization", "Custom themes", "Detailed statistics", "Additional challenges", "Silver profile badge"],
+    highlights: ["20 AI requests daily", "Personalised daily planning", "AI task prioritisation", "Weekly productivity reports", "Advanced task categorisation", "Custom themes", "Detailed statistics", "Additional challenges", "Silver profile badge"],
   },
   gold: {
     tier: "gold", name: "Gold", tagline: "For ambitious students, professionals and entrepreneurs.",
     priceMonthly: 5.99, priceYearly: 49.99, localPriceMonthly: 9.99, localPriceYearly: 84.99, aiDaily: 60, maxProjects: null, analyticsDays: 365, features: gold,
-    highlights: ["60 AI requests daily", "Advanced AI Accountability Coach", "Adaptive Execution Mode", "AI weekly and monthly plans", "Smart schedule optimization", "Advanced productivity analytics", "Unlimited active projects", "Custom recurring workflows", "Personalized AI recommendations", "Exclusive Gold achievements and themes", "Gold profile badge"],
+    highlights: ["60 AI requests daily", "Advanced AI Accountability Coach", "Adaptive Execution Mode", "AI weekly and monthly plans", "Smart schedule optimisation", "Advanced productivity analytics", "Unlimited active projects", "Custom recurring workflows", "Personalised AI recommendations", "Exclusive Gold achievements and themes", "Gold profile badge"],
   },
   diamond: {
     tier: "diamond", name: "Diamond", tagline: "For users who want the complete ZERLAY experience.",
