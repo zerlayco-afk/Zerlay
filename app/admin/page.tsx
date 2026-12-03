@@ -104,7 +104,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ))}
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <Card className="p-5"><CardHeader title="Engagement" subtitle="Active = completed a task or a focus session." />
+          <Card className="p-5"><CardHeader title="Engagement" subtitle="Active = did a task or focus session." />
             <ul className="space-y-1.5 text-[14px]">
               <li className="flex justify-between">Daily active (DAU)<span className="tabular-nums">{eng.dau}</span></li>
               <li className="flex justify-between">Weekly active (WAU)<span className="tabular-nums">{eng.wau}</span></li>

@@ -233,7 +233,7 @@ export function AssistantDemo() {
                 <Avatar size="lg" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] font-semibold">ZERLAY AI</p>
-                  <p className="flex items-center gap-1.5 truncate text-xs text-muted"><span className="size-1.5 shrink-0 rounded-full bg-z-orange" />Demo planner · runs in your browser</p>
+                  <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted"><span className="size-1.5 shrink-0 rounded-full bg-z-orange" /><span className="truncate">Demo planner<span className="hidden sm:inline"> · runs in your browser</span></span></p>
                 </div>
                 <button type="button" onClick={() => { started.current = true; play(); }}
                   className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-3 text-[13px] text-fg-2 transition hover:border-line-strong hover:bg-white/[0.06]">

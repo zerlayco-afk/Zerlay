@@ -86,7 +86,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <CardHeader id="a-xpb" title={`XP per ${a.bucket}`} subtitle={a.bucket === "day" ? "Daily XP" : a.bucket === "week" ? "Weekly XP" : "Monthly XP"} />
           <BarChart label={`XP earned per ${a.bucket}`} data={a.xpPerBucket} highlight={a.xpPerBucket.length - 1} />
         </Card>
-        <Card className="flex flex-col p-5 lg:col-span-5" aria-labelledby="a-proj">
+        <Card className="flex flex-col p-5 lg:col-span-5 lg:self-start" aria-labelledby="a-proj">
           <CardHeader id="a-proj" title="Project progress" subtitle="Top-level tasks done per project" />
           {a.projects.length === 0 ? (
             <div className="grid min-h-40 place-content-center justify-items-center gap-3 text-center">
@@ -105,7 +105,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             })}</ul>
           )}
           {a.projects.length ? (
-            <div className="mt-auto pt-4">
+            <div className="pt-4">
               <Link href="/app/projects" className="flex items-center justify-between rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
                 <span>{a.projects.filter((p) => p.completed_at).length} of {a.projects.length} {a.projects.length === 1 ? "project" : "projects"} finished</span><span aria-hidden="true">Manage →</span>
               </Link>

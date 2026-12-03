@@ -82,7 +82,7 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
         </span>
       </button>
       {!done ? (
-        <a href={`/app/execute/${task.id}`} className="hidden size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-fg/[0.06] hover:text-fg group-hover:grid sm:grid" aria-label={`Start “${task.title}”`} title="Start">
+        <a href={`/app/execute/${task.id}`} className="hidden size-8 shrink-0 self-center place-items-center rounded-lg text-muted hover:bg-fg/[0.06] hover:text-fg group-hover:grid sm:grid" aria-label={`Start “${task.title}”`} title="Start">
           <Play className="size-4" aria-hidden="true" />
         </a>
       ) : null}

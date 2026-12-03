@@ -147,7 +147,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : null}
 
         {show("today") ? (
-          <Card className="flex flex-col p-5 lg:col-span-7" aria-labelledby="w-today">
+          <Card className="flex flex-col p-5 lg:col-span-7 lg:self-start" aria-labelledby="w-today">
             <CardHeader id="w-today" title="Today’s tasks" subtitle={pendingToday ? `${pendingToday} left` : totalToday ? "All done. Nice work." : "Nothing planned yet"} action={<Link href="/app/tasks?view=today" className="text-[12.5px] text-violet-3 hover:underline">All tasks</Link>} />
             <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} />
           </Card>

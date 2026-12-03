@@ -33,7 +33,7 @@ export default async function ProfilePage() {
           </h2>
           <p className="text-[13.5px] text-muted">@{user.username}{eq.title ? <> · <span className="text-violet-3">{String(eq.title.preview.text)}</span></> : null}</p>
           {user.bio ? <p className="mt-2 max-w-xl text-[14px] text-fg-2">{user.bio}</p> : null}
-          <div className="mt-4 max-w-xl">
+          <div className="mt-4">
             <div className="flex justify-between text-[12.5px]"><span>Level {shell.level.level} · {shell.level.name}</span><span className="text-muted">{user.xp_lifetime.toLocaleString()} XP lifetime</span></div>
             <ProgressBar value={shell.level.progress * 100} className="mt-1.5" label="Level progress" />
           </div>

@@ -116,7 +116,7 @@ export function ProjectsView({ projects, categories, maxProjects, planName }: { 
           <Input value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="New category, e.g. Reading" aria-label="New category name" maxLength={30} />
           <Button type="submit" variant="secondary" disabled={!catName.trim()} loading={pending}>Add</Button>
         </form>
-        <p className="mt-3 text-[12px] text-subtle"><Pill tone="neutral">Tip</Pill> Name categories “Reading” or “Study” to count toward the reading and study challenges.</p>
+        <p className="mt-3 flex items-start gap-2 text-[12px] text-subtle"><Pill tone="neutral" className="shrink-0">Tip</Pill><span className="min-w-0">Name categories “Reading” or “Study” to count toward the reading and study challenges.</span></p>
       </Card>
 
       <Modal open={creating || !!edit} onClose={() => { setCreating(false); setEdit(null); }} title={edit ? "Edit project" : "New project"}>

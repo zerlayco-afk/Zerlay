@@ -67,7 +67,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       {sp.change === "requested" ? <div className="mb-4"><Alert>Your plan change was sent to Stripe. It appears here as soon as Stripe confirms it.</Alert></div> : null}
       {sub?.status === "past_due" ? <div className="mb-4"><Alert tone="warning">Your last payment failed. Update your payment method to keep your plan.</Alert></div> : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         <Card className="flex flex-col p-6 lg:col-span-2" aria-labelledby="b-plan">
           <CardHeader id="b-plan" title={<span className="flex items-center gap-2">{plan.name} plan <TierBadge tier={tier} /></span>} subtitle={plan.tagline} />
           <dl className="grid gap-3 text-[14px] sm:grid-cols-2">
@@ -81,7 +81,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               : prepaid && tier !== "free" ? <p className="text-[13.5px] text-muted">Paid via {providerName}. Prepaid plans don’t renew automatically, so there’s nothing to cancel. We’ll remind you 3 days before {end}. Buying the same plan again adds time after that date.</p>
                 : tier === "free" ? <p className="text-[13.5px] text-muted">You’re on Free. Everything you need to stay organised is included.</p> : null}
           </div>
-          <p className="mt-auto pt-5 text-[12.5px] text-subtle">If your plan ends or changes, you keep all XP, levels, achievements and rewards bought with XP. Plan-exclusive themes work again if you resubscribe.</p>
+          <p className="mt-5 text-[12.5px] text-subtle">If your plan ends or changes, you keep all XP, levels, achievements and rewards bought with XP. Plan-exclusive themes work again if you resubscribe.</p>
         </Card>
         <Card className="p-6" aria-labelledby="b-inc">
           <CardHeader id="b-inc" title="Included" />

@@ -10,7 +10,7 @@ function niceMax(v: number) {
 
 /** Tick indices counted back from the latest point at an even step, so the end label never crowds its neighbour.
  *  The returned flag marks every other tick, which is hidden on phones. */
-function ticksFromEnd(len: number, target = 7) {
+function ticksFromEnd(len: number, target = 5) {
   const step = Math.max(1, Math.ceil(len / target));
   const out: { i: number; alt: boolean }[] = [];
   for (let i = len - 1, k = 0; i >= 0; i -= step, k++) out.push({ i, alt: len > 10 && k % 2 === 1 });
@@ -48,7 +48,7 @@ export function BarChart({ data, height = 160, format = (n: number) => String(n)
         <span />
         <div className="relative h-4 min-w-0" aria-hidden="true">
           {ticksFromEnd(n).map(({ i, alt }) => (
-            <span key={i} className={`absolute -translate-x-1/2 whitespace-nowrap text-[10.5px] text-subtle ${alt ? "max-sm:hidden" : ""}`} style={{ left: `${((i + 0.5) / n) * 100}%` }}>{data[i].label}</span>
+            <span key={i} className={`absolute whitespace-nowrap text-[10.5px] text-subtle ${i === n - 1 && n > 10 ? "-translate-x-full" : "-translate-x-1/2"} ${alt ? "max-sm:hidden" : ""}`} style={{ left: i === n - 1 && n > 10 ? "100%" : `${((i + 0.5) / n) * 100}%` }}>{data[i].label}</span>
           ))}
         </div>
       </div>
