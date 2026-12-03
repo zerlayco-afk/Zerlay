@@ -69,7 +69,7 @@ Status of the "Complete Master Development Prompt" build. Everything listed as w
 
 ## 3. Database schema and migrations
 
-PostgreSQL. 9 plain SQL migrations in `supabase/migrations/` (001 waitlist → 009 ops). Apply with:
+PostgreSQL. 10 plain SQL migrations in `supabase/migrations/` (001 waitlist → 010 task focus). `npm start` applies any that are missing before the server starts. To apply by hand:
 
 ```bash
 DATABASE_URL=postgres://... node scripts/migrate.mjs

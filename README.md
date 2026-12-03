@@ -61,7 +61,7 @@ The admin panel has tabs for overview (DAU/MAU, retention, feature usage, revenu
 
 ## Database
 
-Plain SQL migrations live in `supabase/migrations/`. `node scripts/migrate.mjs` applies them in order and records each one in `schema_migrations`. They run unchanged on Supabase Postgres.
+Plain SQL migrations live in `supabase/migrations/`. `node scripts/migrate.mjs` applies them in order and records each one in `schema_migrations`. They run unchanged on Supabase Postgres. `npm start` runs this first, so a deploy applies any new migration automatically (already-applied files are skipped).
 
 | File | Contents |
 | --- | --- |
@@ -114,7 +114,7 @@ Authentication is ZERLAY's own: scrypt password hashes and hashed session tokens
 ## Deploying to Vercel (zerlay.co)
 
 1. Create a Supabase project (or any Postgres 15+). Copy the connection string into `DATABASE_URL` (session pooler, port 5432).
-2. Run migrations once from your machine: `DATABASE_URL=... node scripts/migrate.mjs`.
+2. Migrations apply automatically on every start (`npm start`). To run them by hand: `DATABASE_URL=... node scripts/migrate.mjs`.
 3. Import the GitHub repo into Vercel and add the variables from `.env.example`, including `CRON_SECRET`.
 4. `vercel.json` schedules `/api/cron/daily` once a day. Vercel sends the `CRON_SECRET` automatically.
 5. Add the `zerlay.co` domain in Vercel and follow its DNS instructions. Set up the Resend sending domain for zerlay.co.

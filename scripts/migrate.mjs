@@ -5,7 +5,9 @@ import { join } from "node:path";
 
 const url = process.env.DATABASE_URL;
 if (!url) { console.error("DATABASE_URL is not set"); process.exit(1); }
-const sql = postgres(url, { max: 1, onnotice: () => {} });
+// Runs on every start (npm start): already-applied files are skipped, so this is a no-op once the database is current.
+// If it fails, the app still starts (npm start uses ";"), and the error is in the deploy log.
+const sql = postgres(url, { max: 1, onnotice: () => {}, prepare: !/pooler\.supabase\.com:6543/.test(url) });
 const dir = join(process.cwd(), "supabase/migrations");
 await sql`create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`;
 const done = new Set((await sql`select name from schema_migrations`).map((r) => r.name));
