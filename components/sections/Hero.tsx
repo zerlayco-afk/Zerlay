@@ -21,7 +21,7 @@ export function Hero() {
             </p>
 
             <h1 id="hero-title" data-reveal style={{ ["--d" as string]: 1 }}
-              className="mt-6 text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-[3.6rem] xl:text-[4.25rem]">
+              className="mt-6 text-[2.3rem] font-semibold leading-[1.04] min-[420px]:text-[2.75rem] tracking-[-0.04em] sm:text-6xl lg:text-[3.6rem] xl:text-[4.25rem]">
               <span className="lg:whitespace-nowrap">Stop procrastinating.</span>
               <br />
               <span className="text-gradient lg:whitespace-nowrap">Start executing.</span>

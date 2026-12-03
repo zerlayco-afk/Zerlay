@@ -10,7 +10,7 @@ import { CompleteButton, QuickAdd, dueLabel, type TaskLite } from "@/components/
 
 export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string }) {
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
       {tasks.length ? (
         <ul className="space-y-1.5">
           {tasks.map((t) => {
@@ -28,7 +28,7 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
       ) : (
         <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 text-[13.5px] text-muted"><ListTodo className="size-5 text-violet-3" />Plan one small thing for today.</div>
       )}
-      <QuickAdd defaultDue={today} placeholder="Add a task for today" />
+      <div className="mt-auto"><QuickAdd defaultDue={today} placeholder="Add a task for today" /></div>
     </div>
   );
 }

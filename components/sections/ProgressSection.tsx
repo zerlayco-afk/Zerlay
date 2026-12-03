@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const stats = [
-  { icon: CheckCircle2, label: "Tasks completed", value: "38", sub: "this month", tone: "text-z-green" },
+  { icon: CheckCircle2, label: "Tasks done", value: "38", sub: "this month", tone: "text-z-green" },
   { icon: Timer, label: "Focus sessions", value: "21", sub: "this month", tone: "text-z-pink" },
   { icon: Flame, label: "Current streak", value: "6 days", sub: "best: 11 days", tone: "text-z-orange" },
   { icon: Target, label: "Goals on track", value: "3 of 4", sub: "this term", tone: "text-z-blue" },

@@ -86,7 +86,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <CardHeader id="a-xpb" title={`XP per ${a.bucket}`} subtitle={a.bucket === "day" ? "Daily XP" : a.bucket === "week" ? "Weekly XP" : "Monthly XP"} />
           <BarChart label={`XP earned per ${a.bucket}`} data={a.xpPerBucket} highlight={a.xpPerBucket.length - 1} />
         </Card>
-        <Card className="p-5 lg:col-span-5" aria-labelledby="a-proj">
+        <Card className="flex flex-col p-5 lg:col-span-5" aria-labelledby="a-proj">
           <CardHeader id="a-proj" title="Project progress" subtitle="Top-level tasks done per project" />
           {a.projects.length === 0 ? (
             <div className="grid min-h-40 place-content-center justify-items-center gap-3 text-center">
@@ -104,14 +104,21 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               );
             })}</ul>
           )}
+          {a.projects.length ? (
+            <div className="mt-auto pt-4">
+              <Link href="/app/projects" className="flex items-center justify-between rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
+                <span>{a.projects.filter((p) => p.completed_at).length} of {a.projects.length} {a.projects.length === 1 ? "project" : "projects"} finished</span><span aria-hidden="true">Manage →</span>
+              </Link>
+            </div>
+          ) : null}
         </Card>
         <Card className="p-5 lg:col-span-7" aria-labelledby="a-heat">
           <CardHeader id="a-heat" title="Activity calendar" subtitle={`Each square is a day: tasks completed plus one per 25 minutes of focus. ${a.heatmap.filter((d) => d.value).length} active ${a.heatmap.filter((d) => d.value).length === 1 ? "day" : "days"} in this period.`} />
           <Heatmap days={a.heatmap} label="Activity calendar" unit="activity points" />
         </Card>
-        <Card className="p-5 lg:col-span-5" aria-labelledby="a-days">
+        <Card className="flex flex-col p-5 lg:col-span-5" aria-labelledby="a-days">
           <CardHeader id="a-days" title="Most productive days" subtitle={a.bestDay ? `You finish the most on ${({ Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" } as Record<string, string>)[a.bestDay] ?? a.bestDay}s.` : "Complete tasks to see your pattern."} />
-          <BarChart label="Tasks completed by weekday" height={130} data={a.weekdays} highlight={a.weekdays.findIndex((w) => w.label === a.bestDay)} />
+          <BarChart fill label="Tasks completed by weekday" height={130} data={a.weekdays} highlight={a.weekdays.findIndex((w) => w.label === a.bestDay)} />
         </Card>
         <Card className="p-5 lg:col-span-7" aria-labelledby="a-ch">
           <CardHeader id="a-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />Challenges</span>} />

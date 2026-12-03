@@ -15,7 +15,7 @@ export function AchievementGrid({ items, showProgress = true }: { items: Ach[]; 
               {done ? <Icon name={a.icon} className="size-5" /> : <Lock className="size-4" aria-hidden="true" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <p className="text-[14px] font-medium">{a.name}{a.tier !== "free" ? <Crown className="ml-1.5 inline size-3.5 align-[-2px] text-yellow-500" aria-label={`${a.tier} exclusive`} /> : null}</p>
+              <p className="text-[14px] font-medium">{a.tier !== "free" ? <>{a.name.split(" ").slice(0, -1).join(" ")} <span className="whitespace-nowrap">{a.name.split(" ").slice(-1)[0]}<Crown className="ml-1.5 inline size-3.5 align-[-2px] text-yellow-500" aria-label={`${a.tier} exclusive`} /></span></> : a.name}</p>
               <p className="text-[12.5px] text-muted">{a.description}</p>
               {done ? <div className="mt-auto overflow-hidden pt-1.5"><p className="-ml-3.5 flex flex-wrap text-[11.5px] text-yellow-500"><span className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">Unlocked {fmtDate(a.unlockedAt!)}</span><span className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">+{a.xp} XP</span></p></div>
                 : !a.available ? <p className="mt-auto pt-1.5 text-[11.5px] text-subtle">Requires the {a.tier} plan</p>

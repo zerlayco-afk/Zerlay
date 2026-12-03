@@ -53,7 +53,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
         </div>
         <Card className="flex flex-1 flex-col p-5" aria-labelledby="fw">
           <CardHeader id="fw" title="Focus minutes, last 7 days" />
-          <div className="flex flex-1 flex-col justify-center"><BarChart label="Focus minutes per day" highlight={6} height={130} data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.min, title: d.day }))} /></div>
+          <div className="flex flex-1 flex-col"><BarChart fill label="Focus minutes per day" highlight={6} height={130} data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.min, title: d.day }))} /></div>
         </Card>
         </div>
         <Card className="p-5 lg:col-span-12" aria-labelledby="fh">

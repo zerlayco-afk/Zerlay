@@ -80,8 +80,8 @@ export function LeaderboardView(p: {
           const Icon = I as typeof Medal;
           return (
             <button key={id as string} role="tab" aria-selected={p.tab === id} type="button" onClick={() => nav({ tab: id as string })}
-              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[13px] ${p.tab === id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>
-              <Icon className="size-3.5" />{label as string}{id === "friends" && p.incoming.length ? <span className="rounded-full bg-z-pink px-1.5 text-[10px] font-bold text-white">{p.incoming.length}</span> : null}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] sm:px-4 ${p.tab === id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>
+              <Icon className="size-3.5 max-[400px]:hidden" />{label as string}{id === "friends" && p.incoming.length ? <span className="rounded-full bg-z-pink px-1.5 text-[10px] font-bold text-white">{p.incoming.length}</span> : null}
             </button>
           );
         })}

@@ -23,7 +23,7 @@ const TABS = [
 ] as const;
 
 /** "goal_days ≥ 7" → "Goal days ≥ 7" (internal metric keys read as words). */
-const humanize = (m: string) => m.replace(/^([a-z]+(?:_[a-z]+)+)/, (k) => k[0].toUpperCase() + k.slice(1).replace(/_/g, " "));
+const humanize = (m: string) => { const t = m.replace(/^([a-z]+(?:_[a-z]+)+)/, (k) => k.replace(/_/g, " ")); return t[0].toUpperCase() + t.slice(1); };
 
 /** One catalog row: name and facts on the left, status and edit on the right (the same place on every row). */
 function AdminRow({ title, meta, active, action }: { title: string; meta: string[]; active: boolean; action: React.ReactNode }) {
@@ -117,11 +117,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Card className="p-5"><CardHeader title="Feature usage" subtitle="Distinct users, last 30 days" />
             <ul className="space-y-1.5 text-[14px]">{features.map((f) => <li key={f.feature} className="flex justify-between">{f.feature}<span className="tabular-nums">{f.users}</span></li>)}</ul>
           </Card>
-          <Card className="p-5"><CardHeader title="Revenue (30 days)" subtitle="Verified payments only, net of refunds." />
+          <Card className="flex flex-col p-5"><CardHeader title="Revenue (30 days)" subtitle="Verified payments only, net of refunds." />
             {revenue.length === 0 ? <p className="text-[13.5px] text-muted">No verified payments yet.</p> : (
-              <ul className="space-y-1.5 text-[14px]">{revenue.map((r) => <li key={r.provider + r.currency} className="flex justify-between"><span className="capitalize">{r.provider}{r.provider === "sandbox" ? " (test)" : ""}</span><span className="tabular-nums">{new Intl.NumberFormat("en", { style: "currency", currency: r.currency }).format(r.net / 100)}</span></li>)}</ul>
+              <ul className="space-y-1.5 text-[14px]">{revenue.map((r) => <li key={r.provider + r.currency} className="flex justify-between"><span className="capitalize">{r.provider}{r.provider === "sandbox" ? " (test)" : ""}</span><span className="tabular-nums">{new Intl.NumberFormat("en", { style: "currency", currency: r.currency, currencyDisplay: "code" }).format(r.net / 100)}</span></li>)}</ul>
             )}
-            <p className="mt-3 text-[12.5px] text-muted">AI cost (30 days): ${ai30.cost.toFixed(2)} across {ai30.n} requests{ai30.errors ? `, ${ai30.errors} errors` : ""}. <Link href="/admin?tab=ai" className="text-violet-3 hover:underline">Details</Link></p>
+            <div className="mt-auto pt-4"><p className="border-t border-line pt-3 text-[12.5px] text-muted">AI cost (30 days): ${ai30.cost.toFixed(2)} across {ai30.n} requests{ai30.errors ? `, ${ai30.errors} errors` : ""}. <Link href="/admin?tab=ai" className="text-violet-3 hover:underline">Details</Link></p></div>
           </Card>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -226,7 +226,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <ul className="space-y-1.5 text-[13.5px]">{byKind.map((k) => <li key={k.kind} className="flex justify-between"><span>{kindLabel(k.kind)}</span><span className="tabular-nums text-muted">{k.n} · {usd(k.cost)}</span></li>)}</ul>
           </Card>
           <Card className="p-5"><CardHeader title="Last 14 days" subtitle="Requests and cost per day." />
-            <ul className="space-y-1.5 text-[13.5px]">{byDay.map((d) => <li key={d.day} className="flex justify-between"><span>{d.day}</span><span className="tabular-nums text-muted">{d.n} · {usd(d.cost)}</span></li>)}</ul>
+            <ul className="space-y-1.5 text-[13.5px]">{byDay.map((d) => <li key={d.day} className="flex justify-between"><span>{fmtDate(`${d.day}T12:00:00Z`)}</span><span className="tabular-nums text-muted">{d.n} · {usd(d.cost)}</span></li>)}</ul>
           </Card>
           <Card className="p-5"><CardHeader title="Top users by cost" subtitle="Spot abuse; limits are per plan." />
             <ul className="space-y-1.5 text-[13.5px]">{top.map((t) => <li key={t.username} className="flex justify-between"><span>@{t.username}</span><span className="tabular-nums text-muted">{t.n} · {usd(t.cost)}</span></li>)}</ul>
@@ -241,7 +241,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   } else if (tab === "payments") {
     const mode = paymentMode();
-    const money = (minor: number, cur: string) => new Intl.NumberFormat("en", { style: "currency", currency: cur }).format(minor / 100);
+    const money = (minor: number, cur: string) => new Intl.NumberFormat("en", { style: "currency", currency: cur, currencyDisplay: "code" }).format(minor / 100);
     const [revenue, orders, events] = await Promise.all([
       sql<{ provider: string; currency: string; gross: number; refunded: number; n: number }[]>`
         select provider, upper(currency) as currency,
@@ -280,7 +280,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 lg:grid-cols-[150px_minmax(0,1fr)_120px_100px_80px_minmax(0,1.2fr)_84px]">
                 <span className="whitespace-nowrap tabular-nums text-muted">{fmtDateTime(o.created_at)}</span>
                 <span className="row-span-3 flex min-h-8 items-center self-start justify-self-end lg:order-last lg:row-span-1 lg:self-center">{o.status === "paid" ? <RefundButton id={o.id} label={`${money(o.amount_minor, o.currency)} from @${o.username} via ${o.provider}`} /> : null}</span>
-                <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 lg:contents">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 lg:contents">
                   <span className="truncate font-medium lg:font-normal">@{o.username}</span>
                   <span className="whitespace-nowrap text-muted lg:text-fg"><span className="lg:hidden">· </span><span className="capitalize">{o.tier}</span> · {o.billing_interval}</span>
                   <span className="basis-full whitespace-nowrap tabular-nums lg:basis-auto">{money(o.amount_minor, o.currency)}<span className="text-muted lg:hidden"> · {o.provider}</span></span>
