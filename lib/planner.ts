@@ -199,7 +199,7 @@ export function planFor(input: string): Plan {
     (feeling ? "That’s a lot at once, and it’s okay to feel stuck. Let’s make it manageable. " : "Got it. Let’s organise everything. ") +
     `I’ve split ${n === 1 ? "this" : `your ${n} responsibilities`} into small steps: about ${fmt(totalMin)} of focus.` +
     fitNote;
-  const outro = `One step at a time. Start with “${first.text.toLowerCase()}” for ${tasks[0].title.toLowerCase()} (${first.min} min). You can adjust this plan whenever you need.`;
+  const outro = `One step at a time. Start with “${first.text.toLowerCase()}” for “${tasks[0].title}” (${first.min} min). You can adjust this plan whenever you need.`;
 
   return { intro, tasks: tasks.map(({ title, steps, prio }) => ({ title, steps, prio })), outro };
 }

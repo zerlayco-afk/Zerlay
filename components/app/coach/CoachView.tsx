@@ -58,7 +58,7 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
             </div>
           ) : null}
         </div>
-        <p className="mt-1 px-1 text-[11px] text-subtle">{m.source === "planner" ? "Offline planner" : "ZERLAY AI"} · {new Date(m.created_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</p>
+        <p className="mt-1 px-1 text-[11px] text-subtle">{m.source === "planner" ? "ZERLAY planner" : "ZERLAY AI"} · {new Date(m.created_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</p>
       </div>
     </div>
   );
@@ -100,7 +100,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-5 text-violet-3" />AI Coach</h1>
-          <p className="text-[13px] text-muted">{aiOn ? `${Math.max(0, limit - used)} of ${limit} AI requests left today (${planName})` : "Offline planner: AI isn’t configured on this server yet, so replies come from built-in planning rules."}</p>
+          <p className="text-[13px] text-muted">{aiOn ? `${Math.max(0, limit - used)} of ${limit} AI requests left today (${planName})` : "Built-in planner: replies are worked out from your real tasks, deadlines and focus history. The full AI model isn’t switched on for this server yet."}</p>
         </div>
         {messages.length ? <Button variant="ghost" size="sm" className="-ml-3 sm:ml-0" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />Clear chat</Button> : null}
       </div>

@@ -135,6 +135,8 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
     dailyBonus: "All daily tasks bonus", weeklyGoal: "Weekly goal", streak7: "7-day streak",
     projectComplete: "Project completed", projectMinTasks: "Min. focused tasks per project", projectXpPerDay: "Projects / day",
     taskFocusEasy: "Task counts after (easy, min)", taskFocusMedium: "Task counts after (medium, min)", taskFocusDifficult: "Task counts after (difficult, min)", taskFocusPercent: "Share of that focus needed (%)",
+    freezePrice: "Streak Freeze price (XP)", freezeMax: "Freezes a user can hold", betMinStake: "Focus Bet min stake", betMaxStake: "Focus Bet max stake",
+    betMinTarget: "Focus Bet min sessions", betMaxTarget: "Focus Bet max sessions",
   };
   return (
     <div className="space-y-8 [&>section+section]:border-t [&>section+section]:border-line [&>section+section]:pt-8">

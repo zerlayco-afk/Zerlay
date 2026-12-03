@@ -73,7 +73,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card className="p-5 lg:col-span-7" aria-labelledby="a-prod">
           <CardHeader id="a-prod" title="Productivity" subtitle={`Tasks completed per ${a.bucket}`} />
           <BarChart label={`Tasks completed per ${a.bucket}`} data={a.tasksSeries} highlight={a.tasksSeries.length - 1} />

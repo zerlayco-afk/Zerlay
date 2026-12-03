@@ -48,36 +48,36 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (tab === "overview") {
     const [[s], subs] = await Promise.all([
       sql<{ users: number; new7: number; active_today: number; active7: number; tasks7: number; xp7: number; ai_today: number; focus7: number; open_reports: number }[]>`
-        select (select count(*)::int from users) as users,
-          (select count(*)::int from users where created_at > now() - interval '7 days') as new7,
-          (select count(distinct user_id)::int from activity_days where day = current_date) as active_today,
-          (select count(distinct user_id)::int from activity_days where day > current_date - 7) as active7,
-          (select count(*)::int from tasks where status = 'completed' and completed_at > now() - interval '7 days') as tasks7,
-          (select coalesce(sum(amount),0)::int from xp_transactions where amount > 0 and created_at > now() - interval '7 days') as xp7,
-          (select coalesce(sum(count),0)::int from ai_usage where day = current_date) as ai_today,
-          (select coalesce(sum(actual_sec),0)::int / 3600 from focus_sessions where status = 'completed' and started_at > now() - interval '7 days') as focus7,
+        select (select count(*)::int from users where not is_demo) as users, /* demo accounts are excluded from every engagement number here; AI cost below includes them because it is real spend */
+          (select count(*)::int from users where not is_demo and created_at > now() - interval '7 days') as new7,
+          (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day = current_date) as active_today,
+          (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day > current_date - 7) as active7,
+          (select count(*)::int from tasks where user_id not in (select id from users where is_demo) and status = 'completed' and completed_at > now() - interval '7 days') as tasks7,
+          (select coalesce(sum(amount),0)::int from xp_transactions where user_id not in (select id from users where is_demo) and amount > 0 and created_at > now() - interval '7 days') as xp7,
+          (select coalesce(sum(count),0)::int from ai_usage where user_id not in (select id from users where is_demo) and day = current_date) as ai_today,
+          (select coalesce(sum(actual_sec),0)::int / 3600 from focus_sessions where user_id not in (select id from users where is_demo) and status = 'completed' and started_at > now() - interval '7 days') as focus7,
           (select count(*)::int from reports where status = 'open') as open_reports`,
       sql<SubscriptionRow[]>`select tier, status, billing_interval, provider, current_period_end, cancel_at_period_end from subscriptions`,
     ]);
     const [[eng], features, revenue, [ai30], cron] = await Promise.all([
       sql<{ dau: number; wau: number; mau: number; d1_base: number; d1: number; w1_base: number; w1: number }[]>`
         select
-          (select count(distinct user_id)::int from activity_days where day = current_date and (tasks_completed > 0 or focus_seconds > 0)) as dau,
-          (select count(distinct user_id)::int from activity_days where day > current_date - 7 and (tasks_completed > 0 or focus_seconds > 0)) as wau,
-          (select count(distinct user_id)::int from activity_days where day > current_date - 30 and (tasks_completed > 0 or focus_seconds > 0)) as mau,
-          (select count(*)::int from users where created_at::date between current_date - 31 and current_date - 2) as d1_base,
-          (select count(*)::int from users u where u.created_at::date between current_date - 31 and current_date - 2
+          (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day = current_date and (tasks_completed > 0 or focus_seconds > 0)) as dau,
+          (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day > current_date - 7 and (tasks_completed > 0 or focus_seconds > 0)) as wau,
+          (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day > current_date - 30 and (tasks_completed > 0 or focus_seconds > 0)) as mau,
+          (select count(*)::int from users where not is_demo and created_at::date between current_date - 31 and current_date - 2) as d1_base,
+          (select count(*)::int from users u where not u.is_demo and u.created_at::date between current_date - 31 and current_date - 2
              and exists (select 1 from activity_days a where a.user_id = u.id and a.day = u.created_at::date + 1 and (a.tasks_completed > 0 or a.focus_seconds > 0))) as d1,
-          (select count(*)::int from users where created_at::date between current_date - 42 and current_date - 14) as w1_base,
-          (select count(*)::int from users u where u.created_at::date between current_date - 42 and current_date - 14
+          (select count(*)::int from users where not is_demo and created_at::date between current_date - 42 and current_date - 14) as w1_base,
+          (select count(*)::int from users u where not u.is_demo and u.created_at::date between current_date - 42 and current_date - 14
              and exists (select 1 from activity_days a where a.user_id = u.id and a.day between u.created_at::date + 7 and u.created_at::date + 13 and (a.tasks_completed > 0 or a.focus_seconds > 0))) as w1`,
       sql<{ feature: string; users: number }[]>`
-        select 'Completed a task' as feature, count(distinct user_id)::int as users from tasks where status = 'completed' and completed_at > now() - interval '30 days'
-        union all select 'Focus session', count(distinct user_id)::int from focus_sessions where status = 'completed' and kind = 'focus' and started_at > now() - interval '30 days'
-        union all select 'AI coach / planner', count(distinct user_id)::int from ai_requests where created_at > now() - interval '30 days'
-        union all select 'Projects', count(distinct user_id)::int from projects where created_at > now() - interval '30 days'
-        union all select 'Challenges', count(distinct user_id)::int from challenge_participants where joined_at > now() - interval '30 days'
-        union all select 'Store purchase', count(distinct user_id)::int from purchases where created_at > now() - interval '30 days'
+        select 'Completed a task' as feature, count(distinct user_id)::int as users from tasks where user_id not in (select id from users where is_demo) and status = 'completed' and completed_at > now() - interval '30 days'
+        union all select 'Focus session', count(distinct user_id)::int from focus_sessions where user_id not in (select id from users where is_demo) and status = 'completed' and kind = 'focus' and started_at > now() - interval '30 days'
+        union all select 'AI coach / planner', count(distinct user_id)::int from ai_requests where user_id not in (select id from users where is_demo) and created_at > now() - interval '30 days'
+        union all select 'Projects', count(distinct user_id)::int from projects where user_id not in (select id from users where is_demo) and created_at > now() - interval '30 days'
+        union all select 'Challenges', count(distinct user_id)::int from challenge_participants where user_id not in (select id from users where is_demo) and joined_at > now() - interval '30 days'
+        union all select 'Store purchase', count(distinct user_id)::int from purchases where user_id not in (select id from users where is_demo) and created_at > now() - interval '30 days'
         union all select 'Friends', count(distinct requester_id)::int from friendships where created_at > now() - interval '30 days'`,
       sql<{ provider: string; currency: string; net: number }[]>`
         select provider, upper(currency) as currency,

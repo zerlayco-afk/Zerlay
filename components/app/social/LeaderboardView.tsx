@@ -13,6 +13,36 @@ import { ScrollRow } from "@/components/app/ScrollRow";
 type Row = { id: string; username: string; display_name: string; xp: number; rank: number; avatar: Record<string, unknown> | null; frame: Record<string, unknown> | null; me: boolean };
 type Person = { fid: string; id: string; username: string; display_name: string };
 type Comp = { id: string; name: string; starts_on: string; ends_on: string; my_status: string; owner: string };
+type Standing = { period: string; rank: number; total: number; xp: number; toNext: number | null; topPercent: number };
+const PERIOD_LABEL: Record<string, string> = { week: "This week", month: "This month", all: "All time" };
+
+/** Your place among every ZERLAY user, for the selected period, with the other periods alongside. */
+function YourPlace({ standings, period }: { standings: Standing[]; period: string }) {
+  const cur = standings.find((s) => s.period === period) ?? standings[0];
+  if (!cur) return null;
+  return (
+    <Card className="mb-5 p-5" aria-labelledby="your-place">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="min-w-0 flex-1 basis-60">
+          <p id="your-place" className="flex items-center gap-1.5 text-[12.5px] text-muted"><Crown className="size-3.5 text-violet-3" aria-hidden="true" />Your place among all ZERLAY users · {PERIOD_LABEL[cur.period].toLowerCase()}</p>
+          <p className="mt-1.5 text-3xl font-semibold tabular-nums tracking-tight">#{cur.rank.toLocaleString()}<span className="ml-2 text-base font-normal text-muted">of {cur.total.toLocaleString()}</span></p>
+          <p className="mt-1.5 text-[13px] text-fg-2">
+            {cur.xp === 0 ? "Finish a focus session to get on the board." : cur.rank === 1 ? "You’re in first place. Keep it up." : <>Top {cur.topPercent}% · <span className="tabular-nums">{cur.toNext?.toLocaleString()} XP</span> to move up a place</>}
+          </p>
+        </div>
+        <ul className="grid flex-1 basis-72 grid-cols-3 gap-2" aria-label="Your place by period">
+          {standings.map((s) => (
+            <li key={s.period} className={`rounded-xl border px-3 py-2.5 ${s.period === cur.period ? "border-violet/40 bg-violet/[0.07]" : "border-line"}`}>
+              <p className="text-[11.5px] text-muted">{PERIOD_LABEL[s.period]}</p>
+              <p className="mt-0.5 text-[15px] font-semibold tabular-nums">#{s.rank.toLocaleString()}</p>
+              <p className="text-[11.5px] tabular-nums text-muted">{s.xp.toLocaleString()} XP</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
+  );
+}
 
 function Board({ rows, empty }: { rows: Row[]; empty: string }) {
   if (!rows.length) return <EmptyState icon={<Medal className="size-5" />} title="No rankings yet" body={empty} />;
@@ -45,7 +75,7 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
 
 export function LeaderboardView(p: {
   tab: string; scope: string; period: string; board: Row[]; friends: Person[]; incoming: Person[]; outgoing: Person[];
-  competitions: Comp[]; standings: Record<string, Row[]>; today: string; isPublic: boolean;
+  competitions: Comp[]; standings: Record<string, Row[]>; today: string; isPublic: boolean; myStanding: Standing[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -89,6 +119,7 @@ export function LeaderboardView(p: {
 
       {p.tab === "rankings" ? (
         <>
+          <YourPlace standings={p.myStanding} period={p.period} />
           <div className="mb-4 flex flex-wrap gap-2">
             <div className="flex rounded-xl border border-line p-1" role="group" aria-label="Scope">
               {[["global", "Global"], ["friends", "Friends"]].map(([v, l]) => <button key={v} type="button" aria-pressed={p.scope === v} onClick={() => nav({ scope: v })} className={`rounded-lg px-3 py-1 text-[13px] ${p.scope === v ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>{l}</button>)}
@@ -103,7 +134,7 @@ export function LeaderboardView(p: {
       ) : null}
 
       {p.tab === "friends" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card className="p-5" aria-labelledby="find">
             <CardHeader id="find" title="Find people" subtitle="Search public profiles by username or name." />
             <form onSubmit={search} className="flex gap-2">

@@ -27,13 +27,13 @@ export const emptyReward = (): Reward => ({ xp: 0, items: [], levelUp: null, ach
 
 type LockedUser = {
   id: string; timezone: string; xp_balance: number; xp_lifetime: number; current_streak: number; best_streak: number;
-  last_active_day: string | null; daily_goal: number; weekly_goal: number;
+  last_active_day: string | null; daily_goal: number; weekly_goal: number; streak_freezes: number;
 };
 
 /** Locks the user's row for the rest of the transaction so XP updates are serialized. */
 export async function lockUser(tx: Tx, userId: string): Promise<LockedUser> {
   const [u] = await tx<LockedUser[]>`
-    select id, timezone, xp_balance, xp_lifetime, current_streak, best_streak, last_active_day::text as last_active_day, daily_goal, weekly_goal
+    select id, timezone, xp_balance, xp_lifetime, current_streak, best_streak, last_active_day::text as last_active_day, daily_goal, weekly_goal, streak_freezes
     from users where id = ${userId} for update`;
   if (!u) throw new ActionError("Account not found.");
   return u;
@@ -240,6 +240,7 @@ export async function finishFocusSession(tx: Tx, userId: string, sessionId: stri
   await tx`update focus_sessions set status = 'completed', ended_at = now(), actual_sec = ${actual}, paused_at = null,
            verified = ${s.kind === "focus" && finished}, xp = ${xp} where id = ${sessionId}`;
   if (s.kind === "focus" && finished && actual >= 60) await afterActivity(tx, user, today, reward);
+  if (s.kind === "focus" && finished && actual >= 600) await checkFocusBet(tx, user, reward);
   await finalizeReward(tx, userId, before.level, reward);
   if (s.kind === "focus") {
     const [u] = await tx<{ xp_lifetime: number }[]>`select xp_lifetime from users where id = ${userId}`;
@@ -285,7 +286,15 @@ export async function afterActivity(tx: Tx, user: LockedUser, today: string, rew
   if (user.last_active_day !== today) {
     const gap = user.last_active_day ? diffDays(today, user.last_active_day) : null;
     // gap < 0 can happen after moving to an earlier timezone: never break a streak for that.
-    const current = gap === 1 ? user.current_streak + 1 : gap !== null && gap <= 0 ? user.current_streak : 1;
+    // Missed days are covered by Streak Freezes when the user holds enough of them.
+    const missed = gap !== null && gap > 1 ? gap - 1 : 0;
+    const frozen = missed > 0 && user.current_streak > 0 && missed <= user.streak_freezes;
+    const current = gap === 1 || frozen ? user.current_streak + 1 : gap !== null && gap <= 0 ? user.current_streak : 1;
+    if (frozen) {
+      await tx`update users set streak_freezes = streak_freezes - ${missed} where id = ${user.id}`;
+      user.streak_freezes -= missed;
+      await notify(tx, user.id, { type: "xp", title: `Streak Freeze used: your ${current}-day streak is safe`, body: `${missed === 1 ? "One freeze covered the day" : `${missed} freezes covered the ${missed} days`} you missed. ${user.streak_freezes} left.`, link: "/app/xp", dedupeKey: `freeze:${today}` });
+    }
     const best = Math.max(user.best_streak, current);
     await tx`update users set current_streak = ${current}, best_streak = ${best}, last_active_day = greatest(coalesce(last_active_day, ${today}::date), ${today}::date) where id = ${user.id}`;
     if (current > user.current_streak && current % 7 === 0) {
@@ -457,4 +466,56 @@ export async function updateChallenges(db: Db, userId: string, today: string, re
       await db`update challenge_participants set progress = ${progress} where id = ${p.id}`;
     }
   }
+}
+
+// ---------------------------------------------------------------- Focus Bet
+type BetRow = { id: string; user_id: string; stake: number; target: number; created_at: Date; week_start: string };
+
+/** Sessions that count toward a bet: finished, verified, at least 10 minutes, ended after the bet was placed, inside its week. */
+export async function betProgress(db: Db | Tx, bet: Pick<BetRow, "user_id" | "created_at" | "week_start">, tz: string) {
+  const [{ n }] = await db<{ n: number }[]>`
+    select count(*)::int as n from focus_sessions
+    where user_id = ${bet.user_id} and kind = 'focus' and status = 'completed' and verified and actual_sec >= 600
+      and ended_at >= ${bet.created_at} and (ended_at at time zone ${tz})::date < ${addDays(bet.week_start, 7)}::date`;
+  return n;
+}
+
+/** Pays a bet whose target is reached: the stake back (balance only, it was never lifetime XP) plus the same again as new XP. */
+async function payBetIfWon(tx: Tx, user: LockedUser, week: string, reward?: Reward) {
+  const [bet] = await tx<BetRow[]>`
+    select id, user_id, stake, target, created_at, week_start::text as week_start from focus_bets
+    where user_id = ${user.id} and week_start = ${week} and status = 'active' for update`;
+  if (!bet || (await betProgress(tx, bet, user.timezone)) < bet.target) return false;
+  await tx`update focus_bets set status = 'won', settled_at = now() where id = ${bet.id}`;
+  await tx`insert into xp_transactions (user_id, amount, reason, ref_key, competitive, meta)
+           values (${user.id}, ${bet.stake}, 'bet_refund', ${`bet-refund:${bet.id}`}, false, ${tx.json({ bet: bet.id } as never)})`;
+  await tx`update users set xp_balance = xp_balance + ${bet.stake} where id = ${user.id}`;
+  await awardXp(tx, user.id, bet.stake, "bet_win", `bet-win:${bet.id}`, { competitive: false, meta: { bet: bet.id, target: bet.target }, label: "Focus Bet won", reward });
+  await notify(tx, user.id, { type: "xp", title: `Focus Bet won: +${bet.stake * 2} XP back`, body: `You finished ${bet.target} focus sessions. Your ${bet.stake} XP stake came back doubled.`, link: "/app/xp", dedupeKey: `bet-win:${bet.id}` });
+  return true;
+}
+
+/** Called after every verified focus session: pays this week's bet the moment its target is reached. */
+export async function checkFocusBet(tx: Tx, user: LockedUser, reward: Reward) {
+  await payBetIfWon(tx, user, weekStart(localDay(user.timezone)), reward);
+}
+
+/** Daily job: a bet whose week is over is won (if a late session reached it) or lost (the stake was taken when it was placed). */
+export async function settleFocusBets() {
+  const rows = await sql<{ id: string; user_id: string; stake: number; target: number; week_start: string; timezone: string }[]>`
+    select b.id, b.user_id, b.stake, b.target, b.week_start::text as week_start, u.timezone
+    from focus_bets b join users u on u.id = b.user_id where b.status = 'active'`;
+  let won = 0, lost = 0;
+  for (const b of rows) {
+    if (localDay(b.timezone) < addDays(b.week_start, 7)) continue;
+    await sql.begin(async (tx) => {
+      const user = await lockUser(tx, b.user_id);
+      if (await payBetIfWon(tx, user, b.week_start)) { won++; return; }
+      const done = await tx`update focus_bets set status = 'lost', settled_at = now() where id = ${b.id} and status = 'active' returning 1`;
+      if (!done.length) return;
+      await notify(tx, b.user_id, { type: "xp", title: "Focus Bet lost", body: `The week ended before ${b.target} focus sessions, so the ${b.stake} XP stake is gone. Try a smaller target next week.`, link: "/app/xp", dedupeKey: `bet-lost:${b.id}` });
+      lost++;
+    });
+  }
+  return { won, lost };
 }

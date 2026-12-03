@@ -45,7 +45,7 @@ export function SettingsView(p: Props) {
     <div className="grid gap-4">
       <Card className="p-5 sm:p-6" id="account" aria-labelledby="s-acc">
         <CardHeader id="s-acc" title="Account & security" />
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div>
             <p className="text-[13px] text-muted">Email</p>
             <p className="text-[14.5px]">{p.email} {p.verified ? <span className="ml-1 text-[12px] text-z-green">Verified</span> : <span className="ml-1 text-[12px] text-z-orange">Not verified</span>}</p>

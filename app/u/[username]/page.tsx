@@ -28,7 +28,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) notFound();
   const viewer = await getUser();
   const [u] = await sql<{ id: string; username: string; display_name: string; bio: string; is_public: boolean; show_activity: boolean; xp_lifetime: number; best_streak: number; created_at: string }[]>`
-    select id, username::text as username, display_name, bio, is_public, show_activity, xp_lifetime, best_streak, created_at::text as created_at from users where username = ${username} and disabled_at is null`;
+    select id, username::text as username, display_name, bio, is_public, show_activity, xp_lifetime, best_streak, created_at::text as created_at from users where username = ${username} and disabled_at is null and not is_demo`;
   if (!u) notFound();
   const isSelf = viewer?.id === u.id;
   const isFriend = viewer ? (await friendIds(viewer.id)).includes(u.id) : false;

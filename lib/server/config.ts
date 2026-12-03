@@ -73,6 +73,10 @@ export type XpRules = {
   taskFocusMedium: number;
   taskFocusDifficult: number;
   taskFocusPercent: number;    // share of that target that must be focused
+  freezePrice: number;         // XP price of one Streak Freeze
+  freezeMax: number;           // how many freezes a user can hold
+  betMinStake: number; betMaxStake: number;   // Focus Bet stake range (XP)
+  betMinTarget: number; betMaxTarget: number; // Focus Bet session target range
 };
 export const DEFAULT_XP: XpRules = {
   focusTier1Min: 10, focusTier1Xp: 10,
@@ -84,6 +88,8 @@ export const DEFAULT_XP: XpRules = {
   dailyBonus: 50, weeklyGoal: 150, streak7: 100,
   projectComplete: 100, projectMinTasks: 3, projectXpPerDay: 2,
   taskFocusEasy: 10, taskFocusMedium: 25, taskFocusDifficult: 45, taskFocusPercent: 80,
+  freezePrice: 150, freezeMax: 2,
+  betMinStake: 50, betMaxStake: 300, betMinTarget: 3, betMaxTarget: 20,
 };
 
 export type FocusTier = { min: number; xp: number };

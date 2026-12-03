@@ -7,11 +7,15 @@ import { focusTiers, getConfig, levelInfo } from "@/lib/server/config";
 import { localDay, weekStart } from "@/lib/server/time";
 import { Card, PageHeader, EmptyState, ProgressBar } from "@/components/app/ui";
 import { fmtDateTime } from "@/lib/format";
+import { currentBet } from "@/lib/server/xpuses";
+import { getShell } from "@/lib/server/queries";
+import { XpUses } from "@/components/app/xp/XpUses";
 
 export const metadata: Metadata = { title: "XP & focus" };
 const LABEL: Record<string, string> = {
   task_complete: "Task completed", daily_bonus: "All daily tasks completed", weekly_goal: "Weekly goal reached", streak_7: "Streak milestone",
   achievement: "Achievement", project_complete: "Project finished", focus_session: "Focus session", challenge: "Challenge reward", purchase: "Store purchase", admin_adjust: "Adjustment by ZERLAY",
+  streak_freeze: "Streak Freeze", bet_stake: "Focus Bet placed", bet_refund: "Focus Bet stake returned", bet_win: "Focus Bet won",
 };
 const fmtMin = (sec: number) => { const m = Math.round(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim(); };
 
@@ -26,7 +30,9 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
   const cfg = await getConfig();
   const lvl = levelInfo(user.xp_lifetime, cfg.levels);
 
-  const [rows, [stats], [focus]] = await Promise.all([
+  const [bet, shell, rows, [stats], [focus]] = await Promise.all([
+    currentBet(user.id, user.timezone),
+    getShell(user),
     sql<Row[]>`
       select x.id::text as id, x.amount, x.reason, x.meta, x.created_at::text as created_at,
         (select a.name from achievements a where 'ach:' || a.id = x.ref_key) as title,
@@ -38,9 +44,9 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
       order by x.id desc limit 51 offset ${(page - 1) * 50}`,
     sql<{ today: number; week: number; spent: number }[]>`
       select
-        coalesce(sum(amount) filter (where amount > 0 and (created_at at time zone ${user.timezone})::date = ${today}::date), 0)::int as today,
-        coalesce(sum(amount) filter (where amount > 0 and (created_at at time zone ${user.timezone})::date >= ${weekStart(today)}::date), 0)::int as week,
-        coalesce(-sum(amount) filter (where amount < 0), 0)::int as spent
+        coalesce(sum(amount) filter (where amount > 0 and reason <> 'bet_refund' and (created_at at time zone ${user.timezone})::date = ${today}::date), 0)::int as today,
+        coalesce(sum(amount) filter (where amount > 0 and reason <> 'bet_refund' and (created_at at time zone ${user.timezone})::date >= ${weekStart(today)}::date), 0)::int as week,
+        coalesce(-sum(amount) filter (where amount < 0 and reason = 'purchase'), 0)::int as spent
       from xp_transactions where user_id = ${user.id}`,
     sql<{ sec: number; sessions: number }[]>`
       select coalesce(sum(actual_sec), 0)::int as sec, count(*) filter (where verified)::int as sessions
@@ -60,7 +66,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
     <>
       <PageHeader title="XP & focus" subtitle="XP comes from finished focus sessions. Every change is recorded here. XP has no cash value." />
 
-      <div className="grid gap-3 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <Card className="flex flex-col p-4 sm:p-5 lg:col-span-5" aria-labelledby="lvl">
           <p className="flex items-center gap-1.5 text-[12.5px] text-muted"><Trophy className="size-3.5 text-yellow-500" aria-hidden="true" />Current level</p>
           <p id="lvl" className="mt-1.5 text-2xl font-semibold">Level {lvl.level} · {lvl.name}</p>
@@ -82,6 +88,9 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
           ))}
         </div>
       </div>
+
+      <XpUses balance={user.xp_balance} freezes={user.streak_freezes} streak={shell.streak} bet={bet ? { stake: bet.stake, target: bet.target, status: bet.status, done: bet.done } : null}
+        rules={{ freezePrice: cfg.xp.freezePrice, freezeMax: cfg.xp.freezeMax, betMinStake: cfg.xp.betMinStake, betMaxStake: cfg.xp.betMaxStake, betMinTarget: cfg.xp.betMinTarget, betMaxTarget: cfg.xp.betMaxTarget }} />
 
       <div className="mb-3 mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold">History</h2>

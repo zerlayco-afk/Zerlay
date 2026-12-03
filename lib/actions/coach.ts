@@ -44,7 +44,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
       if (remaining === null) await logAi({ userId: u.id, kind, source: "ai", status: "quota" });
       if (remaining === null) throw new ActionError(`You’ve used all ${ent.plan.aiDaily} AI requests for today on the ${ent.plan.name} plan. They reset tomorrow, or upgrade for more.`);
       const history = await sql<{ role: "user" | "assistant"; content: string }[]>`
-        select role, content from (select role, content, id from ai_messages where user_id = ${u.id} and created_at > now() - interval '2 days' order by id desc limit 12) h order by id`;
+        select role, content from (select role, content, id from ai_messages where user_id = ${u.id} and created_at > now() - interval '7 days' order by id desc limit 16) h order by id`;
       try {
         const r = await runCoach({ userId: u.id, kind, plan: ent.plan, context: ctx.text, history, message });
         output = r.output;
@@ -91,7 +91,7 @@ export async function acceptCoachPlan(messageId: string, indices: number[]) {
         const [row] = await tx<{ id: string }[]>`
           insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, ai_target_min, description)
           values (${u.id}, ${t.title.slice(0, 160)}, ${t.priority}, ${t.difficulty}, ${due}, ${t.estimate_min}, ${t.estimate_min ? Math.min(480, Math.max(1, Math.round(t.estimate_min))) : null}, ${"Planned with the ZERLAY coach."}) returning id`;
-        for (const s of t.steps.slice(0, 8)) await tx`insert into tasks (user_id, parent_id, title, difficulty) values (${u.id}, ${row.id}, ${s.slice(0, 160)}, 'easy')`;
+        for (const s of t.steps.slice(0, 8)) await tx`insert into tasks (user_id, parent_id, title, difficulty, created_at) values (${u.id}, ${row.id}, ${s.slice(0, 160)}, 'easy', clock_timestamp())`;
         n++;
       }
       await tx`update ai_messages set accepted_at = now() where id = ${id}`;

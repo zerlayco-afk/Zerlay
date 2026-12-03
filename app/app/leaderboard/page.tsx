@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
-import { leaderboard, type Period, type Scope } from "@/lib/server/social";
+import { leaderboard, myStandings, type Period, type Scope } from "@/lib/server/social";
 import { localDay } from "@/lib/server/time";
 import { LeaderboardView } from "@/components/app/social/LeaderboardView";
 
@@ -14,7 +14,8 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const scope: Scope = sp.scope === "friends" ? "friends" : "global";
   const period: Period = sp.period === "month" || sp.period === "all" ? sp.period : "week";
 
-  const [board, friends, incoming, outgoing, comps] = await Promise.all([
+  const [standing, board, friends, incoming, outgoing, comps] = await Promise.all([
+    myStandings(user.id),
     tab === "rankings" ? leaderboard(user.id, scope, period) : Promise.resolve([]),
     sql<{ fid: string; id: string; username: string; display_name: string }[]>`
       select f.id::text as fid, u.id, u.username::text as username, u.display_name from friendships f
@@ -42,6 +43,6 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
   return (
     <LeaderboardView tab={tab} scope={scope} period={period} board={board} friends={friends} incoming={incoming} outgoing={outgoing}
-      competitions={comps} standings={standings} today={localDay(user.timezone)} isPublic={user.is_public} />
+      competitions={comps} standings={standings} myStanding={standing} today={localDay(user.timezone)} isPublic={user.is_public} />
   );
 }

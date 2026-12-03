@@ -9,9 +9,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function LoginPage() {
-  if (await getUser()) redirect("/app");
+  const current = await getUser();
+  if (current && !current.is_demo) redirect("/app");
   return (
-    <AuthCard title="Welcome back" subtitle="Sign in to pick up where you left off." footer={<>New to ZERLAY? <Link href="/signup" className="font-medium text-violet-3 hover:underline">Create a free account</Link></>}>
+    <AuthCard title="Welcome back" subtitle="Sign in to pick up where you left off." footer={<>New to ZERLAY? <Link href="/signup" className="font-medium text-violet-3 hover:underline">Create a free account</Link><span className="mx-1.5 text-subtle">·</span><Link href="/demo" className="font-medium text-violet-3 hover:underline">Try the demo</Link></>}>
       <LoginForm />
     </AuthCard>
   );

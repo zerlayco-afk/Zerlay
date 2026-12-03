@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getShell } from "@/lib/server/queries";
 import { listTasks, weekCompletion } from "@/lib/server/tasks";
+import { myStandings } from "@/lib/server/social";
 import { addDays } from "@/lib/server/time";
 import { updateChallenges } from "@/lib/server/engine";
 import { Card, CardHeader, ProgressBar, Ring, Alert } from "@/components/app/ui";
@@ -24,7 +25,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = shell.today;
   await updateChallenges(sql, user.id, today).catch(() => {});
 
-  const [todayTasks, upcoming, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
+  const [standings, todayTasks, upcoming, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
+    myStandings(user.id),
     listTasks(user.id, today, { view: "today" }),
     listTasks(user.id, today, { view: "upcoming", limit: 3 }),
     weekCompletion(user.id, today),
@@ -88,7 +90,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <CustomizeDashboard widgets={widgets} hidden={[...hidden]} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {show("progress") ? (
           <Card className="flex flex-col justify-center p-5 lg:col-span-7" aria-labelledby="w-progress">
             <h2 id="w-progress" className="sr-only">Daily progress and level</h2>
@@ -103,7 +105,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString()}{shell.level.next ? ` / ${shell.level.next.toLocaleString()}` : ""} XP</span>
                 </div>
                 <ProgressBar value={shell.level.progress * 100} className="mt-2" label="Level progress" />
-                <p className="mt-2 text-[12px] text-subtle">{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}</p>
+                <p className="mt-2 text-[12px] text-subtle">{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}
+                  {standings[0] ? <> · <Link href="/app/leaderboard" className="text-muted hover:text-fg hover:underline">#{standings[0].rank.toLocaleString()} of {standings[0].total.toLocaleString()} this week</Link></> : null}</p>
               </div>
               <div className="grid w-full grid-cols-2 gap-2 sm:w-48">
                 <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>

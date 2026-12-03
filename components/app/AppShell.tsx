@@ -48,7 +48,7 @@ const MOBILE_TABS = [
 
 type ShellProps = {
   children: ReactNode;
-  user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean };
+  user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean; demoHours?: number | null };
   avatar?: Record<string, unknown>;
   frame?: Record<string, unknown>;
   theme: { appearance: string; accent?: string; bg?: string; compact: boolean; confetti: boolean };
@@ -63,7 +63,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus }: ShellP
   useEffect(() => setMoreOpen(false), [path]);
 
   return (
-    <div className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
+    <div className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
       <div className="zapp-bg" aria-hidden="true" />
       <RewardProvider confetti={theme.confetti}>
         <FocusWatcher initial={focus ?? null} />
@@ -128,7 +128,11 @@ export function AppShell({ children, user, avatar, frame, theme, focus }: ShellP
             <NotificationBell unread={user.unread} />
             <UserMenu name={user.name} username={user.username} avatar={avatar} frame={frame} />
           </div>
-          {!user.verified ? (
+          {user.demoHours != null ? (
+            <div className="border-t border-line bg-violet/[0.08] px-4 py-2 text-center text-[12.5px] text-fg-2 lg:pl-[248px]">
+              <span className="max-sm:hidden">You’re in a live demo with sample data. It’s deleted in {user.demoHours} {user.demoHours === 1 ? "hour" : "hours"}. </span><span className="sm:hidden">Live demo · deleted in {user.demoHours} h. </span><Link href="/signup" className="font-medium text-violet-3 underline underline-offset-2">Create your free account</Link>
+            </div>
+          ) : !user.verified ? (
             <div className="border-t border-line bg-z-orange/[0.07] px-4 py-2 text-center text-[12.5px] text-fg-2 lg:pl-[248px]">
               Please verify your email address. <Link href="/app/settings#account" className="font-medium text-z-orange underline underline-offset-2">Resend the link</Link>
             </div>

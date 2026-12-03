@@ -41,7 +41,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Focus Mode" subtitle="One task, one timer. Breaks are part of the plan." actions={<FocusPrefs prefs={prefs} />} />
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7" aria-label="Timer">
           <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tiers={focusTiers((await getConfig()).xp)} tasks={preTask ? [preTask, ...tasks.filter((t) => t.id !== preTask.id)] : tasks} />
         </Card>

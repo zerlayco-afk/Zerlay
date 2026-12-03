@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql } from "@/lib/server/db";
-import { ActionError, actionUser } from "@/lib/server/auth";
+import { ActionError, actionUser, getUser } from "@/lib/server/auth";
 import { appUrl } from "@/lib/server/email";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { priceFor, stripe, stripeConfigured, type StripeSubscription } from "@/lib/server/stripe";
@@ -33,6 +33,8 @@ async function customerFor(u: { id: string; email: string; display_name: string 
  * arrives (see lib/server/payments). The redirect back to our site never activates anything.
  */
 export async function startCheckout(input: z.input<typeof Plan>) {
+  const me = await getUser();
+  if (me?.is_demo) return { ok: false as const, error: "Payments are off in the demo. Create a free account to upgrade." };
   const mode = paymentMode();
   if (mode.kind === "prepaid") return startPrepaid(input);
   return startStripe(input);

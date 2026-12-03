@@ -188,6 +188,9 @@ const XpRules = z.object({
   dailyBonus: z.coerce.number().int().min(0).max(5000), weeklyGoal: z.coerce.number().int().min(0).max(5000), streak7: z.coerce.number().int().min(0).max(5000),
   projectComplete: z.coerce.number().int().min(0).max(10000), projectMinTasks: z.coerce.number().int().min(1).max(100), projectXpPerDay: z.coerce.number().int().min(0).max(50),
   taskFocusEasy: z.coerce.number().int().min(1).max(480), taskFocusMedium: z.coerce.number().int().min(1).max(480), taskFocusDifficult: z.coerce.number().int().min(1).max(480), taskFocusPercent: z.coerce.number().int().min(0).max(100),
+  freezePrice: z.coerce.number().int().min(1).max(10000).default(150), freezeMax: z.coerce.number().int().min(0).max(10).default(2),
+  betMinStake: z.coerce.number().int().min(1).max(10000).default(50), betMaxStake: z.coerce.number().int().min(1).max(10000).default(300),
+  betMinTarget: z.coerce.number().int().min(1).max(50).default(3), betMaxTarget: z.coerce.number().int().min(1).max(50).default(20),
 });
 const Levels = z.array(z.object({ level: z.coerce.number().int().min(1).max(100), name: z.string().trim().min(1).max(40), xp: z.coerce.number().int().min(0) })).min(2).max(100)
   .refine((l) => l[0].xp === 0, "Level 1 must start at 0 XP.")

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { sql } from "./db";
 import { getConfig, levelInfo, tierRank, type Tier } from "./config";
 import { getTier } from "./entitlements";
-import { addDays, localDay } from "./time";
+import { diffDays, localDay } from "./time";
 import type { SessionUser } from "./auth";
 
 export type Equipped = Record<string, { item_id: string; preview: Record<string, unknown>; name: string }>;
@@ -28,8 +28,9 @@ export const getShell = cache(async (user: SessionUser) => {
   const equipped = await getEquipped(user.id, tier);
   const level = levelInfo(user.xp_lifetime, cfg.levels);
   const today = localDay(user.timezone);
-  // A streak is "alive" if the last active day was today or yesterday.
-  const streakAlive = user.last_active_day === today || user.last_active_day === addDays(today, -1);
+  // A streak is "alive" if the last active day was today or yesterday, or the missed days since are covered by Streak Freezes.
+  const gap = user.last_active_day ? diffDays(today, user.last_active_day) : null;
+  const streakAlive = gap !== null && gap <= 1 + (user.streak_freezes ?? 0);
   return {
     tier,
     plan: cfg.plans[tier],

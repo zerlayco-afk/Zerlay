@@ -7,7 +7,9 @@ An AI productivity platform with:
 - an AI accountability coach
 - Smart Execution Mode and Focus Mode
 - XP, levels, achievements, streaks and challenges (individual and community)
-- a rewards store and social leaderboards
+- a rewards store, social leaderboards and "your place among all users"
+- more ways to use XP: Streak Freeze and weekly Focus Bets
+- a one-click live demo (a real, temporary account with sample data)
 - analytics, notifications and email
 - prepaid subscriptions through Azerbaijani payment providers
 - an admin panel with AI-cost, payment and engagement monitoring
@@ -73,6 +75,8 @@ Plain SQL migrations live in `supabase/migrations/`. `node scripts/migrate.mjs` 
 | `007_gamification.sql` | brief achievements, focus/project/community challenges, store level requirements |
 | `008_prepaid.sql` | prepaid periods and refunds |
 | `009_ops.sql` | scheduled-job log, weekly-email bookkeeping |
+| `010_task_focus.sql` | time-based XP: verified focus sessions, task focus targets |
+| `011_xp_uses_demo.sql` | Streak Freeze count, Focus Bets, demo-account flags |
 
 Authentication is ZERLAY's own: scrypt password hashes and hashed session tokens in `httpOnly` cookies, stored in the same Postgres. You only need Supabase's database, not Supabase Auth. RLS is enabled with no public policies, so Supabase's public REST API (anon/authenticated keys) can't read or write any table. The app connects with the server-side database role and scopes every query to the signed-in user.
 
@@ -88,6 +92,8 @@ Authentication is ZERLAY's own: scrypt password hashes and hashed session tokens
   - Migration `010_task_focus.sql` adds `tasks.ai_target_min`, `tasks.focus_verified`, `focus_sessions.verified` and `focus_sessions.xp`.
   - Focus XP needs a server-timed session of 20+ minutes (planned and actual) and is limited per day.
   - Reopening never re-awards XP.
+- **Spending XP** (`lib/actions/xpuses.ts`): a Streak Freeze (default 150 XP, hold up to 2) is used automatically when one missed day would break the streak. A Focus Bet stakes 50–300 XP on 3–20 finished 10+ minute focus sessions this week (Monday to Sunday, user's timezone); only sessions finished after the bet count. Win: the stake comes back plus the same again; miss: the stake is gone (settled by the daily job). Stakes, refunds and winnings are ledger entries marked non-competitive, so they never move leaderboards. Prices and limits are in Admin → Config.
+- **Demo accounts** (`/demo`, `lib/server/demo.ts`): one click creates a real account with a week of sample data, written through the same ledger. It expires after 24 hours (deleted by the daily job), never appears on leaderboards, search, public profiles or in "your place" totals, and can't start a payment. Rate limited per IP; at most 500 active.
 - **No negative balances** (database check plus a conditional update). Purchases run in one locked transaction, with level requirements checked on the server.
 - **Leaderboards** count only competitive XP. Purchases, admin adjustments and subscriptions never add XP.
 - **Entitlements** (AI quotas, project limits, analytics range, plan features) are checked in server actions. AI quota is taken atomically before each request and refunded on failure. Every AI request is logged with tokens and cost.

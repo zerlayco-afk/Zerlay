@@ -1,4 +1,4 @@
-# ZERLAY: delivery report (2 December 2026)
+# ZERLAY: delivery report (3 December 2026)
 
 Status of the "Complete Master Development Prompt" build. Everything listed as working was exercised by an automated browser test against a production build (`next build` + `next start`) and a real PostgreSQL 16 database. Results are in §9.
 
@@ -13,7 +13,9 @@ Status of the "Complete Master Development Prompt" build. Everything listed as w
   - completing a task never pays XP; a task counts toward goals, bonuses, achievements and challenges once focus on it reaches 80% of its target (10/25/45 min by difficulty, or the AI coach's longer estimate).
 - **Smart Execution Mode** (all plans): objective, progress, "your next step", AI or offline next-step suggestion, add steps, built-in focus timer. Adaptive replanning is Gold.
 - **Focus Mode and time-based XP:** server-timed sessions with pause/resume, cancel and end early. XP only when the full timer ran: 10 min +10, 25 +15, 60 +25, 90 +35, 120 +45 (configurable). Completes automatically at zero with a celebration (XP count-up, level progress), on any app page; the daily job settles sessions nobody came back to. Paid once per session (row locks + unique ledger key). **XP & focus** page: total, today, this week, focus time, sessions, level, and the full history with duration and task.
-- **AI coach:** task breakdown with dependencies, prioritisation, daily plan with a time-realism check (all plans), weekly review (Silver+). Personalised from onboarding and real stats. Per-plan quotas; every request logged with tokens and cost. Offline planner when no API key.
+- **AI coach:** task breakdown with dependencies, prioritisation, daily plan with a time-realism check (all plans), weekly review (Silver+). Personalised from onboarding and real stats. Per-plan quotas; every request logged with tokens and cost.
+  - Context now includes each task's next unfinished step, tasks that look stuck (open 7+ days or over estimate), the user's most focused hours (last 30 days), 7-day focus pattern, Focus Bet progress and Streak Freezes, and 7 days of conversation. The live model runs at medium effort for better plans.
+  - **Offline coach** (no API key, which is the case on the live site today): a timed plan for the rest of the day from real tasks (respects working hours and the light/detailed plan style), prioritisation with reasons, "I'm behind" replanning, week plan sized to recent focus, end-of-day and weekly reviews, recognition of the user's own tasks, procrastination and low-energy replies, and paced multi-week plans for long-term goals ("learn Spanish in 3 months"). One click adds proposed tasks with ordered steps.
 - **XP and levels:**
   - server-side, idempotent ledger;
   - high-priority bonus, project XP, focus XP, daily caps;
@@ -24,7 +26,9 @@ Status of the "Complete Master Development Prompt" build. Everything listed as w
   - community challenges that show how many people take part and their combined progress;
   - claim flow and history.
 - **Rewards store:** XP prices, level requirements (enforced on the server), plan exclusives, equip/unequip, inventory, purchase history.
-- **Leaderboards and friends:** competitive XP only (purchases, admin grants and subscriptions excluded).
+- **Leaderboards and friends:** competitive XP only (purchases, admin grants and subscriptions excluded). **Your place among all users** for this week, this month and all time ("#12 of 340", top %, XP to move up a place), also on the dashboard.
+- **Using XP:** Streak Freeze (bought with XP, used automatically for a missed day) and weekly Focus Bets (stake XP on a number of focus sessions; double back if reached), alongside the store.
+- **Live demo** (`/demo`): one click opens the real app in a temporary account with a week of sample tasks, projects, focus sessions and XP. Everything works; it's deleted after 24 hours and kept out of rankings, search, profiles and payments.
 - **Analytics:**
   - tasks, XP per day/week/month and cumulative;
   - project progress, activity calendar heatmap, weekday patterns;
@@ -65,17 +69,17 @@ Status of the "Complete Master Development Prompt" build. Everything listed as w
 | Real AI responses | Only the offline planner ran here (no `ANTHROPIC_API_KEY`). The live-model code path, structured output and cost logging were not exercised against the API in this build. |
 | Languages | English only. There is a language setting, but no translations exist. |
 | Native mobile apps | None. The web app works on phones. |
-| Deployment | Not deployed. No Vercel or Supabase project exists for it yet (see §5–7). |
+| Deployment | Deployed on Render from `main`. The live app needs `DATABASE_URL` set in Render (Supabase pooler URL); `/api/health` reports whether the database is reachable. |
 
 ## 3. Database schema and migrations
 
-PostgreSQL. 10 plain SQL migrations in `supabase/migrations/` (001 waitlist → 010 task focus). `npm start` applies any that are missing before the server starts. To apply by hand:
+PostgreSQL. 11 plain SQL migrations in `supabase/migrations/` (001 waitlist → 011 XP uses and demo accounts). `npm start` applies any that are missing before the server starts. To apply by hand:
 
 ```bash
 DATABASE_URL=postgres://... node scripts/migrate.mjs
 ```
 
-Verified on an empty database: all 10 apply in order, seed 17+1 achievements (the brief's 12 + extras), 13 challenges and the store catalog, and leave 0 tables without row-level security. Main tables: users, sessions, tasks, projects, categories, xp_transactions, user_achievements, activity_days, store_items, purchases, equipped_items, challenges, challenge_participants, friendships, competitions, focus_sessions, notifications, ai_usage, ai_messages, ai_requests, subscriptions, payment_orders, payment_events, payments, webhook_events, admin_audit, app_config, cron_runs.
+Verified on an empty database: all 11 apply in order, seed 17+1 achievements (the brief's 12 + extras), 13 challenges and the store catalog, and leave 0 tables without row-level security. Main tables: users, sessions, tasks, projects, categories, xp_transactions, user_achievements, activity_days, store_items, purchases, equipped_items, challenges, challenge_participants, friendships, competitions, focus_sessions, focus_bets, notifications, ai_usage, ai_messages, ai_requests, subscriptions, payment_orders, payment_events, payments, webhook_events, admin_audit, app_config, cron_runs.
 
 ## 4. Environment variables
 
@@ -115,7 +119,7 @@ Vercel's Hobby plan is non-commercial. A paid product needs Pro. Full steps are 
 
 See `docs/PAYMENTS.md`: architecture, test mode, Epoint and PASHA Bank go-live steps, the questions to get answered in writing (fees, payouts, foreign cards, recurring limits, refunds, chargebacks), and every step marked 🔒 that an adult representative must complete.
 
-## 9. Test results (production build, PostgreSQL 16, 2 Dec 2026)
+## 9. Test results (production build, PostgreSQL 16, 3 Dec 2026)
 
 | Suite | Checks | Result |
 | --- | --- | --- |
@@ -126,7 +130,8 @@ See `docs/PAYMENTS.md`: architecture, test mode, Epoint and PASHA Bank go-live s
 | Stage 5: sandbox checkout, forged/mismatched/unknown/replayed notifications, activation, extension, downgrade block, decline, isolation, upgrade conversion, refunds, revenue | 34 | 34 passed |
 | Stage 6–7: landing copy, mobile layout, cron auth and effects, analytics, data isolation, admin monitoring, secret scan | 30 | 30 passed |
 | Time-based XP: ticking pays nothing; tier preview; end early and cancel pay nothing; fast-forwarded browser clock refused; auto-completion after refresh with celebration and header update; two tabs paid once; pause excluded; completion on another page; daily job settles and notifies; time capped; XP dashboard and history; isolation between users | 33 | 33 passed |
-| Fresh-database migration chain | 10 migrations | all applied, RLS on every table |
+| Live demo, XP uses, standings, coach: demo account creation (timezone, 24 h expiry, ledger-consistent balance, sample data), demo banner, demo can add tasks, payments blocked for demos; Streak Freeze purchase, cap, ledger entry, streak saved after a missed day with notification; Focus Bet stake, progress, one per week, win on target with non-competitive payout, daily job marks expired bets lost; "your place" card counts every real user and no demos; demos hidden from boards, search and profiles; expired demo deleted with its data; offline coach plan with clock times, light style, next steps, "what next", procrastination, own-task recognition, multi-week goal plan, list vs goal, accepted steps keep their order | 50 | 50 passed |
+| Fresh-database migration chain | 11 migrations | all applied, RLS on every table, re-run is a no-op |
 
 TypeScript (`tsc --noEmit`) and `next build` complete without errors. Test scripts live outside the repo (session scratchpad). They aren't part of the codebase yet.
 

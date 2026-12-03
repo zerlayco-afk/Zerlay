@@ -62,7 +62,7 @@ export async function createTask(input: TaskInputT) {
         values (${u.id}, ${d.title}, ${d.description}, ${d.priority}, ${d.difficulty}, ${d.dueDate ?? null}, ${d.estimateMin ?? null}, ${d.recurrence}, ${d.projectId ?? null}, ${d.categoryId ?? null})
         returning id`;
       for (const s of d.subtasks ?? []) {
-        await tx`insert into tasks (user_id, parent_id, title, difficulty, project_id) values (${u.id}, ${t.id}, ${s}, 'easy', ${d.projectId ?? null})`;
+        await tx`insert into tasks (user_id, parent_id, title, difficulty, project_id, created_at) values (${u.id}, ${t.id}, ${s}, 'easy', ${d.projectId ?? null}, clock_timestamp())`;
       }
       return t.id;
     });

@@ -6,6 +6,7 @@ import type { Plan, Tier } from "./config";
 import { addDays, localDay, weekStart } from "./time";
 import { planFor } from "@/lib/planner";
 import { describeOnboarding, type Onboarding } from "@/lib/onboarding";
+import { currentBet } from "./xpuses";
 
 export const AI_MODEL = process.env.AI_MODEL || "claude-opus-5-5";
 export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
@@ -54,16 +55,16 @@ export async function logAi(row: { userId: string | null; kind: string; source: 
 }
 
 /** One structured-output call to Claude, logged with tokens, cost and latency. */
-async function callStructured<T>(opts: { userId: string; kind: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number }): Promise<{ data: T | null; refused: boolean }> {
+async function callStructured<T>(opts: { userId: string; kind: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number; effort?: "low" | "medium" | "high" }): Promise<{ data: T | null; refused: boolean }> {
   const started = Date.now();
   try {
     const response = await getClient().beta.messages.create({
       model: AI_MODEL,
-      max_tokens: opts.maxTokens ?? 4000,
+      max_tokens: opts.maxTokens ?? 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: opts.system,
-      output_config: { effort: "low", format: { type: "json_schema", schema: opts.schema } },
+      output_config: { effort: opts.effort ?? "low", format: { type: "json_schema", schema: opts.schema } },
       messages: opts.messages,
     });
     const usage = response.usage;
@@ -130,43 +131,77 @@ const coachSchema = {
 /* ------------------------------------------------------------------ context */
 type CtxUser = { id: string; display_name: string; timezone: string; daily_goal: number; weekly_goal: number; current_streak: number; onboarding?: Onboarding };
 
-function minutesLeftToday(tz: string, dayEnd?: string) {
+/** Minutes of working time left today: from now (or the start of the working day, if that's later) to its end. */
+function minutesLeftToday(tz: string, dayStart?: string, dayEnd?: string) {
   const now = new Date().toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
   const [h, m] = now.split(":").map(Number);
+  const [sh, sm] = (dayStart ?? "08:00").split(":").map(Number);
   const [eh, em] = (dayEnd ?? "22:00").split(":").map(Number);
-  return Math.max(0, eh * 60 + em - (h * 60 + m));
+  return Math.max(0, eh * 60 + em - Math.max(h * 60 + m, sh * 60 + sm));
 }
+
+export type OpenTask = { id: string; title: string; priority: "high" | "medium" | "low"; difficulty: string; due: string | null; est: number | null; spent: number; project: string | null; ageDays: number; steps: { title: string; done: boolean }[] };
+export type Insights = { bestHours: number[]; avgSessionMin: number; focus7: number; sessions7: number; activeDays7: number; stuck: string[]; xpBalance: number; freezes: number; bet: { target: number; done: number; stake: number; status: string } | null; weekRank: { rank: number; total: number } | null };
 
 export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {}) {
   const today = localDay(user.timezone);
   const ws = weekStart(today);
-  const [tasks, [focus], [week], lastWeek] = await Promise.all([
-    sql<{ title: string; status: string; due_date: string | null; priority: string; difficulty: string; estimate_min: number | null; completed_day: string | null; project: string | null; spent: number }[]>`
-      select t.title, t.status, t.due_date::text as due_date, t.priority, t.difficulty, t.estimate_min, t.completed_day::text as completed_day, p.name as project, t.time_spent_sec / 60 as spent
+  const [tasks, [focus], [week], lastWeek, steps, hours, [f7], [me], bet] = await Promise.all([
+    sql<{ id: string; title: string; status: string; due_date: string | null; priority: "high" | "medium" | "low"; difficulty: string; estimate_min: number | null; completed_day: string | null; project: string | null; spent: number; age: number }[]>`
+      select t.id, t.title, t.status, t.due_date::text as due_date, t.priority, t.difficulty, t.estimate_min, t.completed_day::text as completed_day, p.name as project, t.time_spent_sec / 60 as spent,
+        (${today}::date - (t.created_at at time zone ${user.timezone})::date)::int as age
       from tasks t left join projects p on p.id = t.project_id
       where t.user_id = ${user.id} and t.parent_id is null and (t.status = 'pending' or t.completed_day = ${today})
       order by t.status, t.due_date asc nulls last limit 60`,
     sql<{ min: number }[]>`select coalesce(sum(actual_sec),0)::int / 60 as min from focus_sessions where user_id = ${user.id} and status = 'completed' and kind = 'focus' and local_day = ${today}`,
     sql<{ done: number }[]>`select count(*)::int as done from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day >= ${ws}`,
-    opts.weekly
-      ? sql<{ day: string; done: number; focus_min: number; xp: number }[]>`
-          select d::date::text as day,
-            (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day = d::date) as done,
-            (select coalesce(sum(actual_sec),0)::int / 60 from focus_sessions where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day = d::date) as focus_min,
-            (select coalesce(xp_earned,0) from activity_days where user_id = ${user.id} and day = d::date) as xp
-          from generate_series(${addDays(today, -6)}::date, ${today}::date, interval '1 day') d`
-      : Promise.resolve([]),
+    sql<{ day: string; done: number; focus_min: number; xp: number }[]>`
+      select d::date::text as day,
+        (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day = d::date) as done,
+        (select coalesce(sum(actual_sec),0)::int / 60 from focus_sessions where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day = d::date) as focus_min,
+        (select coalesce(xp_earned,0) from activity_days where user_id = ${user.id} and day = d::date) as xp
+      from generate_series(${addDays(today, -6)}::date, ${today}::date, interval '1 day') d`,
+    sql<{ parent_id: string; title: string; status: string }[]>`
+      select s.parent_id, s.title, s.status from tasks s join tasks t on t.id = s.parent_id
+      where s.user_id = ${user.id} and t.status = 'pending' order by s.created_at`,
+    // When this user actually focuses: minutes of finished focus per local hour, last 30 days.
+    sql<{ h: number; min: number }[]>`
+      select extract(hour from started_at at time zone ${user.timezone})::int as h, sum(actual_sec)::int / 60 as min
+      from focus_sessions where user_id = ${user.id} and kind = 'focus' and status = 'completed' and started_at > now() - interval '30 days'
+      group by 1 order by 2 desc limit 3`,
+    sql<{ min: number; n: number; avg: number }[]>`
+      select coalesce(sum(actual_sec),0)::int / 60 as min, count(*)::int as n, coalesce(avg(actual_sec),0)::int / 60 as avg
+      from focus_sessions where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day >= ${addDays(today, -6)}`,
+    sql<{ xp_balance: number; streak_freezes: number }[]>`select xp_balance, streak_freezes from users where id = ${user.id}`,
+    currentBet(user.id, user.timezone),
   ]);
+  const stepMap = new Map<string, { title: string; done: boolean }[]>();
+  for (const s of steps) { const l = stepMap.get(s.parent_id) ?? []; l.push({ title: s.title, done: s.status === "completed" }); stepMap.set(s.parent_id, l); }
+  const stepText = (id: string) => { const l = stepMap.get(id); if (!l?.length) return ""; const next = l.find((x) => !x.done); return `, steps ${l.filter((x) => x.done).length}/${l.length} done${next ? `, next step: "${next.title}"` : ""}`; };
   const line = (t: (typeof tasks)[number]) =>
-    `- ${t.title} [${t.priority} priority, ${t.difficulty}${t.estimate_min ? `, ~${t.estimate_min} min` : ""}${t.spent ? `, ${t.spent} min already spent` : ""}${t.due_date ? `, due ${t.due_date}` : ""}${t.project ? `, project: ${t.project}` : ""}]`;
-  const overdue = tasks.filter((t) => t.status === "pending" && t.due_date && t.due_date < today);
-  const dueToday = tasks.filter((t) => t.status === "pending" && t.due_date === today);
-  const upcoming = tasks.filter((t) => t.status === "pending" && t.due_date && t.due_date > today && t.due_date <= addDays(today, 7));
-  const noDate = tasks.filter((t) => t.status === "pending" && !t.due_date);
+    `- ${t.title} [${t.priority} priority, ${t.difficulty}${t.estimate_min ? `, ~${t.estimate_min} min` : ""}${t.spent ? `, ${t.spent} min already spent` : ""}${t.due_date ? `, due ${t.due_date}` : ""}${t.project ? `, project: ${t.project}` : ""}${t.status === "pending" && t.age >= 7 ? `, open for ${t.age} days` : ""}${t.status === "pending" ? stepText(t.id) : ""}]`;
+  const pending = tasks.filter((t) => t.status === "pending");
+  const overdue = pending.filter((t) => t.due_date && t.due_date < today);
+  const dueToday = pending.filter((t) => t.due_date === today);
+  const upcoming = pending.filter((t) => t.due_date && t.due_date > today && t.due_date <= addDays(today, 7));
+  const noDate = pending.filter((t) => !t.due_date);
   const done = tasks.filter((t) => t.status === "completed");
   const localTime = new Date().toLocaleTimeString("en-GB", { timeZone: user.timezone, hour: "2-digit", minute: "2-digit" });
-  const minsLeft = minutesLeftToday(user.timezone, user.onboarding?.dayEnd);
+  const minsLeft = minutesLeftToday(user.timezone, user.onboarding?.dayStart, user.onboarding?.dayEnd);
   const plannedMin = [...overdue, ...dueToday].reduce((a, t) => a + Math.max(0, (t.estimate_min ?? 30) - t.spent), 0);
+
+  // Signals a good coach would notice: tasks that keep sitting there, or that already took longer than planned.
+  const stuck = pending.filter((t) => t.age >= 7 || (t.estimate_min && t.spent > t.estimate_min * 1.3)).slice(0, 5).map((t) => t.title);
+  const insights: Insights = {
+    bestHours: hours.filter((h) => h.min >= 20).map((h) => h.h),
+    avgSessionMin: f7.avg, focus7: f7.min, sessions7: f7.n,
+    activeDays7: lastWeek.filter((d) => d.done || d.focus_min).length,
+    stuck, xpBalance: me?.xp_balance ?? 0, freezes: me?.streak_freezes ?? 0,
+    bet: bet ? { target: bet.target, done: bet.done, stake: bet.stake, status: bet.status } : null,
+    weekRank: null,
+  };
+  const open: OpenTask[] = pending.map((t) => ({ id: t.id, title: t.title, priority: t.priority, difficulty: t.difficulty, due: t.due_date, est: t.estimate_min, spent: t.spent, project: t.project, ageDays: t.age, steps: stepMap.get(t.id) ?? [] }));
+  const hourName = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
   let weeklyText = "";
   if (opts.weekly) {
@@ -175,26 +210,35 @@ export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {
         (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day >= ${addDays(today, -6)}) as completed_week,
         (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' and due_date < ${today}) as open_overdue,
         (select count(*)::int from tasks where user_id = ${user.id} and parent_id is null and created_at >= now() - interval '7 days') as created_week`;
-    weeklyText = `\n\nLast 7 days (day: tasks done, focus minutes, XP):\n${lastWeek.map((d) => `- ${d.day}: ${d.done} tasks, ${d.focus_min} min focus, ${d.xp} XP`).join("\n")}\nCompleted in 7 days: ${completed_week}. Created in 7 days: ${created_week}. Still overdue: ${open_overdue}.`;
+    weeklyText = `\n\nCompleted in 7 days: ${completed_week}. Created in 7 days: ${created_week}. Still overdue: ${open_overdue}.`;
   }
 
   return {
-    today,
-    stats: { doneToday: done.length, pending: tasks.filter((t) => t.status === "pending").length, overdue: overdue.length, focusMin: focus.min, weekDone: week.done, minsLeft, plannedMin },
+    today, localTime, open, insights,
+    prefs: { dayStart: user.onboarding?.dayStart ?? "08:00", dayEnd: user.onboarding?.dayEnd ?? "22:00", light: user.onboarding?.planStyle === "light" },
+    done: done.map((t) => t.title),
+    stats: { doneToday: done.length, pending: pending.length, overdue: overdue.length, focusMin: focus.min, weekDone: week.done, minsLeft, plannedMin },
     weekly: lastWeek,
     text: [
-      `User: ${user.display_name}. Today is ${today}, local time ${localTime} (${user.timezone}).`,
+      `User: ${user.display_name}. Today is ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}), local time ${localTime} (${user.timezone}).`,
       `About the user: ${describeOnboarding(user.onboarding)}`,
-      `Daily goal: ${user.daily_goal} tasks. Weekly goal: ${user.weekly_goal} tasks (${week.done} done this week). Current streak: ${user.current_streak} days. Focus today: ${focus.min} min.`,
+      `Daily goal: ${user.daily_goal} tasks. Weekly goal: ${user.weekly_goal} tasks (${week.done} done this week). Current streak: ${user.current_streak} days${insights.freezes ? ` (${insights.freezes} Streak Freeze${insights.freezes === 1 ? "" : "s"} held)` : ""}. Focus today: ${focus.min} min.`,
       `Time check: about ${minsLeft} minutes left in today's working hours; overdue + due-today tasks need about ${plannedMin} minutes${plannedMin > minsLeft ? " (MORE than the time available: the plan is unrealistic unless something moves)" : ""}.`,
+      `Focus pattern: ${f7.n} finished focus sessions in the last 7 days (${f7.min} min, average ${f7.avg} min each), active on ${insights.activeDays7} of 7 days.${insights.bestHours.length ? ` Most focused hours (last 30 days): ${insights.bestHours.map(hourName).join(", ")}. Put the hardest work there when possible.` : " Not enough sessions yet to know their best hours."}`,
+      insights.bet ? `Focus Bet this week: ${insights.bet.done} of ${insights.bet.target} sessions (${insights.bet.stake} XP staked, ${insights.bet.status}).${insights.bet.status === "active" ? " Each finished 10+ minute session counts toward it." : ""}` : "",
+      stuck.length ? `Possibly stuck (open 7+ days or over estimate): ${stuck.join("; ")}. Suggest shrinking, splitting or dropping these.` : "",
+      `XP comes only from finished focus sessions (10+ minutes); ticking tasks off pays no XP. XP balance: ${insights.xpBalance}.`,
+      `Last 7 days (day: tasks done, focus minutes, XP):\n${lastWeek.map((d) => `- ${d.day}: ${d.done} tasks, ${d.focus_min} min focus, ${d.xp} XP`).join("\n")}`,
       `Completed today (${done.length}):\n${done.map(line).join("\n") || "- none"}`,
       `Overdue (${overdue.length}):\n${overdue.map(line).join("\n") || "- none"}`,
       `Due today (${dueToday.length}):\n${dueToday.map(line).join("\n") || "- none"}`,
       `Due in the next 7 days (${upcoming.length}):\n${upcoming.map(line).join("\n") || "- none"}`,
       `No due date (${noDate.length}):\n${noDate.slice(0, 15).map(line).join("\n") || "- none"}`,
-    ].join("\n\n") + weeklyText,
+    ].filter(Boolean).join("\n\n") + weeklyText,
   };
 }
+
+export type CoachContext = Awaited<ReturnType<typeof buildContext>>;
 
 function capabilities(plan: Plan): string {
   const f = new Set(plan.features);
@@ -224,6 +268,10 @@ How you work:
 - Be warm, direct and brief (usually under 150 words, up to 250 for weekly reviews). No markdown headings or tables.
 - Encourage healthy consistency, not overwork. Never shame the user.
 - You are not a therapist or doctor and ZERLAY does not treat ADHD or any condition. If the user describes a crisis or a serious health concern, respond with care and suggest talking to a professional or local emergency services.
+- Read the patterns in the data before answering: put demanding work in the user's most focused hours, name tasks that look stuck and offer to shrink, split or drop them, and use the last 7 days to set a realistic load (don't plan 5 hours of focus for someone averaging 40 minutes a day).
+- When you give an order or schedule, name the actual tasks and their next step from the data, with clock times when it helps (e.g. "16:00–16:25 Essay: outline 2 body paragraphs").
+- If the user has an active Focus Bet, mention how many sessions are left when it is relevant. XP comes only from finished focus sessions of 10+ minutes; never promise XP for ticking tasks.
+- Remember the earlier messages in this conversation: follow up on what you suggested last time instead of repeating it.
 - Only put items in "tasks" when the user asked for a plan, a breakdown, or new work to add. The user reviews and accepts them; they are not added automatically. Leave "tasks" empty for check-ins, questions, reviews and reports.`;
 
 export type CoachTurn = { role: "user" | "assistant"; content: string };
@@ -241,6 +289,8 @@ export async function runCoach(opts: { userId: string; kind: string; plan: Plan;
       { type: "text", text: `${capabilities(opts.plan)}\n\nCurrent data:\n${opts.context}` },
     ],
     parse: (v) => CoachPlanSchema.parse(v),
+    // Planning and prioritising benefit from more reasoning than a one-line next step.
+    effort: "medium",
   });
   if (r.refused) return { refused: true, output: { reply: "I can’t help with that one. Let’s get back to what you want to get done today.", plan_title: "", tasks: [] } };
   const parsed = r.data ?? { reply: "Sorry, I couldn’t put that together. Could you rephrase?", plan_title: "", tasks: [] };
@@ -286,50 +336,6 @@ export function offlineNextStep(task: { title: string; steps: { title: string; d
   return first ? { step: first.text, minutes: Math.min(25, first.min), why: "Starting small makes the rest easier." } : { step: "Write down what “done” looks like for this task", minutes: 5, why: "A clear finish line makes starting easier." };
 }
 
-/* ------------------------------------------------------------------ offline coach */
-type Stats = { doneToday: number; pending: number; overdue: number; focusMin: number; weekDone: number; minsLeft: number; plannedMin: number };
-
-/** Offline fallback when no AI key is configured: rule-based, built only from the user's real data. */
-export function offlinePlan(message: string, ctx: { stats: Stats; weekly: { day: string; done: number; focus_min: number; xp: number }[] }, kind?: string): CoachOutput {
-  const s = ctx.stats;
-  if (kind === "report") {
-    return {
-      reply: `Here’s your day so far: ${s.doneToday} ${s.doneToday === 1 ? "task" : "tasks"} completed, ${s.focusMin} minutes of logged focus, ${s.pending} open tasks${s.overdue ? ` (${s.overdue} overdue)` : ""}. This week you’ve finished ${s.weekDone}. ${s.doneToday ? "Good work. Pick tomorrow’s first task now so you can start without thinking." : "Tomorrow, start with one small task in the first hour."}`,
-      plan_title: "", tasks: [],
-    };
-  }
-  if (kind === "weekly_review") {
-    const done = ctx.weekly.reduce((a, d) => a + d.done, 0);
-    const focus = ctx.weekly.reduce((a, d) => a + d.focus_min, 0);
-    const active = ctx.weekly.filter((d) => d.done || d.focus_min).length;
-    const best = [...ctx.weekly].sort((a, b) => b.done - a.done)[0];
-    return {
-      reply: `Your last 7 days: ${done} tasks completed, ${focus} minutes of focus, active on ${active} of 7 days.${best?.done ? ` Your strongest day was ${new Date(`${best.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })} with ${best.done} tasks.` : ""}${s.overdue ? ` ${s.overdue} ${s.overdue === 1 ? "task is" : "tasks are"} overdue: reschedule or shrink them first.` : ""} Next week: ${active < 4 ? "aim to be active on more days, even with one small task." : "keep the rhythm, and protect your strongest day for hard work."}`,
-      plan_title: "", tasks: [],
-    };
-  }
-  if (kind === "behind" || kind === "plan_day" || kind === "prioritize") {
-    const over = s.plannedMin > s.minsLeft;
-    return {
-      reply: `${over ? `Today’s open work needs about ${s.plannedMin} minutes, but you have about ${s.minsLeft} left. Move anything that isn’t due today to tomorrow, and shrink the rest.` : `Your open work for today (about ${s.plannedMin} minutes) fits in the ${s.minsLeft} minutes you have left.`} Start with the overdue or high-priority task that has the nearest deadline. Open it in Execution Mode and do just the first step.`,
-      plan_title: "", tasks: [],
-    };
-  }
-  const p = planFor(message);
-  if (!p.tasks.length) return { reply: p.intro, plan_title: "", tasks: [] };
-  return {
-    reply: `${p.intro}\n\n${p.outro}`,
-    plan_title: "Suggested plan",
-    tasks: p.tasks.map((t) => ({
-      title: t.title,
-      steps: t.steps.filter((x) => !x.later).map((x) => `${x.text} (${x.min} min)`),
-      estimate_min: t.steps.filter((x) => !x.later).reduce((a, x) => a + x.min, 0) || 15,
-      priority: t.prio === "High" ? "high" : t.prio === "Low" ? "low" : "medium",
-      difficulty: "medium",
-      when: t.prio === "High" ? "today" : "this_week",
-      depends_on: [],
-    })),
-  };
-}
+export { offlinePlan } from "./coach-offline";
 
 export type { Tier };

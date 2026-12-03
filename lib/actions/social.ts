@@ -17,7 +17,7 @@ export async function searchUsers(q: string) {
         (select case when f.status = 'accepted' then 'friend' when f.requester_id = ${u.id} then 'sent' else 'received' end
          from friendships f where least(f.requester_id, f.addressee_id) = least(x.id, ${u.id}::uuid) and greatest(f.requester_id, f.addressee_id) = greatest(x.id, ${u.id}::uuid) and f.status <> 'declined') as relation
       from users x
-      where x.id <> ${u.id} and x.is_public and x.disabled_at is null
+      where x.id <> ${u.id} and x.is_public and not x.is_demo and x.disabled_at is null
         and (x.username ilike ${term + "%"} or x.display_name ilike ${"%" + term + "%"})
       order by x.username limit 10`;
   });
