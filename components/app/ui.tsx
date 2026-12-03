@@ -81,7 +81,7 @@ export function CardHeader({ title, action, subtitle, id }: { title: ReactNode; 
         <h2 id={id} className="text-[15px] font-semibold tracking-tight text-fg">{title}</h2>
         {subtitle ? <p className="mt-0.5 text-[12.5px] text-muted">{subtitle}</p> : null}
       </div>
-      {action ? <div className="flex shrink-0 items-center [&>a]:inline-flex [&>a]:min-h-8 [&>a]:items-center">{action}</div> : null}
+      {action ? <div className="-mt-1 flex shrink-0 items-center [&>a]:inline-flex [&>a]:min-h-8 [&>a]:items-center">{action}</div> : null}
     </header>
   );
 }
