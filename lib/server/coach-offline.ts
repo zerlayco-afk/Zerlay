@@ -74,7 +74,7 @@ function planDay(ctx: Ctx, light = false): string {
     return `You have about ${s.minsLeft} minutes left today, less than your next task needs. Do one 25-minute session on ${q(top.t.title)} (${top.why}) and move the rest to tomorrow.\n\nNext action: ${startLine(top.t)}`;
   }
   const avg = ctx.insights.focus7 / 7;
-  const heavy = avg > 0 && used > avg * 3 && used > 120;
+  const heavy = avg >= 5 && used > avg * 3 && used > 120;
   return [
     s.plannedMin > s.minsLeft
       ? `Today’s due and overdue work needs about ${s.plannedMin} minutes, but you have about ${s.minsLeft} left. Here’s what fits, most urgent first:`

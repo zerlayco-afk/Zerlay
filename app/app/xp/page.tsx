@@ -41,7 +41,7 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
         coalesce((x.meta->>'minutes')::int, (select round(f.actual_sec / 60.0)::int from focus_sessions f where f.id::text = x.meta->>'session' and f.user_id = x.user_id)) as minutes
       from xp_transactions x where x.user_id = ${user.id}
         ${type === "focus" ? sql`and x.reason = 'focus_session'` : type === "earned" ? sql`and x.amount > 0` : type === "spent" ? sql`and x.amount < 0` : sql``}
-      order by x.id desc limit 51 offset ${(page - 1) * 50}`,
+      order by x.created_at desc, x.id desc limit 51 offset ${(page - 1) * 50}`,
     sql<{ today: number; week: number; spent: number }[]>`
       select
         coalesce(sum(amount) filter (where amount > 0 and reason <> 'bet_refund' and (created_at at time zone ${user.timezone})::date = ${today}::date), 0)::int as today,

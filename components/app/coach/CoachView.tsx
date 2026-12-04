@@ -45,7 +45,7 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
                           <Pill tone={t.priority === "high" ? "pink" : t.priority === "low" ? "blue" : "orange"}>{t.priority}</Pill>
                           <span className="inline-flex items-center gap-1 text-[11.5px] font-normal text-muted"><Clock3 className="size-3" />{t.estimate_min} min · {t.when.replace("_", " ")}</span>
                         </span>
-                        {t.depends_on?.length ? <span className="mt-1 flex items-center gap-1 text-[12px] text-z-orange"><CornerDownRight className="size-3" />After: {t.depends_on.map((d) => m.plan!.tasks[d]?.title).filter(Boolean).join(", ")}</span> : null}
+                        {t.depends_on?.length ? <span className="mt-1 flex items-center gap-1 text-[12px] [text-wrap:pretty] text-z-orange"><CornerDownRight className="size-3" />After: {t.depends_on.map((d) => m.plan!.tasks[d]?.title).filter(Boolean).join(", ")}</span> : null}
                         {t.steps.length ? <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[13px] text-muted">{t.steps.map((s, j) => <li key={j}>{s}</li>)}</ol> : null}
                       </span>
                     </label>
@@ -102,7 +102,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-5 text-violet-3" />AI Coach</h1>
           <p className="text-[13px] text-muted">{aiOn ? `${Math.max(0, limit - used)} of ${limit} AI requests left today (${planName})` : "Built-in planner: replies are worked out from your real tasks, deadlines and focus history. The full AI model isn’t switched on for this server yet."}</p>
         </div>
-        {messages.length ? <Button variant="ghost" size="sm" className="-ml-3 sm:ml-0" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />Clear chat</Button> : null}
+        {messages.length ? <Button variant="ghost" size="sm" className="-ml-3 lg:ml-0" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />Clear chat</Button> : null}
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-line bg-ink-950/40">

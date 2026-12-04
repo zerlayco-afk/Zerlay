@@ -105,34 +105,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString()}{shell.level.next ? ` / ${shell.level.next.toLocaleString()}` : ""} XP</span>
                 </div>
                 <ProgressBar value={shell.level.progress * 100} className="mt-2" label="Level progress" />
-                <p className="mt-2 text-[12px] text-subtle">{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}
-                  {standings[0] ? <> · <Link href="/app/leaderboard" className="text-muted hover:text-fg hover:underline">#{standings[0].rank.toLocaleString()} of {standings[0].total.toLocaleString()} this week</Link></> : null}</p>
+                <p className="mt-2 flex flex-wrap gap-x-2.5 text-[12px] text-subtle"><span>{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}</span>
+                  {standings[0] ? <Link href="/app/leaderboard" className="whitespace-nowrap text-muted hover:text-fg hover:underline">#{standings[0].rank.toLocaleString()} of {standings[0].total.toLocaleString()} this week</Link> : null}</p>
               </div>
               <div className="grid w-full grid-cols-2 gap-2 sm:w-48">
                 <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>
                 <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted"><CheckCircle2 className="size-3" />This week</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done} <span className="text-[12px] font-normal text-muted">{counts.week_done === 1 ? "task" : "tasks"}</span></p></div>
-              </div>
-            </div>
-          </Card>
-        ) : null}
-
-        {show("goals") && onboarding.goals?.length ? (
-          <Card className="p-5 lg:col-span-12" aria-labelledby="w-goals">
-            <CardHeader id="w-goals" title={<span className="inline-flex items-center gap-2"><Target className="size-4 text-violet-3" />Your goals</span>}
-              action={<Link href="/onboarding?edit=1" className="text-[12.5px] text-violet-3 hover:underline">Edit</Link>} />
-            <div className="grid gap-4 md:grid-cols-[1fr_280px]">
-              <ul className="grid gap-2 sm:grid-cols-3">
-                {onboarding.goals.map((g) => (
-                  <li key={g} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-3.5">
-                    <span className="text-[14px] font-medium">{g}</span>
-                    <Link href={`/app/coach?q=${encodeURIComponent(`Help me make progress on my goal: ${g}. Break it into the next few concrete steps that fit my schedule.`)}`} className="inline-flex w-fit items-center gap-1 text-[12.5px] font-medium text-violet-3 hover:underline">Plan it with the coach <ArrowRight className="size-3" /></Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="space-y-2 rounded-xl bg-fg/[0.03] p-3.5 text-[13px]">
-                {focusWindow ? <p><span className="text-muted">Your focus window:</span> <strong>{focusWindow}</strong></p> : null}
-                {onboarding.dayStart && onboarding.dayEnd ? <p><span className="text-muted">Working hours:</span> {onboarding.dayStart}–{onboarding.dayEnd}</p> : null}
-                {tip ? <p className="text-fg-2"><span className="text-muted">Tip for you:</span> {tip}</p> : null}
               </div>
             </div>
           </Card>
@@ -146,6 +124,28 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <p className="text-4xl font-semibold tabular-nums">{shell.streak}<span className="ml-1 text-base font-normal text-muted">{shell.streak === 1 ? "day" : "days"}</span></p>
             </div>
             <p className="mt-3 text-[12.5px] text-muted">{shell.streak ? "Complete a task or a focus session today to keep it going." : "Complete one task today to start a streak."} Every 7 days earns a bonus.</p>
+          </Card>
+        ) : null}
+
+        {show("goals") && onboarding.goals?.length ? (
+          <Card className="p-5 lg:col-span-12" aria-labelledby="w-goals">
+            <CardHeader id="w-goals" title={<span className="inline-flex items-center gap-2"><Target className="size-4 text-violet-3" />Your goals</span>}
+              action={<Link href="/onboarding?edit=1" className="text-[12.5px] text-violet-3 hover:underline">Edit</Link>} />
+            <div className="grid gap-4 md:grid-cols-[1fr_280px]">
+              <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+                {onboarding.goals.map((g) => (
+                  <li key={g} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-3.5">
+                    <span className="text-[14px] font-medium">{g}</span>
+                    <Link href={`/app/coach?q=${encodeURIComponent(`Help me make progress on my goal: ${g}. Break it into the next few concrete steps that fit my schedule.`)}`} className="inline-flex w-fit items-center gap-1 text-[12.5px] font-medium text-violet-3 hover:underline">Plan it with the coach <ArrowRight className="size-3" /></Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="space-y-2 rounded-xl bg-fg/[0.03] p-3.5 text-[13px]">
+                {focusWindow ? <p><span className="text-muted">Your focus window:</span> <strong className="whitespace-nowrap">{focusWindow}</strong></p> : null}
+                {onboarding.dayStart && onboarding.dayEnd ? <p><span className="text-muted">Working hours:</span> {onboarding.dayStart}–{onboarding.dayEnd}</p> : null}
+                {tip ? <p className="text-fg-2"><span className="text-muted">Tip for you:</span> {tip}</p> : null}
+              </div>
+            </div>
           </Card>
         ) : null}
 
@@ -231,7 +231,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Card className="p-5 lg:col-span-12" aria-labelledby="w-ach">
             <CardHeader id="w-ach" title="Recent achievements" action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">Gallery</Link>} />
             {achievements.length ? (
-              <ul className="grid gap-2 sm:grid-cols-3">
+              <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
                 {achievements.map((a) => (
                   <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                     <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>

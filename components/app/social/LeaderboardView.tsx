@@ -54,7 +54,7 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
           <li key={r.id} className={`flex flex-col items-center rounded-2xl border p-4 text-center ${r.me ? "border-violet/50 bg-violet/[0.07]" : "border-line bg-ink-900"} ${i === 1 ? "pb-6" : ""}`}>
             <span className={`mb-2 grid size-7 place-items-center rounded-full text-[12px] font-bold ${r.rank === 1 ? "bg-yellow-400 text-ink-950" : r.rank === 2 ? "bg-slate-300 text-ink-950" : "bg-orange-400 text-ink-950"}`}>{r.rank}</span>
             <UserAvatar name={r.display_name} avatar={r.avatar ?? undefined} frame={r.frame ?? undefined} size={i === 1 ? 64 : 52} />
-            <Link href={`/u/${r.username}`} className="mt-2 max-w-full truncate text-[13.5px] font-medium hover:underline">{r.display_name}</Link>
+            <Link href={`/u/${r.username}`} className="mt-2 line-clamp-2 max-w-full break-words text-center text-[13.5px] font-medium hover:underline">{r.display_name}</Link>
             <span className="text-[12px] text-muted tabular-nums">{r.xp.toLocaleString()} XP</span>
           </li>
         ) : <li key={i} />)}

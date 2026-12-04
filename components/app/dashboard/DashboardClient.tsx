@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { SlidersHorizontal, ArrowRight, ListTodo } from "lucide-react";
+import { SlidersHorizontal, ArrowRight, ListTodo, Sparkles, Timer } from "lucide-react";
 import { Button, Modal, Toggle, Input } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { setHiddenWidgets } from "@/lib/actions/profile";
@@ -16,7 +16,7 @@ function TaskFocusHint({ task }: { task: TaskLite }) {
   if (task.status === "completed") return spent ? <span className="shrink-0 text-[11px] text-subtle">{spent}m focused</span> : null;
   return (
     <a href={`/app/execute/${task.id}`} className={`shrink-0 rounded-md px-1.5 py-1 text-[11px] hover:bg-fg/[0.05] hover:text-fg ${enough ? "text-z-green" : "text-subtle"}`} title="Focus on this task: finished focus sessions earn XP">
-      {enough ? `${spent}m focused` : `${Math.min(spent, need)}/${need}m focus`}
+      {enough ? `${spent}m focused` : <>{Math.min(spent, need)}/{need}m<span className="hidden sm:inline"> focus</span></>}
     </a>
   );
 }
@@ -31,7 +31,7 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
             return (
               <li key={t.id} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-fg/[0.03]">
                 <CompleteButton task={t} size={20} />
-                <span className={`min-w-0 flex-1 truncate text-[14px] ${t.status === "completed" ? "text-muted line-through decoration-fg/25" : ""}`}>{t.title}</span>
+                <span className={`min-w-0 flex-1 break-words text-[14px] line-clamp-2 ${t.status === "completed" ? "text-muted line-through decoration-fg/25" : ""}`}>{t.title}</span>
                 {due && due.text !== "Today" ? <span className="shrink-0 text-[11.5px] text-z-pink">{due.text}</span> : null}
                 <TaskFocusHint task={t} />
               </li>
@@ -41,7 +41,28 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
       ) : (
         <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 text-[13.5px] text-muted"><ListTodo className="size-5 text-violet-3" />Plan one small thing for today.</div>
       )}
-      <div className="mt-auto"><QuickAdd defaultDue={today} placeholder="Add a task for today" /></div>
+      <QuickAdd defaultDue={today} placeholder="Add a task for today" />
+      {tasks.filter((t) => t.status === "pending").length < 4 ? (
+        // On wide screens the card matches the column next to it; when the day is light, offer real next moves instead of empty space.
+        <div className="hidden space-y-2 border-t border-line pt-3 lg:block">
+          <p className="text-[12px] text-muted">Light day? Some next moves:</p>
+          <a href={`/app/coach?q=${encodeURIComponent("Plan my day. Use my tasks, deadlines and the time left today.")}`} className="group flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition hover:border-violet/40">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet/10"><Sparkles className="size-4 text-violet-3" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-[13px]"><span className="block font-medium text-fg">Plan the rest of today</span><span className="text-muted">The coach builds a timed plan from your tasks</span></span>
+            <ArrowRight className="size-3.5 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
+          </a>
+          <a href="/app/tasks?view=all" className="group flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition hover:border-violet/40">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet/10"><ListTodo className="size-4 text-violet-3" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-[13px]"><span className="block font-medium text-fg">Pull in a task</span><span className="text-muted">Pick something from your list for today</span></span>
+            <ArrowRight className="size-3.5 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
+          </a>
+          <a href="/app/focus" className="group flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition hover:border-violet/40">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet/10"><Timer className="size-4 text-violet-3" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-[13px]"><span className="block font-medium text-fg">Start a 10-minute focus</span><span className="text-muted">Short sessions still earn XP</span></span>
+            <ArrowRight className="size-3.5 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
+          </a>
+        </div>
+      ) : null}
     </div>
   );
 }

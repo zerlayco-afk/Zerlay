@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Live demo", description: "Try ZERLAY instantly: a real account with a week of sample progress. No sign-up needed." };
 
 const POINTS = [
-  "Run a real focus timer and watch the XP land",
+  "Run a real focus timer and earn XP",
   "Plan your day with the AI coach",
   "See your place on the leaderboard",
   "Spend XP on rewards, Streak Freezes and Focus Bets",
@@ -25,7 +25,8 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
         {POINTS.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-z-green" aria-hidden="true" />{p}</li>)}
       </ul>
       <DemoStart />
-      <p className="mt-4 text-center text-[12.5px] text-muted">Demo accounts are deleted after 24 hours. <Link href="/demo/tour" className="text-fg-2 underline underline-offset-2 hover:text-fg">Quick tour without an account</Link></p>
+      <p className="mt-4 text-center text-[12.5px] text-muted">Demo accounts are deleted after 24 hours.</p>
+      <p className="mt-1.5 text-center text-[12.5px]"><Link href="/demo/tour" className="whitespace-nowrap text-fg-2 underline underline-offset-2 hover:text-fg">Or take a quick tour without an account</Link></p>
     </AuthCard>
   );
 }

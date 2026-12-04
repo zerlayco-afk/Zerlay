@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Snowflake, Target, Check } from "lucide-react";
+import { Snowflake, Target, Check, ShieldCheck, ShieldAlert } from "lucide-react";
 import { Button, Card, ProgressBar } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { buyStreakFreeze, placeFocusBet } from "@/lib/actions/xpuses";
@@ -54,6 +54,10 @@ export function XpUses({ balance, freezes, streak, bet, rules }: { balance: numb
             ))}
             <span className="ml-1.5 text-[12.5px] tabular-nums text-muted">{freezes} of {rules.freezeMax} held</span>
           </div>
+          <p className={`mb-4 flex items-start gap-2 rounded-xl px-3 py-2.5 text-[12.5px] ${freezes ? "bg-z-blue/[0.07] text-fg-2" : "bg-fg/[0.03] text-muted"}`}>
+            {freezes ? <ShieldCheck className="mt-px size-4 shrink-0 text-z-blue" aria-hidden="true" /> : <ShieldAlert className="mt-px size-4 shrink-0 text-subtle" aria-hidden="true" />}
+            {freezes ? `Your streak is protected for ${freezes === 1 ? "one missed day" : `${freezes} missed days`}. A freeze is used only when you would otherwise lose the streak.` : "Your streak isn’t protected right now. Missing a day resets it to zero."}
+          </p>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <span className="text-[13px] text-muted"><span className="font-semibold tabular-nums text-fg">{rules.freezePrice} XP</span> each</span>
             <Button onClick={buy} loading={pending} disabled={freezes >= rules.freezeMax || balance < rules.freezePrice}>
