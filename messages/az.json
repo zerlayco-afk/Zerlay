@@ -1,5 +1,8 @@
 {
-  "_meta": { "locale": "az", "status": "draft: requires native-speaker review (требует проверки носителем языка)" },
+  "_meta": {
+    "locale": "az",
+    "status": "draft: requires native-speaker review (требует проверки носителем языка)"
+  },
   "galaxy": {
     "nav": "Qalaktika",
     "title": "Sənin qalaktikan",
@@ -42,7 +45,8 @@
       "module": "Stansiya modulu",
       "belt": "Asteroid qurşağı",
       "planet": "Planet",
-      "station": "Stansiya"
+      "station": "Stansiya",
+      "star": "Ulduz"
     },
     "action": {
       "restore": "{xp} XP-yə bərpa et",
@@ -59,27 +63,71 @@
       "dim": "Solmira sönük və bozdur. Bir fokus sessiyası onu oyadacaq.",
       "amber": "Solmira kəhrəba rəngində parlayır. Seriyanı davam etdir ki, daha da istiləşsin.",
       "warm": "Solmira isti və sabit işıq saçır.",
-      "gold": "Solmira qızılı alovla yanır. Seriyan bütün sistemi işıqlı saxlayır."
+      "gold": "Solmira qızılı alovla yanır. Seriyan bütün sistemi işıqlı saxlayır.",
+      "streak": "Fokus seriyası: {n} gün",
+      "howTo": "Solmiranı almaq olmur. O, fokus seriyanızla parlayır, istirahət edəndə isə bir az sönükləşir."
     },
     "dust": {
       "light": "Bir az kosmik toz yığılıb. Bir fokus sessiyası onu təmizləyər.",
       "heavy": "Sən yoxkən toz gəlib. Heç nə itməyib — bir fokus sessiyası işığı qaytaracaq."
     },
     "objects": {
-      "beacon-dawn": { "name": "Şəfəq mayakı", "story": "Sistem oyananda görünəcək ilk işıq. Kiçikdir, amma hamını evə yönəldir." },
-      "sat-echo": { "name": "Əks-səda peyki", "story": "Tisanın üzərində kiçik ötürücü. Son eşitdiyi mesajı xatırlayır və yenisini çox gözləyir." },
-      "moon-pip": { "name": "Pip ayı", "story": "Mirelin balaca ayı. O parlayanda aşağıdakı çəmənliklərə yumşaq gümüşü gecələr düşür." },
-      "beacon-ember": { "name": "Köz mayakı", "story": "Daxili dünyalar arasındakı təhlükəsiz yolu göstərir. Mərcan rəngli işığı asanlıqla görünür." },
-      "belt-clear": { "name": "Asteroid qurşağı", "story": "Sürüklənən daşları təmizləsən, gəmilər üçün uzaq planetlərə təhlükəsiz yol açılar." },
-      "sat-lyra": { "name": "Lira peyki", "story": "Vellanın okeanlarını izləyir və soruşan hər kəsə hava proqnozu göndərir." },
-      "module-garden": { "name": "İstixana modulu", "story": "“Sığınacaq” stansiyası üçün istixana halqası. Təzə göyərti uzun növbələri qısaldır." },
-      "beacon-halo": { "name": "Halə mayakı", "story": "Ən uzaq işıq. O parlayanda səyyahlar evə çatdıqlarını bilirlər." },
-      "planet-tisa": { "name": "Tisa", "story": "Qızılı qum təpələri olan səhra dünyası. Bərpa olunanda kanyonları isti axşam işığı ilə dolur." },
-      "planet-embera": { "name": "Embera", "story": "Vulkanik planetə yalnız bir qığılcım lazımdır. Lava çayları parlayan bağlara çevrilir." },
-      "planet-mirel": { "name": "Mirel", "story": "Dalğalı çəmənliklər və sakit göllər. İnsanlar bura aydın düşünmək üçün gəlir." },
-      "station-haven": { "name": "“Sığınacaq” stansiyası", "story": "Ekipajın orbitdəki evi. İşə düşəndə gəmilər bütün sistemə gəlməyə başlayır." },
-      "planet-vella": { "name": "Vella", "story": "Uzun, yumşaq qabarmaları olan okean dünyası. Gecələr sahillərini şəhər işıqları bəzəyir." },
-      "planet-orin": { "name": "Orin", "story": "Nəhəng bulud planeti. Onu bərpa etmək səbir istəyir — və bütün səmanı istiləşdirir." }
+      "beacon-dawn": {
+        "name": "Şəfəq mayakı",
+        "story": "Sistem oyananda görünəcək ilk işıq. Kiçikdir, amma hamını evə yönəldir."
+      },
+      "sat-echo": {
+        "name": "Əks-səda peyki",
+        "story": "Tisanın üzərində kiçik ötürücü. Son eşitdiyi mesajı xatırlayır və yenisini çox gözləyir."
+      },
+      "moon-pip": {
+        "name": "Pip ayı",
+        "story": "Mirelin balaca ayı. O parlayanda aşağıdakı çəmənliklərə yumşaq gümüşü gecələr düşür."
+      },
+      "beacon-ember": {
+        "name": "Köz mayakı",
+        "story": "Daxili dünyalar arasındakı təhlükəsiz yolu göstərir. Mərcan rəngli işığı asanlıqla görünür."
+      },
+      "belt-clear": {
+        "name": "Asteroid qurşağı",
+        "story": "Sürüklənən daşları təmizləsən, gəmilər üçün uzaq planetlərə təhlükəsiz yol açılar."
+      },
+      "sat-lyra": {
+        "name": "Lira peyki",
+        "story": "Vellanın okeanlarını izləyir və soruşan hər kəsə hava proqnozu göndərir."
+      },
+      "module-garden": {
+        "name": "İstixana modulu",
+        "story": "“Sığınacaq” stansiyası üçün istixana halqası. Təzə göyərti uzun növbələri qısaldır."
+      },
+      "beacon-halo": {
+        "name": "Halə mayakı",
+        "story": "Ən uzaq işıq. O parlayanda səyyahlar evə çatdıqlarını bilirlər."
+      },
+      "planet-tisa": {
+        "name": "Tisa",
+        "story": "Qızılı qum təpələri olan səhra dünyası. Bərpa olunanda kanyonları isti axşam işığı ilə dolur."
+      },
+      "planet-embera": {
+        "name": "Embera",
+        "story": "Vulkanik planetə yalnız bir qığılcım lazımdır. Lava çayları parlayan bağlara çevrilir."
+      },
+      "planet-mirel": {
+        "name": "Mirel",
+        "story": "Dalğalı çəmənliklər və sakit göllər. İnsanlar bura aydın düşünmək üçün gəlir."
+      },
+      "station-haven": {
+        "name": "“Sığınacaq” stansiyası",
+        "story": "Ekipajın orbitdəki evi. İşə düşəndə gəmilər bütün sistemə gəlməyə başlayır."
+      },
+      "planet-vella": {
+        "name": "Vella",
+        "story": "Uzun, yumşaq qabarmaları olan okean dünyası. Gecələr sahillərini şəhər işıqları bəzəyir."
+      },
+      "planet-orin": {
+        "name": "Orin",
+        "story": "Nəhəng bulud planeti. Onu bərpa etmək səbir istəyir — və bütün səmanı istiləşdirir."
+      }
     },
     "residents": {
       "beacon-dawn": "Sabahın xeyir! Səni buradan görürəm.",
@@ -102,6 +150,8 @@
       "filterAll": "Hamısı",
       "filterDormant": "Yatanlar",
       "filterRestored": "Bərpa olunanlar"
-    }
+    },
+    "view2dNote": "Sadə görünüş: batareyaya qənaət edir, az hərəkət.",
+    "residentTitle": "Sakinlərdən bir söz"
   }
 }

@@ -1,5 +1,8 @@
 {
-  "_meta": { "locale": "en", "status": "source" },
+  "_meta": {
+    "locale": "en",
+    "status": "source"
+  },
   "galaxy": {
     "nav": "Galaxy",
     "title": "Your galaxy",
@@ -42,7 +45,8 @@
       "module": "Station module",
       "belt": "Asteroid belt",
       "planet": "Planet",
-      "station": "Station"
+      "station": "Station",
+      "star": "Star"
     },
     "action": {
       "restore": "Restore for {xp} XP",
@@ -59,27 +63,71 @@
       "dim": "Solmira is dim and grey. One focus session wakes her up.",
       "amber": "Solmira glows amber. Keep your streak going to warm her further.",
       "warm": "Solmira shines warm and steady.",
-      "gold": "Solmira blazes gold. Your streak keeps the whole system bright."
+      "gold": "Solmira blazes gold. Your streak keeps the whole system bright.",
+      "streak": "Focus streak: {n} days",
+      "howTo": "Solmira isn’t bought. She brightens with your focus streak and dims a little when you rest."
     },
     "dust": {
       "light": "A little space dust has settled. One focus session clears it.",
       "heavy": "Dust has drifted in while you were away. Nothing is lost — one focus session brings the light back."
     },
     "objects": {
-      "beacon-dawn": { "name": "Dawn Beacon", "story": "The first light anyone will see when the system wakes. Small, but it guides everything else home." },
-      "sat-echo": { "name": "Echo Satellite", "story": "A tiny relay above Tisa. It still remembers the last message it heard and would love to hear a new one." },
-      "moon-pip": { "name": "Moon Pip", "story": "Mirel’s little moon. Once it glows, the meadows below get soft silver nights." },
-      "beacon-ember": { "name": "Ember Beacon", "story": "Marks the safe lane between the inner worlds. Its coral light is easy to spot." },
-      "belt-clear": { "name": "Asteroid Belt", "story": "Clearing the drifting rocks opens a safe route for ships to the outer planets." },
-      "sat-lyra": { "name": "Lyra Satellite", "story": "Watches Vella’s oceans and sends weather reports to anyone who asks." },
-      "module-garden": { "name": "Garden Module", "story": "A greenhouse ring for Haven Station. Fresh herbs make long shifts feel shorter." },
-      "beacon-halo": { "name": "Halo Beacon", "story": "The outermost light. When it shines, travellers know they’ve reached home." },
-      "planet-tisa": { "name": "Tisa", "story": "A desert world of golden dunes. Restored, its canyons fill with warm evening light." },
-      "planet-embera": { "name": "Embera", "story": "A volcanic planet that only needs a spark. Its lava rivers turn into glowing gardens." },
-      "planet-mirel": { "name": "Mirel", "story": "Rolling meadows and quiet lakes. The kind of place people come to think clearly." },
-      "station-haven": { "name": "Haven Station", "story": "The crew’s home in orbit. Once it’s running, ships start visiting the whole system." },
-      "planet-vella": { "name": "Vella", "story": "An ocean world with long, gentle tides. Its cities light up the coastlines at night." },
-      "planet-orin": { "name": "Orin", "story": "A great cloud giant. Restoring it takes patience — and makes the whole sky warmer." }
+      "beacon-dawn": {
+        "name": "Dawn Beacon",
+        "story": "The first light anyone will see when the system wakes. Small, but it guides everything else home."
+      },
+      "sat-echo": {
+        "name": "Echo Satellite",
+        "story": "A tiny relay above Tisa. It still remembers the last message it heard and would love to hear a new one."
+      },
+      "moon-pip": {
+        "name": "Moon Pip",
+        "story": "Mirel’s little moon. Once it glows, the meadows below get soft silver nights."
+      },
+      "beacon-ember": {
+        "name": "Ember Beacon",
+        "story": "Marks the safe lane between the inner worlds. Its coral light is easy to spot."
+      },
+      "belt-clear": {
+        "name": "Asteroid Belt",
+        "story": "Clearing the drifting rocks opens a safe route for ships to the outer planets."
+      },
+      "sat-lyra": {
+        "name": "Lyra Satellite",
+        "story": "Watches Vella’s oceans and sends weather reports to anyone who asks."
+      },
+      "module-garden": {
+        "name": "Garden Module",
+        "story": "A greenhouse ring for Haven Station. Fresh herbs make long shifts feel shorter."
+      },
+      "beacon-halo": {
+        "name": "Halo Beacon",
+        "story": "The outermost light. When it shines, travellers know they’ve reached home."
+      },
+      "planet-tisa": {
+        "name": "Tisa",
+        "story": "A desert world of golden dunes. Restored, its canyons fill with warm evening light."
+      },
+      "planet-embera": {
+        "name": "Embera",
+        "story": "A volcanic planet that only needs a spark. Its lava rivers turn into glowing gardens."
+      },
+      "planet-mirel": {
+        "name": "Mirel",
+        "story": "Rolling meadows and quiet lakes. The kind of place people come to think clearly."
+      },
+      "station-haven": {
+        "name": "Haven Station",
+        "story": "The crew’s home in orbit. Once it’s running, ships start visiting the whole system."
+      },
+      "planet-vella": {
+        "name": "Vella",
+        "story": "An ocean world with long, gentle tides. Its cities light up the coastlines at night."
+      },
+      "planet-orin": {
+        "name": "Orin",
+        "story": "A great cloud giant. Restoring it takes patience — and makes the whole sky warmer."
+      }
     },
     "residents": {
       "beacon-dawn": "Good morning! I can see you from here.",
@@ -102,6 +150,8 @@
       "filterAll": "All",
       "filterDormant": "Dormant",
       "filterRestored": "Restored"
-    }
+    },
+    "view2dNote": "Simple view: lighter on battery and motion.",
+    "residentTitle": "A word from the residents"
   }
 }
