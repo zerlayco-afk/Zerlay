@@ -67,7 +67,7 @@ export function TodayWidget({ tasks, today, doneToday, leftToday }: { tasks: Tas
           ) : null}
         </div>
       ) : tasks.length ? (
-        <div className="mt-auto hidden lg:block">
+        <div className="mt-auto">
           <p className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-3 text-[12.5px] text-muted">
             <span><span className="font-medium tabular-nums text-fg">{doneToday}</span> done</span>
             <span><span className="font-medium tabular-nums text-fg">{pending}</span> left</span>

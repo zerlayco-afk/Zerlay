@@ -138,11 +138,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <CardHeader id="w-goals" title={<span className="inline-flex items-center gap-2"><Target className="size-4 text-violet-3" />Your goals</span>}
               action={<Link href="/onboarding?edit=1" className="text-[12.5px] text-violet-3 hover:underline">Edit</Link>} />
             <div className="grid gap-4 md:grid-cols-[1fr_280px]">
-              <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+              <ul className="flex flex-col gap-2">
                 {onboarding.goals.map((g) => (
-                  <li key={g} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-3.5">
+                  <li key={g} className="flex flex-1 flex-col justify-center gap-x-4 gap-y-2 rounded-xl border border-line p-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[14px] font-medium">{g}</span>
-                    <Link href={`/app/coach?q=${encodeURIComponent(`Help me make progress on my goal: ${g}. Break it into the next few concrete steps that fit my schedule.`)}`} className="inline-flex w-fit items-center gap-1 text-[12.5px] font-medium text-violet-3 hover:underline">Plan it with the coach <ArrowRight className="size-3" /></Link>
+                    <Link href={`/app/coach?q=${encodeURIComponent(`Help me make progress on my goal: ${g}. Break it into the next few concrete steps that fit my schedule.`)}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-violet-3 hover:underline">Plan it with the coach <ArrowRight className="size-3" /></Link>
                   </li>
                 ))}
               </ul>
@@ -220,8 +220,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               return (
                 <div className="mt-auto pt-4"><p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-[12.5px] text-muted">
                   <span><span className="font-medium tabular-nums text-fg">{total}</span> {total === 1 ? "task" : "tasks"} in 7 days</span>
-                  <span><span className="font-medium tabular-nums text-fg">{active}</span> of 7 days active</span>
-                  {best && best.n > 0 ? <span className="whitespace-nowrap">Best day: <span className="font-medium text-fg">{new Date(`${best.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}</span></span> : null}
+                  <span><span className="font-medium tabular-nums text-fg">{active}/7</span> days active</span>
+                  {best && best.n > 0 ? <span className="whitespace-nowrap">Best day: <span className="font-medium text-fg">{new Date(`${best.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</span></span> : null}
                 </p></div>
               );
             })()}
