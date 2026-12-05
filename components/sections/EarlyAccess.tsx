@@ -160,7 +160,7 @@ function Confirmation({ state, onReset, onCopy, copied }: { state: Extract<State
           {copied ? <><Check className="size-3.5" aria-hidden="true" />Copied</> : <><Copy className="size-3.5" aria-hidden="true" />Copy</>}
         </button>
         <a href={`mailto:${site.email}?subject=ZERLAY%20early%20access&body=Please%20add%20${encodeURIComponent(email)}%20to%20the%20early-access%20list.`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-medium text-ink-950">
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-fg px-3 text-[13px] font-medium text-ink-950">
           <Mail className="size-3.5" aria-hidden="true" />Email us
         </a>
       </div>

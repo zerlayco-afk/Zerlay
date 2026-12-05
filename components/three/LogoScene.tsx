@@ -113,6 +113,21 @@ export function LogoScene({ className = "" }: { className?: string }) {
       ring.rotation.x = Math.PI / 2.35;
       scene.add(ring);
 
+      // Follow the page theme: a light porcelain mark on dark, a dark warm-ink mark on light.
+      const mq = window.matchMedia("(prefers-color-scheme: light)");
+      const applyTheme = () => {
+        const set = document.documentElement.dataset.theme;
+        const light = set === "light" || (set !== "dark" && mq.matches);
+        material.color.set(light ? 0x2a201a : 0xfff1e4);
+        material.sheenColor.set(light ? 0xc75a24 : 0xf8b86e);
+        (ring.material as import("three").MeshBasicMaterial).color.set(light ? 0xc75a24 : 0xf8b86e);
+        (ring.material as import("three").MeshBasicMaterial).opacity = light ? 0.35 : 0.25;
+        if (reduced) renderFrame(10);
+      };
+      const themeObs = new MutationObserver(applyTheme);
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      mq.addEventListener("change", applyTheme);
+
       const resize = () => {
         const w = host.clientWidth || 1;
         const h = host.clientHeight || 1;
@@ -172,6 +187,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
         renderFrame(clock.getElapsedTime());
       };
 
+      applyTheme();
       if (reduced) {
         renderFrame(10);
       } else {
@@ -181,6 +197,8 @@ export function LogoScene({ className = "" }: { className?: string }) {
 
       cleanup = () => {
         cancelAnimationFrame(raf);
+        themeObs.disconnect();
+        mq.removeEventListener("change", applyTheme);
         ro.disconnect();
         io.disconnect();
         window.removeEventListener("pointermove", onPointer);

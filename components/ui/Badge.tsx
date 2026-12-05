@@ -6,7 +6,7 @@ const tones = {
   blue: "text-z-blue bg-z-blue/10 border-z-blue/25",
   orange: "text-z-orange bg-z-orange/10 border-z-orange/25",
   pink: "text-z-pink bg-z-pink/10 border-z-pink/25",
-  neutral: "text-fg-2 bg-white/5 border-line-strong",
+  neutral: "text-fg-2 bg-fg/5 border-line-strong",
 } as const;
 
 export function Badge({ children, tone = "neutral", className = "" }: { children: ReactNode; tone?: keyof typeof tones; className?: string }) {

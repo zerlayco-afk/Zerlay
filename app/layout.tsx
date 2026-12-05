@@ -37,8 +37,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0c0a",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f3ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0c0a" },
+  ],
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -47,11 +50,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Enables scroll-reveal styles only when JavaScript runs, so content is never hidden without it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Applies the visitor's saved light/dark choice before the first paint (no flash). Without one, CSS follows the system. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('zerlay-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}" }} />
       </head>
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-ink-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-ink-950"
         >
           Skip to content
         </a>

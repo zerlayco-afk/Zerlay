@@ -15,7 +15,7 @@ export function Hero() {
       <Container className="relative">
         <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-4">
           <div className="order-2 text-center lg:order-1 lg:text-left">
-            <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] py-1 pl-1.5 pr-3.5 text-[13px] text-fg-2">
+            <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-fg/[0.03] py-1 pl-1.5 pr-3.5 text-[13px] text-fg-2">
               <span className="whitespace-nowrap rounded-full bg-violet/20 px-2 py-0.5 font-mono text-[11px] font-medium text-violet-3">ZERO DELAY. REAL PROGRESS.</span>
               <span className="hidden sm:inline">Your AI-powered productivity companion</span>
             </p>

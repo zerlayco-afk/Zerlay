@@ -156,7 +156,7 @@ export function DashboardPreview() {
           {/* chrome */}
           <div className="flex h-11 items-center gap-3 border-b border-line bg-ink-950/80 px-4">
             <span className="flex gap-1.5" aria-hidden="true">
-              <i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" />
+              <i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" />
             </span>
             <span className="flex-1 truncate text-center text-xs text-muted">ZERLAY · Today</span>
             <span className="rounded-full border border-line-strong px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted">Interactive preview</span>
@@ -171,7 +171,7 @@ export function DashboardPreview() {
               </div>
               {sidebar.map(({ icon: Icon, label, area: a }) => (
                 <button key={label} type="button" onClick={() => flash(a, label)} aria-pressed={activeNav === label}
-                  className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${activeNav === label ? "bg-white/[0.07] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg"}`}>
+                  className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${activeNav === label ? "bg-fg/[0.07] text-fg" : "text-muted hover:bg-fg/[0.04] hover:text-fg"}`}>
                   <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" /> {label}
                 </button>
               ))}
@@ -179,7 +179,7 @@ export function DashboardPreview() {
                 <div className="flex items-center gap-2 text-[13px] font-medium"><Flame className="size-4 text-z-orange" aria-hidden="true" /> {allDone ? "7-day streak" : "6-day streak"}</div>
                 <div className="mt-2 flex gap-1" aria-hidden="true">
                   {Array.from({ length: 7 }).map((_, i) => (
-                    <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < (allDone ? 7 : 6) ? "bg-z-orange" : "bg-white/10"}`} />
+                    <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < (allDone ? 7 : 6) ? "bg-z-orange" : "bg-fg/10"}`} />
                   ))}
                 </div>
                 <p className="mt-2 text-[11px] text-muted">{allDone ? "Today counts. Nice." : "Finish today’s plan to keep it going."}</p>
@@ -213,20 +213,20 @@ export function DashboardPreview() {
                   </header>
                   <ul className="space-y-1">
                     {tasks.map((t) => (
-                      <li key={t.id} className={`group flex animate-bubble items-center gap-1 rounded-xl transition-colors ${t.deferred ? "opacity-50" : "hover:bg-white/[0.03]"} ${!t.done && !t.deferred && t.id === nextTask?.id ? "bg-violet/10 ring-1 ring-violet/30" : ""}`}>
+                      <li key={t.id} className={`group flex animate-bubble items-center gap-1 rounded-xl transition-colors ${t.deferred ? "opacity-50" : "hover:bg-fg/[0.03]"} ${!t.done && !t.deferred && t.id === nextTask?.id ? "bg-violet/10 ring-1 ring-violet/30" : ""}`}>
                         <button type="button" onClick={() => !t.deferred && toggle(t.id)} disabled={t.deferred} aria-pressed={t.done}
                           aria-label={`${t.title}, ${t.min} minutes, ${prioLabel[t.p]}. ${t.done ? "Completed" : "Not completed"}`}
                           className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2.5 py-2 text-left disabled:cursor-default">
                           {t.done
                             ? <CheckCircle2 className="size-[18px] shrink-0 text-z-green transition-transform duration-300 group-active:scale-90" aria-hidden="true" />
-                            : <Circle className="size-[18px] shrink-0 text-white/25 transition group-hover:text-z-green" aria-hidden="true" />}
-                          <span className={`min-w-0 flex-1 truncate text-[13px] transition-colors ${t.done ? "text-muted line-through decoration-white/25" : "text-fg"}`}>{t.title}</span>
+                            : <Circle className="size-[18px] shrink-0 text-fg/25 transition group-hover:text-z-green" aria-hidden="true" />}
+                          <span className={`min-w-0 flex-1 truncate text-[13px] transition-colors ${t.done ? "text-muted line-through decoration-fg/25" : "text-fg"}`}>{t.title}</span>
                           <span className="hidden text-[11px] text-muted sm:inline">{t.tag}</span>
                           <span className={`size-1.5 shrink-0 rounded-full ${prio[t.p]}`} aria-hidden="true" />
                           <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">{t.min}m</span>
                         </button>
                         <button type="button" onClick={() => remove(t.id)} aria-label={`Remove ${t.title}`}
-                          className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle opacity-100 transition hover:bg-white/[0.06] hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
+                          className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle opacity-100 transition hover:bg-fg/[0.06] hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
                           <X className="size-3.5" aria-hidden="true" />
                         </button>
                       </li>
@@ -239,7 +239,7 @@ export function DashboardPreview() {
                       placeholder="Add a task… e.g. Email tutor 10m"
                       className="h-7 min-w-0 flex-1 bg-transparent text-[13px] text-fg placeholder:text-subtle focus:outline-none" />
                     <button type="submit" disabled={!draft.trim()}
-                      className="h-7 shrink-0 rounded-lg bg-white px-2.5 text-[12px] font-medium text-ink-950 transition disabled:opacity-30">Add</button>
+                      className="h-7 shrink-0 rounded-lg bg-fg px-2.5 text-[12px] font-medium text-ink-950 transition disabled:opacity-30">Add</button>
                   </form>
                 </section>
 
@@ -252,7 +252,7 @@ export function DashboardPreview() {
                   <div className="flex items-center gap-4">
                     <div className="relative size-20 shrink-0" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Today's progress">
                       <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="10" />
+                        <circle cx="50" cy="50" r="40" fill="none" className="stroke-fg/10" strokeWidth="10" />
                         <circle cx="50" cy="50" r="40" fill="none" stroke="#4ade80" strokeWidth="10" strokeLinecap="round"
                           strokeDasharray={R} strokeDashoffset={R * (1 - pct / 100)} style={{ transition: "stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)" }} />
                       </svg>
@@ -264,12 +264,12 @@ export function DashboardPreview() {
                       <div className="flex justify-between"><dt className="text-muted">Left today</dt><dd className="font-medium tabular-nums">{fmtMin(total - doneMin)}</dd></div>
                     </dl>
                   </div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]" aria-hidden="true">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/[0.07]" aria-hidden="true">
                     <div className="h-full rounded-full bg-gradient-to-r from-violet to-z-green" style={{ width: `${pct}%`, transition: "width .7s cubic-bezier(.2,.8,.2,1)" }} />
                   </div>
                   <div className="mt-3 flex h-12 items-end gap-1.5" aria-hidden="true">
                     {[...pastWeek, Math.max(pct / 100, 0.06), 0, 0, 0].map((v, i) => (
-                      <span key={i} className={`flex-1 rounded-md ${i === 3 ? "bg-violet" : i > 3 ? "bg-white/[0.04]" : "bg-white/10"}`}
+                      <span key={i} className={`flex-1 rounded-md ${i === 3 ? "bg-violet" : i > 3 ? "bg-fg/[0.04]" : "bg-fg/10"}`}
                         style={{ height: `${Math.max(v, 0.06) * 100}%`, transition: "height .7s cubic-bezier(.2,.8,.2,1)" }} />
                     ))}
                   </div>
@@ -297,7 +297,7 @@ export function DashboardPreview() {
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {aiState === "ask" ? (
                       <>
-                        <button type="button" onClick={updatePlan} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-ink-950 transition hover:bg-white/90">Update plan</button>
+                        <button type="button" onClick={updatePlan} className="rounded-full bg-fg px-2.5 py-1 text-[11px] font-medium text-ink-950 transition hover:bg-fg/90">Update plan</button>
                         <button type="button" onClick={() => setAiState("kept")} className="rounded-full border border-line-strong px-2.5 py-1 text-[11px] text-fg-2 transition hover:border-violet/50">Keep as is</button>
                       </>
                     ) : (

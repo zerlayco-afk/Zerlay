@@ -13,6 +13,7 @@ import { UserAvatar, TierBadge } from "@/components/app/UserAvatar";
 import { AchievementGrid } from "@/components/app/profile/AchievementGrid";
 import { ReportButton } from "@/components/app/profile/ReportButton";
 import { LogoMark } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Footer } from "@/components/sections/Footer";
 import { Container } from "@/components/ui/Container";
 
@@ -41,9 +42,9 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
   const gallery = showActivity ? await achievementGallery(u.id, tier) : null;
 
   return (
-    <main id="main" className="zapp min-h-dvh pt-10" data-theme="dark">
+    <main id="main" className="zapp min-h-dvh pt-10" data-theme="site">
       <Container><div>
-        <Link href={viewer ? "/app" : "/"} className="mb-8 inline-flex items-center gap-2.5" aria-label="ZERLAY"><LogoMark size={30} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span></Link>
+        <div className="mb-8 flex items-center justify-between"><Link href={viewer ? "/app" : "/"} className="inline-flex items-center gap-2.5" aria-label="ZERLAY"><LogoMark size={30} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span></Link><ThemeToggle /></div>
         {!canSee ? (
           <div className="rounded-2xl border border-line bg-ink-900 p-10 text-center">
             <EyeOff className="mx-auto size-8 text-subtle" />

@@ -30,7 +30,7 @@ export function Problem() {
               className={`surface group relative overflow-hidden p-6 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "sm:col-span-2 lg:col-span-3" : ""}`}
             >
               <div className="flex items-start justify-between gap-4">
-                <span className={`grid size-10 place-items-center rounded-xl border border-line bg-white/[0.03] ${tone}`}>
+                <span className={`grid size-10 place-items-center rounded-xl border border-line bg-fg/[0.03] ${tone}`}>
                   <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
                 </span>
                 <span className="rounded-full border border-dashed border-line-strong px-3 py-1 font-mono text-[11px] italic text-subtle transition-colors group-hover:text-fg-2">

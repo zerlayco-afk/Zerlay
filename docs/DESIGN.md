@@ -16,6 +16,13 @@ Token names `--color-violet*` are historical: they now hold the **accent (ember)
 
 Light theme uses the same warm hues, darker where text contrast needs it.
 
+## Where each theme applies
+
+- **Public pages** (landing, pricing, sign-in, public profiles, `/demo/tour`): `<html data-theme>` holds the visitor's choice from the sun/moon toggle (saved in `localStorage` as `zerlay-theme`, applied before first paint by the script in `app/layout.tsx`). Without a choice they follow the system setting.
+- **App and admin**: the `.zapp` wrapper's `data-theme` is the user's setting (light, dark or system) and overrides the page. `data-theme="site"` means "follow the page". Admin and the sandbox payment page stay dark.
+- Never use `white/N` or `#fff` for surfaces or lines: use `fg/N`, `line`, `--surface-a/b`, so both themes work.
+- The 3D logo switches to a dark warm-ink mark on light pages.
+
 ## Type
 
 - Body: **Inter Tight** (Latin, Latin-ext, Cyrillic — all Azerbaijani letters verified by render test).

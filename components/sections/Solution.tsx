@@ -69,7 +69,7 @@ export function Solution() {
                   {steps.map((s, i) => (
                     <li key={s.t} data-reveal style={{ ["--d" as string]: i + 2 }}
                       className="flex items-center gap-3 rounded-xl border border-line bg-ink-850 px-3.5 py-3 [transform:translateZ(20px)]">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-white/[0.06] font-mono text-[11px] text-fg-2">{i + 1}</span>
+                      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-fg/[0.06] font-mono text-[11px] text-fg-2">{i + 1}</span>
                       <span className="min-w-0 flex-1 text-[14px]">{s.t}</span>
                       <span className={`size-1.5 shrink-0 rounded-full ${s.c}`} aria-hidden="true" />
                       <span className="w-12 shrink-0 text-right font-mono text-xs tabular-nums text-muted">{s.m} min</span>

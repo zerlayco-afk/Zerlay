@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ScrollLink } from "@/components/ui/ScrollLink";
 import { nav } from "@/lib/site";
 
@@ -79,7 +80,7 @@ export function Navbar() {
         <Logo />
 
         <nav aria-label="Main" className="hidden min-[900px]:block">
-          <ul className="flex items-center gap-1 rounded-full border border-line bg-white/[0.02] p-1">
+          <ul className="flex items-center gap-1 rounded-full border border-line bg-fg/[0.02] p-1">
             {nav.map((item) => {
               const isActive = active === item.id;
               return (
@@ -88,7 +89,7 @@ export function Navbar() {
                     to={item.id}
                     aria-current={isActive ? "true" : undefined}
                     className={`block rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                      isActive ? "bg-white/[0.08] text-fg" : "text-muted hover:text-fg"
+                      isActive ? "bg-fg/[0.08] text-fg" : "text-muted hover:text-fg"
                     }`}
                   >
                     {item.label}
@@ -100,9 +101,10 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <a href="/pricing" className="hidden h-9 items-center px-3 text-sm text-muted transition hover:text-fg md:inline-flex">Pricing</a>
           <a href="/login" className="hidden h-9 items-center px-3 text-sm text-muted transition hover:text-fg sm:inline-flex">Sign in</a>
-          <a href="/signup" className="hidden h-9 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-ink-950 transition hover:bg-white/90 sm:inline-flex">
+          <a href="/signup" className="hidden h-9 items-center gap-1.5 rounded-full bg-fg px-4 text-sm font-medium text-ink-950 transition hover:bg-fg/90 sm:inline-flex">
             Start free
           </a>
           <button

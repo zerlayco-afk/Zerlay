@@ -40,8 +40,8 @@ function TasksVisual() {
     <ul className="space-y-1.5">
       {rows.map(([t, d, c]) => (
         <li key={t} className="flex items-center gap-2.5 rounded-lg border border-line bg-ink-800/70 px-3 py-2 text-[12.5px]">
-          <span className={`grid size-4 place-items-center rounded-full ${d ? "bg-z-green text-ink-950" : "border border-white/25"}`}>{d ? <Check className="size-3" strokeWidth={3} /> : null}</span>
-          <span className={`flex-1 ${d ? "text-muted line-through decoration-white/25" : ""}`}>{t}</span>
+          <span className={`grid size-4 place-items-center rounded-full ${d ? "bg-z-green text-ink-950" : "border border-fg/25"}`}>{d ? <Check className="size-3" strokeWidth={3} /> : null}</span>
+          <span className={`flex-1 ${d ? "text-muted line-through decoration-fg/25" : ""}`}>{t}</span>
           <span className={`size-1.5 rounded-full ${c}`} />
         </li>
       ))}
@@ -69,7 +69,7 @@ function FocusVisual() {
     <div className="flex items-center gap-4">
       <div className="relative size-20 shrink-0">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="7" />
+          <circle cx="50" cy="50" r="42" fill="none" className="stroke-fg/10" strokeWidth="7" />
           <circle cx="50" cy="50" r="42" fill="none" stroke="#f472b6" strokeWidth="7" strokeLinecap="round" strokeDasharray="263.9" strokeDashoffset="95" />
         </svg>
         <span className="absolute inset-0 grid place-items-center font-mono text-sm font-semibold">16:04</span>
@@ -109,11 +109,11 @@ function AdaptiveVisual() {
       <div className="rounded-xl border border-line bg-ink-800/60 p-3">
         <p className="font-mono text-[10px] uppercase tracking-wider text-subtle">Before</p>
         <p className="mt-2 rounded-md bg-z-pink/15 px-2 py-1.5 text-[12px] text-z-pink line-through decoration-z-pink/50">Essay draft · 18:00</p>
-        <p className="mt-1.5 rounded-md bg-white/5 px-2 py-1.5 text-[12px] text-muted">Revision · 19:00</p>
+        <p className="mt-1.5 rounded-md bg-fg/5 px-2 py-1.5 text-[12px] text-muted">Revision · 19:00</p>
       </div>
       <div className="rounded-xl border border-violet/30 bg-violet/[0.07] p-3">
         <p className="font-mono text-[10px] uppercase tracking-wider text-violet-3">Adjusted</p>
-        <p className="mt-2 rounded-md bg-white/5 px-2 py-1.5 text-[12px] text-fg-2">Revision · 18:00</p>
+        <p className="mt-2 rounded-md bg-fg/5 px-2 py-1.5 text-[12px] text-fg-2">Revision · 18:00</p>
         <p className="mt-1.5 rounded-md bg-z-pink/15 px-2 py-1.5 text-[12px] text-z-pink">Essay draft · Wed 16:00</p>
       </div>
     </div>
@@ -154,7 +154,7 @@ export function Features() {
             <div key={title} data-reveal style={{ ["--d" as string]: i % 3 }} className={`${span} ${i === 6 ? "md:col-span-2" : ""}`}>
               <TiltCard className="surface flex h-full flex-col overflow-hidden p-6 hover:border-line-strong">
                 <div className="flex items-start justify-between gap-3">
-                  <span className={`grid size-10 place-items-center rounded-xl border border-line bg-white/[0.04] ${accent}`}>
+                  <span className={`grid size-10 place-items-center rounded-xl border border-line bg-fg/[0.04] ${accent}`}>
                     <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
                   </span>
                   <StatusBadge status={status} />

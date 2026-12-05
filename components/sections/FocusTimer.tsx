@@ -99,7 +99,7 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
         className="group relative mx-auto block size-[124px] rounded-full focus-visible:outline-offset-4"
       >
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="6" />
+          <circle cx="50" cy="50" r="42" fill="none" className="stroke-fg/10" strokeWidth="6" />
           <circle cx="50" cy="50" r="42" fill="none" stroke="url(#focusGrad)" strokeWidth="6" strokeLinecap="round"
             strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset .3s linear" }} />
           <defs>
@@ -118,7 +118,7 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
 
       <div className="mt-3 flex items-center justify-center gap-1.5">
         <button type="button" onClick={toggle}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[12px] font-medium text-ink-950 transition hover:bg-white/90">
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fg px-3 text-[12px] font-medium text-ink-950 transition hover:bg-fg/90">
           {running ? <><Pause className="size-3.5" aria-hidden="true" />Pause</> : <><Play className="size-3.5 fill-current" aria-hidden="true" />{remaining < total ? "Resume" : "Start"}</>}
         </button>
         <button type="button" onClick={() => { reset(); setJustDone(false); }} aria-label="Reset timer"

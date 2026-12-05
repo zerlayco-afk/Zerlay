@@ -20,7 +20,7 @@ const achievements = [
   { icon: Timer, title: "First focus session", tone: "text-z-pink bg-z-pink/10 border-z-pink/25", earned: true },
   { icon: Flame, title: "5-day streak", tone: "text-z-orange bg-z-orange/10 border-z-orange/25", earned: true },
   { icon: Sunrise, title: "Early start", tone: "text-z-blue bg-z-blue/10 border-z-blue/25", earned: true },
-  { icon: Trophy, title: "50 tasks done", tone: "text-subtle bg-white/[0.03] border-line-strong border-dashed", earned: false },
+  { icon: Trophy, title: "50 tasks done", tone: "text-subtle bg-fg/[0.03] border-line-strong border-dashed", earned: false },
 ];
 
 const milestones = [
@@ -76,7 +76,7 @@ export function ProgressSection() {
                   </div>
                   <div className="relative h-48">
                     {ticks.map((t) => (
-                      <span key={t} aria-hidden="true" className="absolute inset-x-0 h-px bg-white/[0.05]" style={{ bottom: `${(t / MAX) * 100}%` }} />
+                      <span key={t} aria-hidden="true" className="absolute inset-x-0 h-px bg-fg/[0.05]" style={{ bottom: `${(t / MAX) * 100}%` }} />
                     ))}
                     <ul className="relative flex h-full items-end gap-2 sm:gap-3">
                       {week.map(({ d, v }) => (
@@ -85,7 +85,7 @@ export function ProgressSection() {
                           <span aria-hidden="true"
                             className={`w-full rounded-t-lg transition-all duration-300 ${v === 110 ? "bg-gradient-to-t from-violet-deep to-violet-2" : "bg-violet/30 group-hover:bg-violet/50"}`}
                             style={{ height: `${(v / MAX) * 100}%` }} />
-                          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-full rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] text-ink-950 opacity-0 transition group-hover:opacity-100" style={{ bottom: `${(v / MAX) * 100}%` }}>{v}m</span>
+                          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-full rounded-md bg-fg px-1.5 py-0.5 font-mono text-[10px] text-ink-950 opacity-0 transition group-hover:opacity-100" style={{ bottom: `${(v / MAX) * 100}%` }}>{v}m</span>
                         </li>
                       ))}
                     </ul>
@@ -119,7 +119,7 @@ export function ProgressSection() {
                     {milestones.map((m) => (
                       <li key={m.title}>
                         <div className="flex justify-between gap-3 text-[12.5px]"><span className="text-fg-2">{m.title}</span><span className="font-mono tabular-nums text-muted">{m.pct}%</span></div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]"><div className={`h-full rounded-full ${m.color}`} style={{ width: `${m.pct}%` }} /></div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-fg/[0.07]"><div className={`h-full rounded-full ${m.color}`} style={{ width: `${m.pct}%` }} /></div>
                       </li>
                     ))}
                   </ul>

@@ -65,7 +65,7 @@ function PlanCards({ plan }: { plan: Plan }) {
             {t.steps.map((s, j) => (
               <li key={j} className={`flex items-baseline gap-2 text-[12.5px] ${s.later ? "text-subtle" : "text-fg-2"}`}>
                 <span className={`mt-1.5 size-1 shrink-0 rounded-full ${s.later ? "bg-subtle" : "bg-violet-2"}`} aria-hidden="true" />
-                <span className={`min-w-0 flex-1 ${s.later ? "line-through decoration-white/20" : ""}`}>{s.text}</span>
+                <span className={`min-w-0 flex-1 ${s.later ? "line-through decoration-fg/20" : ""}`}>{s.text}</span>
                 <span className="shrink-0 font-mono text-[10.5px]">{s.later ? <span className="inline-flex items-center gap-1"><Moon className="size-2.5" aria-hidden="true" />tomorrow</span> : `${s.min}m`}</span>
               </li>
             ))}
@@ -221,7 +221,7 @@ export function AssistantDemo() {
         <div ref={rootRef} data-reveal
           className="mt-10 overflow-hidden rounded-[22px] border border-line-strong bg-ink-900 shadow-[0_40px_120px_-30px_rgba(238,143,74,0.35),0_30px_60px_-30px_rgba(0,0,0,0.8)]">
           <div className="flex h-11 items-center gap-3 border-b border-line bg-ink-950/80 px-4">
-            <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" /></span>
+            <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" /></span>
             <span className="flex-1 truncate text-center text-xs text-muted">ZERLAY · Assistant</span>
             <span className="rounded-full bg-z-orange px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-950">Demo</span>
           </div>
@@ -236,7 +236,7 @@ export function AssistantDemo() {
                   <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted"><span className="size-1.5 shrink-0 rounded-full bg-z-orange" /><span className="truncate">Demo planner<span className="hidden sm:inline"> · runs in your browser</span></span></p>
                 </div>
                 <button type="button" onClick={() => { started.current = true; play(); }}
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-3 text-[13px] text-fg-2 transition hover:border-line-strong hover:bg-white/[0.06]">
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-fg/[0.03] px-3 text-[13px] text-fg-2 transition hover:border-line-strong hover:bg-fg/[0.06]">
                   <RotateCcw className="size-3.5" aria-hidden="true" /> Replay
                 </button>
               </div>
@@ -297,7 +297,7 @@ export function AssistantDemo() {
                 <div className="mb-2.5 flex gap-2 overflow-x-auto pb-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] [scrollbar-width:none]" role="group" aria-label="Example prompts">
                   {SUGGESTIONS.map((s) => (
                     <button key={s} type="button" onClick={() => send(s)} disabled={busy}
-                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-white/[0.03] px-3 text-[12.5px] text-fg-2 transition hover:border-violet/50 hover:text-fg disabled:opacity-40">
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-fg/[0.03] px-3 text-[12.5px] text-fg-2 transition hover:border-violet/50 hover:text-fg disabled:opacity-40">
                       <Sparkles className="size-3 text-violet-3" aria-hidden="true" />{s}
                     </button>
                   ))}
@@ -306,7 +306,7 @@ export function AssistantDemo() {
                   <label htmlFor="demo-input" className="sr-only">Describe what you need to get done</label>
                   <input ref={inputRef} id="demo-input" value={input} onChange={(e) => setInput(e.target.value)} maxLength={300} autoComplete="off"
                     placeholder="e.g. I have a history essay and a chemistry test on Friday"
-                    className="h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-white/[0.03] px-3.5 text-[14px] text-fg placeholder:text-subtle focus:border-violet/60 focus:outline-none focus:ring-4 focus:ring-violet/15" />
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-fg/[0.03] px-3.5 text-[14px] text-fg placeholder:text-subtle focus:border-violet/60 focus:outline-none focus:ring-4 focus:ring-violet/15" />
                   <button type="submit" disabled={!input.trim() || busy} aria-label="Send message"
                     className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet text-on-accent transition hover:brightness-110 disabled:from-violet/25 disabled:to-violet/25 disabled:text-on-accent/40">
                     <SendHorizontal className="size-4" aria-hidden="true" />
@@ -327,7 +327,7 @@ export function AssistantDemo() {
                 </span>
               </div>
 
-              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.07]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Plan progress">
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-fg/[0.07]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Plan progress">
                 <div className="h-full rounded-full bg-z-green transition-[width] duration-500" style={{ width: `${pct}%` }} />
               </div>
               <p className="mt-1.5 text-right font-mono text-[11px] text-muted">{pct}% done</p>
@@ -342,12 +342,12 @@ export function AssistantDemo() {
                         <div className="flex items-start gap-3">
                           <button type="button" aria-pressed={!!done[i]} aria-label={`Mark ${t.title} as done`}
                             onClick={() => setDone((d) => d.map((v, j) => (j === i ? !v : v)))}
-                            className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border transition ${done[i] ? "border-z-green bg-z-green text-ink-950" : "border-white/25 hover:border-z-green"}`}>
+                            className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border transition ${done[i] ? "border-z-green bg-z-green text-ink-950" : "border-fg/25 hover:border-z-green"}`}>
                             {done[i] ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : null}
                           </button>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <p className={`truncate text-[14px] font-medium ${done[i] ? "text-muted line-through decoration-white/30" : "text-fg"}`}>
+                              <p className={`truncate text-[14px] font-medium ${done[i] ? "text-muted line-through decoration-fg/30" : "text-fg"}`}>
                                 <span className="mr-1.5 font-mono text-[11px] text-violet-3">{i + 1}</span>{t.title}
                               </p>
                               <span className="shrink-0 font-mono text-[11px] text-subtle">{todayMin(t) ? slots[i] : "Later"}</span>

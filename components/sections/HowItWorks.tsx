@@ -31,7 +31,7 @@ function ProgressVisual() {
         <span className="inline-flex items-center gap-2"><span className="grid size-4 place-items-center rounded-full bg-z-green text-ink-950"><Check className="size-3" strokeWidth={3} /></span>Maths done</span>
         <span className="font-mono text-[11px] text-z-green">+1 streak</span>
       </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.07]"><div className="h-full w-[68%] rounded-full bg-gradient-to-r from-violet to-z-green" /></div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-fg/[0.07]"><div className="h-full w-[68%] rounded-full bg-gradient-to-r from-violet to-z-green" /></div>
       <p className="mt-2 font-mono text-[11px] text-muted">68% of tonight’s plan</p>
     </div>
   );

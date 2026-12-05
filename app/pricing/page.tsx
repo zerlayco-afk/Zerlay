@@ -7,6 +7,7 @@ import { getTier } from "@/lib/server/entitlements";
 import { paymentMode } from "@/lib/server/payments";
 import { hasDatabase } from "@/lib/server/db";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Container } from "@/components/ui/Container";
 import { Footer } from "@/components/sections/Footer";
 import { PricingTable } from "@/components/billing/PricingTable";
@@ -45,11 +46,12 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   const mode = paymentMode();
   const local = mode.kind !== "stripe";
   return (
-    <main id="main" className="zapp min-h-dvh" data-theme="dark">
+    <main id="main" className="zapp min-h-dvh" data-theme="site">
       <header className="border-b border-line">
         <Container className="flex h-16 items-center justify-between">
           <Logo homePage={false} />
           <nav className="flex items-center gap-2 text-[14px]">
+            <ThemeToggle />
             {user ? <Link href="/app" className="rounded-full bg-fg px-4 py-2 font-medium text-ink-950">Open app</Link> : <><Link href="/login" className="px-3 py-2 text-muted hover:text-fg">Sign in</Link><Link href="/signup" className="rounded-full bg-fg px-4 py-2 font-medium text-ink-950">Start free</Link></>}
           </nav>
         </Container>
