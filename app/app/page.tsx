@@ -46,6 +46,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     sql<{ title: string; due_date: string }[]>`
       select title, due_date::text as due_date from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' and due_date >= ${today} order by due_date limit 1`,
   ]);
+  // With nothing joined yet, suggest real challenges the user can start (free, individual, not already taken).
+  const suggested = challenges.length ? [] : await sql<{ id: string; name: string; duration_days: number; xp_reward: number }[]>`
+    select c.id::text as id, c.name, c.duration_days, c.xp_reward from challenges c
+    where c.active and c.scope = 'individual' and c.tier_required = 'free' and (c.ends_at is null or c.ends_at >= ${today})
+      and not exists (select 1 from challenge_participants cp where cp.challenge_id = c.id and cp.user_id = ${user.id} and cp.status = 'active')
+    order by case c.difficulty when 'easy' then 0 when 'medium' then 1 else 2 end, c.xp_reward desc limit 2`;
 
   const hidden = new Set(user.dashboard_widgets ?? []);
   const onboarding = user.onboarding ?? {};
@@ -216,7 +222,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[13px] text-muted">Join a challenge to earn bonus XP for consistency.</p>}
+            ) : (
+              <div>
+                <p className="text-[13px] text-muted">Join a challenge to earn bonus XP for consistency.</p>
+                {suggested.length ? (
+                  <ul className="mt-3 space-y-2">
+                    {suggested.map((c) => (
+                      <li key={c.id}>
+                        <Link href="/app/challenges" className="flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-[13px] transition hover:border-violet/40">
+                          <span className="min-w-0"><span className="block truncate font-medium text-fg">{c.name}</span><span className="text-[12px] text-muted">{c.duration_days} {c.duration_days === 1 ? "day" : "days"}</span></span>
+                          <span className="shrink-0 rounded-full bg-z-orange/12 px-2 py-0.5 text-[12px] font-medium tabular-nums text-z-orange">+{c.xp_reward} XP</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            )}
             {challenges.length < 3 ? (
               <div className="mt-auto pt-4">
                 <Link href="/app/challenges" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">

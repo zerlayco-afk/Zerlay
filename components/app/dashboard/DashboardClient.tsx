@@ -22,6 +22,7 @@ function TaskFocusHint({ task }: { task: TaskLite }) {
 }
 
 export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string }) {
+  const pending = tasks.filter((t) => t.status === "pending").length;
   return (
     <div className="flex flex-1 flex-col gap-3">
       {tasks.length ? (
@@ -42,7 +43,7 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
         <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 text-[13.5px] text-muted"><ListTodo className="size-5 text-violet-3" />Plan one small thing for today.</div>
       )}
       <QuickAdd defaultDue={today} placeholder="Add a task for today" />
-      {tasks.filter((t) => t.status === "pending").length < 4 ? (
+      {pending < 5 ? (
         // On wide screens the card matches the column next to it; when the day is light, offer real next moves instead of empty space.
         <div className="hidden space-y-2 border-t border-line pt-3 lg:block">
           <p className="text-[12px] text-muted">Light day? Some next moves:</p>
@@ -56,11 +57,13 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
             <span className="min-w-0 flex-1 text-[13px]"><span className="block font-medium text-fg">Pull in a task</span><span className="text-muted">Pick something from your list for today</span></span>
             <ArrowRight className="size-3.5 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
           </a>
+          {pending <= 2 ? (
           <a href="/app/focus" className="group flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition hover:border-violet/40">
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet/10"><Timer className="size-4 text-violet-3" aria-hidden="true" /></span>
             <span className="min-w-0 flex-1 text-[13px]"><span className="block font-medium text-fg">Start a 10-minute focus</span><span className="text-muted">Short sessions still earn XP</span></span>
             <ArrowRight className="size-3.5 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
           </a>
+          ) : null}
         </div>
       ) : null}
     </div>
