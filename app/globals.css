@@ -161,12 +161,12 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 }
 .zapp[data-accent="emerald"] { --color-violet: #10b981; --color-violet-2: #34d399; --color-violet-deep: #047857; }
 .zapp[data-accent="ocean"]   { --color-violet: #3b82f6; --color-violet-2: #60a5fa; --color-violet-deep: #1d4ed8; }
-.zapp[data-accent="sunset"]  { --color-violet: #f97316; --color-violet-2: #fb923c; --color-violet-deep: #c2410c; }
+.zapp[data-accent="sunset"]  { --color-violet: #e8573f; --color-violet-2: #f6927a; --color-violet-deep: #b23a26; }
 .zapp[data-accent="rose"]    { --color-violet: #ec4899; --color-violet-2: #f472b6; --color-violet-deep: #be185d; }
 .zapp[data-accent="aurum"]   { --color-violet: #eab308; --color-violet-2: #facc15; --color-violet-deep: #a16207; }
 .zapp[data-theme="dark"][data-accent="emerald"], .zapp[data-theme="system"][data-accent="emerald"] { --color-violet-3: #a7f3d0; }
 .zapp[data-theme="dark"][data-accent="ocean"],   .zapp[data-theme="system"][data-accent="ocean"]   { --color-violet-3: #bfdbfe; }
-.zapp[data-theme="dark"][data-accent="sunset"],  .zapp[data-theme="system"][data-accent="sunset"]  { --color-violet-3: #fed7aa; }
+.zapp[data-theme="dark"][data-accent="sunset"],  .zapp[data-theme="system"][data-accent="sunset"]  { --color-violet-3: #fbc3b5; }
 .zapp[data-theme="dark"][data-accent="rose"],    .zapp[data-theme="system"][data-accent="rose"]    { --color-violet-3: #fbcfe8; }
 .zapp[data-theme="dark"][data-accent="aurum"],   .zapp[data-theme="system"][data-accent="aurum"]   { --color-violet-3: #fef08a; }
 

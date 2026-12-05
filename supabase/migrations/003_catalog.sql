@@ -22,7 +22,7 @@ insert into store_items (id, name, description, category, price_xp, tier_require
  ('avatar-moon',   'Night owl avatar','For focused late sessions.',                    'avatar', 150, 'free', '{"icon":"Moon","from":"#60a5fa","to":"#4338ca"}', 4),
  ('avatar-crown',  'Crown avatar',    'You earned it.',                                'avatar', 400, 'free', '{"icon":"Crown","from":"#facc15","to":"#fb923c"}', 5),
  -- frames
- ('frame-violet',  'Violet frame',    'A clean ZERLAY-purple ring around your avatar.', 'frame', 200, 'free', '{"ring":"#8b5cf6"}', 10),
+ ('frame-violet',  'Violet frame',    'A clean violet ring around your avatar.', 'frame', 200, 'free', '{"ring":"#8b5cf6"}', 10),
  ('frame-ember',   'Ember frame',     'Warm orange-to-pink ring.',                      'frame', 250, 'free', '{"ring":"linear-gradient(135deg,#fb923c,#f472b6)"}', 11),
  ('frame-aurora',  'Aurora frame',    'Green-to-blue gradient ring.',                   'frame', 350, 'free', '{"ring":"linear-gradient(135deg,#4ade80,#60a5fa,#8b5cf6)"}', 12),
  -- titles
@@ -34,9 +34,9 @@ insert into store_items (id, name, description, category, price_xp, tier_require
  ('badge-spark',   'Spark badge',     'A small spark next to your name.',  'badge', 150, 'free', '{"icon":"Sparkles","color":"#c4b5fd"}', 30),
  ('badge-shield',  'Shield badge',    'Shows you protect your focus time.','badge', 200, 'free', '{"icon":"Shield","color":"#60a5fa"}', 31),
  -- accent themes
- ('accent-emerald','Emerald accent',  'Swap purple for a fresh green accent.', 'accent', 250, 'free', '{"accent":"emerald","swatch":["#34d399","#059669"]}', 40),
+ ('accent-emerald','Emerald accent',  'Swap the ember accent for a fresh green.', 'accent', 250, 'free', '{"accent":"emerald","swatch":["#34d399","#059669"]}', 40),
  ('accent-ocean',  'Ocean accent',    'A calm blue accent.',                   'accent', 250, 'free', '{"accent":"ocean","swatch":["#60a5fa","#2563eb"]}', 41),
- ('accent-sunset', 'Sunset accent',   'Warm orange accent.',                   'accent', 250, 'free', '{"accent":"sunset","swatch":["#fb923c","#ea580c"]}', 42),
+ ('accent-sunset', 'Sunset accent',   'Deep coral-red accent, redder than the default ember.', 'accent', 250, 'free', '{"accent":"sunset","swatch":["#f6927a","#d94a35"]}', 42),
  ('accent-rose',   'Rose accent',     'Soft pink accent.',                     'accent', 250, 'free', '{"accent":"rose","swatch":["#f472b6","#db2777"]}', 43),
  -- backgrounds
  ('bg-nebula',     'Nebula background',  'A soft violet glow behind your workspace.', 'background', 300, 'free', '{"bg":"nebula"}', 50),
