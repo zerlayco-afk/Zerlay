@@ -21,8 +21,9 @@ function TaskFocusHint({ task }: { task: TaskLite }) {
   );
 }
 
-export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string }) {
-  const pending = tasks.filter((t) => t.status === "pending").length;
+export function TodayWidget({ tasks, today, doneToday, leftToday }: { tasks: TaskLite[]; today: string; doneToday: number; leftToday: number }) {
+  const pending = leftToday;
+  const total = doneToday + leftToday;
   return (
     <div className="flex flex-1 flex-col gap-3">
       {tasks.length ? (
@@ -43,7 +44,7 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
         <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 text-[13.5px] text-muted"><ListTodo className="size-5 text-violet-3" />Plan one small thing for today.</div>
       )}
       <QuickAdd defaultDue={today} placeholder="Add a task for today" />
-      {pending < 5 ? (
+      {total <= 6 && pending < 5 ? (
         // On wide screens the card matches the column next to it; when the day is light, offer real next moves instead of empty space.
         <div className="hidden space-y-2 border-t border-line pt-3 lg:block">
           <p className="text-[12px] text-muted">Light day? Some next moves:</p>
@@ -64,6 +65,14 @@ export function TodayWidget({ tasks, today }: { tasks: TaskLite[]; today: string
             <ArrowRight className="size-3.5 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
           </a>
           ) : null}
+        </div>
+      ) : tasks.length ? (
+        <div className="mt-auto hidden lg:block">
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-3 text-[12.5px] text-muted">
+            <span><span className="font-medium tabular-nums text-fg">{doneToday}</span> done</span>
+            <span><span className="font-medium tabular-nums text-fg">{pending}</span> left</span>
+            <a href="/app/tasks" className="ml-auto inline-flex items-center gap-1 text-violet-3 hover:underline">Open the full list<ArrowRight className="size-3.5" aria-hidden="true" /></a>
+          </p>
         </div>
       ) : null}
     </div>

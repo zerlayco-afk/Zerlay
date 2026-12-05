@@ -28,7 +28,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const [standings, todayTasks, upcoming, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
     myStandings(user.id),
     listTasks(user.id, today, { view: "today" }),
-    listTasks(user.id, today, { view: "upcoming", limit: 3 }),
+    listTasks(user.id, today, { view: "upcoming", limit: 5 }),
     weekCompletion(user.id, today),
     sql<{ id: string; name: string; progress: number; target: number; status: string; window_end: string }[]>`
       select cp.id::text as id, c.name, cp.progress, c.target, cp.status, cp.window_end::text as window_end
@@ -47,7 +47,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       select title, due_date::text as due_date from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' and due_date >= ${today} order by due_date limit 1`,
   ]);
   // With nothing joined yet, suggest real challenges the user can start (free, individual, not already taken).
-  const suggested = challenges.length ? [] : await sql<{ id: string; name: string; duration_days: number; xp_reward: number }[]>`
+  const suggested = challenges.length >= 3 ? [] : await sql<{ id: string; name: string; duration_days: number; xp_reward: number }[]>`
     select c.id::text as id, c.name, c.duration_days, c.xp_reward from challenges c
     where c.active and c.scope = 'individual' and c.tier_required = 'free' and (c.ends_at is null or c.ends_at >= ${today})
       and not exists (select 1 from challenge_participants cp where cp.challenge_id = c.id and cp.user_id = ${user.id} and cp.status = 'active')
@@ -158,7 +158,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {show("today") ? (
           <Card className="flex flex-col p-5 lg:col-span-7 lg:min-h-[440px]" aria-labelledby="w-today">
             <CardHeader id="w-today" title="Today’s tasks" subtitle={pendingToday ? `${pendingToday} left` : totalToday ? "All done. Nice work." : "Nothing planned yet"} action={<Link href="/app/tasks?view=today" className="text-[12.5px] text-violet-3 hover:underline">All tasks</Link>} />
-            <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} />
+            <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} doneToday={counts.done} leftToday={pendingToday} />
           </Card>
         ) : null}
 
@@ -197,15 +197,34 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   ))}
                 </ul>
               ) : <p className="text-[13px] text-muted">No upcoming deadlines. Add due dates to see them here.</p>}
+              {upcoming.length < 5 ? (
+                <div className="mt-auto pt-4">
+                  <Link href={`/app/coach?q=${encodeURIComponent("Plan my week. Use my tasks and deadlines.")}`} className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
+                    <span>Plan the week with the coach</span><ArrowRight className="size-3.5 shrink-0" />
+                  </Link>
+                </div>
+              ) : null}
             </Card>
           ) : null}
         </div>
 
         {show("week") ? (
-          <Card className="p-5 lg:col-span-7" aria-labelledby="w-week">
+          <Card className="flex flex-col p-5 lg:col-span-7" aria-labelledby="w-week">
             <CardHeader id="w-week" title="This week" subtitle="Tasks completed per day" action={<Link href="/app/analytics" className="text-[12.5px] text-violet-3 hover:underline">Analytics</Link>} />
             <BarChart label="Tasks completed per day, last 7 days" highlight={6}
               data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.n, title: d.day }))} />
+            {(() => {
+              const total = week.reduce((a, d) => a + d.n, 0);
+              const best = week.reduce((b, d) => (d.n > b.n ? d : b), week[0] ?? { day: today, n: 0 });
+              const active = week.filter((d) => d.n > 0).length;
+              return (
+                <div className="mt-auto pt-4"><p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-[12.5px] text-muted">
+                  <span><span className="font-medium tabular-nums text-fg">{total}</span> {total === 1 ? "task" : "tasks"} in 7 days</span>
+                  <span><span className="font-medium tabular-nums text-fg">{active}</span> of 7 days active</span>
+                  {best && best.n > 0 ? <span className="whitespace-nowrap">Best day: <span className="font-medium text-fg">{new Date(`${best.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}</span></span> : null}
+                </p></div>
+              );
+            })()}
           </Card>
         ) : null}
 
@@ -222,7 +241,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : null}
+            {challenges.length && suggested.length ? (
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="text-[12px] text-muted">Try next</p>
+                <Link href="/app/challenges" className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-[13px] transition hover:border-violet/40">
+                  <span className="min-w-0"><span className="block truncate font-medium text-fg">{suggested[0].name}</span><span className="text-[12px] text-muted">{suggested[0].duration_days} {suggested[0].duration_days === 1 ? "day" : "days"}</span></span>
+                  <span className="shrink-0 rounded-full bg-z-orange/12 px-2 py-0.5 text-[12px] font-medium tabular-nums text-z-orange">+{suggested[0].xp_reward} XP</span>
+                </Link>
+              </div>
+            ) : null}
+            {challenges.length ? null : (
               <div>
                 <p className="text-[13px] text-muted">Join a challenge to earn bonus XP for consistency.</p>
                 {suggested.length ? (
