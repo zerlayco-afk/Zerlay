@@ -90,7 +90,7 @@ void main(){
   // Tiny per-facet tint jitter gives the hand-made, crumpled-paper look of low-poly art
   float jit = (fract(sin(dot(floor(vObj * 40.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453) - 0.5) * 0.07;
   if (uType < 0.5) {
-    col = h < 0.25 ? uA * 0.78 : h < 0.55 ? uA : h < 0.8 ? mix(uA, uB, 0.55) : uC;
+    col = h < 0.15 ? uA * 0.6 : h < 0.25 ? uA * 0.8 : h < 0.55 ? uA : h < 0.8 ? mix(uA, uB, 0.55) : uC;
   } else if (uType < 1.5) {
     float b = mod(floor((n.y * 0.5 + 0.5) * 9.0 + h * 2.2), 4.0);
     col = b < 1.0 ? uA : b < 2.0 ? uB : b < 3.0 ? uC : mix(uA, uB, 0.5);
@@ -198,8 +198,8 @@ function planetGeometry(id: string, type: number, detail: number, moon: boolean)
       const d = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z);
       if (d < c.rad * 1.35) {
         const k = d / c.rad;
-        if (k < 1) { e -= c.depth * (1 - k * k); hh = Math.min(hh, 0.25); }
-        else e += c.depth * 0.45 * Math.exp(-((k - 1.08) ** 2) / 0.01);
+        if (k < 1) { e -= c.depth * (1 - k * k); hh = Math.min(hh, 0.12); }
+        else { const rim = Math.exp(-((k - 1.08) ** 2) / 0.01); e += c.depth * 0.45 * rim; if (rim > 0.5) hh = Math.max(hh, 0.86); }
       }
     }
     nrm.set([v.x, v.y, v.z], i * 3);
