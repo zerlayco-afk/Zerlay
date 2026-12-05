@@ -36,7 +36,7 @@
     "stateDesc": {
       "dormant": "Boz və səssiz, tozla örtülü. Hələ atmosferi yoxdur.",
       "restored": "İsti rənglər, parlayan atmosfer və gecə tərəfində işıqlar.",
-      "upgraded": "Tam təkmilləşdirilib: halqalar, peyklər və stansiya."
+      "upgraded": "Tam təkmilləşdirilib: halqalar, aylar və stansiya."
     },
     "kind": {
       "beacon": "Mayak",
@@ -69,7 +69,7 @@
     },
     "dust": {
       "light": "Bir az kosmik toz yığılıb. Bir fokus sessiyası onu təmizləyər.",
-      "heavy": "Sən yoxkən toz gəlib. Heç nə itməyib — bir fokus sessiyası işığı qaytaracaq."
+      "heavy": "Sən yoxkən hər yeri toz basıb. Heç nə itməyib — bir fokus sessiyası işığı qaytaracaq."
     },
     "objects": {
       "beacon-dawn": {
