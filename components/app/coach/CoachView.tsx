@@ -21,7 +21,7 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
   const [sel, setSel] = useState<number[]>(() => m.plan?.tasks.map((_, i) => i) ?? []);
   const [busy, setBusy] = useState(false);
   if (m.role === "user") {
-    return <div className="flex justify-end"><p className="max-w-[min(85%,64ch)] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet-deep px-4 py-2.5 text-[14.5px] text-white">{m.content}</p></div>;
+    return <div className="flex justify-end"><p className="max-w-[min(85%,64ch)] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet px-4 py-2.5 text-[14.5px] text-on-accent">{m.content}</p></div>;
   }
   return (
     <div className="flex gap-2.5">
@@ -119,7 +119,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
         {messages.map((m) => <Bubble key={m.id} m={m} onAccept={accept} />)}
         {optimistic ? (
           <>
-            <div className="flex justify-end"><p className="max-w-[min(85%,64ch)] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet-deep px-4 py-2.5 text-[14.5px] text-white opacity-80">{optimistic}</p></div>
+            <div className="flex justify-end"><p className="max-w-[min(85%,64ch)] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet px-4 py-2.5 text-[14.5px] text-on-accent opacity-80">{optimistic}</p></div>
             <div className="flex gap-2.5" role="status" aria-label="Coach is thinking">
               <span className="size-8" />
               <span className="inline-flex gap-1 rounded-[20px] rounded-tl-md border border-line bg-ink-900 px-4 py-3.5">{[0, 1, 2].map((d) => <i key={d} className="size-1.5 animate-blink rounded-full bg-violet-2" style={{ animationDelay: `${d * 0.15}s` }} />)}</span>

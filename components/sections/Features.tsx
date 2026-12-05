@@ -23,7 +23,7 @@ function StatusBadge({ status }: { status: Status }) {
 function AssistantVisual() {
   return (
     <div className="space-y-2 text-[12.5px]">
-      <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-violet px-3 py-2 text-white">I have a test Friday and a project due Monday.</p>
+      <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-violet px-3 py-2 text-on-accent">I have a test Friday and a project due Monday.</p>
       <div className="max-w-[88%] rounded-2xl rounded-tl-md border border-line bg-ink-800 px-3 py-2 text-fg-2">
         Let’s split both into steps. Start with 20 minutes of test revision tonight.
       </div>

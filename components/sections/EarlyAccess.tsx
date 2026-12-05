@@ -58,11 +58,11 @@ export function EarlyAccess() {
       <Container>
         <div data-reveal className="relative overflow-hidden rounded-[28px] border border-line-strong bg-ink-900 px-5 py-14 sm:px-12 sm:py-20">
           <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0 opacity-70" />
-          <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] max-w-[200%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.32),transparent)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] max-w-[200%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(238,143,74,0.32),transparent)]" />
 
           <div className="relative mx-auto max-w-xl text-center">
             <div className="mx-auto mb-7 w-fit animate-float [perspective:600px]">
-              <div className="[transform:rotateX(12deg)_rotateY(-18deg)] drop-shadow-[0_20px_40px_rgba(139,92,246,0.45)]">
+              <div className="[transform:rotateX(12deg)_rotateY(-18deg)] drop-shadow-[0_20px_40px_rgba(238,143,74,0.45)]">
                 <LogoMark size={64} />
               </div>
             </div>
@@ -99,7 +99,7 @@ export function EarlyAccess() {
                       <input id="wl-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
                     </div>
                     <button type="submit" disabled={state.kind === "loading"}
-                      className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#9b74ff] to-violet-deep text-[15px] font-medium text-white shadow-[0_10px_30px_-10px_rgba(139,92,246,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-70">
+                      className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-violet-2 to-violet text-[15px] font-medium text-on-accent shadow-[0_10px_30px_-10px_rgba(238,143,74,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-70">
                       {state.kind === "loading" ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" />Joining…</> : <>Join the waitlist <ArrowRight className="size-4" aria-hidden="true" /></>}
                     </button>
                   </div>

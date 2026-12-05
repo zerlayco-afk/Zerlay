@@ -15,7 +15,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   return (
     <AuthCard title={userId ? "Email verified" : "Link not valid"}>
       {userId ? <Alert tone="success">Thanks! Your email address is confirmed.</Alert> : <Alert tone="error">This verification link is invalid, already used or expired. You can request a new one in Settings.</Alert>}
-      <Link href="/app" className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-b from-violet-2 to-violet-deep text-sm font-medium text-white">Go to ZERLAY</Link>
+      <Link href="/app" className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-b from-violet-2 to-violet text-sm font-medium text-on-accent">Go to ZERLAY</Link>
     </AuthCard>
   );
 }

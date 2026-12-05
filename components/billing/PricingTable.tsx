@@ -68,7 +68,7 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
               </p>
               <p className={`mt-1 text-[12.5px] text-z-green md:block md:h-5 ${perMonth ? "" : "hidden"}`}>{perMonth ? `${fmt(Math.round(perMonth * 100) / 100)}/mo · save ${saving}%` : ""}</p>
               <button type="button" onClick={() => choose(p.tier)} disabled={(isCurrent && !(prepaid && paymentsEnabled)) || pending}
-                className={`mt-5 inline-flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition disabled:cursor-default disabled:opacity-60 ${gold ? "bg-yellow-400 text-ink-950 hover:bg-yellow-300" : p.tier === "free" ? "border border-line-strong text-fg hover:bg-fg/[0.05]" : "bg-gradient-to-b from-violet-2 to-violet-deep text-white hover:brightness-110"}`}>
+                className={`mt-5 inline-flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition disabled:cursor-default disabled:opacity-60 ${gold ? "bg-yellow-400 text-ink-950 hover:bg-yellow-300" : p.tier === "free" ? "border border-line-strong text-fg hover:bg-fg/[0.05]" : "bg-gradient-to-b from-violet-2 to-violet text-on-accent hover:brightness-110"}`}>
                 {busy === p.tier ? "Opening checkout…" : cta}
               </button>
               <ul className="mt-6 space-y-2.5 text-[13.5px]">

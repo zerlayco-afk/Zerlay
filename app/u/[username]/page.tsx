@@ -77,7 +77,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
               <p className="text-[16px] font-semibold">Zero delay. Real progress.</p>
               <p className="mt-1 text-[13.5px] text-muted">Turn big tasks into small steps, focus, and earn XP for real progress.</p>
             </div>
-            <Link href="/signup" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet-deep px-4 text-sm font-medium text-white">Start free</Link>
+            <Link href="/signup" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet px-4 text-sm font-medium text-on-accent">Start free</Link>
           </div>
         ) : null}
       </div></Container>

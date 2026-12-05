@@ -66,7 +66,7 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
   const coachPrompt = encodeURIComponent(`I'm working on "${task.title}". I've spent ${spentMin} minutes${task.estimate_min ? ` against an estimate of ${task.estimate_min}` : ""} and I'm falling behind. Please adjust my plan for the rest of today.`);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="calm mx-auto max-w-3xl">
       <Link href="/app/tasks" className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4" />Leave execution mode</Link>
 
       <div className="mt-6 text-center">

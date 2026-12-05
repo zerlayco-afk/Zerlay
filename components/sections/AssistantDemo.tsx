@@ -43,7 +43,7 @@ const todayMin = (t: PlanTask) => t.steps.filter((s) => !s.later).reduce((a, s) 
 function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   const s = size === "lg" ? "size-10 rounded-[13px]" : "size-7 rounded-[9px]";
   return (
-    <span className={`grid shrink-0 place-items-center bg-gradient-to-br from-[#9d74ff] to-violet-deep shadow-[0_6px_18px_-6px_rgba(139,92,246,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] ${s}`}>
+    <span className={`grid shrink-0 place-items-center bg-gradient-to-br from-violet-2 to-violet-deep shadow-[0_6px_18px_-6px_rgba(238,143,74,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] ${s}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/z-logo.svg" alt="" className={size === "lg" ? "size-[18px]" : "size-3.5"} />
     </span>
@@ -204,7 +204,7 @@ export function AssistantDemo() {
 
   return (
     <section id="demo" aria-labelledby="demo-title" className="relative py-24 sm:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 h-[600px] w-[1100px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(139,92,246,0.16),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 h-[600px] w-[1100px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(238,143,74,0.16),transparent)]" />
       <Container className="relative">
         <SectionHeading
           id="demo-title"
@@ -219,7 +219,7 @@ export function AssistantDemo() {
         </p>
 
         <div ref={rootRef} data-reveal
-          className="mt-10 overflow-hidden rounded-[22px] border border-line-strong bg-ink-900 shadow-[0_40px_120px_-30px_rgba(139,92,246,0.35),0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+          className="mt-10 overflow-hidden rounded-[22px] border border-line-strong bg-ink-900 shadow-[0_40px_120px_-30px_rgba(238,143,74,0.35),0_30px_60px_-30px_rgba(0,0,0,0.8)]">
           <div className="flex h-11 items-center gap-3 border-b border-line bg-ink-950/80 px-4">
             <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" /><i className="size-2.5 rounded-full bg-white/12" /></span>
             <span className="flex-1 truncate text-center text-xs text-muted">ZERLAY · Assistant</span>
@@ -249,7 +249,7 @@ export function AssistantDemo() {
                 {msgs.map((m) =>
                   m.from === "user" ? (
                     <div key={m.id} className="flex animate-bubble flex-col items-end gap-1.5">
-                      <p className="max-w-[88%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-gradient-to-br from-violet to-violet-deep px-4 py-3 text-[15px] leading-relaxed text-white shadow-[0_12px_30px_-14px_rgba(139,92,246,0.9)] sm:max-w-[75%]">{m.text}</p>
+                      <p className="max-w-[88%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet px-4 py-3 text-[15px] leading-relaxed text-on-accent shadow-[0_12px_30px_-14px_rgba(238,143,74,0.9)] sm:max-w-[75%]">{m.text}</p>
                       <span className="px-1 text-[11px] text-subtle">You · {m.time}</span>
                     </div>
                   ) : (
@@ -262,7 +262,7 @@ export function AssistantDemo() {
                         </div>
                         {m.actions ? (
                           <div className="flex flex-wrap gap-2 pt-1">
-                            <button type="button" onClick={startFirstStep} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-gradient-to-b from-[#9b74ff] to-violet-deep px-3.5 text-[13px] font-medium text-white transition hover:brightness-110">
+                            <button type="button" onClick={startFirstStep} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-gradient-to-b from-violet-2 to-violet px-3.5 text-[13px] font-medium text-on-accent transition hover:brightness-110">
                               <Play className="size-3 fill-current" aria-hidden="true" />Start step 1
                             </button>
                             <button type="button" onClick={adjust} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-[13px] text-fg-2 transition hover:border-violet/50">
@@ -308,7 +308,7 @@ export function AssistantDemo() {
                     placeholder="e.g. I have a history essay and a chemistry test on Friday"
                     className="h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-white/[0.03] px-3.5 text-[14px] text-fg placeholder:text-subtle focus:border-violet/60 focus:outline-none focus:ring-4 focus:ring-violet/15" />
                   <button type="submit" disabled={!input.trim() || busy} aria-label="Send message"
-                    className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-[#9b74ff] to-violet-deep text-white transition hover:brightness-110 disabled:from-violet/25 disabled:to-violet/25 disabled:text-white/40">
+                    className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet text-on-accent transition hover:brightness-110 disabled:from-violet/25 disabled:to-violet/25 disabled:text-on-accent/40">
                     <SendHorizontal className="size-4" aria-hidden="true" />
                   </button>
                 </form>

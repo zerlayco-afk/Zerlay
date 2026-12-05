@@ -6,7 +6,7 @@ import { Loader2, X } from "lucide-react";
 
 /* ------------------------------------------------------------------ Button */
 const variants = {
-  primary: "bg-gradient-to-b from-violet-2 to-violet-deep text-white shadow-[0_8px_24px_-10px_var(--color-violet)] hover:brightness-110 disabled:bg-none disabled:bg-fg/[0.08] disabled:text-muted disabled:shadow-none disabled:hover:brightness-100",
+  primary: "bg-gradient-to-b from-violet-2 to-violet text-on-accent shadow-[0_8px_24px_-10px_var(--color-violet)] hover:brightness-110 disabled:bg-none disabled:bg-fg/[0.08] disabled:text-muted disabled:shadow-none disabled:hover:brightness-100",
   secondary: "border border-line-strong bg-fg/[0.03] text-fg hover:bg-fg/[0.07]",
   ghost: "text-fg-2 hover:bg-fg/[0.06] hover:text-fg",
   danger: "border border-z-pink/40 bg-z-pink/10 text-z-pink hover:bg-z-pink/15",

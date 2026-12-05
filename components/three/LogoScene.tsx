@@ -47,23 +47,23 @@ export function LogoScene({ className = "" }: { className?: string }) {
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
       camera.position.set(0, 0, 6.2);
 
-      // Lights: purple key from the left, cool blue rim from the right
-      const purple = new THREE.PointLight(0x8b5cf6, 34, 12);
+      // Lights: ember key from the left, cool blue rim from the right
+      const purple = new THREE.PointLight(0xee8f4a, 34, 12);
       purple.position.set(-2.6, 1.2, 2.4);
       const blue = new THREE.PointLight(0x60a5fa, 14, 12);
       blue.position.set(2.8, -1.4, 1.8);
-      const pink = new THREE.PointLight(0xf472b6, 8, 10);
+      const pink = new THREE.PointLight(0xf2789a, 8, 10);
       pink.position.set(0.6, -2.4, -1.5);
       scene.add(purple, blue, pink, new THREE.AmbientLight(0xffffff, 0.15));
 
       const material = new THREE.MeshPhysicalMaterial({
-        color: 0xefeaff,
+        color: 0xfff1e4,
         metalness: 0.2,
         roughness: 0.16,
         clearcoat: 1,
         clearcoatRoughness: 0.12,
         sheen: 0.4,
-        sheenColor: new THREE.Color(0xa78bfa),
+        sheenColor: new THREE.Color(0xf8b86e),
       });
 
       const group = new THREE.Group();
@@ -92,7 +92,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
       // Small orbiting accents in the brand's secondary colours
       const orbit = new THREE.Group();
       scene.add(orbit);
-      const accentColors = [0x4ade80, 0xf472b6, 0x60a5fa, 0xfb923c];
+      const accentColors = [0x7bd389, 0xf2789a, 0x8ab4e8, 0xf5c451];
       const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
       const accents = accentColors.map((c, i) => {
         const s = new THREE.Mesh(
@@ -108,7 +108,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
       // Thin orbit ring
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.5, 0.004, 8, 160),
-        new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.25 }),
+        new THREE.MeshBasicMaterial({ color: 0xf8b86e, transparent: true, opacity: 0.25 }),
       );
       ring.rotation.x = Math.PI / 2.35;
       scene.add(ring);
@@ -211,7 +211,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
         className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/z-logo.svg" alt="" className="h-[52%] w-auto opacity-90 drop-shadow-[0_0_40px_rgba(139,92,246,0.6)]" />
+        <img src="/z-logo.svg" alt="" className="h-[52%] w-auto opacity-90 drop-shadow-[0_0_40px_rgba(238,143,74,0.6)]" />
       </div>
       <div ref={hostRef} className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} />
     </div>

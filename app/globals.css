@@ -1,32 +1,36 @@
 @import "tailwindcss";
 
-/* ZERLAY design tokens
-   Layout concept: one calm near-black navy canvas, content in a 1200px column,
-   purple used only for action and AI moments; brand secondaries are semantic. */
+/* ZERLAY design tokens: "Warm Dawn"
+   One warm charcoal canvas; ember (amber-coral) is the action and progress colour, gold is XP.
+   The token names --color-violet* are kept for compatibility: they hold the ACCENT colour
+   (ember by default, or the accent theme the user picked in the store). See docs/DESIGN.md. */
 @theme {
-  --color-ink-950: #05060b;
-  --color-ink-900: #090b13;
-  --color-ink-850: #0d1019;
-  --color-ink-800: #121522;
-  --color-ink-700: #1a1e2e;
-  --color-line: rgb(255 255 255 / 0.07);
-  --color-line-strong: rgb(255 255 255 / 0.12);
-  --color-fg: #f3f3f7;
-  --color-fg-2: #c9cad6;
-  --color-muted: #8a8ca0;
-  --color-subtle: #5d6075;
+  --color-ink-950: #0f0c0a;
+  --color-ink-900: #15110e;
+  --color-ink-850: #1a1511;
+  --color-ink-800: #211b16;
+  --color-ink-700: #2c241d;
+  --color-line: rgb(255 236 214 / 0.075);
+  --color-line-strong: rgb(255 236 214 / 0.13);
+  --color-fg: #f7f1ea;
+  --color-fg-2: #d9cfc4;
+  --color-muted: #9d9184;
+  --color-subtle: #6d6359;
 
-  --color-violet: #8b5cf6;
-  --color-violet-2: #a78bfa;
-  --color-violet-3: #c4b5fd;
-  --color-violet-deep: #6d28d9;
+  /* Accent (ember). violet-3 is the accent used for text and icons on the canvas. */
+  --color-violet: #ee8f4a;
+  --color-violet-2: #f8b86e;
+  --color-violet-3: #fcd3a5;
+  --color-violet-deep: #c75a24;
+  --color-on-accent: #1b1008;
 
-  --color-z-green: #4ade80;
-  --color-z-pink: #f472b6;
-  --color-z-blue: #60a5fa;
-  --color-z-orange: #fb923c;
+  --color-z-green: #7bd389;
+  --color-z-pink: #f2789a;
+  --color-z-blue: #8ab4e8;
+  --color-z-orange: #f59e5b;
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-sans-text), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-sans-text), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -54,11 +58,11 @@ body {
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
 }
-::selection { background: rgb(139 92 246 / 0.4); color: #fff; }
+::selection { background: rgb(238 143 74 / 0.4); color: #fff; }
 
 :focus-visible { outline: 2px solid var(--color-violet-2); outline-offset: 3px; border-radius: 6px; }
 
-h1, h2, h3 { text-wrap-style: balance; letter-spacing: -0.025em; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap-style: balance; letter-spacing: -0.02em; }
 p { text-wrap-style: pretty; }
 
 /* ---------- Reusable surfaces ---------- */
@@ -68,7 +72,7 @@ p { text-wrap-style: pretty; }
   border-radius: 1.25rem;
 }
 @utility text-gradient {
-  background: linear-gradient(100deg, #ffffff 10%, #c4b5fd 55%, #8b5cf6 100%);
+  background: linear-gradient(100deg, #fff6ec 10%, #fcd3a5 55%, #ee8f4a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -104,7 +108,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .tilt.is-tilting { transition: transform 0.08s linear, border-color 0.3s; }
 .tilt::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(139 92 246 / 0.14), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(238 143 74 / 0.14), transparent 45%);
   transition: opacity 0.3s;
 }
 .tilt:hover::before { opacity: 1; }
@@ -138,18 +142,20 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
    ========================================================================= */
 .zapp { background: var(--color-ink-950); color: var(--color-fg); }
 .zapp[data-theme="light"] {
-  --color-ink-950: #f5f5fa; --color-ink-900: #ffffff; --color-ink-850: #ffffff; --color-ink-800: #f0f0f6; --color-ink-700: #e4e4ee;
-  --color-line: rgb(16 16 40 / 0.09); --color-line-strong: rgb(16 16 40 / 0.15);
-  --color-fg: #10111c; --color-fg-2: #2c2e40; --color-muted: #5b5e74; --color-subtle: #8a8ca0;
-  --color-violet-3: #6d28d9;
+  --color-ink-950: #f8f3ec; --color-ink-900: #fffcf8; --color-ink-850: #fffaf4; --color-ink-800: #f1e9de; --color-ink-700: #e6dccd;
+  --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
+  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #6f6355; --color-subtle: #988b7c;
+  --color-violet-3: #a8481a;
+  --color-z-green: #2f8f4e; --color-z-pink: #c43d63; --color-z-blue: #3a6fb0; --color-z-orange: #b8571a;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   .zapp[data-theme="system"] {
-    --color-ink-950: #f5f5fa; --color-ink-900: #ffffff; --color-ink-850: #ffffff; --color-ink-800: #f0f0f6; --color-ink-700: #e4e4ee;
-    --color-line: rgb(16 16 40 / 0.09); --color-line-strong: rgb(16 16 40 / 0.15);
-    --color-fg: #10111c; --color-fg-2: #2c2e40; --color-muted: #5b5e74; --color-subtle: #8a8ca0;
-    --color-violet-3: #6d28d9;
+    --color-ink-950: #f8f3ec; --color-ink-900: #fffcf8; --color-ink-850: #fffaf4; --color-ink-800: #f1e9de; --color-ink-700: #e6dccd;
+    --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
+    --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #6f6355; --color-subtle: #988b7c;
+    --color-violet-3: #a8481a;
+    --color-z-green: #2f8f4e; --color-z-pink: #c43d63; --color-z-blue: #3a6fb0; --color-z-orange: #b8571a;
     color-scheme: light;
   }
 }
@@ -168,7 +174,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .zapp[data-bg="nebula"] .zapp-bg { background: radial-gradient(60% 50% at 80% 0%, color-mix(in srgb, var(--color-violet) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 0% 100%, color-mix(in srgb, var(--color-z-pink) 12%, transparent), transparent 70%); }
 .zapp[data-bg="aurora"] .zapp-bg { background: radial-gradient(50% 40% at 0% 0%, color-mix(in srgb, var(--color-z-green) 16%, transparent), transparent 70%), radial-gradient(50% 40% at 100% 100%, color-mix(in srgb, var(--color-z-blue) 16%, transparent), transparent 70%); }
 .zapp[data-bg="grid"] .zapp-bg { background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px); background-size: 40px 40px; }
-.zapp[data-bg="prism"] .zapp-bg { background: conic-gradient(from 200deg at 70% 0%, color-mix(in srgb, #a5f3fc 14%, transparent), color-mix(in srgb, #c4b5fd 16%, transparent), color-mix(in srgb, #f9a8d4 12%, transparent), transparent 60%); }
+.zapp[data-bg="prism"] .zapp-bg { background: conic-gradient(from 200deg at 70% 0%, color-mix(in srgb, #a5f3fc 14%, transparent), color-mix(in srgb, #fcd3a5 16%, transparent), color-mix(in srgb, #f9a8d4 12%, transparent), transparent 60%); }
 
 @keyframes xp-float { 0% { opacity: 0; transform: translateY(8px) scale(.9) } 15% { opacity: 1; transform: none } 80% { opacity: 1 } 100% { opacity: 0; transform: translateY(-24px) } }
 @keyframes pop-in { 0% { opacity: 0; transform: scale(.85) } 60% { transform: scale(1.04) } 100% { opacity: 1; transform: none } }
@@ -179,3 +185,10 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .skeleton { background: linear-gradient(90deg, var(--color-ink-800) 0, var(--color-ink-700) 50%, var(--color-ink-800) 100%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 10px; }
 .zapp[data-accent="platinum"] { --color-violet: #94a3b8; --color-violet-2: #cbd5e1; --color-violet-deep: #475569; }
 .zapp[data-theme="dark"][data-accent="platinum"], .zapp[data-theme="system"][data-accent="platinum"] { --color-violet-3: #e2e8f0; }
+
+/* Accent buttons and chips: text colour that stays readable on every accent theme. */
+@utility text-on-accent { color: var(--color-on-accent); }
+
+/* Calm mode for the focus timer and execution screens: muted accent, no decorative background. */
+.zapp .calm { --color-violet: #c99a72; --color-violet-2: #dcb48e; --color-violet-deep: #9a6a45; }
+.zapp:has(.calm) .zapp-bg { opacity: 0; transition: opacity .6s; }

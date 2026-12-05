@@ -3,7 +3,7 @@ import { Icon } from "./Icon";
 type Preview = Record<string, unknown> | undefined;
 
 /** Avatar with optional store avatar + frame. Pure component (server or client). */
-const PALETTE = [["#a78bfa", "#6d28d9"], ["#fb923c", "#db2777"], ["#4ade80", "#0f766e"], ["#60a5fa", "#4338ca"], ["#f472b6", "#9d174d"], ["#facc15", "#c2410c"], ["#22d3ee", "#0e7490"], ["#f87171", "#991b1b"], ["#a3e635", "#3f6212"], ["#c084fc", "#86198f"]];
+const PALETTE = [["#f8b86e", "#c75a24"], ["#fb923c", "#db2777"], ["#4ade80", "#0f766e"], ["#60a5fa", "#4338ca"], ["#f472b6", "#9d174d"], ["#facc15", "#c2410c"], ["#22d3ee", "#0e7490"], ["#f87171", "#991b1b"], ["#a3e635", "#3f6212"], ["#c084fc", "#86198f"]];
 /** A stable colour per name, so people are easy to tell apart without a custom avatar. */
 function initialsGradient(name: string) {
   let h = 2166136261;

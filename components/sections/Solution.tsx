@@ -20,7 +20,7 @@ const steps = [
 export function Solution() {
   return (
     <section id="solution" aria-labelledby="solution-title" className="relative py-24 sm:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 h-[500px] bg-[radial-gradient(50%_50%_at_70%_50%,rgba(139,92,246,0.12),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 h-[500px] bg-[radial-gradient(50%_50%_at_70%_50%,rgba(238,143,74,0.12),transparent)]" />
       <Container className="relative">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <div>

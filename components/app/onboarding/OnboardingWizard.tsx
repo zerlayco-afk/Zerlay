@@ -15,7 +15,7 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
       className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-left text-[14px] transition ${on ? "border-violet/60 bg-violet/12 text-fg" : "border-line-strong text-fg-2 hover:border-violet/40"}`}>
-      <span className={`grid size-4 shrink-0 place-items-center rounded-md border ${on ? "border-violet bg-violet text-white" : "border-fg/25"}`}>{on ? <Check className="size-3" strokeWidth={3} /> : null}</span>
+      <span className={`grid size-4 shrink-0 place-items-center rounded-md border ${on ? "border-violet bg-violet text-on-accent" : "border-fg/25"}`}>{on ? <Check className="size-3" strokeWidth={3} /> : null}</span>
       {children}
     </button>
   );

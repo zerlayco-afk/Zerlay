@@ -142,7 +142,7 @@ export function DashboardPreview() {
   }, []);
 
   const ring = (a: Area) =>
-    area === a ? "ring-2 ring-violet/60 shadow-[0_0_40px_-8px_rgba(139,92,246,0.6)]" : "ring-0";
+    area === a ? "ring-2 ring-violet/60 shadow-[0_0_40px_-8px_rgba(238,143,74,0.6)]" : "ring-0";
 
   return (
     <div ref={stageRef} className="dash-stage relative" id="dashboard">
@@ -281,14 +281,14 @@ export function DashboardPreview() {
                 {/* AI assistant */}
                 <section aria-labelledby="dash-ai" className={`hidden rounded-2xl border border-violet/25 bg-gradient-to-b from-violet/[0.09] to-ink-850 p-4 transition sm:block md:col-span-5 ${ring("ai")}`}>
                   <header className="mb-3 flex items-center gap-2">
-                    <span className="grid size-6 place-items-center rounded-lg bg-gradient-to-br from-[#9d74ff] to-violet-deep">
+                    <span className="grid size-6 place-items-center rounded-lg bg-gradient-to-br from-violet-2 to-violet-deep">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/z-logo.svg" alt="" className="size-3" />
                     </span>
                     <h3 id="dash-ai" className="text-sm font-semibold">ZERLAY AI</h3>
                     <span className="ml-auto text-[10px] uppercase tracking-wider text-subtle">Demo</span>
                   </header>
-                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-violet px-3 py-2 text-[12.5px] text-white">I only have an hour tonight.</p>
+                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-violet px-3 py-2 text-[12.5px] text-on-accent">I only have an hour tonight.</p>
                   <p className="mt-2 max-w-[92%] rounded-2xl rounded-tl-md border border-line bg-ink-800 px-3 py-2 text-[12.5px] text-fg-2" aria-live="polite">
                     {aiState === "ask" && "Then let’s do the statistics set first. It’s due tomorrow. Flashcards can move to the morning."}
                     {aiState === "updated" && "Done. Flashcards are moved to tomorrow morning, and tonight’s plan fits your hour."}

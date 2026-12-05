@@ -16,7 +16,7 @@ export function SandboxPay({ orderId }: { orderId: string }) {
   return (
     <div className="mt-5 space-y-2">
       {err ? <p role="alert" className="text-[13px] text-z-pink">{err}</p> : null}
-      <button type="button" disabled={pending} onClick={() => go("success")} className="h-11 w-full rounded-xl bg-gradient-to-b from-violet-2 to-violet-deep text-[14px] font-medium text-white disabled:opacity-60">Simulate successful payment</button>
+      <button type="button" disabled={pending} onClick={() => go("success")} className="h-11 w-full rounded-xl bg-gradient-to-b from-violet-2 to-violet text-[14px] font-medium text-on-accent disabled:opacity-60">Simulate successful payment</button>
       <button type="button" disabled={pending} onClick={() => go("failed")} className="h-11 w-full rounded-xl border border-line-strong text-[14px] text-fg-2 disabled:opacity-60">Simulate declined card</button>
       <a href="/pricing?checkout=canceled" className="block pt-1 text-center text-[13px] text-muted hover:text-fg">Cancel and go back</a>
     </div>

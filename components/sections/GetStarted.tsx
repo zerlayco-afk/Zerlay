@@ -13,7 +13,7 @@ export function GetStarted() {
       <Container>
         <div data-reveal className="relative overflow-hidden rounded-[28px] border border-line-strong bg-ink-900 px-5 py-14 text-center sm:px-12 sm:py-20">
           <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0 opacity-70" />
-          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[820px] max-w-[140vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.35),transparent)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[820px] max-w-[140vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(238,143,74,0.35),transparent)]" />
           <div className="relative mx-auto max-w-2xl">
             <LogoMark className="mx-auto size-12" />
             <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-violet-3">Zero delay. Real progress.</p>

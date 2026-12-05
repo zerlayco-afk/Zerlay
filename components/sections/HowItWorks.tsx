@@ -54,7 +54,7 @@ export function HowItWorks() {
             <li key={n} data-reveal style={{ ["--d" as string]: i * 2 }} className="relative">
               <TiltCard className="surface h-full p-6 hover:border-line-strong" max={5}>
                 <div className="flex items-center justify-between">
-                  <span className="relative z-10 grid size-[60px] place-items-center rounded-2xl border border-violet/30 bg-ink-900 font-mono text-xl font-semibold text-violet-3 shadow-[0_0_40px_-8px_rgba(139,92,246,0.6)]">
+                  <span className="relative z-10 grid size-[60px] place-items-center rounded-2xl border border-violet/30 bg-ink-900 font-mono text-xl font-semibold text-violet-3 shadow-[0_0_40px_-8px_rgba(238,143,74,0.6)]">
                     {n}
                   </span>
                   <Icon className="size-5 text-subtle" strokeWidth={1.8} aria-hidden="true" />

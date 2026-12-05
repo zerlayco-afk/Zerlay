@@ -32,7 +32,7 @@ export function LoginForm() {
     });
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <Field label="Email" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required /></Field>
       <Field label="Password" htmlFor="password"><PasswordInput id="password" autoComplete="current-password" /></Field>
@@ -63,7 +63,7 @@ export function SignupForm() {
     });
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" htmlFor="displayName" hint="Shown on your profile"><Input id="displayName" name="displayName" autoComplete="name" maxLength={40} required /></Field>
@@ -97,7 +97,7 @@ export function ForgotForm() {
     );
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       <Field label="Email" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required /></Field>
       <Button type="submit" size="lg" loading={pending} className="w-full">Send reset link</Button>
@@ -118,7 +118,7 @@ export function ResetForm({ token }: { token: string }) {
     });
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="space-y-4" noValidate>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <Field label="New password" htmlFor="password" hint="At least 8 characters."><PasswordInput id="password" autoComplete="new-password" /></Field>
       <Field label="Confirm new password" htmlFor="confirm"><PasswordInput id="confirm" name="confirm" autoComplete="new-password" /></Field>

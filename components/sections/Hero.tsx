@@ -10,7 +10,7 @@ export function Hero() {
     <section id="home" aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-32">
       {/* atmosphere */}
       <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0 h-[900px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-280px] h-[700px] w-[1100px] max-w-[160vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.28),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-280px] h-[700px] w-[1100px] max-w-[160vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(238,143,74,0.28),transparent)]" />
 
       <Container className="relative">
         <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-4">

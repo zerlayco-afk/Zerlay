@@ -51,7 +51,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Subscription" subtitle="Manage your plan, payments and receipts."
-        actions={<Link href="/pricing" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet-deep px-4 text-sm font-medium text-white">{tier === "free" ? "Upgrade" : prepaid ? "Extend or change plan" : "Change plan"}</Link>} />
+        actions={<Link href="/pricing" className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-violet-2 to-violet px-4 text-sm font-medium text-on-accent">{tier === "free" ? "Upgrade" : prepaid ? "Extend or change plan" : "Change plan"}</Link>} />
 
       {order ? (
         <div className="mb-4">

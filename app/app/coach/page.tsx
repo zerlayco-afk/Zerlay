@@ -19,5 +19,5 @@ export default async function CoachPage({ searchParams }: { searchParams: Promis
       from (select * from ai_messages where user_id = ${user.id} order by id desc limit 40) m order by id`,
     quotaUsed(user.id, localDay(user.timezone)),
   ]);
-  return <CoachView messages={messages} features={ent.plan.features} used={used} limit={ent.plan.aiDaily} aiOn={aiConfigured()} planName={ent.plan.name} initialQ={(q ?? "").slice(0, 2000)} />;
+  return <CoachView messages={messages} features={ent.plan.features} used={used} limit={ent.plan.aiDaily} aiOn={aiConfigured() && !user.is_demo} planName={ent.plan.name} initialQ={(q ?? "").slice(0, 2000)} />;
 }

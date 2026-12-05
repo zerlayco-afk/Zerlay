@@ -124,7 +124,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
   const isBreak = session?.kind === "break";
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="calm flex flex-col items-center">
       <div className="relative" style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90" aria-hidden="true">
           <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="var(--color-line-strong)" strokeWidth="10" />

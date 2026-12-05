@@ -3,7 +3,7 @@ import { ScrollLink } from "./ScrollLink";
 
 const variants = {
   primary:
-    "bg-gradient-to-b from-[#9b74ff] to-violet-deep text-white shadow-[0_10px_30px_-10px_rgba(139,92,246,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-110",
+    "bg-gradient-to-b from-violet-2 to-violet text-on-accent shadow-[0_10px_30px_-10px_rgba(238,143,74,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-110",
   light: "bg-white text-ink-950 hover:bg-white/90",
   ghost: "border border-line-strong bg-white/[0.03] text-fg hover:border-white/25 hover:bg-white/[0.06]",
 } as const;

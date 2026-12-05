@@ -39,7 +39,8 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
     let source: "ai" | "planner" = "ai";
     let remaining: number | null = null;
 
-    if (aiConfigured()) {
+    // Demo accounts never call the paid model: they get the built-in planner, so strangers trying the demo cost nothing.
+    if (aiConfigured() && !u.is_demo) {
       remaining = await takeQuota(u.id, ctx.today, ent.plan.aiDaily);
       if (remaining === null) await logAi({ userId: u.id, kind, source: "ai", status: "quota" });
       if (remaining === null) throw new ActionError(`You’ve used all ${ent.plan.aiDaily} AI requests for today on the ${ent.plan.name} plan. They reset tomorrow, or upgrade for more.`);
@@ -120,7 +121,7 @@ export async function suggestNextStep(taskId: string) {
       select title, description, time_spent_sec / 60 as spent, estimate_min from tasks where id = ${id} and user_id = ${u.id} and parent_id is null`;
     if (!t) throw new ActionError("Task not found.");
     const steps = (await sql<{ title: string; status: string }[]>`select title, status from tasks where parent_id = ${id} and user_id = ${u.id} order by created_at`).map((x) => ({ title: x.title, done: x.status === "completed" }));
-    if (!aiConfigured()) {
+    if (!aiConfigured() || u.is_demo) {
       await logAi({ userId: u.id, kind: "next_step", source: "planner", status: "ok" });
       return { next: offlineNextStep({ title: t.title, steps }), source: "planner" as const };
     }

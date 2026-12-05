@@ -149,7 +149,7 @@ export function Navbar() {
         </div>
         <a
           href="/signup"
-          className="mt-3 flex h-12 items-center justify-center rounded-full bg-gradient-to-b from-[#9b74ff] to-violet-deep text-[15px] font-medium text-white"
+          className="mt-3 flex h-12 items-center justify-center rounded-full bg-gradient-to-b from-violet-2 to-violet text-[15px] font-medium text-on-accent"
         >
           Start free
         </a>

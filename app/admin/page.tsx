@@ -48,7 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (tab === "overview") {
     const [[s], subs] = await Promise.all([
       sql<{ users: number; new7: number; active_today: number; active7: number; tasks7: number; xp7: number; ai_today: number; focus7: number; open_reports: number }[]>`
-        select (select count(*)::int from users where not is_demo) as users, /* demo accounts are excluded from every engagement number here; AI cost below includes them because it is real spend */
+        select (select count(*)::int from users where not is_demo) as users, /* demo accounts are excluded from every number here; they only use the built-in planner, so they add no AI cost */
           (select count(*)::int from users where not is_demo and created_at > now() - interval '7 days') as new7,
           (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day = current_date) as active_today,
           (select count(distinct user_id)::int from activity_days where user_id not in (select id from users where is_demo) and day > current_date - 7) as active7,
@@ -84,7 +84,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           (coalesce(sum(amount_cents) filter (where kind = 'charge' and status = 'paid'), 0) - coalesce(sum(amount_cents) filter (where kind = 'refund'), 0))::int as net
         from payments where created_at > now() - interval '30 days' group by 1, 2 order by 1`,
       sql<{ n: number; cost: number; errors: number }[]>`
-        select count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost, count(*) filter (where status = 'error')::int as errors from ai_requests where created_at > now() - interval '30 days'`,
+        select count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost, count(*) filter (where status = 'error')::int as errors from ai_requests where created_at > now() - interval '30 days' and (user_id is null or user_id not in (select id from users where is_demo))`,
       sql<{ started_at: string; ok: boolean | null }[]>`select started_at::text as started_at, ok from cron_runs order by id desc limit 1`,
     ]);
     const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
@@ -202,7 +202,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           coalesce(sum(input_tokens), 0)::int as tin, coalesce(sum(output_tokens), 0)::int as tout, coalesce(sum(cost_usd), 0)::float as cost,
           coalesce(sum(cost_usd) filter (where created_at::date = current_date), 0)::float as cost_today,
           avg(latency_ms) filter (where source = 'ai' and status = 'ok')::float as avg_ms
-        from ai_requests where created_at > now() - interval '30 days'`,
+        from ai_requests where created_at > now() - interval '30 days' and (user_id is null or user_id not in (select id from users where is_demo))`,
       sql<{ kind: string; n: number; cost: number }[]>`select kind, count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost from ai_requests where created_at > now() - interval '30 days' group by 1 order by 2 desc`,
       sql<{ day: string; n: number; cost: number }[]>`select created_at::date::text as day, count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost from ai_requests where created_at > now() - interval '14 days' group by 1 order by 1`,
       sql<{ created_at: string; kind: string; error: string | null; model: string | null }[]>`select created_at::text as created_at, kind, error, model from ai_requests where status = 'error' order by id desc limit 15`,

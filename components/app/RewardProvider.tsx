@@ -76,7 +76,7 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
 
       {/* XP float */}
       {float ? (
-        <div key={float.id} aria-live="polite" className="pointer-events-none fixed left-1/2 top-20 z-[80] -translate-x-1/2 animate-[xp-float_1.6s_ease-out_forwards] rounded-full bg-gradient-to-b from-violet-2 to-violet-deep px-4 py-1.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_-8px_var(--color-violet)]">
+        <div key={float.id} aria-live="polite" className="pointer-events-none fixed left-1/2 top-20 z-[80] -translate-x-1/2 animate-[xp-float_1.6s_ease-out_forwards] rounded-full bg-gradient-to-b from-violet-2 to-violet px-4 py-1.5 text-[15px] font-semibold text-on-accent shadow-[0_10px_30px_-8px_var(--color-violet)]">
           +{float.xp} XP
         </div>
       ) : null}
@@ -105,7 +105,7 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
         <div className="fixed inset-0 z-[90] grid place-items-center bg-black/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="lvl-title" onClick={() => setLevel(null)}>
           {confetti !== false ? <Confetti /> : null}
           <div className="relative w-full max-w-sm animate-[pop-in_.45s_ease-out] rounded-3xl border border-line-strong bg-ink-900 p-8 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-b from-violet-2 to-violet-deep text-3xl font-bold text-white shadow-[0_20px_50px_-10px_var(--color-violet)]">{level.level}</div>
+            <div className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-b from-violet-2 to-violet text-3xl font-bold text-on-accent shadow-[0_20px_50px_-10px_var(--color-violet)]">{level.level}</div>
             <p className="mt-5 text-[12px] font-medium uppercase tracking-[0.18em] text-violet-3">Level up</p>
             <h2 id="lvl-title" className="mt-1 text-2xl font-semibold">{level.name}</h2>
             <p className="mt-2 text-[14px] text-muted">Real progress, one task at a time.</p>
@@ -167,7 +167,7 @@ function FocusCelebration({ d, confetti, onClose }: { d: FocusDone & { levelUp: 
 }
 
 export function Confetti() {
-  const colors = ["#8b5cf6", "#4ade80", "#f472b6", "#60a5fa", "#fb923c", "#facc15"];
+  const colors = ["#ee8f4a", "#4ade80", "#f472b6", "#60a5fa", "#fb923c", "#facc15"];
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden motion-reduce:hidden">
       {Array.from({ length: 60 }).map((_, i) => (
