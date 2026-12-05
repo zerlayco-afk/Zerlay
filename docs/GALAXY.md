@@ -20,7 +20,9 @@ current level and the server price, spends through `spendXp` with a unique ledge
 revert with `drop table if exists galaxy_objects` (ledger rows stay).
 
 ## Rendering
-- `components/app/galaxy/engine.ts`: plain three.js, loaded only when the 3D view opens. Everything is
+- `components/app/galaxy/engine.ts`: plain three.js, loaded only when the 3D view opens. Low-poly style:
+  planets are displaced icospheres (real crater/plateau/band relief, flat-shaded facets, banded colours),
+  upgrades add rings and moonlets. Everything is
   procedural (GLSL noise, canvas textures, primitive geometry). Quality tiers low/medium/high change pixel
   ratio, star count, geometry detail, belt size and ship count; rendering pauses when hidden or off-screen.
 - 2D illustrated view (SVG) is used for low quality, `prefers-reduced-motion`, and when WebGL is missing.

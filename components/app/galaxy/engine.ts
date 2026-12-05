@@ -10,9 +10,9 @@ import { GALAXY_CATALOG, type GalaxyLevel, type GalaxyObject } from "@/lib/game/
 export type Quality = "low" | "medium" | "high";
 
 const Q = {
-  low: { pr: 1, stars: 1200, seg: 32, belt: 260, ships: 2, nebula: 2, dust: 200, aa: false },
-  medium: { pr: 1.5, stars: 2600, seg: 48, belt: 600, ships: 4, nebula: 4, dust: 400, aa: true },
-  high: { pr: 2, stars: 5200, seg: 72, belt: 1200, ships: 7, nebula: 6, dust: 700, aa: true },
+  low: { ico: 2, pr: 1, stars: 1200, seg: 32, belt: 260, ships: 2, nebula: 2, dust: 200, aa: false },
+  medium: { ico: 3, pr: 1.5, stars: 2600, seg: 48, belt: 600, ships: 4, nebula: 4, dust: 400, aa: true },
+  high: { ico: 3, pr: 2, stars: 5200, seg: 72, belt: 1200, ships: 7, nebula: 6, dust: 700, aa: true },
 } as const;
 
 export type EngineOptions = {
@@ -57,68 +57,143 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
+// Low-poly planets: the relief is real geometry (displaced icosphere, see planetGeometry); the shader
+// lights each facet flat and colours it in poster-like bands by height (vH).
 // uType: 0 rocky, 1 banded cloud giant, 2 ocean / meadow, 3 volcanic
+const PLANET_VERT = /* glsl */ `
+attribute float aH;
+varying vec3 vObj; varying vec3 vN; varying vec3 vWorld; varying vec3 vView; varying float vH;
+void main(){
+  vObj = position; vH = aH;
+  vN = normalize(mat3(modelMatrix) * normal);
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vWorld = w.xyz;
+  vView = normalize(cameraPosition - w.xyz);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
 const PLANET_FRAG = /* glsl */ `
 uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uLight;
 uniform float uLife; uniform float uDust; uniform float uSeed; uniform float uType; uniform float uCity; uniform float uTime;
-varying vec3 vObj; varying vec3 vN; varying vec3 vWorld; varying vec3 vView;
+varying vec3 vObj; varying vec3 vN; varying vec3 vWorld; varying vec3 vView; varying float vH;
 ${NOISE}
-vec2 craters(vec3 p){
-  vec3 i = floor(p), f = fract(p); float bowl = 0.0, rim = 0.0;
-  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
-    vec3 g = vec3(float(x), float(y), float(z));
-    vec3 o = vec3(hash(i + g), hash(i + g + 7.1), hash(i + g + 3.3));
-    float r = 0.18 + 0.22 * hash(i + g + 1.7);
-    float d = length(g + o - f);
-    bowl = max(bowl, smoothstep(r, 0.0, d));
-    rim = max(rim, smoothstep(r * 0.25, 0.0, abs(d - r)));
-  }
-  return vec2(bowl, rim);
-}
 void main(){
+  // Flat (faceted) normal from screen-space derivatives, oriented outwards
+  vec3 fn = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  if (dot(fn, vN) < 0.0) fn = -fn;
   vec3 n = normalize(vObj);
-  vec3 p = n * 2.4 + uSeed;
-  float h = fbm(p);
+  float h = vH;
   vec3 col; float glow = 0.0;
   if (uType < 0.5) {
-    col = mix(uA, uB, smoothstep(0.35, 0.72, h));
-    col = mix(col, uC, smoothstep(0.7, 0.85, fbm(p * 3.0)) * 0.35);
+    col = h < 0.32 ? uA * 0.72 : h < 0.62 ? uA : h < 0.82 ? uB : uC;
   } else if (uType < 1.5) {
-    float b = sin(n.y * 11.0 + fbm(p * 1.4 + vec3(uTime * 0.01, 0.0, 0.0)) * 5.0);
-    col = mix(uA, uB, 0.5 + 0.5 * b);
-    col = mix(col, uC, smoothstep(0.6, 0.82, h) * 0.5);
+    float b = mod(floor((n.y * 0.5 + 0.5) * 9.0 + h * 2.2), 4.0);
+    col = b < 1.0 ? uA : b < 2.0 ? uB : b < 3.0 ? uC : mix(uA, uB, 0.5);
   } else if (uType < 2.5) {
-    float land = smoothstep(0.5, 0.56, h);
-    col = mix(uA * 0.75, uB, land);
-    col = mix(col, vec3(1.0), smoothstep(0.8, 0.95, abs(n.y)) * 0.8);
+    col = h < 0.5 ? uA * 0.8 : h < 0.75 ? uB : uC;
+    if (abs(n.y) > 0.86) col = vec3(0.95, 0.96, 0.98);
   } else {
-    float cracks = pow(smoothstep(0.48, 0.74, h), 2.0);
-    col = mix(uA * 0.32, uB, cracks);
-    glow = smoothstep(0.62, 0.8, h);
+    col = h < 0.3 ? uB : h < 0.6 ? uA * 0.42 : uA * 0.6;
+    glow = h < 0.3 ? 1.0 : 0.0;
   }
   float grey = dot(col, vec3(0.299, 0.587, 0.114));
-  vec3 dormant = vec3(grey * 0.42 + 0.05);
+  vec3 dormant = vec3(grey * 0.42 + 0.06);
   col = mix(dormant, col, uLife);
-  vec2 cr = craters(n * 4.0 + uSeed);
-  float crAmt = mix(1.0, 0.35, uLife) * (uType > 0.5 && uType < 1.5 ? 0.15 : 1.0);
-  col *= 1.0 - cr.x * 0.32 * crAmt + cr.y * 0.22 * crAmt;
   vec3 L = normalize(-vWorld);
-  float nd = dot(normalize(vN), L);
+  float nd = dot(fn, L);
   float lit = max(nd, 0.0);
-  vec3 c = col * uLight * (0.06 + 1.15 * lit);
+  vec3 c = col * uLight * (0.08 + 1.1 * lit);
   // Lights on the night side once the world is alive again
-  float night = 1.0 - smoothstep(-0.05, 0.18, nd);
-  float city = step(0.74, vnoise(p * 9.0)) * step(0.45, h) * night * uCity * uLife;
+  float night = 1.0 - smoothstep(-0.05, 0.2, dot(normalize(vN), L));
+  float city = step(0.76, vnoise(n * 18.0 + uSeed)) * step(0.5, h) * night * uCity * uLife;
   c += vec3(1.0, 0.72, 0.38) * city * 0.9;
-  c += uB * glow * uLife * 0.9 * (0.6 + 0.4 * night);
+  c += uB * glow * uLife * 0.85 * (0.55 + 0.45 * night);
   // Dust from inactivity: muted, never destroyed
   c = mix(c, vec3(0.42, 0.39, 0.36) * (0.08 + lit * 0.35), uDust * 0.55);
   float rim = pow(1.0 - max(dot(normalize(vN), vView), 0.0), 3.0);
-  c += uC * rim * 0.35 * uLife * (0.3 + lit);
+  c += uC * rim * 0.3 * uLife * (0.3 + lit);
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+
+/* ------------------------------------------------------------------ low-poly planet geometry */
+
+function seeded(str: string) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+}
+function hash3(x: number, y: number, z: number) {
+  let n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+function vnoise3(x: number, y: number, z: number) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const fx = x - ix, fy = y - iy, fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const l = (a: number, b: number, t: number) => a + (b - a) * t;
+  return l(l(l(hash3(ix, iy, iz), hash3(ix + 1, iy, iz), u), l(hash3(ix, iy + 1, iz), hash3(ix + 1, iy + 1, iz), u), v),
+           l(l(hash3(ix, iy, iz + 1), hash3(ix + 1, iy, iz + 1), u), l(hash3(ix, iy + 1, iz + 1), hash3(ix + 1, iy + 1, iz + 1), u), v), w);
+}
+function fbm3(x: number, y: number, z: number) {
+  let a = 0.5, s = 0;
+  for (let i = 0; i < 4; i++) { s += a * vnoise3(x, y, z); x *= 2.03; y *= 2.03; z *= 2.03; a *= 0.5; }
+  return s / 0.9375;
+}
+
+/**
+ * Displaced icosphere. Every copy of a vertex gets the same displacement (it only depends on the
+ * direction), so the faceted mesh has no cracks. `aH` (0..1) feeds the banded colouring.
+ */
+function planetGeometry(id: string, type: number, detail: number, moon: boolean) {
+  const g = new THREE.IcosahedronGeometry(1, detail);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const rnd = seeded(id);
+  const off = rnd() * 50;
+  const craters = Array.from({ length: type === 0 ? (moon ? 16 : 11) : type === 3 ? 6 : 0 }, () => {
+    const z = rnd() * 2 - 1, t = rnd() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+    return { x: r * Math.cos(t), y: z, z: r * Math.sin(t), rad: 0.16 + rnd() * 0.28, depth: 0.05 + rnd() * 0.06 };
+  });
+  const h = new Float32Array(pos.count);
+  const nrm = new Float32Array(pos.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).normalize();
+    const n = fbm3(v.x * 2.2 + off, v.y * 2.2 + off, v.z * 2.2 + off);
+    let e = 0, hh = n;
+    if (type === 1) {
+      // Cloud giant: stepped horizontal bands
+      const band = Math.sin(v.y * 9 + n * 4);
+      e = band * 0.022; hh = 0.5 + 0.5 * band;
+    } else if (type === 2) {
+      // Oceans flat, continents raised as plateaus
+      const land = n > 0.52 ? 1 : 0;
+      e = land ? 0.05 + (n - 0.52) * 0.25 : 0; hh = land ? 0.55 + (n - 0.52) * 1.6 : 0.3;
+    } else if (type === 3) {
+      // Volcanic: ridged crust with low glowing cracks
+      const ridge = 1 - Math.abs(n * 2 - 1);
+      e = (ridge - 0.5) * 0.09; hh = ridge < 0.35 ? 0.15 : 0.45 + ridge * 0.3;
+    } else {
+      e = (n - 0.5) * 0.14; hh = n;
+    }
+    for (const c of craters) {
+      const d = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z);
+      if (d < c.rad * 1.35) {
+        const k = d / c.rad;
+        if (k < 1) { e -= c.depth * (1 - k * k); hh = Math.min(hh, 0.25); }
+        else e += c.depth * 0.45 * Math.exp(-((k - 1.08) ** 2) / 0.01);
+      }
+    }
+    nrm.set([v.x, v.y, v.z], i * 3);
+    v.multiplyScalar(1 + e);
+    pos.setXYZ(i, v.x, v.y, v.z);
+    h[i] = Math.max(0, Math.min(1, hh));
+  }
+  g.setAttribute("aH", new THREE.BufferAttribute(h, 1));
+  g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
+  return g;
+}
 
 const ATMO_FRAG = /* glsl */ `
 uniform vec3 uColor; uniform float uLife; uniform float uStrength;
@@ -395,7 +470,6 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
   /* shared materials and geometry */
   const sphereGeo = (seg: number) => track(new THREE.SphereGeometry(1, seg, Math.max(12, Math.round(seg * 0.75))));
   const hiSphere = sphereGeo(q.seg);
-  const loSphere = sphereGeo(Math.max(16, Math.round(q.seg / 2)));
   const hitGeo = track(new THREE.SphereGeometry(1, 10, 8));
   const hitMat = track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
   const beaconGlowTex = track(radialTexture([[0, "rgba(255,255,255,1)"], [0.25, "rgba(255,220,170,0.6)"], [1, "rgba(255,180,110,0)"]], 64));
@@ -409,7 +483,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
   const tmpCol = new THREE.Color();
 
   function standard(color: string, emissive = "#000000") {
-    return track(new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0, roughness: 0.6, metalness: 0.35 }));
+    return track(new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0, roughness: 0.6, metalness: 0.35, flatShading: true }));
   }
 
   function makeOrbitLine(radius: number) {
@@ -436,7 +510,9 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
         uCity: { value: o.kind === "planet" ? 0.6 : 0 }, uTime: starU.uTime,
       };
       uniforms.push(u);
-      const mesh = new THREE.Mesh(o.kind === "moon" ? loSphere : hiSphere, track(new THREE.ShaderMaterial({ vertexShader: SURFACE_VERT, fragmentShader: PLANET_FRAG, uniforms: u })));
+      const detail = o.kind === "moon" ? 2 : q.ico + (o.size === "large" ? 1 : 0);
+      const geo = track(planetGeometry(o.id, planetType[o.id] ?? 0, detail, o.kind === "moon"));
+      const mesh = new THREE.Mesh(geo, track(new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG, uniforms: u })));
       mesh.scale.setScalar(o.radius);
       mesh.rotation.z = 0.25;
       mesh.userData.spin = 0.05 + (o.id.length % 5) * 0.015;
@@ -445,17 +521,31 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
         const au = { uColor: { value: atmo }, uLife: { value: 0 }, uStrength: { value: 1.4 } };
         uniforms.push(au);
         const atm = new THREE.Mesh(hiSphere, track(new THREE.ShaderMaterial({ vertexShader: SURFACE_VERT, fragmentShader: ATMO_FRAG, uniforms: au, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide })));
-        atm.scale.setScalar(o.radius * 1.12);
+        atm.scale.setScalar(o.radius * 1.16);
         body.add(atm);
         // Upgrade: a ring system and brighter cities
-        const inner = o.radius * 1.45, outer = o.radius * 2.25;
+        const inner = o.radius * 1.4, outer = o.radius * 1.95;
         const ru = { uA: { value: base }, uB: { value: atmo }, uLife: { value: 0 }, uInner: { value: inner }, uOuter: { value: outer } };
-        const ring = new THREE.Mesh(track(new THREE.RingGeometry(inner, outer, q.seg * 2, 1)), track(new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, uniforms: ru, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
+        const ring = new THREE.Mesh(track(new THREE.RingGeometry(inner, outer, 40, 1)), track(new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, uniforms: ru, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
         ring.rotation.x = -Math.PI / 2 + 0.35;
         ring.rotation.y = 0.2;
         ring.visible = false;
         body.add(ring);
-        setUp = (v) => { ru.uLife.value = v; ring.visible = v > 0.01; u.uCity.value = 0.6 + 0.4 * v; ring.scale.setScalar(0.85 + 0.15 * v); };
+        // Upgrade also brings little low-poly moonlets into orbit
+        const moonlets = new THREE.Group();
+        const mlGeo = track(new THREE.IcosahedronGeometry(1, 1));
+        const mlCols = [accent, atmo, base];
+        for (let i = 0; i < 3; i++) {
+          const m = new THREE.Mesh(mlGeo, track(new THREE.MeshStandardMaterial({ color: mlCols[i], flatShading: true, roughness: 0.8, metalness: 0.05 })));
+          const a = (i / 3) * Math.PI * 2 + 0.4, r = o.radius * (2.5 + i * 0.35);
+          m.position.set(Math.cos(a) * r, (i - 1) * o.radius * 0.25, Math.sin(a) * r);
+          m.scale.setScalar(o.radius * (0.1 + 0.04 * i));
+          moonlets.add(m);
+        }
+        moonlets.userData.spin = 0.35;
+        moonlets.visible = false;
+        body.add(moonlets);
+        setUp = (v) => { ru.uLife.value = v; ring.visible = v > 0.01; u.uCity.value = 0.6 + 0.4 * v; ring.scale.setScalar(0.85 + 0.15 * v); moonlets.visible = v > 0.01; moonlets.scale.setScalar(Math.max(0.01, v)); };
       } else {
         setUp = (v) => { u.uCity.value = 0; mesh.scale.setScalar(o.radius * (1 + 0.15 * v)); };
       }
@@ -510,7 +600,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
     } else if (o.kind === "belt") {
       const n = q.belt;
       const geo = track(new THREE.IcosahedronGeometry(1, 0));
-      const mat = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.05 }));
+      const mat = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.05, flatShading: true }));
       const inst = new THREE.InstancedMesh(geo, mat, n);
       const data: { a: number; r: number; y: number; s: number; keep: boolean; spin: number }[] = [];
       for (let i = 0; i < n; i++) data.push({ a: Math.random() * Math.PI * 2, r: o.orbit + (Math.random() - 0.5) * 1.1, y: (Math.random() - 0.5) * 0.35, s: 0.025 + Math.random() ** 3 * 0.11, keep: Math.random() < 0.38, spin: Math.random() * 6 });
@@ -552,7 +642,13 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
     return { obj: o, pivot, body, hit, life: 0, lifeTarget: 0, up: 0, upTarget: 0, angle, speed, uniforms, setUp, glow };
   }
 
-  for (const o of GALAXY_CATALOG) nodes.set(o.id, buildNode(o));
+  // Planets and moons are drawn chunkier than the catalog radius (the low-poly look needs size);
+  // children orbit just outside their (scaled) parent.
+  const PLANET_SCALE = 1.6;
+  const scaled = GALAXY_CATALOG.map((o) => ({ ...o, radius: o.kind === "planet" || o.kind === "moon" ? o.radius * PLANET_SCALE : o.radius }));
+  const byId = new Map(scaled.map((o) => [o.id, o]));
+  for (const o of scaled) if (o.parent) { const par = byId.get(o.parent); if (par) o.orbit = par.radius + o.orbit * 0.8; }
+  for (const o of scaled) nodes.set(o.id, buildNode(o));
   for (const n of nodes.values()) {
     const parent = n.obj.parent ? nodes.get(n.obj.parent) : undefined;
     if (n.obj.kind === "belt") { scene.add(n.pivot); continue; }
