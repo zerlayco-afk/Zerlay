@@ -45,10 +45,10 @@ export const GALAXY_CATALOG: readonly GalaxyObject[] = [
 
   { id: "planet-tisa", kind: "planet", size: "medium", cost: 300, palette: ["#e7b47a", "#c97b3d", "#ffcf98"], orbit: 4.2, angle: 1.0, radius: 0.42 },
   { id: "planet-embera", kind: "planet", size: "medium", cost: 350, palette: ["#e8734f", "#ffb35c", "#ff9a6b"], orbit: 5.5, angle: 3.6, radius: 0.48 },
-  { id: "planet-mirel", kind: "planet", size: "medium", cost: 450, palette: ["#8fc98a", "#e9d18c", "#c6f2c0"], orbit: 7.2, angle: 5.4, radius: 0.55 },
+  { id: "planet-mirel", kind: "planet", size: "medium", cost: 450, palette: ["#4a9fd0", "#79c95f", "#e6f3c4"], orbit: 7.2, angle: 5.4, radius: 0.55 },
   { id: "station-haven", kind: "station", size: "medium", cost: 600, palette: ["#f1e6d8", "#ee8f4a", "#ffd9b0"], orbit: 9.4, angle: 2.2, radius: 0.32 },
 
-  { id: "planet-vella", kind: "planet", size: "large", cost: 1500, palette: ["#4f8fc6", "#7bd3c4", "#a9dcff"], orbit: 12.0, angle: 0.7, radius: 0.95 },
+  { id: "planet-vella", kind: "planet", size: "large", cost: 1500, palette: ["#3c78d8", "#5ccfa6", "#bfe6ff"], orbit: 12.0, angle: 0.7, radius: 0.95 },
   { id: "planet-orin", kind: "planet", size: "large", cost: 1600, palette: ["#e7a35f", "#f2789a", "#ffc58f"], orbit: 15.0, angle: 3.9, radius: 1.25 },
 ];
 

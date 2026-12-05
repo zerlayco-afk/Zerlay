@@ -10,9 +10,9 @@ import { GALAXY_CATALOG, type GalaxyLevel, type GalaxyObject } from "@/lib/game/
 export type Quality = "low" | "medium" | "high";
 
 const Q = {
-  low: { ico: 2, pr: 1, stars: 1200, seg: 32, belt: 260, ships: 2, nebula: 2, dust: 200, aa: false },
-  medium: { ico: 3, pr: 1.5, stars: 2600, seg: 48, belt: 600, ships: 4, nebula: 4, dust: 400, aa: true },
-  high: { ico: 3, pr: 2, stars: 5200, seg: 72, belt: 1200, ships: 7, nebula: 6, dust: 700, aa: true },
+  low: { ico: 3, pr: 1, stars: 1200, seg: 32, belt: 260, ships: 2, nebula: 2, dust: 200, aa: false },
+  medium: { ico: 4, pr: 1.5, stars: 2600, seg: 48, belt: 600, ships: 4, nebula: 4, dust: 400, aa: true },
+  high: { ico: 4, pr: 2, stars: 5200, seg: 72, belt: 1200, ships: 7, nebula: 6, dust: 700, aa: true },
 } as const;
 
 export type EngineOptions = {
@@ -87,25 +87,33 @@ void main(){
   vec3 n = normalize(vObj);
   float h = vH;
   vec3 col; float glow = 0.0;
+  // Tiny per-facet tint jitter gives the hand-made, crumpled-paper look of low-poly art
+  float jit = (fract(sin(dot(floor(vObj * 40.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453) - 0.5) * 0.07;
   if (uType < 0.5) {
-    col = h < 0.32 ? uA * 0.72 : h < 0.62 ? uA : h < 0.82 ? uB : uC;
+    col = h < 0.25 ? uA * 0.78 : h < 0.55 ? uA : h < 0.8 ? mix(uA, uB, 0.55) : uC;
   } else if (uType < 1.5) {
     float b = mod(floor((n.y * 0.5 + 0.5) * 9.0 + h * 2.2), 4.0);
     col = b < 1.0 ? uA : b < 2.0 ? uB : b < 3.0 ? uC : mix(uA, uB, 0.5);
   } else if (uType < 2.5) {
-    col = h < 0.5 ? uA * 0.8 : h < 0.75 ? uB : uC;
-    if (abs(n.y) > 0.86) col = vec3(0.95, 0.96, 0.98);
+    col = h < 0.5 ? uA * (0.85 + h * 0.3) : h < 0.72 ? uB : h < 0.9 ? mix(uB, uC, 0.5) : uC;
+    if (abs(n.y) > 0.88) col = vec3(0.95, 0.97, 1.0);
   } else {
-    col = h < 0.3 ? uB : h < 0.6 ? uA * 0.42 : uA * 0.6;
+    col = h < 0.3 ? uB : h < 0.6 ? uA * 0.62 : uA * 0.85;
     glow = h < 0.3 ? 1.0 : 0.0;
   }
+  col *= 1.0 + jit;
   float grey = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(grey), col, 1.22); // a little extra saturation, like painted toys
   vec3 dormant = vec3(grey * 0.42 + 0.06);
   col = mix(dormant, col, uLife);
   vec3 L = normalize(-vWorld);
   float nd = dot(fn, L);
   float lit = max(nd, 0.0);
-  vec3 c = col * uLight * (0.08 + 1.1 * lit);
+  // Soft wrapped key light from Solmira plus a cool fill from the viewer, so the night side keeps
+  // its facets readable instead of going black.
+  float wrap = max((nd + 0.35) / 1.35, 0.0);
+  float fill = 0.16 + 0.22 * max(dot(fn, vView), 0.0);
+  vec3 c = col * (uLight * (0.06 + 0.95 * wrap) + vec3(0.78, 0.84, 1.0) * fill * (0.45 + 0.55 * uLife));
   // Lights on the night side once the world is alive again
   float night = 1.0 - smoothstep(-0.05, 0.2, dot(normalize(vN), L));
   float city = step(0.76, vnoise(n * 18.0 + uSeed)) * step(0.5, h) * night * uCity * uLife;
@@ -171,15 +179,21 @@ function planetGeometry(id: string, type: number, detail: number, moon: boolean)
       e = band * 0.022; hh = 0.5 + 0.5 * band;
     } else if (type === 2) {
       // Oceans flat, continents raised as plateaus
+      // Oceans flat, continents raised as terraced plateaus (two or three steps, like cut card)
       const land = n > 0.52 ? 1 : 0;
-      e = land ? 0.05 + (n - 0.52) * 0.25 : 0; hh = land ? 0.55 + (n - 0.52) * 1.6 : 0.3;
+      const step = Math.floor((n - 0.52) / 0.06);
+      e = land ? 0.045 + step * 0.022 : 0; hh = land ? Math.min(1, 0.55 + step * 0.14) : 0.18 + n * 0.5;
     } else if (type === 3) {
       // Volcanic: ridged crust with low glowing cracks
       const ridge = 1 - Math.abs(n * 2 - 1);
       e = (ridge - 0.5) * 0.09; hh = ridge < 0.35 ? 0.15 : 0.45 + ridge * 0.3;
     } else {
-      e = (n - 0.5) * 0.14; hh = n;
+      // Rocky: terraced relief
+      const t = Math.round((n - 0.5) * 9) / 9;
+      e = t * 0.15; hh = n;
     }
+    // Crumpled micro-relief: depends only on the direction, so shared vertices stay welded
+    e += (hash3(Math.round(v.x * 400), Math.round(v.y * 400), Math.round(v.z * 400)) - 0.5) * (type === 1 ? 0.01 : 0.022);
     for (const c of craters) {
       const d = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z);
       if (d < c.rad * 1.35) {
@@ -232,10 +246,14 @@ varying vec2 vUv2; varying float vR;
 ${NOISE}
 void main(){
   float t = (vR - uInner) / (uOuter - uInner);
-  float bands = 0.5 + 0.5 * sin(t * 60.0 + vnoise(vec3(t * 20.0, 0.0, 0.0)) * 6.0);
-  float edge = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.85, t);
-  vec3 c = mix(uA, uB, bands);
-  float a = edge * (0.25 + 0.5 * bands) * uLife;
+  // Three flat bands with clean gaps, like cut card. Edges are anti-aliased with fwidth so the
+  // ring stays crisp at any size instead of shimmering.
+  float w = max(fwidth(t), 1e-4) * 1.2;
+  float b1 = smoothstep(0.0, w, t) * smoothstep(0.36 + w, 0.36, t);
+  float b2 = smoothstep(0.44, 0.44 + w, t) * smoothstep(0.78 + w, 0.78, t);
+  float b3 = smoothstep(0.84, 0.84 + w, t) * smoothstep(1.0, 1.0 - w, t);
+  vec3 c = uA * b1 + uB * b2 + mix(uA, uB, 0.5) * b3;
+  float a = (b1 * 0.55 + b2 * 0.75 + b3 * 0.45) * uLife;
   gl_FragColor = vec4(c * a, a);
   #include <colorspace_fragment>
 }`;
@@ -515,7 +533,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
         uCity: { value: o.kind === "planet" ? 0.6 : 0 }, uTime: starU.uTime,
       };
       uniforms.push(u);
-      const detail = o.kind === "moon" ? 2 : q.ico + (o.size === "large" ? 1 : 0);
+      const detail = o.kind === "moon" ? 3 : Math.min(5, q.ico + (o.size === "large" ? 1 : 0));
       const geo = track(planetGeometry(o.id, planetType[o.id] ?? 0, detail, o.kind === "moon"));
       const mesh = new THREE.Mesh(geo, track(new THREE.ShaderMaterial({ vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG, uniforms: u })));
       mesh.scale.setScalar(o.radius);
@@ -785,7 +803,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
     // Portrait screens look more from above so the round system fills the width
     if (camera.aspect < 0.8) home.pos.set(0, 35, 25);
     else if (camera.aspect < 1.2) home.pos.set(0, 20, 26);
-    else home.pos.set(0, 13, 24);
+    else home.pos.set(0, 11.5, 21.5);
     camera.updateProjectionMatrix();
     if (!focusId && !flight) { camera.position.copy(home.pos); controls.update(); }
   };
