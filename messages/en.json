@@ -1,0 +1,157 @@
+{
+  "_meta": {
+    "locale": "en",
+    "status": "source"
+  },
+  "galaxy": {
+    "nav": "Galaxy",
+    "title": "Your galaxy",
+    "subtitle": "Every finished focus session brings XP. Spend it here to bring a sleeping star system back to life.",
+    "loading": "Waking up your galaxy…",
+    "loadingSlow": "The server is starting up. This can take up to a minute the first time.",
+    "noWebgl": "3D isn’t available in this browser, so you’re seeing the illustrated view.",
+    "balance": "{xp} XP to spend",
+    "progressRestored": "Restored",
+    "progressMastered": "Mastered",
+    "progressCount": "{done} of {total}",
+    "nextHint": "{xp} more XP until your next restoration.",
+    "affordableHint": "You can restore {name} now.",
+    "allRestored": "Every world is alive again. Upgrades are an optional extra layer.",
+    "allMastered": "The whole galaxy is mastered. Thank you for every minute of focus.",
+    "view3d": "3D view",
+    "viewList": "List view",
+    "quality": "Quality",
+    "qualityAuto": "Auto",
+    "qualityLow": "Low",
+    "qualityMedium": "Medium",
+    "qualityHigh": "High",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "close": "Close",
+    "state": {
+      "dormant": "Dormant",
+      "restored": "Restored",
+      "upgraded": "Upgraded"
+    },
+    "stateDesc": {
+      "dormant": "Grey and quiet, wrapped in dust. No atmosphere yet.",
+      "restored": "Warm colours, a glowing atmosphere and lights on the night side.",
+      "upgraded": "Fully upgraded: rings, moons and a station keep it busy."
+    },
+    "kind": {
+      "beacon": "Beacon",
+      "satellite": "Satellite",
+      "moon": "Moon",
+      "module": "Station module",
+      "belt": "Asteroid belt",
+      "planet": "Planet",
+      "station": "Station",
+      "star": "Star"
+    },
+    "action": {
+      "restore": "Restore for {xp} XP",
+      "upgrade": "Upgrade for {xp} XP",
+      "maxed": "Fully upgraded",
+      "working": "Restoring…",
+      "needMore": "You need {xp} more XP. Finish a focus session to earn it.",
+      "startFocus": "Start a focus session"
+    },
+    "restoredToast": "World restored!",
+    "upgradedToast": "Upgrade complete!",
+    "star": {
+      "name": "Solmira",
+      "dim": "Solmira is dim and grey. One focus session wakes her up.",
+      "amber": "Solmira glows amber. Keep your streak going to warm her further.",
+      "warm": "Solmira shines warm and steady.",
+      "gold": "Solmira blazes gold. Your streak keeps the whole system bright.",
+      "streak": "Focus streak: {n} days",
+      "howTo": "Solmira isn’t bought. She brightens with your focus streak and dims a little when you rest."
+    },
+    "dust": {
+      "light": "A little space dust has settled. One focus session clears it.",
+      "heavy": "Dust has drifted in while you were away. Nothing is lost — one focus session brings the light back."
+    },
+    "objects": {
+      "beacon-dawn": {
+        "name": "Dawn Beacon",
+        "story": "The first light anyone will see when the system wakes. Small, but it guides everything else home."
+      },
+      "sat-echo": {
+        "name": "Echo Satellite",
+        "story": "A tiny relay above Tisa. It still remembers the last message it heard and would love to hear a new one."
+      },
+      "moon-pip": {
+        "name": "Moon Pip",
+        "story": "Mirel’s little moon. Once it glows, the meadows below get soft silver nights."
+      },
+      "beacon-ember": {
+        "name": "Ember Beacon",
+        "story": "Marks the safe lane between the inner worlds. Its coral light is easy to spot."
+      },
+      "belt-clear": {
+        "name": "Asteroid Belt",
+        "story": "Clearing the drifting rocks opens a safe route for ships to the outer planets."
+      },
+      "sat-lyra": {
+        "name": "Lyra Satellite",
+        "story": "Watches Vella’s oceans and sends weather reports to anyone who asks."
+      },
+      "module-garden": {
+        "name": "Garden Module",
+        "story": "A greenhouse ring for Haven Station. Fresh herbs make long shifts feel shorter."
+      },
+      "beacon-halo": {
+        "name": "Halo Beacon",
+        "story": "The outermost light. When it shines, travellers know they’ve reached home."
+      },
+      "planet-tisa": {
+        "name": "Tisa",
+        "story": "A desert world of golden dunes. Restored, its canyons fill with warm evening light."
+      },
+      "planet-embera": {
+        "name": "Embera",
+        "story": "A volcanic planet that only needs a spark. Its lava rivers turn into glowing gardens."
+      },
+      "planet-mirel": {
+        "name": "Mirel",
+        "story": "Rolling meadows and quiet lakes. The kind of place people come to think clearly."
+      },
+      "station-haven": {
+        "name": "Haven Station",
+        "story": "The crew’s home in orbit. Once it’s running, ships start visiting the whole system."
+      },
+      "planet-vella": {
+        "name": "Vella",
+        "story": "An ocean world with long, gentle tides. Its cities light up the coastlines at night."
+      },
+      "planet-orin": {
+        "name": "Orin",
+        "story": "A great cloud giant. Restoring it takes patience — and makes the whole sky warmer."
+      }
+    },
+    "residents": {
+      "beacon-dawn": "Good morning! I can see you from here.",
+      "sat-echo": "Signal received. You’re doing great.",
+      "moon-pip": "Mirel says thank you. So do I!",
+      "beacon-ember": "Lane is clear. Steady pace wins.",
+      "belt-clear": "Path open. Small steps, safe travels.",
+      "sat-lyra": "Forecast: calm seas and clear focus.",
+      "module-garden": "The basil is thriving. So are you.",
+      "beacon-halo": "Welcome home, traveller.",
+      "planet-tisa": "The dunes are warm again. Take a breath.",
+      "planet-embera": "Sparks everywhere — in a good way.",
+      "planet-mirel": "Quiet meadows, clear thoughts.",
+      "station-haven": "Crew reporting: all systems glowing.",
+      "planet-vella": "The tide came in with the light.",
+      "planet-orin": "Even the clouds are smiling today."
+    },
+    "list": {
+      "title": "All worlds",
+      "filterAll": "All",
+      "filterDormant": "Dormant",
+      "filterRestored": "Restored"
+    },
+    "view2dNote": "Simple view: lighter on battery and motion.",
+    "residentTitle": "A word from the residents"
+  }
+}

@@ -7,7 +7,8 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>Try ZERLAY · Interactive demo</title>
 <script>try{var t=localStorage.getItem("zerlay-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,6 +120,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 .toast { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 13px; padding: 11px 14px; box-shadow: 0 20px 40px -20px #000; animation: up .3s ease-out; }
 .toast b { color: var(--violet-3); }
 @keyframes up { from { transform: translateY(8px); opacity: 0; } }
+@keyframes down { from { transform: translateY(-8px); opacity: 0; } }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 40; }
 .modal .card { width: 100%; max-width: 420px; }
 @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -132,6 +134,8 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   .app { grid-template-columns: minmax(0, 1fr); }
   aside { display: none; }
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 95%, transparent); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .toasts { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; left: 16px; right: 16px; max-width: none; justify-items: center; }
+  .toast { animation-name: down; }
   .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; color: var(--muted); text-decoration: none; font-size: 10.5px; }
   .tabbar a[aria-current="page"] { color: var(--violet-3); }
   .tabbar svg { width: 20px; height: 20px; }
@@ -151,7 +155,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     <div class="navlabel">Work</div>
     <a class="nav" href="#home" data-nav="home"></a><a class="nav" href="#tasks" data-nav="tasks"></a><a class="nav" href="#coach" data-nav="coach"></a><a class="nav" href="#focus" data-nav="focus"></a>
     <div class="navlabel">Progress</div>
-    <a class="nav" href="#challenges" data-nav="challenges"></a><a class="nav" href="#store" data-nav="store"></a><a class="nav" href="#analytics" data-nav="analytics"></a>
+    <a class="nav" href="#galaxy" data-nav="galaxy"></a><a class="nav" href="#challenges" data-nav="challenges"></a><a class="nav" href="#store" data-nav="store"></a><a class="nav" href="#analytics" data-nav="analytics"></a>
     <div class="navlabel">Account</div>
     <a class="nav" href="#profile" data-nav="profile"></a><a class="nav" href="#plans" data-nav="plans"></a>
     <div class="me"><span class="av">AR</span><span style="min-width:0"><b style="display:block;font-weight:500">Aysel R.</b><small style="color:var(--muted)" id="me-lvl"></small></span></div>
@@ -164,7 +168,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     <main class="page" id="view" tabindex="-1"></main>
   </div>
 </div>
-<nav class="tabbar" aria-label="Main navigation"><a href="#home" data-nav="home"></a><a href="#tasks" data-nav="tasks"></a><a href="#coach" data-nav="coach"></a><a href="#focus" data-nav="focus"></a><a href="#profile" data-nav="profile"></a></nav>
+<nav class="tabbar" aria-label="Main navigation"><a href="#home" data-nav="home"></a><a href="#tasks" data-nav="tasks"></a><a href="#coach" data-nav="coach"></a><a href="#focus" data-nav="focus"></a><a href="#galaxy" data-nav="galaxy"></a></nav>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div id="modal"></div>
 
@@ -179,9 +183,10 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     store: '<path d="M4 7h16l-1 13H5zM9 7a3 3 0 0 1 6 0"/>',
     analytics: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    galaxy: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/><circle cx="20" cy="8" r="1.2"/>',
     plans: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
   };
-  const LABEL = { home: "Home", tasks: "Tasks", coach: "AI Coach", focus: "Focus Mode", challenges: "Challenges", store: "Rewards Store", analytics: "Analytics", profile: "Profile", plans: "Plans" };
+  const LABEL = { home: "Home", tasks: "Tasks", coach: "AI Coach", focus: "Focus Mode", challenges: "Challenges", store: "Rewards Store", analytics: "Analytics", profile: "Profile", plans: "Plans", galaxy: "Galaxy" };
   const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
   document.querySelectorAll("[data-nav]").forEach((a) => { const k = a.dataset.nav; a.innerHTML = svg(k) + `<span>${a.closest(".tabbar") && k === "focus" ? "Focus" : a.closest(".tabbar") && k === "coach" ? "Coach" : LABEL[k]}</span>`; });
 
@@ -287,6 +292,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       <div class="card kpi"><div class="l">Focus sessions</div><div class="v">${S.sessions}</div></div>
       <div class="card kpi"><div class="l">Achievements</div><div class="v">${S.ach.length}/${ACH.length}</div></div>
     </div>
+    <div class="next" style="margin-bottom:14px"><p class="eyebrow">New · Living Galaxy</p><p style="font-size:16px;font-weight:500;margin:8px 0 12px">Turn focus into light: earn XP in a 15-second demo sprint and wake up your first beacon.</p><a class="btn" href="#galaxy">Try it</a></div>
     <div class="grid g2">
       <div class="card"><h2>Today <a class="btn sec sm" href="#tasks">All tasks</a></h2><ul class="tasks">${S.tasks.slice(0, 4).map(taskRow).join("") || '<li class="empty">No tasks yet.</li>'}</ul></div>
       <div class="grid" style="align-content:start">
@@ -464,6 +470,90 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     $("#co-ok").focus();
   }
 
+  /* ---------- Living Galaxy (demo mini version) ---------- */
+  const GT = { left: 15, run: false, h: 0 };
+  const gal = () => (S.galaxy ||= { step: "pick", task: null, beacon: 0 });
+  V.galaxy = () => {
+    const G = gal();
+    const task = S.tasks.find((t) => t.id === G.task);
+    const open = S.tasks.filter((t) => !t.done);
+    const note = `<p class="sub" style="margin:0 0 14px"><b>Demo:</b> the sprint is shortened to 15 seconds and the XP stays in this browser. In the real app sessions start at 10 minutes and every XP is checked by the server.</p>`;
+    let panel = "";
+    if (G.step === "pick") panel = `<h2>1 · Pick a task to focus on</h2><div class="grid" style="margin-top:10px">${open.map((t) => `<button class="btn sec" type="button" data-gpick="${t.id}" style="justify-content:flex-start;text-align:left">${esc(t.title)}</button>`).join("") || '<p class="sub">Add a task first.</p>'}</div>`;
+    else if (G.step === "sprint") {
+      const C = 2 * Math.PI * 46, pct = 1 - GT.left / 15;
+      panel = `<h2>2 · Demo sprint <span class="pill medium" style="margin-left:6px">shortened to 15 s</span></h2><p class="sub" style="margin:6px 0 10px">Focusing on: <b>${esc(task ? task.title : "your task")}</b></p>
+        <div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="garc" cx="50" cy="50" r="46" fill="none" stroke="#f8b86e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
+        <div class="c"><div class="time" id="gclock" role="timer">00:${String(GT.left).padStart(2, "0")}</div><div class="state">${GT.run ? "Focus" : "Ready"}</div></div></div>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="gstart">${GT.run ? "Pause" : GT.left < 15 ? "Resume" : "Start demo sprint"}</button></div>`;
+    } else if (G.step === "spend") panel = `<h2>3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · 40 XP</small></span>
+        <button class="btn" type="button" id="grevive" ${S.xp < 40 ? "disabled" : ""}>Revive for 40 XP</button></div>
+        <p class="sub" style="margin:10px 0 0">The first light anyone will see when the system wakes. Small, but it guides everything else home.</p>`;
+    else panel = `<h2>World restored! ✨</h2><p style="margin:8px 0 4px">“Good morning! I can see you from here.” <small style="color:var(--muted);white-space:nowrap">— Dawn Beacon</small></p>
+        <p class="sub" style="margin:0 0 14px">In your account the galaxy has 14 worlds to wake up — planets, a station, satellites and more — and your focus streak lights the star.</p>
+        <div class="row"><a class="btn" href="/signup">Create your free account</a><button class="btn sec" type="button" id="gagain">Do another sprint</button></div>`;
+    const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
+    const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
+    return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub">Every finished focus session brings XP. Spend it to bring a sleeping star system back to life.</p></div></div>
+      ${note}<div class="grid g2"><div class="card" style="padding:0;overflow:hidden;background:#07060a;min-height:300px;position:relative"><canvas id="gx" aria-hidden="true" style="display:block;width:100%;height:100%;min-height:300px"></canvas>
+      <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>`;
+  };
+  function gtick() {
+    GT.left = Math.max(0, GT.left - 1);
+    const c = $("#gclock"), a = $("#garc");
+    if (c) c.textContent = `00:${String(GT.left).padStart(2, "0")}`;
+    if (a) { const C = 2 * Math.PI * 46; a.setAttribute("stroke-dashoffset", C * (GT.left / 15)); }
+    if (GT.left === 0) {
+      clearInterval(GT.h); GT.run = false; GT.left = 15;
+      const G = gal(); G.step = "spend"; S.sessions++;
+      award(40, "Demo sprint (shortened)"); save();
+      if (route === "galaxy") render();
+    }
+  }
+  let gxFlash = 0;
+  function gxMount() {
+    const cv = $("#gx"); if (!cv) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+    const stars = Array.from({ length: 120 }, () => [Math.random(), Math.random(), Math.random() * 1.2 + .3, Math.random() * 6]);
+    let t0 = performance.now();
+    const draw = (now) => {
+      if (!document.contains(cv)) return;
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = reduce ? 0 : (now - t0) / 1000, G = gal(), lit = G.beacon ? 1 : 0;
+      ctx.fillStyle = "#07060a"; ctx.fillRect(0, 0, w, h);
+      for (const [x, y, r, p] of stars) { ctx.globalAlpha = .4 + .4 * Math.sin(t * 1.3 + p); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x * w, y * h, r, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .42;
+      ctx.strokeStyle = "rgba(255,215,168,.12)";
+      for (const k of [.38, .62, .9]) { ctx.beginPath(); ctx.ellipse(cx, cy, R * k * 1.15, R * k * .5, 0, 0, 7); ctx.stroke(); }
+      const warm = .3 + .5 * lit, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .45);
+      g.addColorStop(0, `rgba(255,${200 + 40 * warm | 0},150,1)`); g.addColorStop(.25, `rgba(255,170,90,${.5 * warm + .2})`); g.addColorStop(1, "rgba(255,150,80,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .45, 0, 7); ctx.fill();
+      const planet = (k, a, r, col) => { const x = cx + Math.cos(a) * R * k * 1.15, y = cy + Math.sin(a) * R * k * .5; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+      planet(.62, t * .25 + 2, 9, "#7d7a76"); planet(.9, t * .15 + 4.4, 13, "#6b6966");
+      const a = t * .4 + .5, bx = cx + Math.cos(a) * R * .38 * 1.15, by = cy + Math.sin(a) * R * .38 * .5;
+      if (lit) { const bg = ctx.createRadialGradient(bx, by, 0, bx, by, 26); bg.addColorStop(0, "rgba(255,217,168,.9)"); bg.addColorStop(1, "rgba(238,143,74,0)"); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, 26, 0, 7); ctx.fill(); }
+      ctx.fillStyle = lit ? "#ffd9a8" : "#77736e"; ctx.beginPath(); ctx.moveTo(bx, by - 9); ctx.lineTo(bx + 5, by); ctx.lineTo(bx, by + 9); ctx.lineTo(bx - 5, by); ctx.closePath(); ctx.fill();
+      if (gxFlash) { const k = Math.min(1, (now - gxFlash) / 1400); if (k >= 1) gxFlash = 0; else {
+        ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#ffd9a8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, by, 10 + k * 90, 0, 7); ctx.stroke();
+        for (let i = 0; i < 28; i++) { const ang = i * 2.39, d = 8 + k * (40 + (i % 5) * 14); ctx.fillStyle = i % 2 ? "#ee8f4a" : "#ffe9c9"; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * d, by + Math.sin(ang) * d, 2.2 * (1 - k) + .5, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1; ctx.lineWidth = 1; } }
+      if (!reduce || gxFlash) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || route !== "galaxy") return;
+    const G = gal();
+    if (b.dataset.gpick) { G.task = b.dataset.gpick; G.step = "sprint"; GT.left = 15; save(); render(); }
+    else if (b.id === "gstart") { GT.run = !GT.run; clearInterval(GT.h); if (GT.run) GT.h = setInterval(gtick, 1000); render(); }
+    else if (b.id === "grevive") { if (S.xp < 40) return; S.xp -= 40; G.beacon = 1; G.step = "done"; save(); toast("<b>World restored!</b> −40 XP"); render(); gxFlash = performance.now(); gxMount(); }
+    else if (b.id === "gagain") { G.step = "pick"; save(); render(); }
+  });
+
   let route = "home", arg = null;
   function render() {
     const h = (location.hash || "#home").slice(1);
@@ -472,6 +562,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     document.querySelectorAll("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === (route === "execute" ? "tasks" : route) ? "page" : "false"));
     shell();
     $("#view").innerHTML = V[route](arg);
+    if (route === "galaxy") gxMount();
   }
 
   document.addEventListener("click", (e) => {
@@ -491,7 +582,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     else if (d.buy) { const i = ITEMS.find((x) => x.id === d.buy); if (S.xp < i.p) return; S.xp -= i.p; S.owned.push(i.id); toast(`<b>${i.name}</b> unlocked for ${i.p} XP.`); checkAch(); save(); render(); }
     else if (d.yearly !== undefined) { yearly = d.yearly === "1"; render(); }
     else if (d.plan) { checkout(d.plan); }
-    else if (b.id === "reset") { S = seed(); save(); filter = "open"; T.run = false; clearInterval(T.h); T.left = T.mins * 60; toast("Demo reset."); render(); }
+    else if (b.id === "reset") { S = seed(); save(); filter = "open"; T.run = false; clearInterval(T.h); GT.run = false; GT.left = 15; clearInterval(GT.h); T.left = T.mins * 60; toast("Demo reset."); render(); }
   });
   function coachSend(text) {
     S.coach.push({ me: true, text });

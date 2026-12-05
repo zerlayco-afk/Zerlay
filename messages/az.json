@@ -1,0 +1,157 @@
+{
+  "_meta": {
+    "locale": "az",
+    "status": "draft: requires native-speaker review (требует проверки носителем языка)"
+  },
+  "galaxy": {
+    "nav": "Qalaktika",
+    "title": "Sənin qalaktikan",
+    "subtitle": "Tamamlanan hər fokus sessiyası XP gətirir. Yatmış ulduz sistemini yenidən canlandırmaq üçün onu burada xərclə.",
+    "loading": "Qalaktikan oyanır…",
+    "loadingSlow": "Server işə düşür. İlk dəfə bu bir dəqiqəyə qədər çəkə bilər.",
+    "noWebgl": "Bu brauzerdə 3D əlçatan deyil, ona görə illüstrasiyalı görünüş göstərilir.",
+    "balance": "Xərcləmək üçün {xp} XP",
+    "progressRestored": "Bərpa olunub",
+    "progressMastered": "Mənimsənilib",
+    "progressCount": "{total} obyektdən {done}",
+    "nextHint": "Növbəti bərpaya {xp} XP qalıb.",
+    "affordableHint": "İndi bərpa edə bilərsən: {name}.",
+    "allRestored": "Bütün dünyalar yenidən canlıdır. Təkmilləşdirmələr istəyə bağlı əlavə qatdır.",
+    "allMastered": "Bütün qalaktika mənimsənilib. Hər fokus dəqiqəsi üçün təşəkkür edirik.",
+    "view3d": "3D görünüş",
+    "viewList": "Siyahı",
+    "quality": "Keyfiyyət",
+    "qualityAuto": "Avtomatik",
+    "qualityLow": "Aşağı",
+    "qualityMedium": "Orta",
+    "qualityHigh": "Yüksək",
+    "soundOn": "Səs açıqdır",
+    "soundOff": "Səs bağlıdır",
+    "close": "Bağla",
+    "state": {
+      "dormant": "Yatır",
+      "restored": "Bərpa olunub",
+      "upgraded": "Təkmilləşdirilib"
+    },
+    "stateDesc": {
+      "dormant": "Boz və səssiz, tozla örtülü. Hələ atmosferi yoxdur.",
+      "restored": "İsti rənglər, parlayan atmosfer və gecə tərəfində işıqlar.",
+      "upgraded": "Tam təkmilləşdirilib: halqalar, aylar və stansiya."
+    },
+    "kind": {
+      "beacon": "Mayak",
+      "satellite": "Peyk",
+      "moon": "Ay",
+      "module": "Stansiya modulu",
+      "belt": "Asteroid qurşağı",
+      "planet": "Planet",
+      "station": "Stansiya",
+      "star": "Ulduz"
+    },
+    "action": {
+      "restore": "{xp} XP-yə bərpa et",
+      "upgrade": "{xp} XP-yə təkmilləşdir",
+      "maxed": "Tam təkmilləşdirilib",
+      "working": "Bərpa olunur…",
+      "needMore": "Daha {xp} XP lazımdır. Onu qazanmaq üçün fokus sessiyasını bitir.",
+      "startFocus": "Fokus sessiyasına başla"
+    },
+    "restoredToast": "Dünya bərpa olundu!",
+    "upgradedToast": "Təkmilləşdirmə hazırdır!",
+    "star": {
+      "name": "Solmira",
+      "dim": "Solmira sönük və bozdur. Bir fokus sessiyası onu oyadacaq.",
+      "amber": "Solmira kəhrəba rəngində parlayır. Seriyanı davam etdir ki, daha da istiləşsin.",
+      "warm": "Solmira isti və sabit işıq saçır.",
+      "gold": "Solmira qızılı alovla yanır. Seriyan bütün sistemi işıqlı saxlayır.",
+      "streak": "Fokus seriyası: {n} gün",
+      "howTo": "Solmiranı almaq olmur. O, fokus seriyanla parlayır, istirahət edəndə isə bir az sönükləşir."
+    },
+    "dust": {
+      "light": "Bir az kosmik toz yığılıb. Bir fokus sessiyası onu təmizləyər.",
+      "heavy": "Sən yoxkən hər yeri toz basıb. Heç nə itməyib — bir fokus sessiyası işığı qaytaracaq."
+    },
+    "objects": {
+      "beacon-dawn": {
+        "name": "Şəfəq mayakı",
+        "story": "Sistem oyananda görünəcək ilk işıq. Kiçikdir, amma hamını evə yönəldir."
+      },
+      "sat-echo": {
+        "name": "Əks-səda peyki",
+        "story": "Tisanın üzərində kiçik ötürücü. Son eşitdiyi mesajı xatırlayır və yenisini çox gözləyir."
+      },
+      "moon-pip": {
+        "name": "Pip ayı",
+        "story": "Mirelin balaca ayı. O parlayanda aşağıdakı çəmənliklərə yumşaq gümüşü gecələr düşür."
+      },
+      "beacon-ember": {
+        "name": "Köz mayakı",
+        "story": "Daxili dünyalar arasındakı təhlükəsiz yolu göstərir. Mərcan rəngli işığı asanlıqla görünür."
+      },
+      "belt-clear": {
+        "name": "Asteroid qurşağı",
+        "story": "Sürüklənən daşları təmizləsən, gəmilər üçün uzaq planetlərə təhlükəsiz yol açılar."
+      },
+      "sat-lyra": {
+        "name": "Lira peyki",
+        "story": "Vellanın okeanlarını izləyir və soruşan hər kəsə hava proqnozu göndərir."
+      },
+      "module-garden": {
+        "name": "İstixana modulu",
+        "story": "“Sığınacaq” stansiyası üçün istixana halqası. Təzə göyərti uzun növbələri qısaldır."
+      },
+      "beacon-halo": {
+        "name": "Halə mayakı",
+        "story": "Ən uzaq işıq. O parlayanda səyyahlar evə çatdıqlarını bilirlər."
+      },
+      "planet-tisa": {
+        "name": "Tisa",
+        "story": "Qızılı qum təpələri olan səhra dünyası. Bərpa olunanda kanyonları isti axşam işığı ilə dolur."
+      },
+      "planet-embera": {
+        "name": "Embera",
+        "story": "Vulkanik planetə yalnız bir qığılcım lazımdır. Lava çayları parlayan bağlara çevrilir."
+      },
+      "planet-mirel": {
+        "name": "Mirel",
+        "story": "Dalğalı çəmənliklər və sakit göllər. İnsanlar bura aydın düşünmək üçün gəlir."
+      },
+      "station-haven": {
+        "name": "“Sığınacaq” stansiyası",
+        "story": "Ekipajın orbitdəki evi. İşə düşəndə gəmilər bütün sistemə gəlməyə başlayır."
+      },
+      "planet-vella": {
+        "name": "Vella",
+        "story": "Uzun, yumşaq qabarmaları olan okean dünyası. Gecələr sahillərini şəhər işıqları bəzəyir."
+      },
+      "planet-orin": {
+        "name": "Orin",
+        "story": "Nəhəng bulud planeti. Onu bərpa etmək səbir istəyir — və bütün səmanı istiləşdirir."
+      }
+    },
+    "residents": {
+      "beacon-dawn": "Sabahın xeyir! Səni buradan görürəm.",
+      "sat-echo": "Siqnal qəbul edildi. Çox yaxşı gedirsən.",
+      "moon-pip": "Mirel təşəkkür edir. Mən də!",
+      "beacon-ember": "Yol açıqdır. Sabit temp qalib gəlir.",
+      "belt-clear": "Yol açıldı. Kiçik addımlar, təhlükəsiz səyahət.",
+      "sat-lyra": "Proqnoz: sakit dəniz və aydın fokus.",
+      "module-garden": "Reyhan böyüyür. Sən də.",
+      "beacon-halo": "Evə xoş gəldin, səyyah.",
+      "planet-tisa": "Qum təpələri yenə istidir. Bir nəfəs al.",
+      "planet-embera": "Hər yerdə qığılcım — yaxşı mənada.",
+      "planet-mirel": "Sakit çəmənliklər, aydın fikirlər.",
+      "station-haven": "Ekipaj bildirir: bütün sistemlər işıq saçır.",
+      "planet-vella": "Qabarma işıqla birgə gəldi.",
+      "planet-orin": "Bu gün hətta buludlar da gülümsəyir."
+    },
+    "list": {
+      "title": "Bütün dünyalar",
+      "filterAll": "Hamısı",
+      "filterDormant": "Yatanlar",
+      "filterRestored": "Bərpa olunanlar"
+    },
+    "view2dNote": "Sadə görünüş: batareyaya qənaət edir, az hərəkət.",
+    "residentTitle": "Sakinlərdən bir söz"
+  }
+}

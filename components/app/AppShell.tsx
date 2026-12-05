@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   LayoutDashboard, ListTodo, FolderKanban, Sparkles, Timer, Trophy, Store, Medal, ChartColumn, User, Settings, CreditCard,
-  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap,
+  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { UserAvatar, TierBadge } from "./UserAvatar";
@@ -28,6 +28,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Progress", items: [
     { href: "/app/xp", label: "XP & focus", icon: Zap },
     { href: "/app/challenges", label: "Challenges", icon: Trophy },
+    { href: "/app/galaxy", label: "Galaxy", icon: Orbit },
     { href: "/app/store", label: "Rewards Store", icon: Store },
     { href: "/app/leaderboard", label: "Leaderboard", icon: Medal },
     { href: "/app/analytics", label: "Analytics", icon: ChartColumn },

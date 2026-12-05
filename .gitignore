@@ -7,3 +7,7 @@ out
 next-env.d.ts
 *.tsbuildinfo
 preview
+
+# Screenshots from e2e and visual checks (never committed)
+shots/
+tests/e2e/shots/
