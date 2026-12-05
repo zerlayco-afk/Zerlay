@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter_Tight, Geist_Mono } from "next/font/google";
+import { Geologica, Inter_Tight, Geist_Mono } from "next/font/google";
 import { site } from "@/lib/site";
 import { RevealObserver } from "@/components/ui/RevealObserver";
 import "./globals.css";
 
-// Headings: Bricolage Grotesque (Latin + Latin Extended, incl. Azerbaijani ə ı ğ ş). It has no Cyrillic,
-// so Cyrillic headings fall back to Inter Tight, which covers Latin, Latin Extended and Cyrillic.
-const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-bricolage", display: "swap" });
+// Headings: Geologica; body: Inter Tight. Both cover Latin, Latin Extended (all Azerbaijani letters, incl. ə Ə ı İ)
+// and Cyrillic — checked with a render test, see docs/DESIGN.md.
+const display = Geologica({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-heading", display: "swap" });
 const sans = Inter_Tight({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-sans-text", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 

@@ -5,10 +5,15 @@ import type { PrepaidProvider } from "./types";
 /**
  * TEST MODE ONLY. Simulates a bank's hosted payment page and its signed server notification so the
  * whole order → notification → activation flow can be exercised without moving money.
- * It refuses to run on a Vercel production deployment.
+ * It never runs on a hosted deployment (Render, Netlify, Vercel production). On any other production
+ * build (`next start`) it runs only when PAYMENT_SANDBOX_ALLOW=1 is set, e.g. by the local test server.
  */
 const secret = () => process.env.PAYMENT_SANDBOX_SECRET ?? "";
-const isProductionDeploy = () => process.env.VERCEL_ENV === "production";
+const isProductionDeploy = () => {
+  const e = process.env;
+  if (e.VERCEL_ENV === "production" || e.RENDER || e.NETLIFY) return true;
+  return e.NODE_ENV === "production" && e.PAYMENT_SANDBOX_ALLOW !== "1";
+};
 
 export const sandbox: PrepaidProvider = {
   id: "sandbox",

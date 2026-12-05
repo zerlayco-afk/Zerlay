@@ -55,7 +55,7 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
           const cta = isCurrent && prepaid && paymentsEnabled ? `Add 1 ${interval === "month" ? "month" : "year"}` : isCurrent ? "Current plan" : !signedIn ? (p.tier === "free" ? "Start free" : `Get ${p.name}`) : current && rank(p.tier) < rank(current) ? (p.tier === "free" ? "Manage plan" : `Switch to ${p.name}`) : `Upgrade to ${p.name}`;
           return (
             <li key={p.tier} className={`relative flex flex-col rounded-3xl border p-6 ${gold ? "border-yellow-400/50 bg-gradient-to-b from-yellow-400/[0.08] to-ink-900 shadow-[0_30px_80px_-30px_rgba(250,204,21,0.35)]" : "border-line bg-ink-900"}`}>
-              {gold ? <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-950">Recommended</span> : null}
+              {gold ? <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-on-accent">Recommended</span> : null}
               <div className="flex items-center gap-2">
                 <Icon className={`size-5 ${gold ? "text-yellow-500" : p.tier === "diamond" ? "text-cyan-300" : p.tier === "silver" ? "text-slate-300" : "text-violet-3"}`} aria-hidden="true" />
                 <h2 className="text-lg font-semibold">{p.name}</h2>
@@ -68,7 +68,7 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
               </p>
               <p className={`mt-1 text-[12.5px] text-z-green md:block md:h-5 ${perMonth ? "" : "hidden"}`}>{perMonth ? `${fmt(Math.round(perMonth * 100) / 100)}/mo · save ${saving}%` : ""}</p>
               <button type="button" onClick={() => choose(p.tier)} disabled={(isCurrent && !(prepaid && paymentsEnabled)) || pending}
-                className={`mt-5 inline-flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition disabled:cursor-default disabled:opacity-60 ${gold ? "bg-yellow-400 text-ink-950 hover:bg-yellow-300" : p.tier === "free" ? "border border-line-strong text-fg hover:bg-fg/[0.05]" : "bg-gradient-to-b from-violet-2 to-violet text-on-accent hover:brightness-110"}`}>
+                className={`mt-5 inline-flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition disabled:cursor-default disabled:opacity-60 ${gold ? "bg-yellow-400 text-on-accent hover:bg-yellow-300" : p.tier === "free" ? "border border-line-strong text-fg hover:bg-fg/[0.05]" : "bg-gradient-to-b from-violet-2 to-violet text-on-accent hover:brightness-110"}`}>
                 {busy === p.tier ? "Opening checkout…" : cta}
               </button>
               <ul className="mt-6 space-y-2.5 text-[13.5px]">

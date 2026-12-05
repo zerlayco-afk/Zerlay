@@ -26,8 +26,7 @@ Light theme uses the same warm hues, darker where text contrast needs it.
 ## Type
 
 - Body: **Inter Tight** (Latin, Latin-ext, Cyrillic — all Azerbaijani letters verified by render test).
-- Headings (`h1–h3`, `--font-display`): **Bricolage Grotesque** for now.
-  Render test (Dec 2026): it has **no ə/Ə and no Cyrillic** — the browser falls back. Must be replaced before the az/ru launch (candidates that pass the test: Geologica, Onest, Commissioner, Montserrat, Unbounded).
+- Headings (`h1–h3`, `--font-display`): **Geologica** (Latin, Latin-ext, Cyrillic). Replaced Bricolage Grotesque, which had no ə/Ə and no Cyrillic (render test, Dec 2026).
 - Numbers/timers: Geist Mono.
 
 ## Calm focus

@@ -52,7 +52,8 @@ Pricing page ──► startCheckout (server action)
 | --- | --- |
 | `PAYMENT_PROVIDER` | `sandbox`, `epoint`, `pasha` or `stripe`. If unset, paid plans are not on sale (Stripe is used if it's fully configured). |
 | `PAYMENT_CURRENCY` | Currency for prepaid providers. Default `AZN`. Prices are set per plan in Admin → XP, levels & plans ("local" columns). |
-| `PAYMENT_SANDBOX_SECRET` | 16+ random characters. Enables test mode. Ignored on Vercel production deployments. |
+| `PAYMENT_SANDBOX_SECRET` | 16+ random characters. Enables test mode. Ignored on hosted deployments (Render, Netlify, Vercel production). |
+| `PAYMENT_SANDBOX_ALLOW` | Set to `1` only on a local or test machine running a production build (`next start`). Without it the sandbox stays off when `NODE_ENV=production`. Has no effect on Render, Netlify or Vercel production. |
 | `EPOINT_PUBLIC_KEY`, `EPOINT_PRIVATE_KEY` | Issued by Epoint after merchant approval 🔒 |
 | `EPOINT_INTEGRATION_VERIFIED` | Set to `true` only after §3 is done. The adapter refuses to run without it. |
 | `EPOINT_TEST_MODE` | `true` while using Epoint test credentials (labels payments as tests). |
@@ -67,7 +68,7 @@ Pricing page ──► startCheckout (server action)
 3. "Simulate successful payment" or "Simulate declined card". The page builds the same signed notification a bank would send and runs it through the real verification code.
 4. Check `/app/billing` (status, period, history) and `/admin?tab=payments` (order, notification log, refund).
 
-The sandbox never runs when `VERCEL_ENV=production`, and sandbox rows are labelled as test data everywhere.
+The sandbox never runs on Render, Netlify or Vercel production, and on other production builds only with `PAYMENT_SANDBOX_ALLOW=1`. Sandbox rows are labelled as test data everywhere.
 
 ---
 
