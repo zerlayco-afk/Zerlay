@@ -16,7 +16,7 @@
     "progressCount": "{total} obyektdən {done}",
     "nextHint": "Növbəti bərpaya {xp} XP qalıb.",
     "affordableHint": "İndi bərpa edə bilərsən: {name}.",
-    "allRestored": "Bütün dünyalar yenidən canlıdır. Təkmilləşdirmələr isteğe bağlı əlavə qatdır.",
+    "allRestored": "Bütün dünyalar yenidən canlıdır. Təkmilləşdirmələr istəyə bağlı əlavə qatdır.",
     "allMastered": "Bütün qalaktika mənimsənilib. Hər fokus dəqiqəsi üçün təşəkkür edirik.",
     "view3d": "3D görünüş",
     "viewList": "Siyahı",
@@ -65,7 +65,7 @@
       "warm": "Solmira isti və sabit işıq saçır.",
       "gold": "Solmira qızılı alovla yanır. Seriyan bütün sistemi işıqlı saxlayır.",
       "streak": "Fokus seriyası: {n} gün",
-      "howTo": "Solmiranı almaq olmur. O, fokus seriyanızla parlayır, istirahət edəndə isə bir az sönükləşir."
+      "howTo": "Solmiranı almaq olmur. O, fokus seriyanla parlayır, istirahət edəndə isə bir az sönükləşir."
     },
     "dust": {
       "light": "Bir az kosmik toz yığılıb. Bir fokus sessiyası onu təmizləyər.",

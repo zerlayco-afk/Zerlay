@@ -23,7 +23,10 @@ export type EngineOptions = {
   dust: number;
   onSelect: (id: string | null) => void;
   onReady: (info: { renderer: string }) => void;
-  onFps?: (fps: number) => void;
+  onFps?: (fps: number, pixelRatio: number) => void;
+  /** Element the engine positions over the labelled object (hovered, else focused). */
+  label?: HTMLElement | null;
+  onHover?: (id: string | null) => void;
 };
 
 export type GalaxyEngine = {
@@ -268,7 +271,7 @@ void main(){
   vec3 p = position + aVel * (1.0 - pow(1.0 - uT, 3.0));
   vA = 1.0 - uT;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  gl_PointSize = aSize * uPr * (40.0 / -mv.z);
+  gl_PointSize = min(aSize * uPr * (12.0 / -mv.z), 18.0 * uPr);
   gl_Position = projectionMatrix * mv;
 }`;
 const PARTICLE_FRAG = /* glsl */ `
@@ -367,6 +370,8 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
   const reduced = opts.reducedMotion;
   const renderer = new THREE.WebGLRenderer({ antialias: q.aa, alpha: false, powerPreference: opts.quality === "high" ? "high-performance" : "default" });
   const pr = Math.min(window.devicePixelRatio || 1, q.pr);
+  let curPr = pr; // lowered automatically when frames drop
+  let hoverId: string | null = null;
   renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -687,7 +692,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
       pos.set([at.x, at.y, at.z], i * 3);
       const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = scale * (1.2 + Math.random() * 2.4);
       vel.set([r * s * Math.cos(th), r * u, r * s * Math.sin(th)], i * 3);
-      size[i] = 1.5 + Math.random() * 3;
+      size[i] = 0.8 + Math.random() * 1.8;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -704,6 +709,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
 
   /* camera flight */
   let focusId: string | null = null;
+  const viewOff = { x: 0, y: 0 };
   let flight: { t: number; fromPos: THREE.Vector3; fromTarget: THREE.Vector3; toId: string | null } | null = null;
   const lastFocusPos = new THREE.Vector3();
   const wp = new THREE.Vector3();
@@ -748,7 +754,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
   let hoverRaf = 0;
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" || hoverRaf) return;
-    hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; renderer.domElement.style.cursor = pick(e) ? "pointer" : "grab"; });
+    hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; const id = pick(e); renderer.domElement.style.cursor = id ? "pointer" : "grab"; if (id !== hoverId) { hoverId = id; opts.onHover?.(id); } });
   };
   renderer.domElement.addEventListener("pointerdown", onDown);
   renderer.domElement.addEventListener("pointerup", onUp);
@@ -864,8 +870,9 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
       let toPos: THREE.Vector3, toTarget: THREE.Vector3;
       if (flight.toId) {
         const dist = viewDistance(flight.toId);
-        const dir = flight.fromPos.clone().sub(fp).setY(0).normalize();
-        if (!isFinite(dir.x)) dir.set(0, 0, 1);
+        // Look from the star's side (rotated a little) so the lit hemisphere faces the camera
+        const dir = flight.toId === "star" ? flight.fromPos.clone().setY(0).normalize() : fp.clone().setY(0).normalize().negate().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.6);
+        if (!isFinite(dir.x) || dir.lengthSq() < 0.5) dir.set(0, 0, 1);
         toPos = fp.clone().add(dir.multiplyScalar(dist)).add(new THREE.Vector3(0, dist * 0.45, 0));
         toTarget = fp;
       } else { toPos = home.pos; toTarget = home.target; }
@@ -880,6 +887,16 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
       lastFocusPos.copy(fp);
     }
     controls.enabled = !flight;
+    // Keep the focused object clear of the info panel: side panel on wide screens, bottom sheet on narrow
+    {
+      const w = host.clientWidth, h = host.clientHeight, wide = window.innerWidth >= 1024;
+      const tx = focusId && wide ? Math.min(200, w * 0.15) : 0;
+      const ty = focusId && !wide ? h * 0.22 : 0;
+      viewOff.x += (tx - viewOff.x) * Math.min(1, dt * 4);
+      viewOff.y += (ty - viewOff.y) * Math.min(1, dt * 4);
+      if (Math.abs(viewOff.x) > 0.5 || Math.abs(viewOff.y) > 0.5) camera.setViewOffset(w, h, viewOff.x, viewOff.y, w, h);
+      else if (camera.view?.enabled) camera.clearViewOffset();
+    }
     controls.update();
 
     // Selection ring
@@ -898,8 +915,29 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
       const ext = gl.getExtension("WEBGL_debug_renderer_info");
       opts.onReady({ renderer: ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "webgl" });
     }
+    // Floating name label (hovered object first, else the focused one)
+    const lid = hoverId ?? focusId;
+    if (opts.label) {
+      if (lid) {
+        const lp = worldPos(lid, new THREE.Vector3());
+        const lr = lid === "star" ? 1.9 : nodes.get(lid)?.obj.kind === "belt" ? 0.6 : (nodes.get(lid)?.obj.radius ?? 0.2) * 1.5 + 0.12;
+        lp.y += lr;
+        lp.project(camera);
+        const vis = lp.z < 1 && Math.abs(lp.x) < 1.05 && Math.abs(lp.y) < 1.05;
+        opts.label.style.opacity = vis ? "1" : "0";
+        opts.label.style.transform = `translate(${((lp.x + 1) / 2) * host.clientWidth}px, ${((1 - lp.y) / 2) * host.clientHeight}px) translate(-50%, -130%)`;
+      } else opts.label.style.opacity = "0";
+    }
     frames++; fpsT += dt;
-    if (fpsT >= 2) { opts.onFps?.(Math.round(frames / fpsT)); frames = 0; fpsT = 0; }
+    if (fpsT >= 2) {
+      const fps = frames / fpsT;
+      // Adaptive resolution: trade sharpness for smoothness on slower devices, and back
+      if (fps < 45 && curPr > 1) curPr = Math.max(1, curPr - 0.25);
+      else if (fps > 58 && curPr < pr) curPr = Math.min(pr, curPr + 0.25);
+      if (curPr !== renderer.getPixelRatio()) { renderer.setPixelRatio(curPr); renderer.setSize(Math.max(1, host.clientWidth), Math.max(1, host.clientHeight), false); }
+      opts.onFps?.(Math.round(fps), curPr);
+      frames = 0; fpsT = 0;
+    }
   }
   raf = requestAnimationFrame(step);
 

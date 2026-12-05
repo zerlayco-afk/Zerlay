@@ -187,7 +187,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
   else hint = t("nextHint", { xp: fmt(Math.max(0, (next?.cost ?? 0) - balance)) });
 
   return (
-    <div className="flex min-w-0 max-w-full flex-col gap-5" data-galaxy-view={view}>
+    <div className="flex min-w-0 max-w-full flex-col gap-5" data-galaxy-view={view} lang={locale}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[26px] font-semibold tracking-tight">{t("title")}</h1>
@@ -250,7 +250,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
         <div className="order-1 space-y-3 sm:order-none">
           <div className="relative h-[56dvh] min-h-[340px] overflow-hidden sm:h-[60dvh] sm:min-h-[380px] rounded-2xl border border-line bg-[#07060a]">
             <GalaxyScene
-              key={quality} celebrate={celebrate} quality={quality} reducedMotion={reduced} levels={levels} warmth={warmth} dust={dust}
+              key={quality} celebrate={celebrate} nameOf={(id) => (id === "star" ? t("star.name") : t(`objects.${id}.name`))} quality={quality} reducedMotion={reduced} levels={levels} warmth={warmth} dust={dust}
               selected={selected} onSelect={open} onReady={() => setReady(true)} onError={() => { setWebgl(false); setView("2d"); }}
             />
             {!ready ? (
@@ -283,8 +283,8 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
       )}
 
       {selected && typeof document !== "undefined" ? createPortal(
-        <Panel id={selected} t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} dust={dust}
-          busy={busy} error={error} fmt={fmt} onClose={close} onAdvance={advance} />,
+        <div lang={locale}><Panel id={selected} t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} dust={dust}
+          busy={busy} error={error} fmt={fmt} onClose={close} onAdvance={advance} /></div>,
         document.querySelector(".zapp") ?? document.body,
       ) : null}
 
@@ -384,7 +384,7 @@ function Panel({ id, t, levels, balance, tuning, phase, streak, dust, busy, erro
           {level >= 1 ? (
             <figure className="rounded-xl border border-[#ee8f4a]/25 bg-[#ee8f4a]/[0.05] px-3 py-2">
               <figcaption className="text-[11.5px] uppercase tracking-wide text-muted">{t("residentTitle")}</figcaption>
-              <blockquote className="mt-0.5 text-fg-2">“{t(`residents.${obj.id}`)}”</blockquote>
+              <blockquote className="mt-0.5 text-fg-2"><q>{t(`residents.${obj.id}`)}</q></blockquote>
             </figure>
           ) : null}
           {error ? <Alert tone="error">{error}</Alert> : null}
@@ -393,7 +393,7 @@ function Panel({ id, t, levels, balance, tuning, phase, streak, dust, busy, erro
           ) : check ? (
             <div className="space-y-2">
               <button type="button" disabled={!check.ok || busy} onClick={() => onAdvance(obj.id)} aria-describedby={!check.ok ? "galaxy-need" : undefined}
-                className="w-full rounded-xl bg-gradient-to-r from-violet-deep to-violet-2 px-4 py-3 text-[15px] font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-45">
+                className="w-full rounded-xl bg-gradient-to-r from-violet-deep to-violet-2 px-4 py-3 text-[15px] font-semibold text-on-accent disabled:cursor-not-allowed disabled:bg-none disabled:bg-fg/[0.07] disabled:text-muted disabled:ring-1 disabled:ring-line-strong">
                 {busy ? t("action.working") : level === 0 ? t("action.restore", { xp: fmt(check.cost ?? 0) }) : t("action.upgrade", { xp: fmt(check.cost ?? 0) })}
               </button>
               {!check.ok && check.reason === "not-enough-xp" ? (
