@@ -4,7 +4,7 @@ import { TermsContent, TERMS_UPDATED } from "@/components/legal/TermsContent";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms for using the ZERLAY website and joining the early-access waitlist.",
+  description: "Terms for using the ZERLAY website and app.",
   alternates: { canonical: "/terms" },
 };
 

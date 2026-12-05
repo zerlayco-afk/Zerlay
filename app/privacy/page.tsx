@@ -4,7 +4,7 @@ import { PrivacyContent, PRIVACY_UPDATED } from "@/components/legal/PrivacyConte
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How ZERLAY collects and uses information from its website and early-access waitlist.",
+  description: "How ZERLAY collects and uses information from its website and app.",
   alternates: { canonical: "/privacy" },
 };
 

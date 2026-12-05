@@ -67,8 +67,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       {sp.change === "requested" ? <div className="mb-4"><Alert>Your plan change was sent to Stripe. It appears here as soon as Stripe confirms it.</Alert></div> : null}
       {sub?.status === "past_due" ? <div className="mb-4"><Alert tone="warning">Your last payment failed. Update your payment method to keep your plan.</Alert></div> : null}
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <Card className="flex flex-col p-6 lg:col-span-2" aria-labelledby="b-plan">
+      <div>
+        <Card className="flex flex-col p-6" aria-labelledby="b-plan">
           <CardHeader id="b-plan" title={<span className="flex items-center gap-2">{plan.name} plan <TierBadge tier={tier} /></span>} subtitle={plan.tagline} />
           <dl className="grid gap-3 text-[14px] sm:grid-cols-2">
             <div><dt className="text-muted">Status</dt><dd className="mt-0.5"><Pill tone={statusTone}>{tier === "free" ? "Free" : prepaid ? "Prepaid" : sub?.cancel_at_period_end ? "Cancels at period end" : sub?.status}</Pill></dd></div>
@@ -76,16 +76,16 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <div><dt className="text-muted">{prepaid ? "Paid through" : sub?.cancel_at_period_end || sub?.provider === "admin" ? "Access until" : "Renews on"}</dt><dd className="mt-0.5">{tier === "free" ? "Not applicable" : end ?? "Not set"}</dd></div>
             <div><dt className="text-muted">AI requests today</dt><dd className="mt-0.5 tabular-nums">{used} of {plan.aiDaily}</dd></div>
           </dl>
-          <div className="mt-6">
+          {stripeSub || tier === "free" || prepaid ? <div className="mt-6">
             {stripeSub ? <BillingActions canManage={stripeConfigured()} cancelAtPeriodEnd={!!sub?.cancel_at_period_end} endDate={end} />
               : prepaid && tier !== "free" ? <p className="text-[13.5px] text-muted">Paid via {providerName}. Prepaid plans don’t renew automatically, so there’s nothing to cancel. We’ll remind you 3 days before {end}. Buying the same plan again adds time after that date.</p>
                 : tier === "free" ? <p className="text-[13.5px] text-muted">You’re on Free. Everything you need to stay organised is included.</p> : null}
+          </div> : null}
+          <div className="mt-6 border-t border-line pt-5">
+            <h3 className="text-[13px] font-semibold">Included</h3>
+            <ul className="mt-2.5 grid gap-x-6 gap-y-1.5 text-[13px] text-fg-2 sm:grid-cols-2 lg:grid-cols-3">{plan.highlights.map((h) => <li key={h} className="flex gap-2"><span aria-hidden="true" className="text-subtle">•</span>{h}</li>)}</ul>
           </div>
-          <p className="mt-5 text-[12.5px] text-subtle">If your plan ends or changes, you keep all XP, levels, achievements and rewards bought with XP. Plan-exclusive themes work again if you resubscribe.</p>
-        </Card>
-        <Card className="p-6" aria-labelledby="b-inc">
-          <CardHeader id="b-inc" title="Included" />
-          <ul className="space-y-1.5 text-[13px] text-fg-2">{plan.highlights.map((h) => <li key={h}>• {h}</li>)}</ul>
+          <div className="pt-5"><p className="border-t border-line pt-4 text-[12.5px] text-subtle">If your plan ends or changes, you keep all XP, levels, achievements and rewards bought with XP. Plan-exclusive themes work again if you resubscribe.</p></div>
         </Card>
       </div>
 

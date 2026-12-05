@@ -62,7 +62,7 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
       <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line" aria-label="Rankings">
         {rows.map((r) => (
           <li key={r.id} className={`flex items-center gap-3 px-4 py-2.5 ${r.me ? "bg-violet/[0.07]" : ""}`}>
-            <span className="w-7 text-right font-mono text-[13px] text-muted tabular-nums">{r.rank}</span>
+            {rows.filter((o) => o.rank === r.rank).length > 1 ? <span className="w-8 text-right font-mono text-[13px] text-muted tabular-nums" title={`Tied for place ${r.rank}: same XP`}><span aria-hidden="true">=</span>{r.rank}<span className="sr-only"> (tied)</span></span> : <span className="w-8 text-right font-mono text-[13px] text-muted tabular-nums">{r.rank}</span>}
             <UserAvatar name={r.display_name} avatar={r.avatar ?? undefined} frame={r.frame ?? undefined} size={30} />
             <Link href={`/u/${r.username}`} className="min-w-0 flex-1 truncate text-[14px] hover:underline">{r.display_name} <span className="text-muted">@{r.username}</span>{r.me ? <span className="ml-1.5 rounded-full bg-violet/15 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-3">You</span> : null}</Link>
             <span className="text-[13.5px] font-medium tabular-nums">{r.xp.toLocaleString()} XP</span>

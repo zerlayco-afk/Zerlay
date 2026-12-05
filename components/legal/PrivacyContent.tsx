@@ -1,6 +1,6 @@
 import { site } from "@/lib/site";
 
-export const PRIVACY_UPDATED = "1 December 2026";
+export const PRIVACY_UPDATED = "5 December 2026";
 
 export function PrivacyContent() {
   return (
@@ -13,8 +13,9 @@ export function PrivacyContent() {
         <li><strong>Account details:</strong> your name, username, email address and a securely hashed password.</li>
         <li><strong>Your productivity data:</strong> tasks, projects, focus sessions, XP, achievements, challenges and settings you create in the app.</li>
         <li><strong>Social features:</strong> friends, competitions and what you choose to show on your public profile. You can make your profile private in Settings.</li>
-        <li><strong>Billing:</strong> if you subscribe, payments are handled by Stripe. We receive your subscription status and invoice records, never your full card details.</li>
+        <li><strong>Billing:</strong> if you subscribe, you pay on the secure page of our payment provider (a bank card page from Epoint or PASHA Bank, or Stripe). We receive the payment status and a masked card number, never your full card number or CVV.</li>
         <li><strong>AI coach:</strong> when you message the coach, your message and a summary of your tasks are sent to our AI provider (Anthropic) to generate a reply.</li>
+        <li><strong>Demo accounts:</strong> if you try the demo, a temporary account with sample data is created and permanently deleted after 24 hours.</li>
         <li><strong>Waitlist details:</strong> your email address and, if you choose to give it, your first name.</li>
         <li><strong>Messages you send us:</strong> if you email us, we receive your email address and the content of your message.</li>
       </ul>
@@ -27,7 +28,7 @@ export function PrivacyContent() {
       </ul>
       <p>We do not sell your information or share it with advertisers.</p>
       <h2>Where it is stored</h2>
-      <p>Data is stored with our database provider (Supabase). We use Stripe for payments, Anthropic for the AI coach and Resend for email. Access is limited to the ZERLAY team.</p>
+      <p>Data is stored with our database provider (Supabase). Payments go through our payment provider (Epoint, PASHA Bank or Stripe). We use Anthropic for the AI coach and Resend for email. Access is limited to the ZERLAY team.</p>
       <h2>How long we keep it</h2>
       <p>We keep your account data while your account exists. You can delete your account at any time in Settings, which permanently removes your data from the app.</p>
       <h2>Your choices</h2>
