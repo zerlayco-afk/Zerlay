@@ -187,7 +187,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
   else hint = t("nextHint", { xp: fmt(Math.max(0, (next?.cost ?? 0) - balance)) });
 
   return (
-    <div className="min-w-0 max-w-full space-y-5" data-galaxy-view={view}>
+    <div className="flex min-w-0 max-w-full flex-col gap-5" data-galaxy-view={view}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[26px] font-semibold tracking-tight">{t("title")}</h1>
@@ -221,7 +221,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
         </div>
       </div>
 
-      <Card className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
+      <Card className={`grid gap-4 p-4 ${view === "3d" ? "order-2 sm:order-none" : ""} sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-8 sm:p-5`}>
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-xl bg-violet/12 text-violet-3"><Sparkles className="size-5" aria-hidden="true" /></span>
           <div>
@@ -239,16 +239,16 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
             <ProgressBar value={prog.masteredPct * 100} tone="orange" label={t("progressMastered")} />
           </div>
         </div>
-        <p className="text-[13px] text-fg-2 sm:col-span-2">
-          {t(`star.${phase}`)}{dust > 0 ? " " + (dust < 0.5 ? t("dust.light") : t("dust.heavy")) : ""}
+        <p className="flex items-start gap-2 border-t border-line pt-3 text-[13px] text-fg-2 sm:col-span-2"><span className="mt-[5px] size-2 shrink-0 rounded-full bg-[#f5b43c] shadow-[0_0_8px_#f5b43c]" aria-hidden="true" /><span>
+          {t(`star.${phase}`)}{dust > 0 ? " " + (dust < 0.5 ? t("dust.light") : t("dust.heavy")) : ""}</span>
         </p>
       </Card>
 
       {!webgl ? <Alert>{t("noWebgl")}</Alert> : null}
 
       {view === "3d" ? (
-        <>
-          <div className="relative h-[60dvh] min-h-[360px] overflow-hidden rounded-2xl border border-line bg-[#07060a]">
+        <div className="order-1 space-y-3 sm:order-none">
+          <div className="relative h-[56dvh] min-h-[340px] overflow-hidden sm:h-[60dvh] sm:min-h-[380px] rounded-2xl border border-line bg-[#07060a]">
             <GalaxyScene
               key={quality} celebrate={celebrate} quality={quality} reducedMotion={reduced} levels={levels} warmth={warmth} dust={dust}
               selected={selected} onSelect={open} onReady={() => setReady(true)} onError={() => { setWebgl(false); setView("2d"); }}
@@ -264,7 +264,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
             ) : null}
           </div>
           <nav aria-label={t("list.title")} className="min-w-0 max-w-full">
-            <ul className="relative flex max-w-full gap-2 overflow-x-auto pb-1">
+            <ul className="relative flex max-w-full gap-2 overflow-x-auto px-1 pb-1 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-28px),transparent)] [scrollbar-width:none]">
               <li><button type="button" onClick={() => open("star")} aria-pressed={selected === "star"} className={chip(selected === "star")}>{t("star.name")}</button></li>
               {GALAXY_CATALOG.map((o) => (
                 <li key={o.id}>
@@ -277,7 +277,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
               ))}
             </ul>
           </nav>
-        </>
+        </div>
       ) : (
         <CardsView t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} flashId={flashId} fmt={fmt} onOpen={open} />
       )}
@@ -362,7 +362,7 @@ function Panel({ id, t, levels, balance, tuning, phase, streak, dust, busy, erro
 
   return (
     <aside data-galaxy-panel="" role="dialog" aria-modal="false" aria-labelledby="galaxy-panel-title"
-      className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] animate-[pop-in_.2s_ease-out] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-ink-900 p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-2xl lg:inset-x-auto lg:bottom-6 lg:right-6 lg:top-24 lg:w-[380px] lg:rounded-2xl lg:border">
+      className="fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] animate-[pop-in_.2s_ease-out] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-ink-900 p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-2xl lg:inset-x-auto lg:bottom-auto lg:right-6 lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:w-[380px] lg:rounded-2xl lg:border">
       <div className="flex items-start gap-3">
         {obj ? <GalaxyArt obj={obj} level={level} size={64} /> : <StarArt phase={phase} size={64} />}
         <div className="min-w-0 flex-1">

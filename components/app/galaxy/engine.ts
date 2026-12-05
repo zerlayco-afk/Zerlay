@@ -777,7 +777,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
     camera.aspect = w / h;
     // Fit the whole system on narrow screens
     // Portrait screens look more from above so the round system fills the width
-    if (camera.aspect < 0.8) home.pos.set(0, 30, 21);
+    if (camera.aspect < 0.8) home.pos.set(0, 35, 25);
     else if (camera.aspect < 1.2) home.pos.set(0, 20, 26);
     else home.pos.set(0, 13, 24);
     camera.updateProjectionMatrix();

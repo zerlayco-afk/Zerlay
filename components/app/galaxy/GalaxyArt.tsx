@@ -30,6 +30,7 @@ export function GalaxyArt({ obj, level, size = 72 }: { obj: GalaxyObject; level:
           <circle cx="50" cy="50" r={obj.kind === "moon" ? 30 : 40} fill={`url(#${gid}-glow)`} />
           {level >= 2 ? <ellipse cx="50" cy="52" rx="42" ry="11" fill="none" stroke={atmo} strokeOpacity="0.7" strokeWidth="3" transform="rotate(-14 50 52)" /> : null}
           <circle cx="50" cy="50" r={obj.kind === "moon" ? 18 : 26} fill={`url(#${gid}-b)`} />
+          <Facets id={gid} r={obj.kind === "moon" ? 18 : 26} />
           {!alive ? (
             <g fill="#000" opacity="0.22">
               <circle cx="42" cy="44" r="5" /><circle cx="58" cy="58" r="3.5" /><circle cx="56" cy="40" r="2.5" />
@@ -73,6 +74,25 @@ export function GalaxyArt({ obj, level, size = 72 }: { obj: GalaxyObject; level:
       )}
       {!alive ? <rect width="100" height="100" rx="22" fill="#8a8178" opacity="0.12" /> : null}
     </svg>
+  );
+}
+
+/** Low-poly facets laid over a round body so the 2D art matches the faceted 3D planets. */
+function Facets({ id, r }: { id: string; r: number }) {
+  const pts: [number, number][] = [[50, 50 - r], [50 + r * 0.7, 50 - r * 0.7], [50 + r, 50], [50 + r * 0.7, 50 + r * 0.7], [50, 50 + r], [50 - r * 0.7, 50 + r * 0.7], [50 - r, 50], [50 - r * 0.7, 50 - r * 0.7]];
+  const c: [number, number] = [50 - r * 0.18, 50 - r * 0.15];
+  const mid: [number, number][] = [[50 + r * 0.35, 50 - r * 0.3], [50 + r * 0.3, 50 + r * 0.38], [50 - r * 0.4, 50 + r * 0.3]];
+  const tris: [number, number][][] = [
+    [pts[0], pts[1], mid[0]], [pts[1], pts[2], mid[0]], [pts[2], pts[3], mid[1]], [pts[3], pts[4], mid[1]], [pts[4], pts[5], mid[2]], [pts[5], pts[6], mid[2]],
+    [pts[6], pts[7], c], [pts[7], pts[0], c], [pts[0], mid[0], c], [mid[0], pts[2], mid[1]], [mid[1], pts[4], mid[2]], [mid[2], pts[6], c], [c, mid[0], mid[1]], [c, mid[1], mid[2]],
+  ];
+  return (
+    <g clipPath={`url(#${id}-clip)`}>
+      <clipPath id={`${id}-clip`}><circle cx="50" cy="50" r={r} /></clipPath>
+      {tris.map((t, i) => (
+        <polygon key={i} points={t.map((p) => p.join(",")).join(" ")} fill={i % 3 === 0 ? "#fff" : "#000"} opacity={i % 3 === 0 ? 0.1 : (i % 3) * 0.06} stroke="#000" strokeOpacity="0.06" strokeWidth="0.4" />
+      ))}
+    </g>
   );
 }
 
