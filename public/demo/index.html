@@ -489,9 +489,11 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     else panel = `<h2>World restored! ✨</h2><p style="margin:8px 0 4px">“Good morning! I can see you from here.” <small style="color:var(--muted)">— Dawn Beacon</small></p>
         <p class="sub" style="margin:0 0 14px">In your account the galaxy has 14 worlds to wake up — planets, a station, satellites and more — and your focus streak lights the star.</p>
         <div class="row"><a class="btn" href="/signup">Create your free account</a><button class="btn sec" type="button" id="gagain">Do another sprint</button></div>`;
+    const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
+    const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
     return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub">Every finished focus session brings XP. Spend it to bring a sleeping star system back to life.</p></div></div>
       ${note}<div class="grid g2"><div class="card" style="padding:0;overflow:hidden;background:#07060a;min-height:300px;position:relative"><canvas id="gx" aria-hidden="true" style="display:block;width:100%;height:100%;min-height:300px"></canvas>
-      <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card">${panel}</div></div>`;
+      <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>`;
   };
   function gtick() {
     GT.left = Math.max(0, GT.left - 1);
