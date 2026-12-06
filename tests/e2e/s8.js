@@ -118,6 +118,11 @@ const signup = async (ctx, uname) => {
 
   // ---------- 5. Smarter coach (offline planner, built from the demo's real data) ----------
   q('delete from rate_limits');
+  // The day plan depends on how much of the working day is left, so the result changed with the time the suite ran.
+  // Pin the demo user's clock to mid-morning of the same calendar date (due dates stay the same).
+  const bakuHour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Baku', hour: '2-digit', hour12: false })) % 24;
+  const off = 4 + (10 - bakuHour);
+  q(`update users set timezone='${off === 0 ? 'UTC' : `Etc/GMT${off > 0 ? '-' : '+'}${Math.abs(off)}`}' where id='${did}'`);
   await d.goto(B + '/app/coach'); await sleep(700);
   const last = async () => { const all = await d.locator('div.rounded-\\[20px\\] p.whitespace-pre-wrap').allTextContents(); return all[all.length - 1] || ''; };
   const ask = async (text, quick) => {
