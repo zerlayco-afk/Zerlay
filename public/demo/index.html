@@ -170,6 +170,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 </div>
 <nav class="tabbar" aria-label="Main navigation"><a href="#home" data-nav="home"></a><a href="#tasks" data-nav="tasks"></a><a href="#coach" data-nav="coach"></a><a href="#focus" data-nav="focus"></a><a href="#galaxy" data-nav="galaxy"></a></nav>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
 <div id="modal"></div>
 <script src="/demo/i18n.js"></script>
 <script type="application/json" id="tour-config">
@@ -397,7 +398,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       <button class="btn" type="button" id="fd-ok" style="margin-top:20px">Continue</button></div></div>`;
     setTimeout(() => { const bar = $("#fd-bar"); if (bar) bar.style.width = `${Math.round(L.pct * 100)}%`; }, 300);
     if (xp) { let k = 0; const n = $("#fd-n"); const h = setInterval(() => { k++; if (n) n.textContent = Math.round(xp * Math.min(1, k / 18)); if (k >= 18) clearInterval(h); }, 40); }
-    $("#fd-ok").onclick = () => ($("#modal").innerHTML = "");
+    $("#fd-ok").onclick = () => { $("#modal").innerHTML = ""; const b = $("#startstop"); if (b) b.focus(); };
     $("#fd-ok").focus();
   }
   function tick() {
@@ -502,18 +503,18 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     const task = S.tasks.find((t) => t.id === G.task);
     const open = S.tasks.filter((t) => !t.done);
     let panel = "";
-    if (G.step === "pick") panel = `<h2>1 · Pick a task to focus on</h2><div class="grid" style="margin-top:10px">${open.map((t) => `<button class="btn sec" type="button" data-gpick="${t.id}" style="justify-content:flex-start;text-align:left">${esc(t.title)}</button>`).join("") || '<p class="sub">Add a task first.</p>'}</div>`;
+    if (G.step === "pick") panel = `<h2 id="gstep">1 · Pick a task to focus on</h2><div class="grid" style="margin-top:10px">${open.map((t) => `<button class="btn sec" type="button" data-gpick="${t.id}" style="justify-content:flex-start;text-align:left">${esc(t.title)}</button>`).join("") || '<p class="sub">Add a task first.</p>'}</div>`;
     else if (G.step === "sprint") {
       const C = 2 * Math.PI * 46, pct = 1 - GT.left / SPRINT.seconds;
-      panel = `<h2>2 · Demo sprint <span class="pill medium" style="margin-left:6px">shortened to ${SPRINT.seconds} s</span></h2><p class="sub" style="margin:6px 0 4px">Focusing on: <b>${esc(task ? task.title : "your task")}</b></p>
+      panel = `<h2 id="gstep">2 · Demo sprint <span class="pill medium" style="margin-left:6px">shortened to ${SPRINT.seconds} s</span></h2><p class="sub" style="margin:6px 0 4px">Focusing on: <b>${esc(task ? task.title : "your task")}</b></p>
         <p class="sub" style="margin:0 0 10px;font-size:12.5px">Demo only: this ${SPRINT.seconds}-second sprint pays a +${SPRINT.bonusXp} XP demo bonus. In the app, XP comes from real focus sessions (${TIERS[0][0]} min = +${TIERS[0][1]} XP).</p>
         <div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="garc" cx="50" cy="50" r="46" fill="none" stroke="#f8b86e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
         <div class="c"><div class="time" id="gclock" role="timer">00:${String(GT.left).padStart(2, "0")}</div><div class="state">${GT.run ? "Focus" : "Ready"}</div></div></div>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="gstart">${GT.run ? "Pause" : GT.left < SPRINT.seconds ? "Resume" : "Start demo sprint"}</button></div>`;
-    } else if (G.step === "spend") panel = `<h2>3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · ${WORLD_COST} XP</small></span>
+    } else if (G.step === "spend") panel = `<h2 id="gstep">3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · ${WORLD_COST} XP</small></span>
         <button class="btn" type="button" id="grevive" ${S.xp < WORLD_COST ? "disabled" : ""}>Revive for ${WORLD_COST} XP</button></div>
         <p class="sub" style="margin:10px 0 0">The first light anyone will see when the system wakes. Small, but it guides everything else home.</p>`;
-    else panel = `<h2>World restored! ✨</h2><p style="margin:8px 0 4px">“Good morning! I can see you from here.” <small style="color:var(--muted);white-space:nowrap">— Dawn Beacon</small></p>
+    else panel = `<h2 id="gstep" tabindex="-1">World restored! ✨</h2><p style="margin:8px 0 4px">“Good morning! I can see you from here.” <small style="color:var(--muted);white-space:nowrap">— Dawn Beacon</small></p>
         <p class="sub" style="margin:0 0 14px">In the demo one purchase wakes this mini system. In your account each of the ${CONFIG.galaxy.worlds} worlds wakes separately with XP from focus, and your streak lights the star.</p>
         <div class="row"><a class="btn" href="/signup">Create your free account</a><button class="btn sec" type="button" id="gagain">Do another sprint</button></div>`;
     const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
@@ -531,7 +532,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       clearInterval(GT.h); GT.run = false; GT.left = SPRINT.seconds;
       const G = gal(); G.step = "spend"; S.sessions++;
       award(SPRINT.bonusXp, "Demo bonus (shortened sprint)"); save();
-      if (route === "galaxy") render();
+      if (route === "galaxy") { focusNext("#grevive"); render(); announceEl("#gstep"); }
     }
   }
   /* Galaxy canvas: one 2D canvas, no WebGL. Asleep = cold, colourless, dusty; awake = warm star with a corona,
@@ -645,13 +646,23 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || route !== "galaxy") return;
     const G = gal();
-    if (b.dataset.gpick) { G.task = b.dataset.gpick; G.step = "sprint"; GT.left = SPRINT.seconds; save(); render(); }
+    if (b.dataset.gpick) { G.task = b.dataset.gpick; G.step = "sprint"; GT.left = SPRINT.seconds; save(); focusNext("#gstart"); render(); announceEl("#gstep"); }
     else if (b.id === "gstart") { GT.run = !GT.run; clearInterval(GT.h); if (GT.run) GT.h = setInterval(gtick, 1000); render(); }
-    else if (b.id === "grevive") { if (S.xp < WORLD_COST) return; S.xp -= WORLD_COST; G.beacon = 1; G.step = "done"; save(); toast(`<b>World restored!</b> −${WORLD_COST} XP`); gxWake = performance.now(); render(); }
-    else if (b.id === "gagain") { G.step = "pick"; save(); render(); }
+    else if (b.id === "grevive") { if (S.xp < WORLD_COST) return; S.xp -= WORLD_COST; G.beacon = 1; G.step = "done"; save(); toast(`<b>World restored!</b> −${WORLD_COST} XP`); gxWake = performance.now(); focusNext("#gstep"); render(); announceEl("#gstep"); }
+    else if (b.id === "gagain") { G.step = "pick"; save(); focusNext("[data-gpick]"); render(); announceEl("#gstep"); }
   });
 
-  let route = "home", arg = null;
+  let route = "home", arg = null, pendingFocus = null, firstRender = true;
+  function focusNext(sel) { pendingFocus = sel; }
+  // Reads the element after the translation layer has run, so the announcement is in the page language.
+  function announceEl(sel) { setTimeout(() => { const el = $(sel), live = $("#sr-live"); if (el && live) { live.textContent = ""; live.textContent = el.textContent.trim(); } }, 120); }
+  // By default a button that re-renders the screen gets focus back (same id or data attribute) after the render.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("#view button"); if (!b) return;
+    if (b.id) { pendingFocus = "#" + b.id; return; }
+    const [k, v] = Object.entries(b.dataset)[0] || [];
+    pendingFocus = k ? `[data-${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${CSS.escape(v)}"]` : null;
+  }, true);
   function render() {
     const h = (location.hash || "#home").slice(1);
     const m = h.match(/^execute-([a-z0-9]+)$/);
@@ -660,6 +671,12 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     shell();
     $("#view").innerHTML = V[route](arg);
     if (route === "galaxy") gxMount();
+    // Keyboard and screen-reader users keep their place: focus the next logical control, else the page heading.
+    if (!firstRender) {
+      const el = (pendingFocus && $(pendingFocus)) || $("#view h1");
+      if (el) { if (!el.matches("a,button,input,select,textarea,[tabindex]")) el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); }
+    }
+    pendingFocus = null; firstRender = false;
   }
 
   document.addEventListener("click", (e) => {
@@ -691,7 +708,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     e.preventDefault();
     if (e.target.id === "addtask") { const title = $("#t-title").value.trim(); if (!title) return; S.tasks.unshift({ id: uid(), title, prio: $("#t-prio").value, diff: $("#t-diff").value, est: 25, done: false, steps: [] }); save(); toast("Task added."); render(); $("#t-title").focus(); }
     else if (e.target.id === "addstep") { const t = S.tasks.find((x) => x.id === arg); const v = $("#s-title").value.trim(); if (!v) return; t.steps.push({ t: v, d: false }); save(); render(); $("#s-title").focus(); }
-    else if (e.target.id === "ask") { const v = $("#q").value.trim(); if (v) coachSend(v); }
+    else if (e.target.id === "ask") { const v = $("#q").value.trim(); if (v) { focusNext("#q"); coachSend(v); } }
   });
   addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
   render();
