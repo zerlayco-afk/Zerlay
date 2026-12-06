@@ -172,6 +172,32 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div id="modal"></div>
 <script src="/demo/i18n.js"></script>
+<script type="application/json" id="tour-config">
+{
+  "_source": "Every number the tour shows. Mirrors the app defaults: lib/server/config.ts (DEFAULT_XP), supabase/migrations (achievements, store_items), lib/game/galaxy.ts. tests/unit/tour-config.test.ts keeps them in sync.",
+  "focusTiers": [[10, 10], [25, 15], [60, 25], [90, 35], [120, 45]],
+  "timerPresets": [10, 25, 60],
+  "timerSpeed": 30,
+  "demoSprint": { "seconds": 15, "bonusXp": 40 },
+  "galaxy": { "firstWorld": "beacon-dawn", "firstWorldCost": 40, "worlds": 14 },
+  "achievements": [
+    { "id": "first-step", "name": "First Task", "d": "Complete your first task.", "xp": 10, "metric": "done", "n": 1 },
+    { "id": "getting-started", "name": "10 Tasks", "d": "Complete 10 tasks.", "xp": 30, "metric": "done", "n": 10 },
+    { "id": "first-focus", "name": "First Focus Session", "d": "Finish a focus session of at least 10 minutes.", "xp": 10, "metric": "sessions", "n": 1 },
+    { "id": "focused-mind", "name": "Focused Mind", "d": "Finish 10 focus sessions.", "xp": 40, "metric": "sessions", "n": 10 },
+    { "id": "consistency", "name": "Consistency", "d": "Keep a 7-day streak.", "xp": 50, "metric": "streak", "n": 7 },
+    { "id": "level-5", "name": "Disciplined", "d": "Reach level 5.", "xp": 50, "metric": "level", "n": 5 }
+  ],
+  "store": [
+    { "id": "avatar-rocket", "name": "Rocket avatar", "xp": 120, "level": 1 },
+    { "id": "avatar-bolt", "name": "Bolt avatar", "xp": 120, "level": 1 },
+    { "id": "title-zero-delay", "name": "Title: Zero Delay", "xp": 500, "level": 6 },
+    { "id": "frame-aurora", "name": "Aurora frame", "xp": 350, "level": 3 },
+    { "id": "accent-emerald", "name": "Emerald accent", "xp": 250, "level": 1 },
+    { "id": "widget-heatmap", "name": "Activity heatmap widget", "xp": 300, "level": 1 }
+  ]
+}
+</script>
 
 <script>
 (() => {
@@ -191,29 +217,26 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
   document.querySelectorAll("[data-nav]").forEach((a) => { const k = a.dataset.nav; a.innerHTML = svg(k) + `<span>${a.closest(".tabbar") && k === "focus" ? "Focus" : a.closest(".tabbar") && k === "coach" ? "Coach" : LABEL[k]}</span>`; });
 
-  // Same rules as the real app's defaults
-  const XP = { easy: 10, medium: 20, difficult: 40, highBonus: 5, focus: 15, project: 100 };
-  // XP comes only from finished focus sessions, by length (same defaults as the app). Ticking tasks pays nothing.
-  const TIERS = [[10, 10], [25, 15], [60, 25], [90, 35], [120, 45]];
+  // All numbers come from the JSON config above (same defaults as the app). XP comes only from finished focus sessions.
+  const CONFIG = JSON.parse(document.getElementById("tour-config").textContent);
+  const TIERS = CONFIG.focusTiers, MIN_SESSION = TIERS[0][0];
   const tierXp = (min) => TIERS.reduce((x, [m, v]) => (min >= m ? v : x), 0);
-  const SPEED = 30; // demo only: each real second of the timer counts as 30 seconds
+  const SPEED = CONFIG.timerSpeed; // demo only: each real second of the timer counts as this many seconds
+  const SPRINT = CONFIG.demoSprint, WORLD_COST = CONFIG.galaxy.firstWorldCost;
+  const tierList = () => TIERS.map(([m, v]) => `${m} min +${v}`).join(", ");
   const LEVELS = [["Beginner", 0], ["Starter", 100], ["Builder", 300], ["Achiever", 600], ["Performer", 1000], ["Advanced", 1600], ["Expert", 2500], ["Master", 3800], ["Elite", 5500], ["Legend", 8000]];
-  const ACH = [
-    { id: "first", name: "First Task", d: "Complete your first task.", xp: 10, test: (s) => s.doneCount >= 1 },
-    { id: "ten", name: "10 Tasks", d: "Complete 10 tasks.", xp: 30, test: (s) => s.doneCount >= 10 },
-    { id: "focus1", name: "First Focus Session", d: "Finish a focus session.", xp: 10, test: (s) => s.sessions >= 1 },
-    { id: "plan", name: "Planner", d: "Add a plan from the AI coach.", xp: 15, test: (s) => s.planned >= 1 },
-    { id: "shop", name: "First Reward", d: "Unlock something in the store.", xp: 10, test: (s) => s.owned.length >= 1 },
-    { id: "steps", name: "Step by Step", d: "Finish 5 steps in Execution Mode.", xp: 20, test: (s) => s.stepsDone >= 5 },
-  ];
-  const ITEMS = [
-    { id: "rocket", name: "Rocket avatar", p: 120, sw: "linear-gradient(135deg,#ee8f4a,#c75a24)", g: "R" },
-    { id: "bolt", name: "Bolt avatar", p: 120, sw: "linear-gradient(135deg,#fb923c,#f472b6)", g: "Z" },
-    { id: "title", name: "Title: Zero Delay", p: 200, sw: "linear-gradient(135deg,#2c241d,#1a1511)", g: "Aa" },
-    { id: "aurora", name: "Aurora frame", p: 350, sw: "linear-gradient(135deg,#4ade80,#60a5fa,#ee8f4a)", g: "◯", lvl: 3 },
-    { id: "emerald", name: "Emerald accent", p: 250, sw: "linear-gradient(135deg,#34d399,#059669)", g: "●" },
-    { id: "heatmap", name: "Heatmap widget", p: 300, sw: "repeating-linear-gradient(90deg,#4ade8055 0 10px,#1a1511 10px 14px)", g: "" },
-  ];
+  const METRIC = { done: (st) => st.doneCount, sessions: (st) => st.sessions, streak: () => S.streak, level: () => level().n };
+  const ACH = CONFIG.achievements.map((a) => ({ ...a, test: (st) => METRIC[a.metric](st) >= a.n }));
+  // Store prices and levels come from the config; only the preview art lives here. ink = glyph colour on the swatch.
+  const ART = {
+    "avatar-rocket": { sw: "linear-gradient(135deg,#ee8f4a,#c75a24)", g: "R", ink: "#1b1008" },
+    "avatar-bolt": { sw: "linear-gradient(135deg,#fb923c,#f472b6)", g: "Z", ink: "#1b1008" },
+    "title-zero-delay": { sw: "linear-gradient(135deg,#2c241d,#1a1511)", g: "Aa", ink: "#f7f1ea" },
+    "frame-aurora": { sw: "linear-gradient(135deg,#4ade80,#60a5fa,#ee8f4a)", g: "◯", ink: "#10233a" },
+    "accent-emerald": { sw: "linear-gradient(135deg,#34d399,#059669)", g: "●", ink: "#f2fff8" },
+    "widget-heatmap": { sw: "#14231a", g: "", ink: "#f2fff8", heat: true },
+  };
+  const ITEMS = CONFIG.store.map((i) => ({ ...i, p: i.xp, lvl: i.level > 1 ? i.level : 0, ...ART[i.id] }));
   const CHALLENGES = [
     { id: "five", name: "Five Today", d: "Complete 5 tasks today.", target: 5, xp: 40, metric: "today" },
     { id: "focus3", name: "Focus Three", d: "Finish 3 focus sessions.", target: 3, xp: 60, metric: "sessions" },
@@ -227,7 +250,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   ];
   const uid = () => Math.random().toString(36).slice(2, 9);
   const seed = () => ({
-    xp: 145, life: 145, streak: 3, plan: "free", owned: [], ach: ["first", "ten", "focus1"], joined: ["five"], sessions: 1, planned: 0, stepsDone: 2, coach: [],
+    xp: 145, life: 145, streak: 3, plan: "free", owned: [], ach: ["first-step", "getting-started", "first-focus"], joined: ["five"], sessions: 1, planned: 0, stepsDone: 2, coach: [],
     week: [3, 5, 2, 4, 6, 1, 0],
     tasks: [
       { id: uid(), title: "Finish IELTS writing task 2 draft", prio: "high", diff: "difficult", est: 50, ai: 50, spent: 900, done: false, steps: [{ t: "Read the prompt and plan 4 paragraphs", d: true }, { t: "Write the introduction", d: true }, { t: "Write both body paragraphs", d: false }, { t: "Conclusion and proofread", d: false }] },
@@ -237,9 +260,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     ],
   });
   let S;
-  try { S = JSON.parse(localStorage.getItem("zerlay-proto-3") || "null"); } catch { S = null; }
+  try { S = JSON.parse(localStorage.getItem("zerlay-proto-4") || "null"); } catch { S = null; }
   if (!S || !Array.isArray(S.tasks)) S = seed();
-  const save = () => { try { localStorage.setItem("zerlay-proto-3", JSON.stringify(S)); } catch {} };
+  const save = () => { try { localStorage.setItem("zerlay-proto-4", JSON.stringify(S)); } catch {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const level = () => { let i = 0; LEVELS.forEach((l, j) => { if (S.life >= l[1]) i = j; }); const cur = LEVELS[i], nxt = LEVELS[i + 1]; return { n: i + 1, name: cur[0], pct: nxt ? (S.life - cur[1]) / (nxt[1] - cur[1]) : 1, next: nxt }; };
   const stats = () => ({ doneCount: S.tasks.filter((t) => t.done && t.awarded).length + 11, sessions: S.sessions, planned: S.planned, owned: S.owned, stepsDone: S.stepsDone });
@@ -274,7 +297,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     $("#streak").textContent = `🔥 ${S.streak}-day streak`;
   }
   const taskRow = (t) => `<li class="task ${t.done ? "done" : ""}"><button class="check" type="button" data-done="${t.id}" aria-label="${t.done ? "Reopen" : "Complete"} ${esc(t.title)}">${t.done ? "✓" : ""}</button>
-    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio}</span><span>${t.diff}</span>${focusChip(t)}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
+    <div class="t"><b>${esc(t.title)}</b><div class="meta"><span class="pill ${t.prio}">${t.prio[0].toUpperCase() + t.prio.slice(1)} priority</span><span>Difficulty: ${t.diff}</span>${focusChip(t)}${t.steps.length ? `<span>${t.steps.filter((x) => x.d).length}/${t.steps.length} steps</span>` : ""}</div></div>
     ${t.done ? "" : `<a class="btn sec sm" href="#execute-${t.id}">Execute</a>`}</li>`;
 
   function focusChip(t) {
@@ -293,7 +316,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       <div class="card kpi"><div class="l">Focus sessions</div><div class="v">${S.sessions}</div></div>
       <div class="card kpi"><div class="l">Achievements</div><div class="v">${S.ach.length}/${ACH.length}</div></div>
     </div>
-    <div class="next" style="margin-bottom:14px"><p class="eyebrow">New · Living Galaxy</p><p style="font-size:16px;font-weight:500;margin:8px 0 12px">Turn focus into light: earn XP in a 15-second demo sprint and wake up your first beacon.</p><a class="btn" href="#galaxy">Try it</a></div>
+    <div class="next" style="margin-bottom:14px"><p class="eyebrow">New · Living Galaxy</p><p style="font-size:16px;font-weight:500;margin:8px 0 12px">Turn focus into light: earn XP in a ${SPRINT.seconds}-second demo sprint and wake up your first beacon.</p><a class="btn" href="#galaxy">Try it</a></div>
     <div class="grid g2">
       <div class="card"><h2>Today <a class="btn sec sm" href="#tasks">All tasks</a></h2><ul class="tasks">${S.tasks.slice(0, 4).map(taskRow).join("") || '<li class="empty">No tasks yet.</li>'}</ul></div>
       <div class="grid" style="align-content:start">
@@ -309,7 +332,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     <form class="card" id="addtask" style="margin-bottom:14px"><div class="row">
       <input class="input" id="t-title" placeholder="Add a task, e.g. Prepare biology presentation" style="flex:1 1 260px" required maxlength="120">
       <select class="input" id="t-prio" style="width:auto" aria-label="Priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
-      <select class="input" id="t-diff" style="width:auto" aria-label="Difficulty"><option value="medium">Medium · 20 XP</option><option value="easy">Easy · 10 XP</option><option value="difficult">Difficult · 40 XP</option></select>
+      <select class="input" id="t-diff" style="width:auto" aria-label="Difficulty"><option value="medium">Medium task</option><option value="easy">Easy task</option><option value="difficult">Difficult task</option></select>
       <button class="btn" type="submit">Add task</button></div></form>
     <div class="tabs" role="group" aria-label="Filter">${["open", "done", "all"].map((f) => `<button class="tab" type="button" data-filter="${f}" aria-pressed="${filter === f}">${{ open: "Open", done: "Completed", all: "All" }[f]}</button>`).join("")}</div>
     <ul class="tasks">${list.map(taskRow).join("") || '<li class="empty">Nothing here. Add a task above.</li>'}</ul>`;
@@ -350,9 +373,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     const mm = String(Math.floor(T.left / 60)).padStart(2, "0"), ss = String(T.left % 60).padStart(2, "0");
     return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#f8b86e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
       <div class="c"><div class="time" id="clock" role="timer">${mm}:${ss}</div><div class="state" id="tstate">${T.run ? "Focus" : T.left === 0 ? "Time’s up" : "Ready"}</div></div></div>
-      <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${[10, 25, 50].map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min</button>`).join("")}</div>
+      <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${CONFIG.timerPresets.map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min</button>`).join("")}</div>
       <p class="sub" style="margin:10px 0 0;font-size:12px">Demo speed: 1 second counts as ${SPEED}. In the app the timer runs in real time on the server.</p>
-      <p class="sub" style="margin:8px 0 0;font-size:13px">${tierXp(T.mins) ? `<b style="color:var(--violet-3)">+${tierXp(T.mins)} XP</b> when the timer finishes` : "Sessions of 10+ minutes earn XP"}</p>
+      <p class="sub" style="margin:8px 0 0;font-size:13px">${tierXp(T.mins) ? `<b style="color:var(--violet-3)">+${tierXp(T.mins)} XP</b> when the timer finishes` : `Sessions of ${MIN_SESSION}+ minutes earn XP`}</p>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="startstop">${T.run ? "Pause" : T.left < T.mins * 60 ? "Resume" : "Start focus"}</button><button class="btn sec" type="button" id="treset">${T.left < T.mins * 60 ? "Cancel" : "Reset"}</button></div>`;
   }
   // The timer finished: the session completes automatically and pays its tier XP once.
@@ -367,7 +390,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       <div style="width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(var(--green),rgba(74,222,128,.6));font-size:30px;animation:pop .45s ease-out">⏱</div>
       <h2 id="fd-t" style="font-size:20px;margin-top:16px">Focus session completed! 🎉</h2>
       <p class="sub" style="margin:6px 0 0">You focused for ${T.mins} minutes${task ? ` on <b style="color:var(--fg)">${esc(task.title)}</b>` : ""}.</p>
-      ${xp ? `<p style="font-size:34px;font-weight:600;color:var(--violet-3);margin:14px 0 0">+<span id="fd-n">0</span> XP <span style="font-size:15px;color:var(--muted);font-weight:500">earned!</span></p>` : `<p class="sub" style="margin-top:14px">Sessions of 10 minutes or more earn XP.</p>`}
+      ${xp ? `<p style="font-size:34px;font-weight:600;color:var(--violet-3);margin:14px 0 0">+<span id="fd-n">0</span> XP <span style="font-size:15px;color:var(--muted);font-weight:500">earned!</span></p>` : `<p class="sub" style="margin-top:14px">Sessions of ${MIN_SESSION} minutes or more earn XP.</p>`}
       ${L.n > before.n ? `<p class="pill v" style="display:inline-block;margin-top:10px">Level up: ${L.n} · ${L.name}</p>` : ""}
       <div style="text-align:left;margin-top:16px"><div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)"><span>Level ${L.n} · ${L.name}</span><span>${L.next ? `${L.next[1] - S.life} XP to ${L.next[0]}` : "Top level"}</span></div>
       <div class="bar" style="margin-top:6px"><i id="fd-bar" style="width:${Math.round((L.n > before.n ? 0 : before.pct) * 100)}%;transition:width 1s ease-out"></i></div></div>
@@ -391,9 +414,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     if (arc) { const C = 2 * Math.PI * 46; arc.setAttribute("stroke-dashoffset", C * (T.left / (T.mins * 60))); }
     if (T.left === 0) { T.run = false; clearInterval(T.h); focusDone(); }
   }
-  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">XP is paid when the timer finishes: 10 min +10, 25 min +15, 60 min +25, 90 min +35, 120 min +45. In the app the server times every session; this demo’s timer runs 30× faster.</p></div></div>
+  V.focus = () => `<div class="ph"><div><h1>Focus Mode</h1><p class="sub">XP is paid when the timer finishes: ${tierList()}. In the app the server times every session; this demo’s timer runs ${SPEED}× faster.</p></div></div>
     <div class="grid g2"><div class="card" style="text-align:center;padding-block:28px">${timerHtml()}</div>
-    <div class="card"><h2>Today</h2><div class="grid g4"><div class="kpi"><div class="l">Sessions</div><div class="v">${S.sessions}</div></div><div class="kpi"><div class="l">This session</div><div class="v">+${tierXp(T.mins)}</div></div></div>
+    <div class="card"><h2>Today</h2><div class="grid g4"><div class="kpi"><div class="l">Sessions</div><div class="v">${S.sessions}</div></div><div class="kpi"><div class="l">Pays at the end</div><div class="v">+${tierXp(T.mins)} XP</div></div></div>
     <p class="sub" style="margin-top:14px">Tip: pick one task first. Execution Mode keeps the timer and the task’s next step on one screen.</p></div></div>`;
 
   V.coach = () => `<div class="ph"><div><h1>AI Coach</h1><p class="sub">Describe what you need to get done. You get small steps, in order, and nothing is added until you accept it.</p></div><span class="pill v">${PLANS.find((p) => p.id === S.plan).ai} requests a day on ${S.plan[0].toUpperCase() + S.plan.slice(1)}</span></div>
@@ -444,7 +467,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   V.profile = () => {
     const L = level();
     return `<div class="ph"><div><h1>Profile</h1></div></div>
-    <div class="card row" style="gap:16px;margin-bottom:14px"><span class="av" style="width:64px;height:64px;font-size:20px">AR</span><div style="flex:1;min-width:200px"><b style="font-size:18px">Aysel R.</b>${S.owned.includes("title") ? ' <span class="pill v">Zero Delay</span>' : ""}<p class="sub" style="margin:2px 0 8px">Level ${L.n} · ${L.name} · ${S.life} lifetime XP</p><div class="bar" style="max-width:380px"><i style="width:${L.pct * 100}%"></i></div></div></div>
+    <div class="card row" style="gap:16px;margin-bottom:14px"><span class="av" style="width:64px;height:64px;font-size:20px">AR</span><div style="flex:1;min-width:200px"><b style="font-size:18px">Aysel R.</b>${S.owned.includes("title-zero-delay") ? ' <span class="pill v">Zero Delay</span>' : ""}<p class="sub" style="margin:2px 0 8px">Level ${L.n} · ${L.name} · ${S.life} lifetime XP</p><div class="bar" style="max-width:380px"><i style="width:${L.pct * 100}%"></i></div></div></div>
     <div class="card"><h2>Achievements <span class="pill">${S.ach.length}/${ACH.length}</span></h2><div class="grid g3">${ACH.map((a) => { const u = S.ach.includes(a.id); return `<div style="padding:12px;border-radius:12px;border:1px solid var(--line);opacity:${u ? 1 : .55}"><b>${u ? "🏆" : "🔒"} ${a.name}</b><p class="sub" style="margin:2px 0 0;font-size:12.5px">${a.d} · ${a.xp} XP</p></div>`; }).join("")}</div></div>
     <div class="card" style="margin-top:14px"><h2>Levels</h2><div class="row">${LEVELS.map((l, i) => `<span class="pill ${i < L.n ? "v" : ""}">${i + 1}. ${l[0]} · ${l[1]}</span>`).join("")}</div></div>`;
   };
@@ -472,42 +495,42 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   }
 
   /* ---------- Living Galaxy (demo mini version) ---------- */
-  const GT = { left: 15, run: false, h: 0 };
+  const GT = { left: SPRINT.seconds, run: false, h: 0 };
   const gal = () => (S.galaxy ||= { step: "pick", task: null, beacon: 0 });
   V.galaxy = () => {
     const G = gal();
     const task = S.tasks.find((t) => t.id === G.task);
     const open = S.tasks.filter((t) => !t.done);
-    const note = `<p class="sub" style="margin:0 0 14px"><b>Demo:</b> the sprint is shortened to 15 seconds and the XP stays in this browser. In the real app sessions start at 10 minutes and every XP is checked by the server.</p>`;
     let panel = "";
     if (G.step === "pick") panel = `<h2>1 · Pick a task to focus on</h2><div class="grid" style="margin-top:10px">${open.map((t) => `<button class="btn sec" type="button" data-gpick="${t.id}" style="justify-content:flex-start;text-align:left">${esc(t.title)}</button>`).join("") || '<p class="sub">Add a task first.</p>'}</div>`;
     else if (G.step === "sprint") {
-      const C = 2 * Math.PI * 46, pct = 1 - GT.left / 15;
-      panel = `<h2>2 · Demo sprint <span class="pill medium" style="margin-left:6px">shortened to 15 s</span></h2><p class="sub" style="margin:6px 0 10px">Focusing on: <b>${esc(task ? task.title : "your task")}</b></p>
+      const C = 2 * Math.PI * 46, pct = 1 - GT.left / SPRINT.seconds;
+      panel = `<h2>2 · Demo sprint <span class="pill medium" style="margin-left:6px">shortened to ${SPRINT.seconds} s</span></h2><p class="sub" style="margin:6px 0 4px">Focusing on: <b>${esc(task ? task.title : "your task")}</b></p>
+        <p class="sub" style="margin:0 0 10px;font-size:12.5px">Demo only: this ${SPRINT.seconds}-second sprint pays a +${SPRINT.bonusXp} XP demo bonus. In the app, XP comes from real focus sessions (${TIERS[0][0]} min = +${TIERS[0][1]} XP).</p>
         <div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="garc" cx="50" cy="50" r="46" fill="none" stroke="#f8b86e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
         <div class="c"><div class="time" id="gclock" role="timer">00:${String(GT.left).padStart(2, "0")}</div><div class="state">${GT.run ? "Focus" : "Ready"}</div></div></div>
-        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="gstart">${GT.run ? "Pause" : GT.left < 15 ? "Resume" : "Start demo sprint"}</button></div>`;
-    } else if (G.step === "spend") panel = `<h2>3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · 40 XP</small></span>
-        <button class="btn" type="button" id="grevive" ${S.xp < 40 ? "disabled" : ""}>Revive for 40 XP</button></div>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="gstart">${GT.run ? "Pause" : GT.left < SPRINT.seconds ? "Resume" : "Start demo sprint"}</button></div>`;
+    } else if (G.step === "spend") panel = `<h2>3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · ${WORLD_COST} XP</small></span>
+        <button class="btn" type="button" id="grevive" ${S.xp < WORLD_COST ? "disabled" : ""}>Revive for ${WORLD_COST} XP</button></div>
         <p class="sub" style="margin:10px 0 0">The first light anyone will see when the system wakes. Small, but it guides everything else home.</p>`;
     else panel = `<h2>World restored! ✨</h2><p style="margin:8px 0 4px">“Good morning! I can see you from here.” <small style="color:var(--muted);white-space:nowrap">— Dawn Beacon</small></p>
-        <p class="sub" style="margin:0 0 14px">In your account the galaxy has 14 worlds to wake up — planets, a station, satellites and more — and your focus streak lights the star.</p>
+        <p class="sub" style="margin:0 0 14px">In the demo one purchase wakes this mini system. In your account each of the ${CONFIG.galaxy.worlds} worlds wakes separately with XP from focus, and your streak lights the star.</p>
         <div class="row"><a class="btn" href="/signup">Create your free account</a><button class="btn sec" type="button" id="gagain">Do another sprint</button></div>`;
     const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
     const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
-    return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub">Every finished focus session brings XP. Spend it to bring a sleeping star system back to life.</p></div></div>
-      ${note}<div class="grid g2"><div class="card" style="padding:0;overflow:hidden;background:#07060a;min-height:300px;position:relative"><canvas id="gx" aria-hidden="true" style="display:block;width:100%;height:100%;min-height:300px"></canvas>
+    return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub">Every finished focus session brings XP. Spend it to wake a sleeping star system.</p></div></div>
+      <div class="grid g2"><div class="card" style="padding:0;overflow:hidden;background:#07060a;min-height:300px;position:relative"><canvas id="gx" aria-hidden="true" style="display:block;width:100%;height:100%;min-height:300px"></canvas>
       <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>`;
   };
   function gtick() {
     GT.left = Math.max(0, GT.left - 1);
     const c = $("#gclock"), a = $("#garc");
     if (c) c.textContent = `00:${String(GT.left).padStart(2, "0")}`;
-    if (a) { const C = 2 * Math.PI * 46; a.setAttribute("stroke-dashoffset", C * (GT.left / 15)); }
+    if (a) { const C = 2 * Math.PI * 46; a.setAttribute("stroke-dashoffset", C * (GT.left / SPRINT.seconds)); }
     if (GT.left === 0) {
-      clearInterval(GT.h); GT.run = false; GT.left = 15;
+      clearInterval(GT.h); GT.run = false; GT.left = SPRINT.seconds;
       const G = gal(); G.step = "spend"; S.sessions++;
-      award(40, "Demo sprint (shortened)"); save();
+      award(SPRINT.bonusXp, "Demo bonus (shortened sprint)"); save();
       if (route === "galaxy") render();
     }
   }
@@ -622,9 +645,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || route !== "galaxy") return;
     const G = gal();
-    if (b.dataset.gpick) { G.task = b.dataset.gpick; G.step = "sprint"; GT.left = 15; save(); render(); }
+    if (b.dataset.gpick) { G.task = b.dataset.gpick; G.step = "sprint"; GT.left = SPRINT.seconds; save(); render(); }
     else if (b.id === "gstart") { GT.run = !GT.run; clearInterval(GT.h); if (GT.run) GT.h = setInterval(gtick, 1000); render(); }
-    else if (b.id === "grevive") { if (S.xp < 40) return; S.xp -= 40; G.beacon = 1; G.step = "done"; save(); toast("<b>World restored!</b> −40 XP"); gxWake = performance.now(); render(); }
+    else if (b.id === "grevive") { if (S.xp < WORLD_COST) return; S.xp -= WORLD_COST; G.beacon = 1; G.step = "done"; save(); toast(`<b>World restored!</b> −${WORLD_COST} XP`); gxWake = performance.now(); render(); }
     else if (b.id === "gagain") { G.step = "pick"; save(); render(); }
   });
 
@@ -656,7 +679,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     else if (d.buy) { const i = ITEMS.find((x) => x.id === d.buy); if (S.xp < i.p) return; S.xp -= i.p; S.owned.push(i.id); toast(`<b>${i.name}</b> unlocked for ${i.p} XP.`); checkAch(); save(); render(); }
     else if (d.yearly !== undefined) { yearly = d.yearly === "1"; render(); }
     else if (d.plan) { checkout(d.plan); }
-    else if (b.id === "reset") { S = seed(); save(); filter = "open"; T.run = false; clearInterval(T.h); GT.run = false; GT.left = 15; clearInterval(GT.h); T.left = T.mins * 60; toast("Demo reset."); render(); }
+    else if (b.id === "reset") { S = seed(); save(); filter = "open"; T.run = false; clearInterval(T.h); GT.run = false; GT.left = SPRINT.seconds; clearInterval(GT.h); T.left = T.mins * 60; toast("Demo reset."); render(); }
   });
   function coachSend(text) {
     S.coach.push({ me: true, text });
