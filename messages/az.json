@@ -1642,7 +1642,7 @@
     "dash": {
       "region": "ZERLAY panelinin interaktiv önizləməsi",
       "chrome": "ZERLAY · Bu gün",
-      "badge": "İnteraktiv önizləmə",
+      "badge": "İnteraktiv",
       "areas": "Panel bölmələri",
       "nToday": "Bu gün",
       "nTasks": "Tapşırıqlar",
@@ -1705,7 +1705,7 @@
       "g5": "Şəxsi",
       "d1": "Statistika tapşırığı",
       "d2": "Tarix essesi",
-      "d3": "Biologiya laboratoriyası",
+      "d3": "Biologiya lab.",
       "w1": "Sabah",
       "w2": "3 gün sonra",
       "w3": "Gələn həftə"
@@ -1836,6 +1836,15 @@
       "privacy": "Məxfilik siyasəti",
       "terms": "İstifadə şərtləri",
       "legalNote": "Hüquqi sənədlər ingilis dilindədir."
+    },
+    "u": {
+      "m": "{n} dəq",
+      "hm": "{h} saat {m} dəq"
+    },
+    "nf": {
+      "title": "Belə səhifə yoxdur.",
+      "sub": "Amma növbəti addımın var.",
+      "home": "Ana səhifəyə qayıt"
     }
   }
 }

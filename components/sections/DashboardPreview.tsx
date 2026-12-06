@@ -43,11 +43,12 @@ const sidebar: { icon: typeof LayoutDashboard; label: string; area: Area | null 
   { icon: Sparkles, label: "nAssistant", area: "ai" },
 ];
 
-function fmtMin(m: number) {
-  if (m <= 0) return "0m";
+/** Compact duration in the page language: "1h 05m", "1 ч 05 мин", "1 saat 05 dəq". */
+function fmtMin(m: number, u: T) {
+  if (m <= 0) return u("m", { n: 0 });
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return h ? `${h}h ${String(r).padStart(2, "0")}m` : `${r}m`;
+  return h ? u("hm", { h, m: String(r).padStart(2, "0") }) : u("m", { n: r });
 }
 
 /** "Write report 30m" -> { title: "Write report", min: 30 }. Also "30 мин", "1 ч", "30 dəq", "1 saat". */
@@ -61,6 +62,7 @@ function parseTask(input: string) {
 
 export function DashboardPreview() {
   const t = useTranslations("land.dash");
+  const u = useTranslations("land.u");
   const stageRef = useRef<HTMLDivElement>(null);
   const dashRef = useRef<HTMLDivElement>(null);
   const [tasks, setTasks] = useState<Task[]>(() => initialTasks(t));
@@ -228,7 +230,7 @@ export function DashboardPreview() {
                           <span className={`min-w-0 flex-1 truncate text-[13px] transition-colors ${task.done ? "text-muted line-through decoration-fg/25" : "text-fg"}`}>{task.title}</span>
                           <span className="hidden text-[11px] text-muted sm:inline">{task.tag}</span>
                           <span className={`size-1.5 shrink-0 rounded-full ${prio[task.p]}`} aria-hidden="true" />
-                          <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">{task.min}m</span>
+                          <span className="min-w-9 shrink-0 whitespace-nowrap text-right font-mono text-[11px] tabular-nums text-muted">{u("m", { n: task.min })}</span>
                         </button>
                         <button type="button" onClick={() => remove(task.id)} aria-label={t("remove", { task: task.title })}
                           className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle opacity-100 transition hover:bg-fg/[0.06] hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
@@ -264,9 +266,9 @@ export function DashboardPreview() {
                       <span className="absolute inset-0 grid place-items-center text-base font-semibold tabular-nums">{pct}%</span>
                     </div>
                     <dl className="grid flex-1 gap-1.5 text-xs">
-                      <div className="flex justify-between"><dt className="text-muted">{t("focusTime")}</dt><dd className="font-medium tabular-nums">{fmtMin(focusMin)}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted">{t("focusTime")}</dt><dd className="font-medium tabular-nums">{fmtMin(focusMin, u)}</dd></div>
                       <div className="flex justify-between"><dt className="text-muted">{t("sessions")}</dt><dd className="font-medium tabular-nums">{sessions}</dd></div>
-                      <div className="flex justify-between"><dt className="text-muted">{t("left")}</dt><dd className="font-medium tabular-nums">{fmtMin(total - doneMin)}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted">{t("left")}</dt><dd className="font-medium tabular-nums">{fmtMin(total - doneMin, u)}</dd></div>
                     </dl>
                   </div>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/[0.07]" aria-hidden="true">

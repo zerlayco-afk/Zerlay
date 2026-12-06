@@ -1836,6 +1836,15 @@
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
       "legalNote": "Legal documents are in English."
+    },
+    "u": {
+      "m": "{n}m",
+      "hm": "{h}h {m}m"
+    },
+    "nf": {
+      "title": "This page doesn’t exist.",
+      "sub": "But your next step does.",
+      "home": "Back to home"
     }
   }
 }

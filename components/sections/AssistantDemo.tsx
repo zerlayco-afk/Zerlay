@@ -55,6 +55,7 @@ function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
 
 function PlanCards({ plan }: { plan: Plan }) {
   const t = useTranslations("land.demo");
+  const u = useTranslations("land.u");
   const lang = useLocale() as PlanLang;
   return (
     <ol className="mt-3 grid grid-cols-1 gap-2">
@@ -71,7 +72,7 @@ function PlanCards({ plan }: { plan: Plan }) {
               <li key={j} className={`flex items-baseline gap-2 text-[12.5px] ${s.later ? "text-subtle" : "text-fg-2"}`}>
                 <span className={`mt-1.5 size-1 shrink-0 rounded-full ${s.later ? "bg-subtle" : "bg-violet-2"}`} aria-hidden="true" />
                 <span className={`min-w-0 flex-1 ${s.later ? "line-through decoration-fg/20" : ""}`}>{s.text}</span>
-                <span className="shrink-0 font-mono text-[10.5px]">{s.later ? <span className="inline-flex items-center gap-1"><Moon className="size-2.5" aria-hidden="true" />{t("tomorrow")}</span> : `${s.min}m`}</span>
+                <span className="shrink-0 font-mono text-[10.5px]">{s.later ? <span className="inline-flex items-center gap-1"><Moon className="size-2.5" aria-hidden="true" />{t("tomorrow")}</span> : u("m", { n: s.min })}</span>
               </li>
             ))}
           </ul>

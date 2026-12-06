@@ -19,6 +19,7 @@ type Props = {
 /** Working focus timer: start, pause, reset, presets. Uses timestamps so it stays accurate in background tabs. */
 export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
   const t = useTranslations("land.timer");
+  const u = useTranslations("land.u");
   const [preset, setPreset] = useState<number>(25);
   const [remaining, setRemaining] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -133,8 +134,8 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
         {PRESETS.map((m) => (
           <button key={m} type="button" aria-pressed={preset === m}
             onClick={() => { setPreset(m); reset(m); setJustDone(false); }}
-            className={`rounded-md px-2.5 py-1.5 font-mono text-[11px] transition ${preset === m ? "bg-violet/20 text-violet-3" : "text-subtle hover:text-fg-2"}`}>
-            {m}m
+            className={`whitespace-nowrap rounded-md px-2 py-1.5 font-mono text-[11px] transition ${preset === m ? "bg-violet/20 text-violet-3" : "text-subtle hover:text-fg-2"}`}>
+            {u("m", { n: m })}
           </button>
         ))}
       </div>
