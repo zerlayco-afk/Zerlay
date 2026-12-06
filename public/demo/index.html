@@ -22,9 +22,13 @@
   if (!lang) return;
   var done = function () { d.className = d.className.replace(/(^| )i18n-wait/g, ""); };
   d.className += " i18n-wait";
-  var s = document.createElement("script");
-  s.src = "/demo/i18n.js"; s.onerror = done;
-  document.head.appendChild(s);
+  // The language's phrases and the translation layer download in parallel and run in this order.
+  var files = { ru: "/demo/i18n-ru.js", az: "/demo/i18n-az.js" };
+  [files[lang], "/demo/i18n.js"].forEach(function (src) {
+    var s = document.createElement("script");
+    s.src = src; s.async = false; s.onerror = done;
+    document.head.appendChild(s);
+  });
   setTimeout(done, 3000); // never keep the page hidden if the translation is slow
 })();
 </script>
@@ -33,7 +37,7 @@ html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom
 </style>
 
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preload" href="/demo/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/demo/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/demo/fonts/fonts.css">
 <style>
 /* Layout: the real app shell (sidebar on desktop, bottom tabs on phones) in ZERLAY's Warm Dawn look (dark or light); every screen runs on local demo state. */
