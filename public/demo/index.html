@@ -36,6 +36,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-s
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--violet-2); outline-offset: 2px; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100%; }
 aside { position: sticky; top: 0; height: 100dvh; border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--bg); }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font-weight: 600; letter-spacing: .2em; font-size: 13px; }
@@ -118,6 +119,9 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .need b { color: var(--fg); font-weight: 600; }
 .heat { display: grid; grid-template-columns: repeat(7, 12px); gap: 4px; }
 .heat i { width: 12px; height: 12px; border-radius: 3px; }
+.gxcard { padding: 0; overflow: hidden; background: #07060a; min-height: 300px; position: relative; }
+.gxcard canvas { display: block; width: 100%; height: 100%; min-height: 300px; }
+@media (max-width: 640px) { .gxcard, .gxcard canvas { min-height: 220px; } .gxsub { display: none; } }
 .item .sw { height: 92px; border-radius: 12px; display: grid; place-items: center; font-size: 30px; font-weight: 700; margin-bottom: 12px; }
 .price { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 2px; }
 .plancard.rec { border-color: rgba(250,204,21,.45); background: linear-gradient(180deg, rgba(250,204,21,.07), var(--panel)); }
@@ -317,14 +321,14 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     const open = S.tasks.filter((t) => !t.done), done = S.tasks.filter((t) => t.done).length;
     const pct = Math.round((done / Math.max(1, S.tasks.length)) * 100);
     const top = open.sort((a, b) => ["high", "medium", "low"].indexOf(a.prio) - ["high", "medium", "low"].indexOf(b.prio))[0];
-    return `<div class="ph"><div><h1>Good to see you, Aysel</h1><p class="sub">Other apps help you plan. ZERLAY helps you execute.</p></div><a class="btn" href="#coach">Plan my day</a></div>
+    return `<div class="ph"><div><h1>Good to see you, Aysel</h1><p class="sub">Other apps help you plan. ZERLAY helps you execute.</p></div><a class="btn sec" href="#coach">Plan my day</a></div>
+    <div class="next" style="margin-bottom:14px"><p class="eyebrow">Start here</p><p style="font-size:16px;font-weight:500;margin:8px 0 12px">Turn focus into light: earn XP in a ${SPRINT.seconds}-second demo sprint and wake up your first beacon.</p><a class="btn" href="#galaxy">Try it</a></div>
     <div class="grid g4" style="margin-bottom:14px">
       <div class="card kpi"><div class="l">Today’s progress</div><div class="v">${pct}%</div><div class="bar green" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
       <div class="card kpi"><div class="l">Open tasks</div><div class="v">${open.length}</div></div>
       <div class="card kpi"><div class="l">Focus sessions</div><div class="v">${S.sessions}</div></div>
       <div class="card kpi"><div class="l">Achievements</div><div class="v">${S.ach.length}/${ACH.length}</div></div>
     </div>
-    <div class="next" style="margin-bottom:14px"><p class="eyebrow">New · Living Galaxy</p><p style="font-size:16px;font-weight:500;margin:8px 0 12px">Turn focus into light: earn XP in a ${SPRINT.seconds}-second demo sprint and wake up your first beacon.</p><a class="btn" href="#galaxy">Try it</a></div>
     <div class="grid g2">
       <div class="card"><h2>Today <a class="btn sec sm" href="#tasks">All tasks</a></h2><ul class="tasks">${S.tasks.slice(0, 4).map(taskRow).join("") || '<li class="empty">No tasks yet.</li>'}</ul></div>
       <div class="grid" style="align-content:start">
@@ -535,8 +539,8 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
         <div class="row"><a class="btn" href="/signup">Create your free account</a><button class="btn sec" type="button" id="gagain">Do another sprint</button></div>`;
     const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
     const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
-    return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub">Every finished focus session brings XP. Spend it to wake a sleeping star system.</p></div></div>
-      <div class="grid g2"><div class="card" style="padding:0;overflow:hidden;background:#07060a;min-height:300px;position:relative"><canvas id="gx" aria-hidden="true" style="display:block;width:100%;height:100%;min-height:300px"></canvas>
+    return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub gxsub">Every finished focus session brings XP. Spend it to wake a sleeping star system.</p></div></div>
+      <div class="grid g2"><div class="card gxcard"><canvas id="gx" aria-hidden="true"></canvas>
       <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>`;
   };
   function gtick() {
@@ -680,7 +684,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     pendingFocus = k ? `[data-${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${CSS.escape(v)}"]` : null;
   }, true);
   function render() {
-    const h = (location.hash || "#home").slice(1);
+    const h = (location.hash || "#home").slice(1), prevRoute = route;
     const m = h.match(/^execute-([a-z0-9]+)$/);
     route = m ? "execute" : V[h] && h !== "execute" ? h : "home"; arg = m ? m[1] : null;
     document.querySelectorAll("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === (route === "execute" ? "tasks" : route) ? "page" : "false"));
@@ -688,7 +692,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     $("#view").innerHTML = V[route](arg);
     if (route === "galaxy") gxMount();
     // Keyboard and screen-reader users keep their place: focus the next logical control, else the page heading.
-    if (!firstRender) {
+    // Renders nobody asked for (timer ticks) leave focus alone unless the focused control disappeared.
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (!firstRender && (pendingFocus || route !== prevRoute || lost)) {
       const el = (pendingFocus && $(pendingFocus)) || $("#view h1");
       if (el) { if (!el.matches("a,button,input,select,textarea,[tabindex]")) el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); }
     }
