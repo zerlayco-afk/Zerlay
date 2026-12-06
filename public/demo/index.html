@@ -140,14 +140,22 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 .bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 10px; }
 .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; font-size: 11px; color: var(--muted); }
 .bars span { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--violet-2), #c75a24); min-height: 3px; }
-.tabbar { display: none; }
+.tabbar, .sheet { display: none; }
+.intro .card { max-width: 400px; }
+.intro .dots { display: flex; gap: 6px; } .intro .dots i { width: 22px; height: 4px; border-radius: 4px; background: rgb(var(--tint) / .14); } .intro .dots i.on { background: var(--violet-2); }
 @media (max-width: 820px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   aside { display: none; }
-  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 95%, transparent); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-  .toasts { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; left: 16px; right: 16px; max-width: none; justify-items: center; }
-  .toast { animation-name: down; }
-  .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; color: var(--muted); text-decoration: none; font-size: 10.5px; }
+  .tabbar { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 95%, transparent); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .toasts { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; max-width: none; justify-items: center; }
+  .tabbar button { font: inherit; background: none; border: 0; cursor: pointer; }
+  .tabbar button[aria-expanded="true"], .tabbar button.cur { color: var(--violet-3); }
+  .sheet:not([hidden]) { display: block; position: fixed; left: 8px; right: 8px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--panel); border: 1px solid var(--line-2); border-radius: 16px; padding: 6px 8px 10px; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+  .sheet nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .sheet a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 10px; color: var(--fg-2); text-decoration: none; }
+  .sheet a[aria-current="page"] { background: rgb(var(--tint) / .07); color: var(--violet-3); }
+  .sheet svg { width: 18px; height: 18px; flex: none; }
+  .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; color: var(--muted); text-decoration: none; font-size: 10.5px; }
   .tabbar a[aria-current="page"] { color: var(--violet-3); }
   .tabbar svg { width: 20px; height: 20px; }
   .lvl { max-width: none; }
@@ -179,7 +187,9 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     <main class="page" id="view" tabindex="-1"></main>
   </div>
 </div>
-<nav class="tabbar" aria-label="Main navigation"><a href="#home" data-nav="home"></a><a href="#tasks" data-nav="tasks"></a><a href="#coach" data-nav="coach"></a><a href="#focus" data-nav="focus"></a><a href="#galaxy" data-nav="galaxy"></a></nav>
+<nav class="tabbar" aria-label="Main navigation"><a href="#home" data-nav="home"></a><a href="#tasks" data-nav="tasks"></a><a href="#coach" data-nav="coach"></a><a href="#focus" data-nav="focus"></a><a href="#galaxy" data-nav="galaxy"></a><button type="button" id="morebtn" aria-expanded="false" aria-controls="moresheet"></button></nav>
+<div class="sheet" id="moresheet" hidden><p class="navlabel" id="more-h">More sections</p><nav aria-labelledby="more-h"><a href="#challenges" data-nav="challenges"></a><a href="#store" data-nav="store"></a><a href="#analytics" data-nav="analytics"></a><a href="#profile" data-nav="profile"></a><a href="#plans" data-nav="plans"></a></nav></div>
+<div id="intro"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
 <div id="modal"></div>
@@ -227,6 +237,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   };
   const LABEL = { home: "Home", tasks: "Tasks", coach: "AI Coach", focus: "Focus Mode", challenges: "Challenges", store: "Rewards Store", analytics: "Analytics", profile: "Profile", plans: "Plans", galaxy: "Galaxy" };
   const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  $("#morebtn").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>More</span>`;
   document.querySelectorAll("[data-nav]").forEach((a) => { const k = a.dataset.nav; a.innerHTML = svg(k) + `<span>${a.closest(".tabbar") && k === "focus" ? "Focus" : a.closest(".tabbar") && k === "coach" ? "Coach" : LABEL[k]}</span>`; });
 
   // All numbers come from the JSON config above (same defaults as the app). XP comes only from finished focus sessions.
@@ -689,6 +700,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     route = m ? "execute" : V[h] && h !== "execute" ? h : "home"; arg = m ? m[1] : null;
     document.querySelectorAll("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === (route === "execute" ? "tasks" : route) ? "page" : "false"));
     shell();
+    setMore(false); $("#morebtn").classList.toggle("cur", ["challenges", "store", "analytics", "profile", "plans"].includes(route));
     $("#view").innerHTML = V[route](arg);
     if (route === "galaxy") gxMount();
     // Keyboard and screen-reader users keep their place: focus the next logical control, else the page heading.
@@ -732,8 +744,42 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     else if (e.target.id === "addstep") { const t = S.tasks.find((x) => x.id === arg); const v = $("#s-title").value.trim(); if (!v) return; t.steps.push({ t: v, d: false }); save(); render(); $("#s-title").focus(); }
     else if (e.target.id === "ask") { const v = $("#q").value.trim(); if (v) { focusNext("#q"); coachSend(v); } }
   });
-  addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+  addEventListener("hashchange", () => { $("#toasts").innerHTML = ""; render(); scrollTo(0, 0); });
+  // "More" sheet in the phone tab bar: the sections that don't fit in five tabs.
+  function setMore(open, refocus) {
+    const sh = $("#moresheet"), b = $("#morebtn"); sh.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    if (open) sh.querySelector("a").focus(); else if (refocus) b.focus();
+  }
+  $("#morebtn").addEventListener("click", () => setMore($("#moresheet").hidden));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#moresheet").hidden) setMore(false, true); });
+  document.addEventListener("click", (e) => { if (!$("#moresheet").hidden && !e.target.closest("#moresheet,#morebtn")) setMore(false); });
+  // Three-step intro for first-time visitors only: no saved demo state and not dismissed before. Skippable.
+  const INTRO = [
+    ["Welcome to the ZERLAY demo", "This is a sample account. Everything you do stays in this browser, and you can reset it any time."],
+    ["Focus earns XP", "In ZERLAY, XP comes from finished focus sessions, not from ticking tasks off. Spend it on rewards and on waking your galaxy."],
+    ["Wake your first world", "Try a shortened demo sprint, then spend the XP to wake a sleeping star system."],
+  ];
+  function intro(i) {
+    const box = $("#intro");
+    const done = () => { try { localStorage.setItem("zerlay-intro-done", "1"); } catch {} box.innerHTML = ""; document.removeEventListener("keydown", introKey); };
+    if (i >= INTRO.length) { done(); location.hash = "#galaxy"; return; }
+    const last = i === INTRO.length - 1;
+    box.innerHTML = `<div class="modal intro"><div class="card" role="dialog" aria-modal="true" aria-labelledby="intro-h" aria-describedby="intro-p">
+      <div class="dots" aria-hidden="true">${INTRO.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>
+      <p class="sub" style="margin:12px 0 2px;font-size:12px">Step ${i + 1} of ${INTRO.length}</p>
+      <h2 id="intro-h" tabindex="-1">${INTRO[i][0]}</h2><p id="intro-p" style="margin:6px 0 18px;color:var(--fg-2)">${INTRO[i][1]}</p>
+      <div class="row" style="justify-content:space-between"><button class="btn sec" type="button" id="intro-skip">Skip</button><button class="btn" type="button" id="intro-next">${last ? "Open the galaxy" : "Next"}</button></div></div></div>`;
+    $("#intro-h").focus();
+    $("#intro-skip").onclick = done;
+    $("#intro-next").onclick = () => intro(i + 1);
+  }
+  function introKey(e) {
+    if (e.key === "Escape") $("#intro-skip").click();
+    else if (e.key === "Tab") { const f = [$("#intro-skip"), $("#intro-next")]; const at = f.indexOf(document.activeElement); if (e.shiftKey ? at <= 0 : at === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+  }
   render();
+  let seen = false; try { seen = !!localStorage.getItem("zerlay-proto-4") || !!localStorage.getItem("zerlay-intro-done"); } catch { seen = true; }
+  if (!seen && route === "home") { document.addEventListener("keydown", introKey); intro(0); }
 })();
 </script>
 
