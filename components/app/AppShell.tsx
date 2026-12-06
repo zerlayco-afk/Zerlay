@@ -49,6 +49,8 @@ const MOBILE_TABS = [
 
 type ShellProps = {
   children: ReactNode;
+  /** Page language (en, az, ru); sets lang on the app root for screen readers and hyphenation. */
+  locale?: string;
   user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean; demoHours?: number | null };
   avatar?: Record<string, unknown>;
   frame?: Record<string, unknown>;
@@ -58,13 +60,13 @@ type ShellProps = {
 
 const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/"));
 
-export function AppShell({ children, user, avatar, frame, theme, focus }: ShellProps) {
+export function AppShell({ children, user, avatar, frame, theme, focus, locale = "en" }: ShellProps) {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => setMoreOpen(false), [path]);
 
   return (
-    <div className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
+    <div lang={locale} className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
       <div className="zapp-bg" aria-hidden="true" />
       <RewardProvider confetti={theme.confetti}>
         <FocusWatcher initial={focus ?? null} />

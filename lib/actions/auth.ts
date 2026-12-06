@@ -10,6 +10,20 @@ import { rateLimit } from "@/lib/server/rate-limit";
 import { appUrl, sendEmail, showDevLinks } from "@/lib/server/email";
 import { isValidTimezone } from "@/lib/server/time";
 import { act, type ActionResult } from "./result";
+import { cookies, headers } from "next/headers";
+import { LOCALES, LOCALE_COOKIE, fromAcceptLanguage, type Locale } from "@/lib/i18n/messages";
+
+/** Language for a new account: the language cookie, else the browser's, else English. */
+async function visitorLocale(): Promise<Locale> {
+  const c = (await cookies()).get(LOCALE_COOKIE)?.value;
+  if (c && (LOCALES as readonly string[]).includes(c)) return c as Locale;
+  return fromAcceptLanguage((await headers()).get("accept-language")) ?? "en";
+}
+
+/** Remembers the account's language on this device, so signed-out pages use it too. */
+async function rememberLocale(locale: string) {
+  if ((LOCALES as readonly string[]).includes(locale)) (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+}
 
 const password = z.string().min(8, "Use at least 8 characters for your password.").max(200, "That password is too long.");
 const email = z.email("Enter a valid email address.").max(254).transform((s) => s.trim().toLowerCase());
@@ -37,12 +51,13 @@ export async function signup(input: z.input<typeof SignupInput>): Promise<Action
     const tz = data.timezone && isValidTimezone(data.timezone) ? data.timezone : "UTC";
     const admins = (process.env.ADMIN_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
     const hash = await hashPassword(data.password);
+    const locale = await visitorLocale();
     let userId: string;
     try {
       userId = await sql.begin(async (tx) => {
         const [u] = await tx<{ id: string }[]>`
-          insert into users (email, password_hash, username, display_name, timezone, role)
-          values (${data.email}, ${hash}, ${data.username}, ${data.displayName}, ${tz}, ${admins.includes(data.email) ? "admin" : "user"})
+          insert into users (email, password_hash, username, display_name, timezone, role, locale)
+          values (${data.email}, ${hash}, ${data.username}, ${data.displayName}, ${tz}, ${admins.includes(data.email) ? "admin" : "user"}, ${locale})
           returning id`;
         await tx`insert into subscriptions (user_id) values (${u.id})`;
         return u.id;
@@ -69,11 +84,12 @@ export async function login(input: z.input<typeof LoginInput>): Promise<ActionRe
     if (!(await rateLimit(`login:${ip}:${data.email}`, 8, 900)) || !(await rateLimit(`login-ip:${ip}`, 40, 900))) {
       throw new ActionError("Too many sign-in attempts. Please wait 15 minutes and try again.");
     }
-    const [u] = await sql<{ id: string; password_hash: string; disabled_at: Date | null }[]>`select id, password_hash, disabled_at from users where email = ${data.email}`;
+    const [u] = await sql<{ id: string; password_hash: string; disabled_at: Date | null; locale: string }[]>`select id, password_hash, disabled_at, locale from users where email = ${data.email}`;
     // same message for unknown email and wrong password
     if (!u || !(await verifyPassword(data.password, u.password_hash))) throw new ActionError("That email and password don’t match.");
     if (u.disabled_at) throw new ActionError("This account has been disabled. Contact support if you think this is a mistake.");
     await createSession(u.id);
+    await rememberLocale(u.locale);
     return null;
   });
   if (res.ok) redirect("/app");

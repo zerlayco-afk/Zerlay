@@ -1,0 +1,24 @@
+// Run: node --experimental-strip-types --test tests/unit/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { asLocale, fromAcceptLanguage } from "../../lib/i18n/locale.ts";
+
+test("Accept-Language picks the best supported language by weight", () => {
+  assert.equal(fromAcceptLanguage("ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7"), "ru");
+  assert.equal(fromAcceptLanguage("de-DE,de;q=0.9,az;q=0.8,en;q=0.5"), "az");
+  assert.equal(fromAcceptLanguage("en;q=0.3,ru;q=0.8"), "ru");
+  assert.equal(fromAcceptLanguage("AZ-az"), "az");
+});
+
+test("Accept-Language without a supported language gives null", () => {
+  assert.equal(fromAcceptLanguage("de,fr;q=0.8"), null);
+  assert.equal(fromAcceptLanguage(""), null);
+  assert.equal(fromAcceptLanguage(null), null);
+});
+
+test("asLocale falls back to English for anything unknown", () => {
+  assert.equal(asLocale("az"), "az");
+  assert.equal(asLocale("ru"), "ru");
+  assert.equal(asLocale("tr"), "en");
+  assert.equal(asLocale(undefined), "en");
+});

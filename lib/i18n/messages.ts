@@ -1,18 +1,15 @@
-// Minimal message lookup used by the Living Galaxy until the site-wide i18n phase (next-intl) lands.
-// Same files (messages/{en,az,ru}.json), so nothing has to be redone later.
+// Shared locale helpers. Pages use next-intl (i18n/request.ts); the galaxy also uses translator() below.
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import az from "@/messages/az.json";
 
-export const LOCALES = ["en", "az", "ru"] as const;
-export type Locale = (typeof LOCALES)[number];
+export { LOCALES, LOCALE_COOKIE, fromAcceptLanguage, asLocale, type Locale } from "./locale";
+import type { Locale } from "./locale";
+
 type Tree = { [k: string]: string | Tree };
 
 const ALL: Record<Locale, Tree> = { en: en as unknown as Tree, ru: ru as unknown as Tree, az: az as unknown as Tree };
 
-export function asLocale(v: string | null | undefined): Locale {
-  return (LOCALES as readonly string[]).includes(v ?? "") ? (v as Locale) : "en";
-}
 
 function lookup(tree: Tree, key: string): string | undefined {
   let cur: string | Tree | undefined = tree;
