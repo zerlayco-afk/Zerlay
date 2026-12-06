@@ -16,6 +16,7 @@ import { TodayWidget, CustomizeDashboard, OneThing } from "@/components/app/dash
 import { CHALLENGES, HOURS } from "@/lib/onboarding";
 import { Target } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { catalogText } from "@/lib/i18n/catalog";
 import { intlLocale, levelKey } from "@/lib/i18n/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,8 +64,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const hidden = new Set(user.dashboard_widgets ?? []);
   const onboarding = user.onboarding ?? {};
   const fw = HOURS.find((h) => h.id === onboarding.preferredHours);
-  const focusWindow = fw ? `${fw.label} (${fw.range})` : null;
-  const tip = CHALLENGES.find((c) => c.id === onboarding.challenges?.[0])?.tip ?? null;
+  const focusWindow = fw ? `${tl(`onb.hours.${fw.id}`)} (${fw.range})` : null;
+  const tipId = CHALLENGES.find((c) => c.id === onboarding.challenges?.[0])?.id;
+  const tip = tipId ? tl(`onb.tip.${tipId}`) : null;
   const owned = shell.owned;
   const show = (id: string) => !hidden.has(id) && (id !== "heatmap" || owned.has("widget-heatmap")) && (id !== "countdown" || owned.has("widget-countdown"));
 
@@ -243,8 +245,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <ul className="space-y-3">
                 {challenges.map((c) => (
                   <li key={c.id}>
-                    <div className="flex justify-between text-[13.5px]"><span className="truncate">{c.name}</span><span className="text-muted tabular-nums">{c.status === "completed" ? t("claim") : `${Math.min(c.progress, c.target)}/${c.target}`}</span></div>
-                    <ProgressBar value={(Math.min(c.progress, c.target) / c.target) * 100} className="mt-1.5" tone={c.status === "completed" ? "green" : "violet"} label={c.name} />
+                    <div className="flex justify-between text-[13.5px]"><span className="truncate">{catalogText(c.name, locale)}</span><span className="text-muted tabular-nums">{c.status === "completed" ? t("claim") : `${Math.min(c.progress, c.target)}/${c.target}`}</span></div>
+                    <ProgressBar value={(Math.min(c.progress, c.target) / c.target) * 100} className="mt-1.5" tone={c.status === "completed" ? "green" : "violet"} label={catalogText(c.name, locale)} />
                   </li>
                 ))}
               </ul>
@@ -253,7 +255,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <div className="mt-5 border-t border-line pt-4">
                 <p className="text-[12px] text-muted">{t("tryNext")}</p>
                 <Link href="/app/challenges" className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-[13px] transition hover:border-violet/40">
-                  <span className="min-w-0"><span className="block truncate font-medium text-fg">{suggested[0].name}</span><span className="text-[12px] text-muted">{t("challengeDays", { n: suggested[0].duration_days })}</span></span>
+                  <span className="min-w-0"><span className="block truncate font-medium text-fg">{catalogText(suggested[0].name, locale)}</span><span className="text-[12px] text-muted">{t("challengeDays", { n: suggested[0].duration_days })}</span></span>
                   <span className="shrink-0 rounded-full bg-z-orange/12 px-2 py-0.5 text-[12px] font-medium tabular-nums text-z-orange">+{suggested[0].xp_reward} XP</span>
                 </Link>
               </div>
@@ -266,7 +268,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     {suggested.map((c) => (
                       <li key={c.id}>
                         <Link href="/app/challenges" className="flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-[13px] transition hover:border-violet/40">
-                          <span className="min-w-0"><span className="block truncate font-medium text-fg">{c.name}</span><span className="text-[12px] text-muted">{t("challengeDays", { n: c.duration_days })}</span></span>
+                          <span className="min-w-0"><span className="block truncate font-medium text-fg">{catalogText(c.name, locale)}</span><span className="text-[12px] text-muted">{t("challengeDays", { n: c.duration_days })}</span></span>
                           <span className="shrink-0 rounded-full bg-z-orange/12 px-2 py-0.5 text-[12px] font-medium tabular-nums text-z-orange">+{c.xp_reward} XP</span>
                         </Link>
                       </li>
@@ -293,7 +295,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {achievements.map((a) => (
                   <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                     <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>
-                    <span className="flex-1 text-[13.5px]">{a.name}</span>
+                    <span className="flex-1 text-[13.5px]">{catalogText(a.name, locale)}</span>
                     <span className="text-[12px] tabular-nums text-muted">{new Date(a.unlocked_at).toLocaleDateString(loc, { day: "numeric", month: "short" })}</span>
                   </li>
                 ))}

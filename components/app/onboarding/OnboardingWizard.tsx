@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Check, Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button, Input, Alert } from "@/components/app/ui";
 import { CHALLENGES, HOURS, PRIORITIES, ROLES, WEEKDAYS, type Onboarding } from "@/lib/onboarding";
 import { saveOnboarding, skipOnboarding } from "@/lib/actions/onboarding";
 
 type State = Required<Pick<Onboarding, "goals" | "challenges" | "workDays" | "priorities">> & Omit<Onboarding, "goals" | "challenges" | "workDays" | "priorities"> & { focusMinutes: number; dailyGoal: number };
 
-const STEPS = ["Goals", "Challenges", "Schedule", "Priorities", "Preferences"] as const;
+const STEPS = [0, 1, 2, 3, 4] as const;
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
@@ -22,6 +23,7 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
 }
 
 export function OnboardingWizard({ name, initial, focusMinutes, dailyGoal, edit }: { name: string; initial: Onboarding; focusMinutes: number; dailyGoal: number; edit: boolean }) {
+  const t = useTranslations("onb");
   const [step, setStep] = useState(0);
   const [s, setS] = useState<State>({
     role: initial.role, goals: initial.goals ?? [], challenges: initial.challenges ?? [], workDays: initial.workDays ?? [1, 2, 3, 4, 5],
@@ -53,12 +55,12 @@ export function OnboardingWizard({ name, initial, focusMinutes, dailyGoal, edit 
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="mb-8">
-        <p className="text-[13px] text-muted">{edit ? "Update your personalisation" : `Welcome, ${name.split(" ")[0]}. Let’s set ZERLAY up for you.`}</p>
-        <ol className="mt-4 grid grid-cols-5 gap-2" aria-label="Progress">
-          {STEPS.map((label, i) => (
-            <li key={label} className="min-w-0">
+        <p className="text-[13px] text-muted">{edit ? t("editTitle") : t("welcome", { name: name.split(" ")[0] })}</p>
+        <ol className="mt-4 grid grid-cols-5 gap-2" aria-label={t("progress")}>
+          {STEPS.map((i) => (
+            <li key={i} className="min-w-0">
               <div className={`h-1.5 rounded-full ${i <= step ? "bg-violet" : "bg-fg/10"}`} />
-              <p className={`mt-1.5 truncate text-[11.5px] ${i === step ? "text-fg" : "text-subtle"}`} aria-current={i === step ? "step" : undefined}>{label}</p>
+              <p className={`mt-1.5 truncate text-[11.5px] ${i === step ? "text-fg" : "text-subtle"}`} aria-current={i === step ? "step" : undefined}>{t(`steps.${i}`)}</p>
             </li>
           ))}
         </ol>
@@ -69,19 +71,19 @@ export function OnboardingWizard({ name, initial, focusMinutes, dailyGoal, edit 
 
         {step === 0 ? (
           <section aria-labelledby="q-goals">
-            <h1 id="q-goals" className="text-2xl font-semibold tracking-tight">What are you working toward?</h1>
-            <p className="mt-1 text-[14px] text-muted">The AI coach uses this to suggest what matters most.</p>
-            <p className="mt-6 text-[13px] font-medium text-fg-2">I’m a…</p>
-            <div className="mt-2 flex flex-wrap gap-2">{ROLES.map((r) => <Chip key={r.id} on={s.role === r.id} onClick={() => setS({ ...s, role: s.role === r.id ? undefined : r.id })}>{r.label}</Chip>)}</div>
-            <label htmlFor="goal" className="mt-6 block text-[13px] font-medium text-fg-2">Your main goals (up to 3)</label>
+            <h1 id="q-goals" className="text-2xl font-semibold tracking-tight">{t("q1")}</h1>
+            <p className="mt-1 text-[14px] text-muted">{t("q1Sub")}</p>
+            <p className="mt-6 text-[13px] font-medium text-fg-2">{t("iam")}</p>
+            <div className="mt-2 flex flex-wrap gap-2">{ROLES.map((r) => <Chip key={r.id} on={s.role === r.id} onClick={() => setS({ ...s, role: s.role === r.id ? undefined : r.id })}>{t(`role.${r.id}`)}</Chip>)}</div>
+            <label htmlFor="goal" className="mt-6 block text-[13px] font-medium text-fg-2">{t("goalsL")}</label>
             <div className="mt-2 flex gap-2">
-              <Input id="goal" value={goal} onChange={(e) => setGoal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addGoal(); } }} placeholder="e.g. Get IELTS 7.0 by June" maxLength={120} disabled={s.goals.length >= 3} />
-              <Button variant="secondary" onClick={addGoal} disabled={goal.trim().length < 2 || s.goals.length >= 3}><Plus className="size-4" />Add</Button>
+              <Input id="goal" value={goal} onChange={(e) => setGoal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addGoal(); } }} placeholder={t("goalPh")} maxLength={120} disabled={s.goals.length >= 3} />
+              <Button variant="secondary" onClick={addGoal} disabled={goal.trim().length < 2 || s.goals.length >= 3}><Plus className="size-4" />{t("add")}</Button>
             </div>
             <ul className="mt-3 space-y-2">
               {s.goals.map((g, i) => (
                 <li key={i} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-[14px]">{g}
-                  <button type="button" aria-label={`Remove goal ${g}`} onClick={() => setS({ ...s, goals: s.goals.filter((_, j) => j !== i) })} className="text-subtle hover:text-z-pink"><X className="size-4" /></button>
+                  <button type="button" aria-label={t("removeGoal", { goal: g })} onClick={() => setS({ ...s, goals: s.goals.filter((_, j) => j !== i) })} className="text-subtle hover:text-z-pink"><X className="size-4" /></button>
                 </li>
               ))}
             </ul>
@@ -90,66 +92,66 @@ export function OnboardingWizard({ name, initial, focusMinutes, dailyGoal, edit 
 
         {step === 1 ? (
           <section aria-labelledby="q-ch">
-            <h1 id="q-ch" className="text-2xl font-semibold tracking-tight">What gets in your way?</h1>
-            <p className="mt-1 text-[14px] text-muted">Pick any that sound familiar. No judgement. Everyone has a few.</p>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">{CHALLENGES.map((c) => <Chip key={c.id} on={s.challenges.includes(c.id)} onClick={() => toggle("challenges", c.id)}>{c.label}</Chip>)}</div>
+            <h1 id="q-ch" className="text-2xl font-semibold tracking-tight">{t("q2")}</h1>
+            <p className="mt-1 text-[14px] text-muted">{t("q2Sub")}</p>
+            <div className="mt-6 grid gap-2 sm:grid-cols-2">{CHALLENGES.map((c) => <Chip key={c.id} on={s.challenges.includes(c.id)} onClick={() => toggle("challenges", c.id)}>{t(`chal.${c.id}`)}</Chip>)}</div>
           </section>
         ) : null}
 
         {step === 2 ? (
           <section aria-labelledby="q-sch">
-            <h1 id="q-sch" className="text-2xl font-semibold tracking-tight">What does a typical day look like?</h1>
-            <p className="mt-1 text-[14px] text-muted">Plans fit around the time you actually have.</p>
-            <p className="mt-6 text-[13px] font-medium text-fg-2">Days you usually work or study</p>
+            <h1 id="q-sch" className="text-2xl font-semibold tracking-tight">{t("q3")}</h1>
+            <p className="mt-1 text-[14px] text-muted">{t("q3Sub")}</p>
+            <p className="mt-6 text-[13px] font-medium text-fg-2">{t("days")}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {WEEKDAYS.map((d, i) => (
                 <button key={d} type="button" aria-pressed={s.workDays.includes(i + 1)} onClick={() => toggle("workDays", i + 1)}
-                  className={`h-11 w-14 rounded-xl border text-[13.5px] ${s.workDays.includes(i + 1) ? "border-violet/60 bg-violet/12 text-fg" : "border-line-strong text-muted"}`}>{d}</button>
+                  className={`h-11 w-14 rounded-xl border text-[13.5px] ${s.workDays.includes(i + 1) ? "border-violet/60 bg-violet/12 text-fg" : "border-line-strong text-muted"}`}>{t(`wd.${i + 1}`)}</button>
               ))}
             </div>
             <div className="mt-6 grid max-w-sm grid-cols-2 gap-3">
-              <label className="text-[13px] font-medium text-fg-2">Usually starts<Input type="time" value={s.dayStart} onChange={(e) => setS({ ...s, dayStart: e.target.value })} className="mt-1.5" /></label>
-              <label className="text-[13px] font-medium text-fg-2">Usually ends<Input type="time" value={s.dayEnd} onChange={(e) => setS({ ...s, dayEnd: e.target.value })} className="mt-1.5" /></label>
+              <label className="text-[13px] font-medium text-fg-2">{t("starts")}<Input type="time" value={s.dayStart} onChange={(e) => setS({ ...s, dayStart: e.target.value })} className="mt-1.5" /></label>
+              <label className="text-[13px] font-medium text-fg-2">{t("ends")}<Input type="time" value={s.dayEnd} onChange={(e) => setS({ ...s, dayEnd: e.target.value })} className="mt-1.5" /></label>
             </div>
-            <p className="mt-6 text-[13px] font-medium text-fg-2">When do you focus best?</p>
+            <p className="mt-6 text-[13px] font-medium text-fg-2">{t("focusBest")}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {HOURS.map((h) => <Chip key={h.id} on={s.preferredHours === h.id} onClick={() => setS({ ...s, preferredHours: s.preferredHours === h.id ? undefined : h.id })}>{h.label} <span className="text-[12px] text-muted">{h.range}</span></Chip>)}
+              {HOURS.map((h) => <Chip key={h.id} on={s.preferredHours === h.id} onClick={() => setS({ ...s, preferredHours: s.preferredHours === h.id ? undefined : h.id })}>{t(`hours.${h.id}`)} <span className="text-[12px] text-muted">{h.range}</span></Chip>)}
             </div>
           </section>
         ) : null}
 
         {step === 3 ? (
           <section aria-labelledby="q-pr">
-            <h1 id="q-pr" className="text-2xl font-semibold tracking-tight">What matters most right now?</h1>
-            <p className="mt-1 text-[14px] text-muted">Pick up to 3. They help the coach decide what goes first.</p>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">{PRIORITIES.map((p) => <Chip key={p.id} on={s.priorities.includes(p.id)} onClick={() => toggle("priorities", p.id, 3)}>{p.label}</Chip>)}</div>
-            <p className="mt-3 text-[12.5px] text-subtle">{s.priorities.length}/3 selected</p>
+            <h1 id="q-pr" className="text-2xl font-semibold tracking-tight">{t("q4")}</h1>
+            <p className="mt-1 text-[14px] text-muted">{t("q4Sub")}</p>
+            <div className="mt-6 grid gap-2 sm:grid-cols-2">{PRIORITIES.map((p) => <Chip key={p.id} on={s.priorities.includes(p.id)} onClick={() => toggle("priorities", p.id, 3)}>{t(`prio.${p.id}`)}</Chip>)}</div>
+            <p className="mt-3 text-[12.5px] text-subtle">{t("selected", { n: s.priorities.length })}</p>
           </section>
         ) : null}
 
         {step === 4 ? (
           <section aria-labelledby="q-pref">
-            <h1 id="q-pref" className="text-2xl font-semibold tracking-tight">How do you like to work?</h1>
-            <p className="mt-6 text-[13px] font-medium text-fg-2">Focus session length</p>
-            <div className="mt-2 flex flex-wrap gap-2">{[25, 50, 90].map((m) => <Chip key={m} on={s.focusMinutes === m} onClick={() => setS({ ...s, focusMinutes: m })}>{m} minutes</Chip>)}</div>
-            <p className="mt-6 text-[13px] font-medium text-fg-2">Daily task goal</p>
-            <div className="mt-2 flex flex-wrap gap-2">{[1, 3, 5, 8].map((g) => <Chip key={g} on={s.dailyGoal === g} onClick={() => setS({ ...s, dailyGoal: g })}>{g} {g === 1 ? "task" : "tasks"}</Chip>)}</div>
-            <p className="mt-6 text-[13px] font-medium text-fg-2">Plans from the AI coach</p>
+            <h1 id="q-pref" className="text-2xl font-semibold tracking-tight">{t("q5")}</h1>
+            <p className="mt-6 text-[13px] font-medium text-fg-2">{t("focusLen")}</p>
+            <div className="mt-2 flex flex-wrap gap-2">{[25, 50, 90].map((m) => <Chip key={m} on={s.focusMinutes === m} onClick={() => setS({ ...s, focusMinutes: m })}>{t("minutes", { n: m })}</Chip>)}</div>
+            <p className="mt-6 text-[13px] font-medium text-fg-2">{t("dailyGoal")}</p>
+            <div className="mt-2 flex flex-wrap gap-2">{[1, 3, 5, 8].map((g) => <Chip key={g} on={s.dailyGoal === g} onClick={() => setS({ ...s, dailyGoal: g })}>{t("tasks", { n: g })}</Chip>)}</div>
+            <p className="mt-6 text-[13px] font-medium text-fg-2">{t("planStyle")}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <Chip on={s.planStyle === "light"} onClick={() => setS({ ...s, planStyle: "light" })}>Short and light</Chip>
-              <Chip on={s.planStyle === "detailed"} onClick={() => setS({ ...s, planStyle: "detailed" })}>Detailed, step by step</Chip>
+              <Chip on={s.planStyle === "light"} onClick={() => setS({ ...s, planStyle: "light" })}>{t("light")}</Chip>
+              <Chip on={s.planStyle === "detailed"} onClick={() => setS({ ...s, planStyle: "detailed" })}>{t("detailed")}</Chip>
             </div>
           </section>
         ) : null}
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-          {step > 0 ? <Button variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="size-4" />Back</Button> : (!edit ? <Button variant="ghost" onClick={skip} loading={pending}>Skip for now</Button> : <span />)}
+          {step > 0 ? <Button variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="size-4" />{t("back")}</Button> : (!edit ? <Button variant="ghost" onClick={skip} loading={pending}>{t("skip")}</Button> : <span />)}
           {step < STEPS.length - 1
-            ? <Button onClick={() => setStep(step + 1)}>Continue<ArrowRight className="size-4" /></Button>
-            : <Button onClick={finish} loading={pending}>{edit ? "Save" : "Finish setup"}<Check className="size-4" /></Button>}
+            ? <Button onClick={() => setStep(step + 1)}>{t("next")}<ArrowRight className="size-4" /></Button>
+            : <Button onClick={finish} loading={pending}>{edit ? t("save") : t("finish")}<Check className="size-4" /></Button>}
         </div>
       </div>
-      <p className="mt-4 text-center text-[12.5px] text-subtle">You can change these any time in Settings.</p>
+      <p className="mt-4 text-center text-[12.5px] text-subtle">{t("later")}</p>
     </div>
   );
 }

@@ -15,7 +15,9 @@ import type { FocusSession } from "@/lib/actions/focus";
 import { listNotifications, markNotificationsRead, type NotificationRow } from "@/lib/actions/notifications";
 import { logout } from "@/lib/actions/auth";
 import { fmtDateTime } from "@/lib/format";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { notificationText } from "@/lib/i18n/notifications";
+import { levelKey } from "@/lib/i18n/locale";
 
 /** `label` is a key in messages: shell.nav.<label>. */
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
@@ -204,6 +206,10 @@ function NotificationBell({ unread }: { unread: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const t = useTranslations("shell.notif");
+  const tl = useTranslations("levels");
+  const lc = useLocale();
+  const lvName = (n: number, name: string) => { const k = levelKey(n, name); return k ? tl(k.slice("levels.".length)) : name; };
+  const tr = (s: string) => notificationText(s, lc, lvName);
   useEffect(() => setCount(unread), [unread]);
 
   useEffect(() => {
@@ -242,9 +248,9 @@ function NotificationBell({ unread }: { unread: number }) {
                   className="flex w-full gap-3 px-4 py-3 text-left hover:bg-fg/[0.04]">
                   <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-violet"}`} aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className="block text-[13.5px] text-fg">{n.title}</span>
-                    {n.body ? <span className="block text-[12.5px] text-muted">{n.body}</span> : null}
-                    <span className="mt-0.5 block text-[11px] text-subtle">{fmtDateTime(n.created_at)}</span>
+                    <span className="block text-[13.5px] text-fg">{tr(n.title)}</span>
+                    {n.body ? <span className="block text-[12.5px] text-muted">{tr(n.body)}</span> : null}
+                    <span className="mt-0.5 block text-[11px] text-subtle">{fmtDateTime(n.created_at, undefined, lc)}</span>
                   </span>
                 </button>
               </li>

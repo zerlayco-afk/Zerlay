@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { catalogText } from "@/lib/i18n/catalog";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getTier } from "@/lib/server/entitlements";
@@ -29,11 +30,12 @@ export default async function ChallengesPage() {
       from challenge_participants cp join challenges c on c.id = cp.challenge_id
       where cp.user_id = ${user.id} order by cp.joined_at desc limit 50`,
   ]);
+  const lc = await getLocale();
   const activeIds = new Set(parts.filter((p) => p.status === "active" || p.status === "completed").map((p) => p.challenge_id));
-  const withDays = parts.map((p) => ({ ...p, days_left: Math.max(0, diffDays(p.window_end, today) + 1) }));
+  const withDays = parts.map((p) => ({ ...p, name: catalogText(p.name, lc), days_left: Math.max(0, diffDays(p.window_end, today) + 1) }));
   return (
     <ChallengesView
-      challenges={challenges.map((c) => ({ ...c, locked: tierRank(tier) < tierRank(c.tier_required), joined: activeIds.has(c.id) }))}
+      challenges={challenges.map((c) => ({ ...c, name: catalogText(c.name, lc), description: catalogText(c.description, lc), locked: tierRank(tier) < tierRank(c.tier_required), joined: activeIds.has(c.id) }))}
       mine={withDays.filter((p) => p.status === "active" || p.status === "completed")}
       history={withDays.filter((p) => ["claimed", "expired", "left"].includes(p.status))}
     />

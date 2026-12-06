@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { catalogText } from "@/lib/i18n/catalog";
 import { fmtNum } from "@/lib/i18n/locale";
 import { Zap, Check, Lock, ShoppingBag, Crown, Package } from "lucide-react";
 import { Button, Card, EmptyState, Modal, PageHeader, Pill } from "@/components/app/ui";
@@ -51,7 +52,7 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
     const r = await purchaseItem(i.id);
     setConfirm(null);
     if (!r.ok) { toast("error", r.error); return; }
-    toast("success", t("unlocked", { name: r.data.name }), r.data.slot ? t("equipHint") : t("widgetHint"));
+    toast("success", t("unlocked", { name: catalogText(r.data.name, lc) }), r.data.slot ? t("equipHint") : t("widgetHint"));
     router.refresh();
   });
   const equip = (i: StoreItem) => start(async () => {

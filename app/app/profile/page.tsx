@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { catalogText } from "@/lib/i18n/catalog";
 import { fmtNum, intlLocale, levelKey } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { Flame, CheckCircle2, Timer, Trophy, Zap } from "lucide-react";
@@ -37,9 +38,9 @@ export default async function ProfilePage() {
         <UserAvatar name={user.display_name} avatar={eq.avatar?.preview} frame={eq.frame?.preview} size={84} />
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">{user.display_name} <TierBadge tier={shell.tier} />
-            {eq.badge ? <span className="grid size-6 place-items-center rounded-lg" style={{ color: String(eq.badge.preview.color) }} title={eq.badge.name}><Icon name={String(eq.badge.preview.icon)} className="size-4" /></span> : null}
+            {eq.badge ? <span className="grid size-6 place-items-center rounded-lg" style={{ color: String(eq.badge.preview.color) }} title={catalogText(eq.badge.name, locale)}><Icon name={String(eq.badge.preview.icon)} className="size-4" /></span> : null}
           </h2>
-          <p className="text-[13.5px] text-muted">@{user.username}{eq.title ? <> · <span className="text-violet-3">{String(eq.title.preview.text)}</span></> : null}</p>
+          <p className="text-[13.5px] text-muted">@{user.username}{eq.title ? <> · <span className="text-violet-3">{catalogText(String(eq.title.preview.text), locale)}</span></> : null}</p>
           {user.bio ? <p className="mt-2 max-w-xl text-[14px] text-fg-2">{user.bio}</p> : null}
           <div className="mt-4">
             <div className="flex justify-between text-[12.5px]"><span>{t("levelLine", { n: shell.level.level, name: lv(shell.level.level, shell.level.name) })}</span><span className="text-muted">{t("lifetime", { xp: num(user.xp_lifetime) })}</span></div>

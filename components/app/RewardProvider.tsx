@@ -2,7 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, AlertCircle, Sparkles, X, Trophy, Timer } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "./Icon";
+import { catalogText } from "@/lib/i18n/catalog";
+import { fmtNum, levelKey } from "@/lib/i18n/locale";
 
 export type RewardPayload = {
   xp: number;
@@ -39,6 +42,20 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
   const [level, setLevel] = useState<{ level: number; name: string } | null>(null);
   const [done, setDone] = useState<(FocusDone & { levelUp: { level: number; name: string } | null }) | null>(null);
   const id = useRef(1);
+  const t = useTranslations("rw");
+  const tl = useTranslations("levels");
+  const lc = useLocale();
+  const dismissLabel = t("dismiss");
+  const lvName = useCallback((n: number, name: string) => { const k = levelKey(n, name); return k ? tl(k.slice("levels.".length)) : name; }, [tl]);
+  // XP labels come from the server in English; known ones are shown in the user's language.
+  const itemLabel = useCallback((label: string) => {
+    const proj = label.match(/^Project completed: (.+)$/);
+    if (proj) return t("project", { name: proj[1] });
+    const streak = label.match(/^(\d+)-day streak$/);
+    if (streak) return t("streak", { n: streak[1] });
+    const fixed: Record<string, "daily" | "weekly" | "bet"> = { "All daily tasks done": "daily", "Weekly goal reached": "weekly", "Focus Bet won": "bet" };
+    return fixed[label] ? t(fixed[label]) : label;
+  }, [t]);
 
   const dismiss = useCallback((tid: number) => setToasts((t) => t.filter((x) => x.id !== tid)), []);
   const toast = useCallback((tone: Toast["tone"], title: string, body?: string, icon?: string) => {
@@ -55,14 +72,14 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
     if (r.xp > 0) {
       if (!celebrate) setFloat({ id: id.current++, xp: r.xp });
       const extras = r.items.filter((i) => !i.label.startsWith("Achievement") && !i.label.startsWith("Focus session"));
-      for (const e of extras) toast("xp", `+${e.xp} XP · ${e.label}`);
+      for (const e of extras) toast("xp", `+${e.xp} XP · ${itemLabel(e.label)}`);
     }
-    if (fc && !fc.finished && fc.minutes > 0) toast("info", `Session ended early · ${fc.minutes} min logged`, "XP is only earned when the timer finishes.");
-    if (r.focusNeeded) toast("success", "Task completed", `XP comes from finished focus sessions. This task counts toward goals and achievements after ${r.focusNeeded.requiredMin} min of focus on it (${r.focusNeeded.spentMin} so far).`);
-    for (const a of r.achievements) toast("achievement", `Achievement unlocked: ${a.name}`, a.xp ? `+${a.xp} XP` : undefined, a.icon);
-    for (const c of r.challengesCompleted) toast("success", `Challenge complete: ${c}`, "Claim your reward on the Challenges page.");
+    if (fc && !fc.finished && fc.minutes > 0) toast("info", t("early", { n: fc.minutes }), t("earlyBody"));
+    if (r.focusNeeded) toast("success", t("taskDone"), t("taskDoneBody", { req: r.focusNeeded.requiredMin, spent: r.focusNeeded.spentMin }));
+    for (const a of r.achievements) toast("achievement", t("ach", { name: catalogText(a.name, lc) }), a.xp ? `+${a.xp} XP` : undefined, a.icon);
+    for (const c of r.challengesCompleted) toast("success", t("chDone", { name: catalogText(c, lc) }), t("chDoneBody"));
     if (r.levelUp && !celebrate) window.setTimeout(() => setLevel(r.levelUp), 600);
-  }, [toast]);
+  }, [toast, t, lc, itemLabel]);
 
   useEffect(() => {
     if (!float) return;
@@ -93,12 +110,12 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
               <p className="text-[13.5px] font-medium text-fg">{t.title}</p>
               {t.body ? <p className="mt-0.5 text-[12.5px] text-muted">{t.body}</p> : null}
             </div>
-            <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="text-subtle hover:text-fg"><X className="size-4" /></button>
+            <button type="button" onClick={() => dismiss(t.id)} aria-label={dismissLabel} className="text-subtle hover:text-fg"><X className="size-4" /></button>
           </div>
         ))}
       </div>
 
-      {done ? <FocusCelebration d={done} confetti={confetti !== false} onClose={() => setDone(null)} /> : null}
+      {done ? <FocusCelebration d={done} lvName={lvName} confetti={confetti !== false} onClose={() => setDone(null)} /> : null}
 
       {/* Level-up celebration */}
       {level ? (
@@ -106,10 +123,10 @@ export function RewardProvider({ children, confetti }: { children: ReactNode; co
           {confetti !== false ? <Confetti /> : null}
           <div className="relative w-full max-w-sm animate-[pop-in_.45s_ease-out] rounded-3xl border border-line-strong bg-ink-900 p-8 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-b from-violet-2 to-violet text-3xl font-bold text-on-accent shadow-[0_20px_50px_-10px_var(--color-violet)]">{level.level}</div>
-            <p className="mt-5 text-[12px] font-medium uppercase tracking-[0.18em] text-violet-3">Level up</p>
-            <h2 id="lvl-title" className="mt-1 text-2xl font-semibold">{level.name}</h2>
-            <p className="mt-2 text-[14px] text-muted">Real progress, one task at a time.</p>
-            <button type="button" autoFocus onClick={() => setLevel(null)} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950"><Trophy className="size-4" />Keep going</button>
+            <p className="mt-5 text-[12px] font-medium uppercase tracking-[0.18em] text-violet-3">{t("levelUp")}</p>
+            <h2 id="lvl-title" className="mt-1 text-2xl font-semibold">{lvName(level.level, level.name)}</h2>
+            <p className="mt-2 text-[14px] text-muted">{t("levelTag")}</p>
+            <button type="button" autoFocus onClick={() => setLevel(null)} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950"><Trophy className="size-4" />{t("keepGoing")}</button>
           </div>
         </div>
       ) : null}
@@ -130,7 +147,9 @@ function useCountUp(to: number, ms = 900) {
   return v;
 }
 
-function FocusCelebration({ d, confetti, onClose }: { d: FocusDone & { levelUp: { level: number; name: string } | null }; confetti: boolean; onClose: () => void }) {
+function FocusCelebration({ d, confetti, onClose, lvName }: { d: FocusDone & { levelUp: { level: number; name: string } | null }; confetti: boolean; onClose: () => void; lvName: (n: number, name: string) => string }) {
+  const t = useTranslations("rw");
+  const lc = useLocale();
   const shown = useCountUp(d.xp);
   const [bar, setBar] = useState(d.progressBefore);
   useEffect(() => { const t = window.setTimeout(() => setBar(d.progressAfter), 350); return () => window.clearTimeout(t); }, [d.progressAfter]);
@@ -146,21 +165,21 @@ function FocusCelebration({ d, confetti, onClose }: { d: FocusDone & { levelUp: 
           <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-z-green/20 [animation-iteration-count:2] motion-reduce:hidden" />
           <span className="relative grid size-20 place-items-center rounded-full bg-gradient-to-b from-z-green to-z-green/60 text-ink-950 shadow-[0_20px_50px_-12px_var(--color-z-green)]"><Timer className="size-9" aria-hidden="true" /></span>
         </div>
-        <h2 id="focus-done-title" className="mt-5 text-xl font-semibold">Focus session completed! <span aria-hidden="true">🎉</span></h2>
-        <p className="mt-1.5 text-[14px] text-muted">You focused for {d.plannedMinutes} {d.plannedMinutes === 1 ? "minute" : "minutes"}{d.task ? <> on <span className="text-fg">{d.task}</span></> : null}.</p>
+        <h2 id="focus-done-title" className="mt-5 text-xl font-semibold">{t("doneTitle")} <span aria-hidden="true">🎉</span></h2>
+        <p className="mt-1.5 text-[14px] text-muted">{d.task ? t.rich("focusedOn", { n: d.plannedMinutes, task: d.task, b: (c) => <span className="text-fg">{c}</span> }) : `${t("focused", { n: d.plannedMinutes })}.`}</p>
         {d.xp > 0 ? (
-          <p className="mt-4 text-4xl font-semibold tabular-nums text-violet-3" aria-live="polite">+{shown} XP <span className="text-[15px] font-medium text-muted">earned!</span></p>
+          <p className="mt-4 text-4xl font-semibold tabular-nums text-violet-3" aria-live="polite">+{shown} XP <span className="text-[15px] font-medium text-muted">{t("earned")}</span></p>
         ) : (
-          <p className="mt-4 text-[13.5px] text-muted">{d.capped ? "You’ve reached today’s limit of rewarded sessions. The time still counts toward your stats." : "Sessions of 10 minutes or more earn XP."}</p>
+          <p className="mt-4 text-[13.5px] text-muted">{d.capped ? t("capped") : t("short")}</p>
         )}
-        {d.levelUp ? <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-[12.5px] font-medium text-violet-3"><Trophy className="size-3.5" aria-hidden="true" />Level up: {d.levelUp.level} · {d.levelUp.name}</p> : null}
+        {d.levelUp ? <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-[12.5px] font-medium text-violet-3"><Trophy className="size-3.5" aria-hidden="true" />{t("lvlUp", { level: d.levelUp.level, name: lvName(d.levelUp.level, d.levelUp.name) })}</p> : null}
         <div className="mt-5 text-left">
-          <div className="flex justify-between text-[12px] text-muted"><span>Level {d.level} · {d.levelName}</span><span>{d.nextName ? `${d.toNext.toLocaleString()} XP to ${d.nextName}` : "Top level"}</span></div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-label="Progress to the next level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(d.progressAfter * 100)}>
+          <div className="flex justify-between text-[12px] text-muted"><span>{t("lvl", { level: d.level, name: lvName(d.level, d.levelName) })}</span><span>{d.nextName ? t("toNext", { xp: fmtNum(d.toNext, lc), name: lvName(d.level + 1, d.nextName) }) : t("top")}</span></div>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-label={t("progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(d.progressAfter * 100)}>
             <div className="h-full rounded-full bg-gradient-to-r from-violet-2 to-violet-3 transition-[width] duration-1000 ease-out" style={{ width: `${Math.round(bar * 100)}%` }} />
           </div>
         </div>
-        <button type="button" autoFocus onClick={onClose} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950 outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900">Continue</button>
+        <button type="button" autoFocus onClick={onClose} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-fg px-6 text-sm font-medium text-ink-950 outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900">{t("cont")}</button>
       </div>
     </div>
   );
