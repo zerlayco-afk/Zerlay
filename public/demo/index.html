@@ -7,7 +7,29 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>Try ZERLAY · Interactive demo</title>
 <script>try{var t=localStorage.getItem("zerlay-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+<script>
+/* ES5 on purpose: runs in every browser. */
+(function () {
+  var d = document.documentElement;
+  // Browsers older than about iOS 14 / Chrome 85 can't run the tour's code: show a clear message instead of a blank page.
+  try { new Function("var a = 0; a ||= 1; var b = a?.c ?? 1; return `${b}`;"); } catch (e) { d.className += " legacy"; return; }
+  // Russian and Azerbaijani load their translation layer; English needs nothing extra.
+  // Same order as i18n.js: ?lang=, then the site's NEXT_LOCALE cookie, then the browser language.
+  var pick = function (v) { return v === "ru" || v === "az" ? v : null; };
+  var q = (location.search.match(/[?&]lang=([a-z]+)/) || [])[1];
+  var c = (document.cookie.match(/(?:^|; )NEXT_LOCALE=([a-z]+)/) || [])[1];
+  var lang = pick(q) || pick(c) || pick((navigator.language || "").slice(0, 2));
+  if (!lang) return;
+  var done = function () { d.className = d.className.replace(/(^| )i18n-wait/g, ""); };
+  d.className += " i18n-wait";
+  var s = document.createElement("script");
+  s.src = "/demo/i18n.js"; s.onerror = done;
+  document.head.appendChild(s);
+  setTimeout(done, 3000); // never keep the page hidden if the translation is slow
+})();
+</script>
+<style>.i18n-wait body{visibility:hidden}#legacy{display:none}.legacy #legacy{display:block}.legacy .app,.legacy .tabbar{display:none!important}
+html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -170,6 +192,12 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 
 </head>
 <body>
+<div id="legacy" role="alert" style="max-width:520px;margin:40px auto;padding:0 20px;font:16px/1.5 system-ui,-apple-system,sans-serif">
+  <h1 style="font-size:22px">Please update your browser</h1>
+  <p>This demo needs a newer browser (iOS 14 or later, or a current Chrome, Firefox or Edge). Update your phone or open the link in another browser.</p>
+  <p lang="ru">Пожалуйста, обновите браузер. Для демо нужен более новый браузер (iOS 14 или новее либо актуальный Chrome, Firefox или Edge).</p>
+  <p lang="az">Zəhmət olmasa brauzeri yenilə. Demo üçün daha yeni brauzer lazımdır (iOS 14 və ya daha yeni, yaxud aktual Chrome, Firefox və ya Edge).</p>
+</div>
 <div class="proto" role="note"><span><b>Interactive demo.</b> Sample data that stays in your browser. Nothing is saved to an account, and the coach uses a simple built-in planner.</span><button class="linkbtn" id="reset" type="button">Reset demo</button><a class="linkbtn" href="/signup">Create your free account</a></div>
 <div class="app">
   <aside aria-label="Main navigation">
@@ -196,7 +224,6 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
 <div id="modal"></div>
-<script src="/demo/i18n.js"></script>
 <script type="application/json" id="tour-config">
 {
   "_source": "Every number the tour shows. Mirrors the app defaults: lib/server/config.ts (DEFAULT_XP), supabase/migrations (achievements, store_items), lib/game/galaxy.ts. tests/unit/tour-config.test.ts keeps them in sync.",
@@ -287,7 +314,8 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   });
   let S;
   try { S = JSON.parse(localStorage.getItem("zerlay-proto-4") || "null"); } catch { S = null; }
-  if (!S || !Array.isArray(S.tasks)) S = seed();
+  // Missing fields (state saved by an older version) fall back to the defaults instead of breaking a screen.
+  if (!S || typeof S !== "object" || !Array.isArray(S.tasks)) S = seed(); else S = Object.assign(seed(), S);
   const save = () => { try { localStorage.setItem("zerlay-proto-4", JSON.stringify(S)); } catch {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const level = () => { let i = 0; LEVELS.forEach((l, j) => { if (S.life >= l[1]) i = j; }); const cur = LEVELS[i], nxt = LEVELS[i + 1]; return { n: i + 1, name: cur[0], pct: nxt ? (S.life - cur[1]) / (nxt[1] - cur[1]) : 1, next: nxt }; };
@@ -602,7 +630,15 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     const [k, v] = Object.entries(b.dataset)[0] || [];
     pendingFocus = k ? `[data-${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${CSS.escape(v)}"]` : null;
   }, true);
+  // If a screen can't be drawn (for example, damaged saved state), say so and offer a reset instead of a blank page.
   function render() {
+    try { renderScreen(); } catch (e) {
+      console.error(e);
+      $("#view").innerHTML = `<div class="card" role="alert" style="max-width:520px"><h2>Something went wrong</h2><p class="sub" style="margin:6px 0 14px">This screen couldn’t be shown. Resetting the demo usually fixes it.</p><button class="btn" type="button" id="crash-reset">Reset demo</button></div>`;
+      $("#crash-reset").onclick = () => { try { localStorage.removeItem("zerlay-proto-4"); } catch {} location.reload(); };
+    }
+  }
+  function renderScreen() {
     const h = (location.hash || "#home").slice(1), prevRoute = route;
     const m = h.match(/^execute-([a-z0-9]+)$/);
     route = m ? "execute" : V[h] && h !== "execute" ? h : "home"; arg = m ? m[1] : null;
