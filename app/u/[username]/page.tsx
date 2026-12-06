@@ -91,7 +91,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
           </div>
         ) : null}
       </div></Container>
-      <div className="mt-20"><Footer homePage={false} /></div>
+      <div className="mt-20"><Footer homePage={false} locale={locale} /></div>
     </main>
     </NextIntlClientProvider>
   );

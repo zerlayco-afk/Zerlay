@@ -5,9 +5,17 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ScrollLink } from "@/components/ui/ScrollLink";
+import { useLocale, useTranslations } from "next-intl";
 import { nav } from "@/lib/site";
+import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
+import { homePath, LANDING_ALTERNATES } from "@/lib/i18n/landing";
+
+const LANG_PATHS = { en: LANDING_ALTERNATES.en, ru: LANDING_ALTERNATES.ru, az: LANDING_ALTERNATES.az };
 
 export function Navbar() {
+  const t = useTranslations("land.nav");
+  const locale = useLocale();
+  const home = homePath(locale);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("home");
@@ -77,22 +85,23 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Logo />
+        <Logo href={home} label={t("top")} />
 
-        <nav aria-label="Main" className="hidden min-[900px]:block">
+        <nav aria-label={t("main")} className="hidden min-[900px]:block">
           <ul className="flex items-center gap-1 rounded-full border border-line bg-fg/[0.02] p-1">
             {nav.map((item) => {
               const isActive = active === item.id;
               return (
-                <li key={item.id}>
+                // The logo already returns to the top, so "Home" is dropped where the bar is tight.
+                <li key={item.id} className={item.id === "home" ? "max-lg:hidden" : undefined}>
                   <ScrollLink
                     to={item.id}
                     aria-current={isActive ? "true" : undefined}
-                    className={`block rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                    className={`block whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors xl:px-3.5 ${
                       isActive ? "bg-fg/[0.08] text-fg" : "text-muted hover:text-fg"
                     }`}
                   >
-                    {item.label}
+                    {t(item.key)}
                   </ScrollLink>
                 </li>
               );
@@ -101,11 +110,13 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitch locale={locale} label={t("lang")} paths={LANG_PATHS} compact className="max-[899px]:!hidden" />
           <ThemeToggle />
-          <a href="/pricing" className="hidden h-9 items-center px-3 text-sm text-muted transition hover:text-fg md:inline-flex">Pricing</a>
-          <a href="/login" className="hidden h-9 items-center px-3 text-sm text-muted transition hover:text-fg sm:inline-flex">Sign in</a>
-          <a href="/signup" className="hidden h-9 items-center gap-1.5 rounded-full bg-fg px-4 text-sm font-medium text-ink-950 transition hover:bg-fg/90 sm:inline-flex">
-            Start free
+          <a href="/pricing" className="hidden h-9 items-center whitespace-nowrap px-3 text-sm text-muted transition hover:text-fg xl:inline-flex">{t("pricing")}</a>
+          <a href="/login" className="hidden h-9 items-center whitespace-nowrap px-3 text-sm text-muted transition hover:text-fg sm:inline-flex">{t("signIn")}</a>
+          <a href="/signup" className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-fg px-4 text-sm font-medium text-ink-950 transition hover:bg-fg/90 sm:inline-flex">
+            <span className="min-[900px]:max-lg:hidden">{t("start")}</span>
+            <span className="hidden min-[900px]:max-lg:inline">{t("startShort")}</span>
           </a>
           <button
             ref={toggleRef}
@@ -113,7 +124,7 @@ export function Navbar() {
             className="inline-grid size-10 place-items-center rounded-full border border-line-strong text-fg min-[900px]:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("close") : t("open")}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -128,7 +139,7 @@ export function Navbar() {
         hidden={!open}
         className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 px-4 pb-10 pt-4 sm:px-6 min-[900px]:hidden"
       >
-        <nav aria-label="Mobile">
+        <nav aria-label={t("mobile")}>
           <ul className="flex flex-col">
             {nav.map((item, i) => (
               <li key={item.id} className="border-b border-line" style={{ animation: `bubble-in .45s cubic-bezier(.2,.8,.2,1) ${i * 50}ms both` }}>
@@ -138,7 +149,7 @@ export function Navbar() {
                   onNavigate={() => setOpen(false)}
                   className="flex items-center justify-between py-4 text-2xl font-medium tracking-tight text-fg"
                 >
-                  {item.label}
+                  {t(item.key)}
                   <ArrowRight className="size-5 text-subtle" />
                 </ScrollLink>
               </li>
@@ -146,16 +157,17 @@ export function Navbar() {
           </ul>
         </nav>
         <div className="mt-8 grid grid-cols-2 gap-2">
-          <a href="/login" className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">Sign in</a>
-          <a href="/pricing" className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">Pricing</a>
+          <a href="/login" className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">{t("signIn")}</a>
+          <a href="/pricing" className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">{t("pricing")}</a>
         </div>
         <a
           href="/signup"
           className="mt-3 flex h-12 items-center justify-center rounded-full bg-gradient-to-b from-violet-2 to-violet text-[15px] font-medium text-on-accent"
         >
-          Start free
+          {t("start")}
         </a>
-        <p className="mt-6 text-center text-sm text-muted">Zero delay. Real progress.</p>
+        <div className="mt-6 flex justify-center"><LanguageSwitch locale={locale} label={t("lang")} paths={LANG_PATHS} /></div>
+        <p className="mt-4 text-center text-sm text-muted">{t("tagline")}</p>
       </div>
     </header>
   );

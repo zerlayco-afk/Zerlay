@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export const FOCUS_EVENT = "zerlay:focus-start";
 export type FocusStartDetail = { label?: string; minutes?: number };
@@ -17,6 +18,7 @@ type Props = {
 
 /** Working focus timer: start, pause, reset, presets. Uses timestamps so it stays accurate in background tabs. */
 export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
+  const t = useTranslations("land.timer");
   const [preset, setPreset] = useState<number>(25);
   const [remaining, setRemaining] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -88,14 +90,14 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
   const pct = 1 - remaining / total;
   const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
   const ss = String(remaining % 60).padStart(2, "0");
-  const status = justDone ? "Done" : running ? "Focus" : remaining < total ? "Paused" : "Ready";
+  const status = justDone ? t("done") : running ? t("focus") : remaining < total ? t("paused") : t("ready");
 
   return (
     <div>
       <button
         type="button"
         onClick={toggle}
-        aria-label={`${running ? "Pause" : "Start"} focus timer, ${mm} minutes ${ss} seconds remaining`}
+        aria-label={t("aria", { action: running ? t("pauseA") : t("startA"), mm, ss })}
         className="group relative mx-auto block size-[124px] rounded-full focus-visible:outline-offset-4"
       >
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
@@ -119,15 +121,15 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
       <div className="mt-3 flex items-center justify-center gap-1.5">
         <button type="button" onClick={toggle}
           className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fg px-3 text-[12px] font-medium text-ink-950 transition hover:bg-fg/90">
-          {running ? <><Pause className="size-3.5" aria-hidden="true" />Pause</> : <><Play className="size-3.5 fill-current" aria-hidden="true" />{remaining < total ? "Resume" : "Start"}</>}
+          {running ? <><Pause className="size-3.5" aria-hidden="true" />{t("pause")}</> : <><Play className="size-3.5 fill-current" aria-hidden="true" />{remaining < total ? t("resume") : t("start")}</>}
         </button>
-        <button type="button" onClick={() => { reset(); setJustDone(false); }} aria-label="Reset timer"
+        <button type="button" onClick={() => { reset(); setJustDone(false); }} aria-label={t("reset")}
           className="grid size-8 place-items-center rounded-full border border-line-strong text-muted transition hover:text-fg">
           <RotateCcw className="size-3.5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="mt-2.5 flex justify-center gap-1" role="group" aria-label="Session length">
+      <div className="mt-2.5 flex justify-center gap-1" role="group" aria-label={t("length")}>
         {PRESETS.map((m) => (
           <button key={m} type="button" aria-pressed={preset === m}
             onClick={() => { setPreset(m); reset(m); setJustDone(false); }}
@@ -138,7 +140,7 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
       </div>
 
       <p className="mt-2 truncate text-center text-[11px] text-muted" title={customLabel ?? label}>
-        {justDone ? <span className="inline-flex items-center gap-1 text-z-green"><CheckCircle2 className="size-3" aria-hidden="true" />Session complete</span> : customLabel ?? label}
+        {justDone ? <span className="inline-flex items-center gap-1 text-z-green"><CheckCircle2 className="size-3" aria-hidden="true" />{t("complete")}</span> : customLabel ?? label}
       </p>
     </div>
   );

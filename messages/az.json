@@ -1401,5 +1401,441 @@
     "cancel": "Ləğv et",
     "send": "Şikayəti göndər",
     "thanks": "Təşəkkürlər. Komandamız şikayətə baxacaq."
+  },
+  "land": {
+    "meta": {
+      "title": "ZERLAY: tələbələr üçün AI məhsuldarlıq köməkçisi",
+      "desc": "Başqa tətbiqlər planlamağa kömək edir. ZERLAY isə icra etməyə. Böyük işləri kiçik addımlara böl, fokuslan və real irəliləyiş üçün XP qazan. Pulsuz plan, kart lazım deyil."
+    },
+    "nav": {
+      "home": "Ana səhifə",
+      "features": "İmkanlar",
+      "how": "Necə işləyir",
+      "about": "Haqqımızda",
+      "faq": "Suallar",
+      "pricing": "Qiymətlər",
+      "signIn": "Daxil ol",
+      "start": "Pulsuz başla",
+      "open": "Menyunu aç",
+      "close": "Menyunu bağla",
+      "tagline": "Sıfır gecikmə. Real irəliləyiş.",
+      "main": "Əsas naviqasiya",
+      "mobile": "Mobil menyu",
+      "lang": "Dil",
+      "top": "ZERLAY, yuxarı qayıt",
+      "homeLink": "ZERLAY ana səhifə",
+      "startShort": "Başla"
+    },
+    "hero": {
+      "badge": "SIFIR GECİKMƏ. REAL İRƏLİLƏYİŞ.",
+      "sub": "AI ilə işləyən məhsuldarlıq köməkçin",
+      "t1": "Təxirə salmağı dayandır.",
+      "t2": "İcraya başla.",
+      "lead": "Başqa tətbiqlər planlamağa kömək edir. ZERLAY isə icra etməyə. Ağır görünən işləri kiçik addımlara çevir, onları Smart Execution rejimində keç və bitirdiyin hər fokus sessiyası üçün XP qazan.",
+      "start": "Pulsuz başla",
+      "explore": "İmkanlara bax",
+      "note": "Pulsuz plan var · Kart lazım deyil ·",
+      "demo": "Əvvəlcə demonu sına",
+      "scroll": "Ətraflı öyrənmək üçün aşağı sürüşdür"
+    },
+    "problem": {
+      "eyebrow": "Problem",
+      "title": "Nə edəcəyini bilmək onu etmək demək deyil.",
+      "lead": "Əksər insanların məqsədi və iş siyahısı var. Çətin olan, bilmək və etmək arasındakı boşluqdur.",
+      "p1": {
+        "t": "Haradan başlayacağını bilməmək",
+        "b": "Böyük tapşırıq nəhəng bir blok kimi görünür və ilk addım heç atılmır.",
+        "q": "Axı haradan başlayım?"
+      },
+      "p2": {
+        "t": "Yüklənmiş hiss etmək",
+        "b": "Dərslər, son tarixlər, iş və həyat yığılır, sonda hər şey eyni anda təcili görünür.",
+        "q": "Həddindən çoxdur."
+      },
+      "p3": {
+        "t": "Daim təxirə salmaq",
+        "b": "“Sonra” bu axşama, sonra sabaha, sonra da son tarixdən əvvəlki gecəyə çevrilir.",
+        "q": "Sonra edərəm."
+      },
+      "p4": {
+        "t": "Fokusu itirmək",
+        "b": "Bildirişlər və tablar arasında keçid real irəliləyişdən əvvəl diqqəti dağıdır.",
+        "q": "Bircə tez baxım…"
+      },
+      "p5": {
+        "t": "Ardıcıl qalmaqda çətinlik",
+        "b": "Motivasiya bazar ertəsi zirvədə olur, cümə axşamı isə sönür. Yaxşı vərdişlərin möhkəmlənməyə vaxtı qalmır.",
+        "q": "Gələn həftədən təzə başlayaram."
+      }
+    },
+    "solution": {
+      "eyebrow": "Həll",
+      "title": "Niyyətləri əmələ çevirmək üçün bir yer.",
+      "lead": "Başqa tətbiqlər planlamağa kömək edir. ZERLAY isə icra etməyə. O, ağlındakını götürür və həqiqətən başlaya biləcəyin növbəti addıma çevirir.",
+      "p1": {
+        "t": "İşlərini qaydaya sal",
+        "b": "Dərslər, tapşırıqlar və şəxsi işlər bir aydın yerdə."
+      },
+      "p2": {
+        "t": "Böyük işləri kiçik addımlara böl",
+        "b": "Qeyri-müəyyən layihələr bir oturuşda bitirə biləcəyin konkret addımlara çevrilir."
+      },
+      "p3": {
+        "t": "Real planlar qur",
+        "b": "Son tarixlərinə, prioritetlərinə və həqiqətən olan vaxtına uyğun planlar."
+      },
+      "p4": {
+        "t": "Fokusda qal",
+        "b": "Fasilələrlə strukturlaşdırılmış fokus sessiyaları, hər dəfə bir iş."
+      },
+      "p5": {
+        "t": "İrəliləyişini anla",
+        "b": "Nəyi bitirdiyini və ardıcıllığının zamanla necə artdığını gör."
+      },
+      "s1": "3 mənbə tap və əsas sitatları saxla",
+      "s2": "Bir abzaslıq plan yaz",
+      "s3": "Girişin qaralamasını yaz",
+      "s4": "Əsas hissənin 1–2-ci abzaslarını yaz",
+      "intention": "Niyyət",
+      "essay": "Tarixdən esse yazmaq",
+      "due": "Cümə günü təhvil",
+      "broken": "ZERLAY tərəfindən bölündü",
+      "action": "Əməl",
+      "min": "{m} dəq",
+      "first": "İlk addım: <b>25 dəqiqə</b>. İndi başlamaq üçün kifayət qədər kiçik."
+    },
+    "features": {
+      "eyebrow": "İmkanlar",
+      "title": "İlişib qalmaqdan başlamağa qədər lazım olan hər şey.",
+      "lead": "ZERLAY AI-ni, ağıllı tapşırıq idarəsini, fərdi planlamanı, fokus sessiyalarını, vərdişləri və irəliləyiş analitikasını bir sakit məkanda birləşdirir.",
+      "free": "Pulsuz planda",
+      "gold": "Gold və Diamond",
+      "compare": "Planları müqayisə et",
+      "f1": {
+        "t": "AI məhsuldarlıq köməkçisi",
+        "b": "İşlərini qaydaya salmağa, tapşırıqları bölməyə və növbəti addımı seçməyə kömək edən AI yoldaşı.",
+        "demo": "Köməkçi demosunu sına"
+      },
+      "f2": {
+        "t": "Ağıllı tapşırıq idarəsi",
+        "b": "Tapşırıqları, layihələri, son tarixləri və şəxsi işləri idarə et.",
+        "demo": "Tapşırıq siyahısını sına"
+      },
+      "f3": {
+        "t": "Fərdi planlama",
+        "b": "Son tarixlərə, prioritetlərə və boş vaxta əsaslanan real planlar."
+      },
+      "f4": {
+        "t": "Fokus rejimi",
+        "b": "Diqqəti dəstəkləyən strukturlaşdırılmış fokus sessiyaları və fasilələr.",
+        "demo": "Fokus taymerini sına"
+      },
+      "f5": {
+        "t": "İrəliləyişin izlənməsi",
+        "b": "Bitmiş tapşırıqlar, nailiyyətlər və məhsuldarlıq trendləri əyani şəkildə.",
+        "demo": "Nümunə həftəyə bax"
+      },
+      "f6": {
+        "t": "Oyunlaşdırma",
+        "b": "XP, səviyyələr, nailiyyətlər, seriyalar və çağırışlarla ardıcıllıq qazan."
+      },
+      "f7": {
+        "t": "Adaptiv planlama",
+        "b": "Prioritetlər dəyişəndə və ya iş gözləniləndən uzun çəkəndə planı uyğunlaşdır."
+      },
+      "v": {
+        "ask": "Cümə günü testim, bazar ertəsi isə layihəm var.",
+        "reply": "Hər ikisini addımlara bölək. Bu axşam testə 20 dəqiqəlik təkrarla başla.",
+        "steps": "Addımları göstər",
+        "next": "Növbəti nədir?",
+        "r1": "Laboratoriya hesabatının qaralaması",
+        "r2": "6-cı fəsli oxu",
+        "r3": "Qrup çatına cavab ver",
+        "days": "B.e,Ç.a,Ç,C.a,C",
+        "focus": "<b>25 dəq</b> fokus",
+        "break": "<b>5 dəq</b> fasilə",
+        "round": "Raund <b>2/4</b>",
+        "mon": "B.e",
+        "sun": "B",
+        "streak": "7 günlük seriya",
+        "before": "Əvvəl",
+        "adjusted": "Sonra",
+        "essay18": "Esse qaralaması · 18:00",
+        "rev19": "Təkrar · 19:00",
+        "rev18": "Təkrar · 18:00",
+        "essayWed": "Esse qaralaması · Ç 16:00"
+      }
+    },
+    "how": {
+      "eyebrow": "Necə işləyir",
+      "title": "Yüklənmişlikdən qaydaya üç addım.",
+      "s1": {
+        "t": "ZERLAY-ə nə etməli olduğunu de.",
+        "b": "Dostuna deyəcəyin kimi yaz. Son tarixlər, narahatlıqlar, yarımçıq planlar: hamısını."
+      },
+      "s2": {
+        "t": "AI köməkçin onu qaydaya salsın.",
+        "b": "ZERLAY işlərini çeşidləyir, prioritetləri təyin edir və hər şeyi idarə olunan addımlara bölür."
+      },
+      "s3": {
+        "t": "Fokuslan, tapşırıqları bitir və irəliləyişini izlə.",
+        "b": "Fokus sessiyaları ilə hər dəfə bir addım at və irəliləyişinin necə artdığını gör."
+      },
+      "tell": "Riyaziyyatdan ev tapşırığı, tarixdən iki fəsil, cümə axşamı ingilis dilindən təqdimat",
+      "o1": "Riyaziyyat: 1–3 çalışmalar",
+      "o2": "İngilis dili: plan",
+      "o3": "Tarix: 1-ci fəsil",
+      "done": "Riyaziyyat bitdi",
+      "streak": "+1 seriya",
+      "pct": "Axşam planının 68%-i"
+    },
+    "demo": {
+      "eyebrow": "AI köməkçi demosu",
+      "title": "“Haradan başlayacağımı bilmirəm”dən saniyələr ərzində plana.",
+      "lead": "Nümunəyə bax, sonra özün sına. Nə işlərin olduğunu yaz və prioritetləri, vaxt təxminləri olan kiçik addımlar al.",
+      "noteB": "İnteraktiv demo.",
+      "note": "Cavabları brauzerində işləyən sadə planlayıcı verir. Canlı AI qoşulmayıb və yazdıqların heç yerə göndərilmir.",
+      "chrome": "ZERLAY · Köməkçi",
+      "badge": "Demo",
+      "planner": "Demo planlayıcı",
+      "runs": " · brauzerində işləyir",
+      "replay": "Təkrarla",
+      "convo": "Söhbət",
+      "today": "Bu gün",
+      "you": "Sən · {time}",
+      "ai": "ZERLAY AI · {time}",
+      "typing": "ZERLAY AI yazır",
+      "startStep": "1-ci addıma başla",
+      "adjust": "Planı dəyiş",
+      "examples": "Nümunə sorğular",
+      "inputLabel": "Nə etməli olduğunu təsvir et",
+      "placeholder": "məs. tarixdən esse və cümə günü kimya testi",
+      "send": "Mesajı göndər",
+      "panel": "Cari plan",
+      "tonight": "Axşam planı",
+      "summary": "{n} iş · {time} fokus",
+      "waitingFor": "İşlərini gözləyirik",
+      "generated": "Hazırdır",
+      "waiting": "Gözlənilir…",
+      "progress": "Planın gedişi",
+      "pctDone": "{pct}% hazır",
+      "mark": "“{task}” işini bitmiş kimi qeyd et",
+      "later": "Sonra",
+      "moved": "Sabaha keçirildi",
+      "tomorrow": "sabah",
+      "empty": "Köməkçi işlərini qaydaya salandan sonra planın burada görünəcək.",
+      "breaks": "İşlər arasında qısa fasilələr planlaşdırılıb. Getdikcə işləri qeyd et.",
+      "footnote": "Nümayiş demosu. Planlar canlı AI modeli ilə deyil, brauzerində nümunə qaydalarla yaradılır.",
+      "prompt": "Riyaziyyatdan tapşırığım, oxumaq üçün iki fəsil və ingilis dilindən təqdimatım var.",
+      "m1": "Gəl hər şeyi qaydaya salaq. Bu işləri idarə olunan addımlara bölməyə və real plan qurmağa kömək edəcəyəm.",
+      "m2": "Budur planın. Tapşırıq birinci gedir, hər iş isə bir oturuşda bitirə biləcəyin kiçik addımlara bölünüb.",
+      "sg1": "Həftəmi planla",
+      "sg2": "Təqdimat hazırla",
+      "sg3": "Sabah biologiya imtahanına hazırlaş",
+      "sg4": "Bu axşam cəmi 45 dəqiqəm var",
+      "prio": {
+        "High": "Yüksək",
+        "Medium": "Orta",
+        "Low": "Aşağı"
+      }
+    },
+    "dash": {
+      "region": "ZERLAY panelinin interaktiv önizləməsi",
+      "chrome": "ZERLAY · Bu gün",
+      "badge": "İnteraktiv önizləmə",
+      "areas": "Panel bölmələri",
+      "nToday": "Bu gün",
+      "nTasks": "Tapşırıqlar",
+      "nPlanner": "Planlayıcı",
+      "nFocus": "Fokus",
+      "nProgress": "İrəliləyiş",
+      "nAssistant": "Köməkçi",
+      "streak6": "6 günlük seriya",
+      "streak7": "7 günlük seriya",
+      "counts": "Bu gün sayıldı. Əla.",
+      "keep": "Seriyanı davam etdirmək üçün bu günün planını bitir.",
+      "day": "Cümə axşamı",
+      "hello": "Axşamın xeyir, Aleks",
+      "allDone": "Bu günlük hər şey hazırdır",
+      "next": "Növbəti: {task}",
+      "addTask": "tapşırıq əlavə et",
+      "tasksH": "Bu günün tapşırıqları",
+      "count": "{total} işdən {done} hazırdır",
+      "taskLabel": "{task}, {min} dəqiqə, {prio}. {state}",
+      "completed": "Tamamlanıb",
+      "notCompleted": "Tamamlanmayıb",
+      "remove": "“{task}” işini sil",
+      "addLabel": "Tapşırıq əlavə et (sonda müddəti yaza bilərsən, məsələn 30 dəq)",
+      "addPh": "Tapşırıq əlavə et… məs. Müəllimə yaz 10 dəq",
+      "add": "Əlavə et",
+      "added": "Yeni",
+      "tomorrowTag": "Sabah",
+      "pHigh": "yüksək prioritet",
+      "pMed": "orta prioritet",
+      "pLow": "aşağı prioritet",
+      "progressH": "Günlük irəliləyiş",
+      "doneN": "{n} hazır",
+      "todayProgress": "Bu günün irəliləyişi",
+      "focusTime": "Fokus vaxtı",
+      "sessions": "Sessiyalar",
+      "left": "Bu gün qalıb",
+      "week": "B,Ç,Ç,C,C,Ş,B",
+      "aiDemo": "Demo",
+      "aiAsk": "Bu axşam cəmi bir saatım var.",
+      "aiSuggest": "Onda əvvəlcə statistika məsələlərini edək, onları sabah təhvil verməlisən. Kartları səhərə keçirmək olar.",
+      "aiUpdated": "Hazırdır. Kartlar sabah səhərə keçirildi, axşam planı isə bir saatına sığır.",
+      "aiKept": "Yaxşı, axşam planını olduğu kimi saxlayırıq. Statistika məsələlərindən başla.",
+      "update": "Planı yenilə",
+      "keepAs": "Olduğu kimi saxla",
+      "undo": "Geri qaytar",
+      "changeMind": "Fikrimi dəyişdim",
+      "focusH": "Fokus sessiyası",
+      "pick": "Fokuslanmaq üçün bir iş seç",
+      "deadlinesH": "Yaxınlaşan son tarixlər",
+      "try": "Sına: işləri qeyd et, öz işini əlavə et və ya fokus sessiyasına başla. Nümunə məlumatdır, heç nə saxlanmır.",
+      "t1": "Biologiyadan 4-cü fəsli oxu",
+      "t2": "Essenin girişinin qaralaması",
+      "t3": "Statistika məsələləri, 1–5",
+      "t4": "Kartları təkrarla",
+      "t5": "Qrup layihəsi görüşünü planla",
+      "g1": "Biologiya",
+      "g2": "İngilis dili",
+      "g3": "Riyaziyyat",
+      "g4": "İspan dili",
+      "g5": "Şəxsi",
+      "d1": "Statistika tapşırığı",
+      "d2": "Tarix essesi",
+      "d3": "Biologiya laboratoriyası",
+      "w1": "Sabah",
+      "w2": "3 gün sonra",
+      "w3": "Gələn həftə"
+    },
+    "timer": {
+      "aria": "Fokus taymerini {action}, {mm} dəqiqə {ss} saniyə qalıb",
+      "pauseA": "dayandır",
+      "startA": "başlat",
+      "done": "Hazır",
+      "focus": "Fokus",
+      "paused": "Fasilə",
+      "ready": "Hazır",
+      "pause": "Dayandır",
+      "resume": "Davam et",
+      "start": "Başla",
+      "reset": "Taymeri sıfırla",
+      "length": "Sessiyanın müddəti",
+      "complete": "Sessiya bitdi"
+    },
+    "progress": {
+      "eyebrow": "İrəliləyiş və motivasiya",
+      "title": "Mükəmməllikdən əvvəl irəliləyiş.",
+      "lead": "Kiçik qələbələr toplanır. ZERLAY irəliləyişini görünən edir və ardıcıllıq yormur, sevindirir.",
+      "week": "Sənin həftən",
+      "sample": "Nümunə hesab",
+      "illustrative": "Nümunə məlumat",
+      "s1": "Bitmiş tapşırıqlar",
+      "s2": "Fokus sessiyaları",
+      "s3": "Cari seriya",
+      "s4": "Plana uyğun məqsədlər",
+      "month": "bu ay",
+      "v3": "6 gün",
+      "sub3": "rekord: 11 gün",
+      "v4": "4-dən 3",
+      "term": "bu semestr",
+      "weekly": "Həftəlik fokus",
+      "perDay": "gündə dəqiqə · cəmi 7 saat 30 dəq",
+      "days": "B.e,Ç.a,Ç,C.a,C,Ş,B",
+      "barSr": "{day}: {v} dəqiqə",
+      "ach": "Nailiyyətlər",
+      "a1": "İlk fokus sessiyası",
+      "a2": "5 günlük seriya",
+      "a3": "Erkən başlanğıc",
+      "a4": "50 tapşırıq bitib",
+      "earned": "(qazanılıb)",
+      "locked": "(bağlıdır)",
+      "milestones": "Şəxsi mərhələlər",
+      "m1": "Kurs layihəsini bitir",
+      "m2": "Aralıq imtahanlara hazırlaş",
+      "m3": "Hər gün 10 dəqiqə oxu"
+    },
+    "start": {
+      "tagline": "Sıfır gecikmə. Real irəliləyiş.",
+      "t1": "Başqa tətbiqlər planlamağa kömək edir.",
+      "t2": "ZERLAY isə icra etməyə.",
+      "p1": "Pulsuz plan: tapşırıqlar, layihələr, fokus sessiyaları, XP və çağırışlar",
+      "p2": "Hər planda AI ilə tapşırıq bölgüsü və gündəlik plan",
+      "p3": "Başlamaq üçün kart lazım deyil",
+      "create": "Pulsuz hesab yarat",
+      "demo": "Demonu sına",
+      "compare": "Planları müqayisə et",
+      "questions": "Sualın var? <a>{email}</a> ünvanına yaz."
+    },
+    "about": {
+      "eyebrow": "ZERLAY haqqında",
+      "name": "Adımız nə qurduğumuzu deyir: nəyisə etməyə qərar verməklə onu həqiqətən etmək arasında daha az vaxt. ZERLAY ingiliscə “zero delay”, yəni “sıfır gecikmə” sözlərindəndir.",
+      "quote": "ZERLAY sadə bir inanc üzərində yaradılıb: məhsuldarlıq insanı yükləməməlidir. Ağıllı alətlər, fərdi planlama və ardıcıl irəliləyişlə insanlara məqsədlərini əmələ çevirməkdə kömək etmək istəyirik.",
+      "medical": "ZERLAY məhsuldarlıq alətidir. O, tibbi məhsul deyil və DEHB-ni və ya hər hansı digər vəziyyəti diaqnoz qoymaq və ya müalicə etmək üçün nəzərdə tutulmayıb.",
+      "v1": {
+        "t": "Xaos əvəzinə aydınlıq",
+        "b": "Aydın növbəti addım heç başlamadığın mükəmməl plandan daha dəyərlidir."
+      },
+      "v2": {
+        "t": "İntensivlik əvəzinə ardıcıllıq",
+        "b": "Kiçik, ardıcıl addımlar təcil yaradır. Buraxılmış gün irəliləyişini silmir."
+      },
+      "v3": {
+        "t": "Günahkarlıq əvəzinə mehribanlıq",
+        "b": "ZERLAY səni ruhlandırır. Buraxılmış günlər prosesin bir hissəsidir."
+      }
+    },
+    "faq": {
+      "eyebrow": "Suallar",
+      "title": "Suallara cavablar.",
+      "lead": "Düz cavablar. Bir şey hələ hazır deyilsə, bunu açıq deyirik.",
+      "status": "Hazırlanır",
+      "q1": {
+        "q": "ZERLAY nədir?",
+        "a": "ZERLAY AI ilə işləyən məhsuldarlıq köməkçisidir. Başqa tətbiqlər planlamağa kömək edir, ZERLAY isə icra etməyə. O, böyük işləri kiçik addımlara bölür, real gündəlik plan qurur, Smart Execution və Focus rejimlərində işi keçməyə kömək edir və real irəliləyişi XP, səviyyələr, nailiyyətlər və seriyalarla mükafatlandırır."
+      },
+      "q2": {
+        "q": "ZERLAY kimlər üçündür?",
+        "a": "ZERLAY orta məktəb şagirdləri, universitet tələbələri və gənclər üçün yaradılıb: təxirə salma ilə mübarizə aparan və ya daha yaxşı təşkilatlanmaq və məhsuldar olmaq istəyən hər kəs üçün."
+      },
+      "q3": {
+        "q": "AI köməkçi necə işləyir?",
+        "a": "Nə etməli olduğunu öz sözlərinlə təsvir et. Köməkçi məqsədlərinə, cədvəlinə və tapşırıq tarixçənə əsaslanaraq işi addımlara bölür, prioritetləri təyin edir və gününü planlayır, ilişib qalanda isə növbəti kiçik addımı təklif edə bilər. Sən qəbul edənə qədər tapşırıq siyahına heç nə əlavə olunmur. AI xidməti əlçatan olmasa, daxili planlayıcı yenə də işləri bölür. Bu səhifədəki demo brauzerində işləyir və məlumatlarından istifadə etmir."
+      },
+      "q4": {
+        "q": "ZERLAY pulsuzdur?",
+        "a": "Bəli. Pulsuz plana tapşırıqlar, layihələr, Smart Execution rejimi, fokus sessiyaları, XP, səviyyələr, nailiyyətlər, çağırışlar və gündə 5 AI sorğusu daxildir. Silver, Gold və Diamond daha çox AI sorğusu, həftəlik və aylıq hesabatlar, adaptiv yenidən planlama, daha uzun analitika tarixçəsi və eksklüziv temalar əlavə edir. Cari qiymətlər qiymətlər səhifəsindədir."
+      },
+      "q5": {
+        "q": "Ödənişli planı indi almaq olar?",
+        "a": "Ödənişli planlar lisenziyalı Azərbaycan ödəniş provayderi vasitəsilə kartla ödəniş qurulandan sonra satışa çıxacaq. O vaxta qədər Pulsuz plandakı hər şey işləyir və heç bir ödəniş tutulmur. Ödənişli planlar bir ay və ya bir il üçün əvvəlcədən ödənilir və sən seçməsən, heç vaxt yenilənmir."
+      },
+      "q6": {
+        "q": "Ödəniş etsəm, XP-də üstünlük qazanıram?",
+        "a": "Xeyr. XP yalnız real fəaliyyətdən gəlir: tapşırıqları bitirmək, layihələri tamamlamaq, fokus sessiyaları, nailiyyətlər və çağırışlar. Ödənişli planlar heç vaxt XP-ni və ya reytinqdəki yeri artırmır, XP-ni isə almaq olmur."
+      },
+      "q7": {
+        "q": "ZERLAY telefonda olacaq?",
+        "a": "ZERLAY telefonlarda, planşetlərdə və kompüterlərdə brauzerdə işləyir. iOS və Android üçün ayrıca tətbiqlər hələ yoxdur."
+      },
+      "q8": {
+        "q": "Sizinlə necə əlaqə saxlayım?",
+        "a": "Bizə {email} ünvanına yaz. ZERLAY-i Instagram-da da tapa bilərsən."
+      }
+    },
+    "footer": {
+      "blurb": "AI ilə işləyən məhsuldarlıq köməkçin. Ağır görünən işləri idarə olunan addımlara çevir.",
+      "slogan": "Təxirə salmağı dayandır. İcraya başla.",
+      "label": "Sayt altlığı",
+      "explore": "Bölmələr",
+      "getStarted": "Başla",
+      "contact": "Əlaqə",
+      "rights": "© {year} ZERLAY. Bütün hüquqlar qorunur.",
+      "privacy": "Məxfilik siyasəti",
+      "terms": "İstifadə şərtləri",
+      "legalNote": "Hüquqi sənədlər ingilis dilindədir."
+    }
   }
 }

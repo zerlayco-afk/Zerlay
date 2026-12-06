@@ -1401,5 +1401,441 @@
     "cancel": "Cancel",
     "send": "Send report",
     "thanks": "Thanks. Our team will review this report."
+  },
+  "land": {
+    "meta": {
+      "title": "ZERLAY: AI productivity companion for students",
+      "desc": "Other apps help you plan. ZERLAY helps you execute. Break big tasks into small steps, focus, and earn XP for real progress. Free plan, no card needed."
+    },
+    "nav": {
+      "home": "Home",
+      "features": "Features",
+      "how": "How it works",
+      "about": "About",
+      "faq": "FAQ",
+      "pricing": "Pricing",
+      "signIn": "Sign in",
+      "start": "Start free",
+      "open": "Open menu",
+      "close": "Close menu",
+      "tagline": "Zero delay. Real progress.",
+      "main": "Main",
+      "mobile": "Mobile",
+      "lang": "Language",
+      "top": "ZERLAY, back to top",
+      "homeLink": "ZERLAY home",
+      "startShort": "Start free"
+    },
+    "hero": {
+      "badge": "ZERO DELAY. REAL PROGRESS.",
+      "sub": "Your AI-powered productivity companion",
+      "t1": "Stop procrastinating.",
+      "t2": "Start executing.",
+      "lead": "Other apps help you plan. ZERLAY helps you execute. Turn overwhelming tasks into small steps, work through them in Smart Execution Mode, and earn XP for every focus session you finish.",
+      "start": "Start free",
+      "explore": "Explore Features",
+      "note": "Free plan available · No card needed ·",
+      "demo": "Try the demo first",
+      "scroll": "Scroll to learn more"
+    },
+    "problem": {
+      "eyebrow": "The problem",
+      "title": "Knowing what to do isn’t the same as getting it done.",
+      "lead": "Most people don’t lack goals or to-do lists. The hard part is the gap between knowing and doing.",
+      "p1": {
+        "t": "Not knowing where to start",
+        "b": "A big assignment feels like one huge block, so the first step never gets taken.",
+        "q": "Where do I even begin?"
+      },
+      "p2": {
+        "t": "Feeling overwhelmed",
+        "b": "Classes, deadlines, work and life pile up until everything feels urgent at once.",
+        "q": "There’s too much."
+      },
+      "p3": {
+        "t": "Constantly postponing",
+        "b": "“Later” turns into tonight, then tomorrow, then the night before the deadline.",
+        "q": "I’ll do it later."
+      },
+      "p4": {
+        "t": "Losing focus",
+        "b": "Notifications and tab-switching break concentration before real progress happens.",
+        "q": "Just one quick check…"
+      },
+      "p5": {
+        "t": "Struggling to stay consistent",
+        "b": "Motivation spikes on Monday and fades by Thursday. Good habits never get time to stick.",
+        "q": "I’ll start fresh next week."
+      }
+    },
+    "solution": {
+      "eyebrow": "The solution",
+      "title": "One place to turn intentions into action.",
+      "lead": "Other apps help you plan. ZERLAY helps you execute. It takes what’s on your mind and turns it into a next step you can actually start.",
+      "p1": {
+        "t": "Organise your responsibilities",
+        "b": "Classes, assignments and personal tasks in one clear place."
+      },
+      "p2": {
+        "t": "Break large tasks into smaller steps",
+        "b": "Vague projects become concrete actions you can finish in one sitting."
+      },
+      "p3": {
+        "t": "Create realistic plans",
+        "b": "Plans built around your deadlines, priorities and the time you actually have."
+      },
+      "p4": {
+        "t": "Stay focused",
+        "b": "Structured focus sessions with breaks, one task at a time."
+      },
+      "p5": {
+        "t": "Understand your progress",
+        "b": "See what you finished and how your consistency builds over time."
+      },
+      "s1": "Find 3 sources and save key quotes",
+      "s2": "Write a one-paragraph outline",
+      "s3": "Draft the introduction",
+      "s4": "Draft body paragraphs 1–2",
+      "intention": "Intention",
+      "essay": "Write my history essay",
+      "due": "Due Friday",
+      "broken": "Broken down by ZERLAY",
+      "action": "Action",
+      "min": "{m} min",
+      "first": "First step: <b>25 minutes</b>. Small enough to start right now."
+    },
+    "features": {
+      "eyebrow": "Features",
+      "title": "Everything you need to go from stuck to started.",
+      "lead": "ZERLAY combines AI, smart task management, personalised planning, focus sessions, habits and progress analytics in one calm workspace.",
+      "free": "In the Free plan",
+      "gold": "Gold and Diamond",
+      "compare": "Compare plans",
+      "f1": {
+        "t": "AI Productivity Assistant",
+        "b": "An AI companion that helps you organise responsibilities, break down tasks and decide what to do next.",
+        "demo": "Try the assistant demo"
+      },
+      "f2": {
+        "t": "Smart Task Management",
+        "b": "Manage assignments, projects, deadlines and personal responsibilities.",
+        "demo": "Try the task list"
+      },
+      "f3": {
+        "t": "Personalised Planning",
+        "b": "Generate realistic plans based on deadlines, priorities and available time."
+      },
+      "f4": {
+        "t": "Focus Mode",
+        "b": "Structured focus sessions and breaks to support concentration.",
+        "demo": "Try the focus timer"
+      },
+      "f5": {
+        "t": "Progress Tracking",
+        "b": "Visualise completed tasks, achievements and productivity trends.",
+        "demo": "See a sample week"
+      },
+      "f6": {
+        "t": "Gamification",
+        "b": "Build consistency through XP, levels, achievements, streaks and challenges."
+      },
+      "f7": {
+        "t": "Adaptive Planning",
+        "b": "Adjust plans when priorities change or tasks take longer than expected."
+      },
+      "v": {
+        "ask": "I have a test Friday and a project due Monday.",
+        "reply": "Let’s split both into steps. Start with 20 minutes of test revision tonight.",
+        "steps": "Show the steps",
+        "next": "What’s next?",
+        "r1": "Lab report draft",
+        "r2": "Read chapter 6",
+        "r3": "Reply to group chat",
+        "days": "M,T,W,T,F",
+        "focus": "<b>25 min</b> focus",
+        "break": "<b>5 min</b> break",
+        "round": "Round <b>2 of 4</b>",
+        "mon": "Mon",
+        "sun": "Sun",
+        "streak": "7-day streak",
+        "before": "Before",
+        "adjusted": "Adjusted",
+        "essay18": "Essay draft · 18:00",
+        "rev19": "Revision · 19:00",
+        "rev18": "Revision · 18:00",
+        "essayWed": "Essay draft · Wed 16:00"
+      }
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Three steps from overwhelmed to on track.",
+      "s1": {
+        "t": "Tell ZERLAY what you need to accomplish.",
+        "b": "Type it the way you’d say it to a friend. Deadlines, worries, half-formed plans: all of it."
+      },
+      "s2": {
+        "t": "Let your AI assistant organise it.",
+        "b": "ZERLAY sorts your responsibilities, sets priorities and breaks everything into manageable steps."
+      },
+      "s3": {
+        "t": "Focus, complete tasks and track your progress.",
+        "b": "Work through one step at a time with focus sessions, and watch your progress add up."
+      },
+      "tell": "Maths homework, two history chapters, English presentation on Thursday",
+      "o1": "Maths: exercises 1–3",
+      "o2": "English: outline",
+      "o3": "History: chapter 1",
+      "done": "Maths done",
+      "streak": "+1 streak",
+      "pct": "68% of tonight’s plan"
+    },
+    "demo": {
+      "eyebrow": "AI assistant demo",
+      "title": "From “I don’t know where to start” to a plan in seconds.",
+      "lead": "Watch the example, then try it yourself. Type what’s on your plate and get small steps with priorities and time estimates.",
+      "noteB": "Interactive demo.",
+      "note": "Replies come from a simple planner that runs in your browser. No live AI is connected, and nothing you type is sent anywhere.",
+      "chrome": "ZERLAY · Assistant",
+      "badge": "Demo",
+      "planner": "Demo planner",
+      "runs": " · runs in your browser",
+      "replay": "Replay",
+      "convo": "Conversation",
+      "today": "Today",
+      "you": "You · {time}",
+      "ai": "ZERLAY AI · {time}",
+      "typing": "ZERLAY AI is typing",
+      "startStep": "Start step 1",
+      "adjust": "Adjust plan",
+      "examples": "Example prompts",
+      "inputLabel": "Describe what you need to get done",
+      "placeholder": "e.g. I have a history essay and a chemistry test on Friday",
+      "send": "Send message",
+      "panel": "Current plan",
+      "tonight": "Tonight’s plan",
+      "summary": "{n} tasks · {time} of focus",
+      "waitingFor": "Waiting for your responsibilities",
+      "generated": "Generated",
+      "waiting": "Waiting…",
+      "progress": "Plan progress",
+      "pctDone": "{pct}% done",
+      "mark": "Mark {task} as done",
+      "later": "Later",
+      "moved": "Moved to tomorrow",
+      "tomorrow": "tomorrow",
+      "empty": "Your plan appears here once the assistant has organised your tasks.",
+      "breaks": "Short breaks are planned between tasks. Tick tasks off as you go.",
+      "footnote": "Illustrative demo. Plans are generated by example rules in your browser, not by a live AI model.",
+      "prompt": "I have a maths assignment, two chapters to study, and an English presentation to prepare.",
+      "m1": "Let’s organise everything. I’ll help you divide these responsibilities into manageable steps and create a realistic plan.",
+      "m2": "Here’s your plan. The assignment goes first, and every task is split into small steps you can finish in one sitting.",
+      "sg1": "Plan my week",
+      "sg2": "Prepare a presentation",
+      "sg3": "Study for my biology exam tomorrow",
+      "sg4": "I only have 45 minutes tonight",
+      "prio": {
+        "High": "High",
+        "Medium": "Medium",
+        "Low": "Low"
+      }
+    },
+    "dash": {
+      "region": "Interactive preview of the ZERLAY dashboard",
+      "chrome": "ZERLAY · Today",
+      "badge": "Interactive preview",
+      "areas": "Dashboard areas",
+      "nToday": "Today",
+      "nTasks": "Tasks",
+      "nPlanner": "Planner",
+      "nFocus": "Focus",
+      "nProgress": "Progress",
+      "nAssistant": "Assistant",
+      "streak6": "6-day streak",
+      "streak7": "7-day streak",
+      "counts": "Today counts. Nice.",
+      "keep": "Finish today’s plan to keep it going.",
+      "day": "Thursday",
+      "hello": "Good evening, Alex",
+      "allDone": "All done for today",
+      "next": "Next: {task}",
+      "addTask": "add a task",
+      "tasksH": "Today’s tasks",
+      "count": "{done} of {total} done",
+      "taskLabel": "{task}, {min} minutes, {prio}. {state}",
+      "completed": "Completed",
+      "notCompleted": "Not completed",
+      "remove": "Remove {task}",
+      "addLabel": "Add a task (optionally end with a duration, like 30m)",
+      "addPh": "Add a task… e.g. Email tutor 10m",
+      "add": "Add",
+      "added": "Added",
+      "tomorrowTag": "Tomorrow",
+      "pHigh": "High priority",
+      "pMed": "Medium priority",
+      "pLow": "Low priority",
+      "progressH": "Daily progress",
+      "doneN": "{n} done",
+      "todayProgress": "Today’s progress",
+      "focusTime": "Focus time",
+      "sessions": "Sessions",
+      "left": "Left today",
+      "week": "M,T,W,T,F,S,S",
+      "aiDemo": "Demo",
+      "aiAsk": "I only have an hour tonight.",
+      "aiSuggest": "Then let’s do the statistics set first. It’s due tomorrow. Flashcards can move to the morning.",
+      "aiUpdated": "Done. Flashcards are moved to tomorrow morning, and tonight’s plan fits your hour.",
+      "aiKept": "Okay, keeping tonight’s plan as it is. Start with the statistics set.",
+      "update": "Update plan",
+      "keepAs": "Keep as is",
+      "undo": "Undo",
+      "changeMind": "Change my mind",
+      "focusH": "Focus session",
+      "pick": "Pick a task to focus on",
+      "deadlinesH": "Upcoming deadlines",
+      "try": "Try it: tick tasks, add your own, or start a focus session. Sample data, nothing is saved.",
+      "t1": "Read biology chapter 4",
+      "t2": "Draft essay introduction",
+      "t3": "Statistics problem set, Q1–Q5",
+      "t4": "Review flashcards",
+      "t5": "Plan group project meeting",
+      "g1": "Biology",
+      "g2": "English",
+      "g3": "Maths",
+      "g4": "Spanish",
+      "g5": "Personal",
+      "d1": "Stats assignment",
+      "d2": "History essay",
+      "d3": "Biology lab",
+      "w1": "Tomorrow",
+      "w2": "In 3 days",
+      "w3": "Next week"
+    },
+    "timer": {
+      "aria": "{action} focus timer, {mm} minutes {ss} seconds remaining",
+      "pauseA": "Pause",
+      "startA": "Start",
+      "done": "Done",
+      "focus": "Focus",
+      "paused": "Paused",
+      "ready": "Ready",
+      "pause": "Pause",
+      "resume": "Resume",
+      "start": "Start",
+      "reset": "Reset timer",
+      "length": "Session length",
+      "complete": "Session complete"
+    },
+    "progress": {
+      "eyebrow": "Progress & motivation",
+      "title": "Progress over perfection.",
+      "lead": "Small wins add up. ZERLAY makes your progress visible, so consistency feels rewarding instead of exhausting.",
+      "week": "Your week",
+      "sample": "Sample account",
+      "illustrative": "Illustrative sample data",
+      "s1": "Tasks done",
+      "s2": "Focus sessions",
+      "s3": "Current streak",
+      "s4": "Goals on track",
+      "month": "this month",
+      "v3": "6 days",
+      "sub3": "best: 11 days",
+      "v4": "3 of 4",
+      "term": "this term",
+      "weekly": "Weekly focus",
+      "perDay": "minutes per day · 7 h 30 m total",
+      "days": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+      "barSr": "{day}: {v} minutes",
+      "ach": "Achievements",
+      "a1": "First focus session",
+      "a2": "5-day streak",
+      "a3": "Early start",
+      "a4": "50 tasks done",
+      "earned": "(earned)",
+      "locked": "(locked)",
+      "milestones": "Personal milestones",
+      "m1": "Finish the coursework project",
+      "m2": "Revise for mid-term exams",
+      "m3": "Read 10 minutes every day"
+    },
+    "start": {
+      "tagline": "Zero delay. Real progress.",
+      "t1": "Other apps help you plan.",
+      "t2": "ZERLAY helps you execute.",
+      "p1": "Free plan with tasks, projects, focus sessions, XP and challenges",
+      "p2": "AI task breakdown and a daily plan on every plan",
+      "p3": "No card needed to start",
+      "create": "Create your free account",
+      "demo": "Try the demo",
+      "compare": "Compare plans",
+      "questions": "Questions? Email <a>{email}</a>."
+    },
+    "about": {
+      "eyebrow": "About ZERLAY",
+      "name": "Our name says what we’re building: less time between deciding to do something and actually doing it.",
+      "quote": "ZERLAY was created around a simple belief: productivity shouldn’t feel overwhelming. We want to help people turn their goals into action through intelligent tools, personalised planning, and consistent progress.",
+      "medical": "ZERLAY is a productivity tool. It is not a medical product and is not intended to diagnose or treat ADHD or any other condition.",
+      "v1": {
+        "t": "Clarity over chaos",
+        "b": "A clear next step is worth more than a perfect plan you never start."
+      },
+      "v2": {
+        "t": "Consistency over intensity",
+        "b": "Small, consistent actions build momentum. Missing a day doesn’t erase your progress."
+      },
+      "v3": {
+        "t": "Kindness over guilt",
+        "b": "ZERLAY encourages you. Missed days are part of the process."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions, answered.",
+      "lead": "Straight answers. Where something isn’t ready yet, we say so.",
+      "status": "In development",
+      "q1": {
+        "q": "What is ZERLAY?",
+        "a": "ZERLAY is an AI-powered productivity companion. Other apps help you plan; ZERLAY helps you execute. It breaks big tasks into small steps, builds a realistic daily plan, guides you through work in Smart Execution Mode and Focus Mode, and rewards real progress with XP, levels, achievements and streaks."
+      },
+      "q2": {
+        "q": "Who is ZERLAY for?",
+        "a": "ZERLAY is designed for high school students, university students and young adults: anyone who struggles with procrastination or wants better organisation and productivity."
+      },
+      "q3": {
+        "q": "How does the AI assistant work?",
+        "a": "Describe what you need to get done in your own words. The assistant uses your goals, schedule and task history to break work into steps, set priorities and plan your day, and it can suggest the next small step when you’re stuck. Nothing is added to your task list until you accept it. If the AI service is unavailable, a built-in planner still breaks tasks down. The demo on this page runs in your browser and doesn’t use your data."
+      },
+      "q4": {
+        "q": "Is ZERLAY free?",
+        "a": "Yes. The Free plan includes tasks, projects, Smart Execution Mode, focus sessions, XP, levels, achievements, challenges and 5 AI requests a day. Silver, Gold and Diamond add more AI requests, weekly and monthly reports, adaptive replanning, longer analytics history and exclusive themes. See the pricing page for current prices."
+      },
+      "q5": {
+        "q": "Can I buy a paid plan today?",
+        "a": "Paid plans go on sale once card payments through a licensed Azerbaijani payment provider are set up. Until then, everything in the Free plan works and nothing is charged. Paid plans are prepaid for a month or a year and never renew without you choosing to."
+      },
+      "q6": {
+        "q": "Does XP give an advantage if I pay?",
+        "a": "No. XP only comes from real activity: completing tasks, finishing projects, focus sessions, achievements and challenges. Paid plans never boost XP or leaderboard rankings, and XP can’t be bought."
+      },
+      "q7": {
+        "q": "Will ZERLAY be available on mobile?",
+        "a": "ZERLAY works in the browser on phones, tablets and computers. Native iOS and Android apps don’t exist yet."
+      },
+      "q8": {
+        "q": "How do I contact you?",
+        "a": "Email us at {email}. You can also find ZERLAY on Instagram."
+      }
+    },
+    "footer": {
+      "blurb": "Your AI-powered productivity companion. Turn overwhelming responsibilities into manageable actions.",
+      "slogan": "Stop procrastinating. Start executing.",
+      "label": "Footer",
+      "explore": "Explore",
+      "getStarted": "Get started",
+      "contact": "Contact",
+      "rights": "© {year} ZERLAY. All rights reserved.",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "legalNote": "Legal documents are in English."
+    }
   }
 }

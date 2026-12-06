@@ -15,7 +15,7 @@ export function LogoMark({ size = 32, className = "" }: { size?: number; classNa
 }
 
 /** Logo + wordmark. On the home page it scrolls back to the top. */
-export function Logo({ size = 32, homePage = true }: { size?: number; homePage?: boolean }) {
+export function Logo({ size = 32, homePage = true, href = "/", label }: { size?: number; homePage?: boolean; href?: string; label?: string }) {
   const inner = (
     <>
       <LogoMark size={size} />
@@ -25,13 +25,13 @@ export function Logo({ size = 32, homePage = true }: { size?: number; homePage?:
   const cls = "group inline-flex items-center gap-2.5 rounded-lg";
   if (!homePage) {
     return (
-      <a href="/" className={cls} aria-label="ZERLAY home">
+      <a href={href} className={cls} aria-label={label ?? "ZERLAY home"}>
         {inner}
       </a>
     );
   }
   return (
-    <ScrollLink to="home" className={cls} aria-label="ZERLAY, back to top">
+    <ScrollLink to="home" home={href} className={cls} aria-label={label ?? "ZERLAY, back to top"}>
       {inner}
     </ScrollLink>
   );

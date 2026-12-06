@@ -1,54 +1,51 @@
 import { CheckCircle2, Timer, Flame, Trophy, Sunrise, Target, CalendarCheck, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-const stats = [
-  { icon: CheckCircle2, label: "Tasks done", value: "38", sub: "this month", tone: "text-z-green" },
-  { icon: Timer, label: "Focus sessions", value: "21", sub: "this month", tone: "text-z-pink" },
-  { icon: Flame, label: "Current streak", value: "6 days", sub: "best: 11 days", tone: "text-z-orange" },
-  { icon: Target, label: "Goals on track", value: "3 of 4", sub: "this term", tone: "text-z-blue" },
-];
-
-// Focus minutes per day for the sample week
-const week = [
-  { d: "Mon", v: 50 }, { d: "Tue", v: 85 }, { d: "Wed", v: 40 }, { d: "Thu", v: 110 },
-  { d: "Fri", v: 65 }, { d: "Sat", v: 25 }, { d: "Sun", v: 75 },
-];
+// Focus minutes per day for the sample week (Mon..Sun)
+const minutes = [50, 85, 40, 110, 65, 25, 75];
 const MAX = 120;
 
-const achievements = [
-  { icon: Timer, title: "First focus session", tone: "text-z-pink bg-z-pink/10 border-z-pink/25", earned: true },
-  { icon: Flame, title: "5-day streak", tone: "text-z-orange bg-z-orange/10 border-z-orange/25", earned: true },
-  { icon: Sunrise, title: "Early start", tone: "text-z-blue bg-z-blue/10 border-z-blue/25", earned: true },
-  { icon: Trophy, title: "50 tasks done", tone: "text-subtle bg-fg/[0.03] border-line-strong border-dashed", earned: false },
-];
-
-const milestones = [
-  { title: "Finish the coursework project", pct: 70, color: "bg-violet" },
-  { title: "Revise for mid-term exams", pct: 45, color: "bg-z-blue" },
-  { title: "Read 10 minutes every day", pct: 85, color: "bg-z-green" },
-];
-
 export function ProgressSection() {
+  const t = useTranslations("land.progress");
+  const stats = [
+    { icon: CheckCircle2, label: t("s1"), value: "38", sub: t("month"), tone: "text-z-green" },
+    { icon: Timer, label: t("s2"), value: "21", sub: t("month"), tone: "text-z-pink" },
+    { icon: Flame, label: t("s3"), value: t("v3"), sub: t("sub3"), tone: "text-z-orange" },
+    { icon: Target, label: t("s4"), value: t("v4"), sub: t("term"), tone: "text-z-blue" },
+  ];
+  const week = t("days").split(",").map((d, i) => ({ d, v: minutes[i] }));
+  const achievements = [
+    { icon: Timer, title: t("a1"), tone: "text-z-pink bg-z-pink/10 border-z-pink/25", earned: true },
+    { icon: Flame, title: t("a2"), tone: "text-z-orange bg-z-orange/10 border-z-orange/25", earned: true },
+    { icon: Sunrise, title: t("a3"), tone: "text-z-blue bg-z-blue/10 border-z-blue/25", earned: true },
+    { icon: Trophy, title: t("a4"), tone: "text-subtle bg-fg/[0.03] border-line-strong border-dashed", earned: false },
+  ];
+  const milestones = [
+    { title: t("m1"), pct: 70, color: "bg-violet" },
+    { title: t("m2"), pct: 45, color: "bg-z-blue" },
+    { title: t("m3"), pct: 85, color: "bg-z-green" },
+  ];
   const ticks = [0, 30, 60, 90, 120];
   return (
     <section id="progress" aria-labelledby="progress-title" className="relative py-24 sm:py-32">
       <Container>
         <SectionHeading
           id="progress-title"
-          eyebrow="Progress & motivation"
-          title="Progress over perfection."
-          lead="Small wins add up. ZERLAY makes your progress visible, so consistency feels rewarding instead of exhausting."
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          lead={t("lead")}
         />
 
         <div data-reveal className="mt-14 [perspective:1600px]">
           <div className="surface relative overflow-hidden p-4 transition-transform duration-700 sm:p-6 lg:[transform:rotateX(6deg)] lg:hover:[transform:rotateX(0deg)]">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[15px] font-semibold">Your week</p>
-                <p className="text-xs text-muted">Sample account</p>
+                <p className="text-[15px] font-semibold">{t("week")}</p>
+                <p className="text-xs text-muted">{t("sample")}</p>
               </div>
-              <span className="rounded-full border border-line-strong px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-muted">Illustrative sample data</span>
+              <span className="rounded-full border border-line-strong px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-muted">{t("illustrative")}</span>
             </div>
 
             <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -65,8 +62,8 @@ export function ProgressSection() {
               {/* Weekly chart */}
               <figure className="flex flex-col rounded-2xl border border-line bg-ink-850 p-4 lg:col-span-7">
                 <figcaption className="mb-4 flex items-center justify-between">
-                  <span className="text-sm font-semibold">Weekly focus</span>
-                  <span className="text-xs text-muted">minutes per day · 7 h 30 m total</span>
+                  <span className="text-sm font-semibold">{t("weekly")}</span>
+                  <span className="text-xs text-muted">{t("perDay")}</span>
                 </figcaption>
                 <div className="relative my-auto grid grid-cols-[28px_1fr] gap-2">
                   <div className="relative h-48" aria-hidden="true">
@@ -81,7 +78,7 @@ export function ProgressSection() {
                     <ul className="relative flex h-full items-end gap-2 sm:gap-3">
                       {week.map(({ d, v }) => (
                         <li key={d} className="group relative flex h-full flex-1 items-end">
-                          <span className="sr-only">{d}: {v} minutes</span>
+                          <span className="sr-only">{t("barSr", { day: d, v })}</span>
                           <span aria-hidden="true"
                             className={`w-full rounded-t-lg transition-all duration-300 ${v === 110 ? "bg-gradient-to-t from-violet-deep to-violet-2" : "bg-violet/30 group-hover:bg-violet/50"}`}
                             style={{ height: `${(v / MAX) * 100}%` }} />
@@ -100,13 +97,13 @@ export function ProgressSection() {
               <div className="grid gap-3 lg:col-span-5">
                 {/* Achievements */}
                 <section className="rounded-2xl border border-line bg-ink-850 p-4">
-                  <h3 className="mb-3 text-sm font-semibold">Achievements</h3>
+                  <h3 className="mb-3 text-sm font-semibold">{t("ach")}</h3>
                   <ul className="grid grid-cols-2 gap-2">
                     {achievements.map(({ icon: Icon, title, tone, earned }) => (
                       <li key={title} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 ${tone}`}>
                         {earned ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : <Lock className="size-4 shrink-0" aria-hidden="true" />}
                         <span className={`text-[12.5px] ${earned ? "text-fg" : "text-subtle"}`}>{title}</span>
-                        <span className="sr-only">{earned ? "(earned)" : "(locked)"}</span>
+                        <span className="sr-only">{earned ? t("earned") : t("locked")}</span>
                       </li>
                     ))}
                   </ul>
@@ -114,7 +111,7 @@ export function ProgressSection() {
 
                 {/* Milestones */}
                 <section className="rounded-2xl border border-line bg-ink-850 p-4">
-                  <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><CalendarCheck className="size-4 text-violet-3" aria-hidden="true" />Personal milestones</h3>
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><CalendarCheck className="size-4 text-violet-3" aria-hidden="true" />{t("milestones")}</h3>
                   <ul className="space-y-3">
                     {milestones.map((m) => (
                       <li key={m.title}>

@@ -11,10 +11,11 @@ export const site = {
 } as const;
 
 /** In-page sections. Links use plain #hash anchors so they work on any host without a page load. */
+/** Landing sections in the menu. `key` is the label in messages: land.nav.<key>. */
 export const nav = [
-  { label: "Home", id: "home" },
-  { label: "Features", id: "features" },
-  { label: "How it works", id: "how-it-works" },
-  { label: "About", id: "about" },
-  { label: "FAQ", id: "faq" },
+  { key: "home", id: "home" },
+  { key: "features", id: "features" },
+  { key: "how", id: "how-it-works" },
+  { key: "about", id: "about" },
+  { key: "faq", id: "faq" },
 ] as const;

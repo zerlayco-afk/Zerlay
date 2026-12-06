@@ -1,17 +1,20 @@
 import { MessageSquareText, Wand2, CircleCheckBig, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
 
 function TellVisual() {
+  const t = useTranslations("land.how");
   return (
     <div className="rounded-xl border border-line-strong bg-ink-800 p-3 text-[13px] leading-relaxed text-fg-2">
-      Maths homework, two history chapters, English presentation on Thursday<span className="ml-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse bg-violet-2" />
+      {t("tell")}<span className="ml-0.5 inline-block h-4 w-[2px] translate-y-[3px] animate-pulse bg-violet-2" />
     </div>
   );
 }
 function OrganiseVisual() {
-  const items = [["Maths: exercises 1–3", "25m", "bg-z-pink"], ["English: outline", "35m", "bg-violet-2"], ["History: chapter 1", "20m", "bg-z-orange"]] as const;
+  const t = useTranslations("land.how");
+  const items = [[t("o1"), "25m", "bg-z-pink"], [t("o2"), "35m", "bg-violet-2"], [t("o3"), "20m", "bg-z-orange"]] as const;
   return (
     <ul className="space-y-1.5">
       {items.map(([t, m, c]) => (
@@ -25,32 +28,34 @@ function OrganiseVisual() {
   );
 }
 function ProgressVisual() {
+  const t = useTranslations("land.how");
   return (
     <div className="rounded-xl border border-line bg-ink-800 p-3">
       <div className="flex items-center justify-between text-[12.5px]">
-        <span className="inline-flex items-center gap-2"><span className="grid size-4 place-items-center rounded-full bg-z-green text-ink-950"><Check className="size-3" strokeWidth={3} /></span>Maths done</span>
-        <span className="font-mono text-[11px] text-z-green">+1 streak</span>
+        <span className="inline-flex items-center gap-2"><span className="grid size-4 place-items-center rounded-full bg-z-green text-ink-950"><Check className="size-3" strokeWidth={3} /></span>{t("done")}</span>
+        <span className="font-mono text-[11px] text-z-green">{t("streak")}</span>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-fg/[0.07]"><div className="h-full w-[68%] rounded-full bg-gradient-to-r from-violet to-z-green" /></div>
-      <p className="mt-2 font-mono text-[11px] text-muted">68% of tonight’s plan</p>
+      <p className="mt-2 font-mono text-[11px] text-muted">{t("pct")}</p>
     </div>
   );
 }
 
 const steps = [
-  { n: "01", icon: MessageSquareText, title: "Tell ZERLAY what you need to accomplish.", body: "Type it the way you’d say it to a friend. Deadlines, worries, half-formed plans: all of it.", visual: <TellVisual /> },
-  { n: "02", icon: Wand2, title: "Let your AI assistant organise it.", body: "ZERLAY sorts your responsibilities, sets priorities and breaks everything into manageable steps.", visual: <OrganiseVisual /> },
-  { n: "03", icon: CircleCheckBig, title: "Focus, complete tasks and track your progress.", body: "Work through one step at a time with focus sessions, and watch your progress add up.", visual: <ProgressVisual /> },
-];
+  { n: "01", key: "s1", icon: MessageSquareText, visual: <TellVisual /> },
+  { n: "02", key: "s2", icon: Wand2, visual: <OrganiseVisual /> },
+  { n: "03", key: "s3", icon: CircleCheckBig, visual: <ProgressVisual /> },
+] as const;
 
 export function HowItWorks() {
+  const t = useTranslations("land.how");
   return (
     <section id="how-it-works" aria-labelledby="how-title" className="relative py-24 sm:py-32">
       <Container>
-        <SectionHeading id="how-title" eyebrow="How it works" title="Three steps from overwhelmed to on track." />
+        <SectionHeading id="how-title" eyebrow={t("eyebrow")} title={t("title")} />
 
         <ol className="relative mt-16 grid gap-5 lg:grid-cols-3 [perspective:1400px]">
-          {steps.map(({ n, icon: Icon, title, body, visual }, i) => (
+          {steps.map(({ n, key, icon: Icon, visual }, i) => (
             <li key={n} data-reveal style={{ ["--d" as string]: i * 2 }} className="relative">
               <TiltCard className="surface h-full p-6 hover:border-line-strong" max={5}>
                 <div className="flex items-center justify-between">
@@ -59,8 +64,8 @@ export function HowItWorks() {
                   </span>
                   <Icon className="size-5 text-subtle" strokeWidth={1.8} aria-hidden="true" />
                 </div>
-                <h3 className="mt-6 text-lg font-semibold leading-snug">{title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted">{body}</p>
+                <h3 className="mt-6 text-lg font-semibold leading-snug">{t(`${key}.t`)}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(`${key}.b`)}</p>
                 <div className="tilt-pop pointer-events-none mt-6 select-none" aria-hidden="true">{visual}</div>
               </TiltCard>
             </li>

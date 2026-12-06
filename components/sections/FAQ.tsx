@@ -5,16 +5,20 @@ import { Plus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
-import { faq } from "@/lib/faq";
+import { useTranslations } from "next-intl";
+import { FAQ_KEYS, FAQ_IN_DEVELOPMENT } from "@/lib/faq";
+import { site } from "@/lib/site";
 
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
+  const t = useTranslations("land.faq");
+  const faq = FAQ_KEYS.map((k) => ({ q: t(`${k}.q`), a: t(`${k}.a`, { email: site.email }), status: FAQ_IN_DEVELOPMENT.has(k) ? t("status") : null }));
 
   return (
     <section id="faq" aria-labelledby="faq-title" className="relative py-24 sm:py-32">
       <Container>
-        <SectionHeading id="faq-title" eyebrow="FAQ" title="Questions, answered." lead="Straight answers. Where something isn’t ready yet, we say so." />
+        <SectionHeading id="faq-title" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
         <div data-reveal className="mx-auto mt-12 max-w-3xl divide-y divide-line overflow-hidden rounded-2xl border border-line bg-fg/[0.015]">
           {faq.map((item, i) => {
             const isOpen = open === i;
