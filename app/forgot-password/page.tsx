@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { ForgotForm } from "@/components/auth/AuthForms";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Reset your password", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("auth"))("forgotT"), robots: { index: false } };
+}
 
-export default function ForgotPage() {
+export default async function ForgotPage() {
+  const t = await getTranslations("auth");
   return (
-    <AuthCard title="Reset your password" subtitle="We’ll email you a link to choose a new one." footer={<Link href="/login" className="text-violet-3 hover:underline">Back to sign in</Link>}>
+    <AuthCard title={t("forgotT")} subtitle={t("forgotS")} footer={<Link href="/login" className="text-violet-3 hover:underline">{t("back")}</Link>}>
       <ForgotForm />
     </AuthCard>
   );

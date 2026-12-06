@@ -14,7 +14,7 @@ const MAX_ACTIVE_DEMOS = 500;
  * They never appear on leaderboards, search or public profiles. All XP below is written through the ledger,
  * so the balance always equals the sum of its transactions.
  */
-export async function createDemoAccount(timezone: string) {
+export async function createDemoAccount(timezone: string, locale = "en") {
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from users where is_demo`;
   if (n >= MAX_ACTIVE_DEMOS) return null;
   const cfg = await getConfig();
@@ -24,8 +24,8 @@ export async function createDemoAccount(timezone: string) {
 
   return sql.begin(async (tx) => {
     const [u] = await tx<{ id: string }[]>`
-      insert into users (email, password_hash, username, display_name, timezone, role, is_demo, demo_expires_at, email_verified_at, onboarded_at, onboarding, daily_goal, weekly_goal)
-      values (${`demo-${id}@demo.zerlay.app`}, ${hash}, ${`demo_${id}`}, 'Demo Student', ${timezone}, 'user', true, now() + ${`${DEMO_HOURS} hours`}::interval, now(), now(),
+      insert into users (email, password_hash, username, display_name, timezone, locale, role, is_demo, demo_expires_at, email_verified_at, onboarded_at, onboarding, daily_goal, weekly_goal)
+      values (${`demo-${id}@demo.zerlay.app`}, ${hash}, ${`demo_${id}`}, 'Demo Student', ${timezone}, ${locale}, 'user', true, now() + ${`${DEMO_HOURS} hours`}::interval, now(), now(),
         ${tx.json({ role: "student", goals: ["Score 7.0 on the IELTS", "Launch my side project"], challenges: ["procrastination", "starting"], workDays: [1, 2, 3, 4, 5, 6], dayStart: "08:00", dayEnd: "22:00", preferredHours: "morning", priorities: ["studies", "business"], planStyle: "light" } as never)}, 3, 15)
       returning id`;
     const uid = u.id;

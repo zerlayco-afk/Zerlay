@@ -10,15 +10,9 @@ import { rateLimit } from "@/lib/server/rate-limit";
 import { appUrl, sendEmail, showDevLinks } from "@/lib/server/email";
 import { isValidTimezone } from "@/lib/server/time";
 import { act, type ActionResult } from "./result";
-import { cookies, headers } from "next/headers";
-import { LOCALES, LOCALE_COOKIE, fromAcceptLanguage, type Locale } from "@/lib/i18n/messages";
-
-/** Language for a new account: the language cookie, else the browser's, else English. */
-async function visitorLocale(): Promise<Locale> {
-  const c = (await cookies()).get(LOCALE_COOKIE)?.value;
-  if (c && (LOCALES as readonly string[]).includes(c)) return c as Locale;
-  return fromAcceptLanguage((await headers()).get("accept-language")) ?? "en";
-}
+import { cookies } from "next/headers";
+import { LOCALES, LOCALE_COOKIE } from "@/lib/i18n/locale";
+import { visitorLocale } from "@/lib/server/locale";
 
 /** Remembers the account's language on this device, so signed-out pages use it too. */
 async function rememberLocale(locale: string) {
