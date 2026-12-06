@@ -1,5 +1,7 @@
 "use client";
 
+import { fmtNum } from "@/lib/i18n/locale";
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -143,7 +145,7 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
   const prog = progress(levels, initial.tuning);
   const affordable = cheapestAffordable(levels, balance, initial.tuning);
   const next = cheapestNext(levels, initial.tuning);
-  const fmt = (n: number) => n.toLocaleString(locale === "az" ? "az-Latn-AZ" : locale);
+  const fmt = (n: number) => fmtNum(n, locale);
 
   const open = useCallback((id: string | null) => {
     if (id && document.activeElement instanceof HTMLElement && !document.activeElement.closest("[data-galaxy-panel]")) trigger.current = document.activeElement;

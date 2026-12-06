@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { fmtNum } from "@/lib/i18n/locale";
 import { Zap, Check, Lock, ShoppingBag, Crown, Package } from "lucide-react";
 import { Button, Card, EmptyState, Modal, PageHeader, Pill } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
@@ -30,55 +32,59 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
   const [confirm, setConfirm] = useState<StoreItem | null>(null);
   const [pending, start] = useTransition();
   const { toast } = useFeedback();
+  const t = useTranslations("store");
+  const lc = useLocale();
+  const num = (n: number) => fmtNum(n, lc);
+  const tierName = (x: string) => x[0].toUpperCase() + x.slice(1);
   const router = useRouter();
 
   const shown = useMemo(() => items.filter((i) => {
-    const t = TABS.find((x) => x.id === tab)!;
+    const tb = TABS.find((x) => x.id === tab)!;
     if (tab === "history") return false;
     if (tab === "inventory") return i.owned || (i.tier_required !== "free" && i.available);
     if (tab === "plan") return i.tier_required !== "free";
     if (tab === "all") return i.tier_required === "free";
-    return "cats" in t && (t.cats as readonly string[]).includes(i.category) && i.tier_required === "free";
+    return "cats" in tb && (tb.cats as readonly string[]).includes(i.category) && i.tier_required === "free";
   }), [items, tab]);
 
   const buy = (i: StoreItem) => start(async () => {
     const r = await purchaseItem(i.id);
     setConfirm(null);
     if (!r.ok) { toast("error", r.error); return; }
-    toast("success", `${r.data.name} unlocked`, r.data.slot ? "Equip it from here or your Inventory." : "Turn it on from the dashboard’s Customise menu.");
+    toast("success", t("unlocked", { name: r.data.name }), r.data.slot ? t("equipHint") : t("widgetHint"));
     router.refresh();
   });
   const equip = (i: StoreItem) => start(async () => {
     const r = i.equipped ? await unequipSlot(SLOT[i.category]) : await equipItem(i.id);
     if (!r.ok) { toast("error", r.error); return; }
-    toast("success", i.equipped ? "Unequipped" : `${i.name} equipped`);
+    toast("success", i.equipped ? t("unequipped") : t("equippedToast", { name: i.name }));
     router.refresh();
   });
 
   return (
     <>
-      <PageHeader title="Rewards Store" subtitle="Spend XP you’ve earned on profile and workspace upgrades. XP has no cash value."
-        actions={<span className="inline-flex h-10 items-center gap-2 rounded-xl border border-violet/30 bg-violet/10 px-4 text-[14px] font-semibold text-violet-3"><Zap className="size-4" />{balance.toLocaleString()} XP</span>} />
-      <ScrollRow className="mb-5" role="tablist" label="Store sections">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`h-9 shrink-0 rounded-full border px-4 text-[13px] transition ${tab === t.id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>{t.label}</button>
+      <PageHeader title={t("title")} subtitle={t("subtitle")}
+        actions={<span className="inline-flex h-10 items-center gap-2 rounded-xl border border-violet/30 bg-violet/10 px-4 text-[14px] font-semibold text-violet-3"><Zap className="size-4" />{num(balance)} XP</span>} />
+      <ScrollRow className="mb-5" role="tablist" label={t("sections")}>
+        {TABS.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
+            className={`h-9 shrink-0 rounded-full border px-4 text-[13px] transition ${tab === x.id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>{t(`tab.${x.id}`)}</button>
         ))}
       </ScrollRow>
-      {tab === "plan" ? <p className="mb-4 text-[13px] text-muted">These come with Silver, Gold or Diamond and can’t be bought with XP. You keep everything you bought with XP if your plan changes.</p> : null}
+      {tab === "plan" ? <p className="mb-4 text-[13px] text-muted">{t("planNote")}</p> : null}
       {tab === "history" ? (
-        history.length === 0 ? <EmptyState icon={<ShoppingBag className="size-5" />} title="No purchases yet" body="Items you unlock with XP appear here." /> : (
+        history.length === 0 ? <EmptyState icon={<ShoppingBag className="size-5" />} title={t("noPurchases")} body={t("noPurchasesBody")} /> : (
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
             {history.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
-                <span className="min-w-0"><span className="block truncate">{h.name}</span><span className="text-[12px] capitalize text-subtle">{h.category} · {fmtDateTime(h.created_at)}</span></span>
-                <span className="font-medium tabular-nums text-z-orange">−{h.price_xp.toLocaleString()} XP</span>
+                <span className="min-w-0"><span className="block truncate">{h.name}</span><span className="text-[12px] text-subtle">{t.has(`cat.${h.category}`) ? t(`cat.${h.category}`) : h.category} · {fmtDateTime(h.created_at, undefined, lc)}</span></span>
+                <span className="font-medium tabular-nums text-z-orange">−{num(h.price_xp)} XP</span>
               </li>
             ))}
           </ul>
         )
       ) : shown.length === 0 ? (
-        <EmptyState icon={tab === "inventory" ? <Package className="size-5" /> : <ShoppingBag className="size-5" />} title={tab === "inventory" ? "Your inventory is empty" : "Nothing here yet"} body={tab === "inventory" ? "Complete tasks to earn XP, then unlock your first reward." : undefined} action={tab === "inventory" ? <Button onClick={() => setTab("all")}>Browse the store</Button> : undefined} />
+        <EmptyState icon={tab === "inventory" ? <Package className="size-5" /> : <ShoppingBag className="size-5" />} title={tab === "inventory" ? t("invEmpty") : t("nothing")} body={tab === "inventory" ? t("invEmptyBody") : undefined} action={tab === "inventory" ? <Button onClick={() => setTab("all")}>{t("browse")}</Button> : undefined} />
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((i) => {
@@ -91,20 +97,20 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
                   <ItemPreview category={i.category} preview={i.preview} name={i.name} />
                   <div className="mt-3 flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
                     <h3 className="min-w-0 text-[14.5px] font-semibold">{i.name}</h3>
-                    {i.equipped ? <Pill tone="violet"><Check className="size-3" />Equipped</Pill> : i.owned ? <Pill tone="green">Owned</Pill> : exclusive ? <Pill tone="gold"><Crown className="size-3" />{i.tier_required[0].toUpperCase() + i.tier_required.slice(1)}</Pill> : null}
+                    {i.equipped ? <Pill tone="violet"><Check className="size-3" />{t("equipped")}</Pill> : i.owned ? <Pill tone="green">{t("owned")}</Pill> : exclusive ? <Pill tone="gold"><Crown className="size-3" />{tierName(i.tier_required)}</Pill> : null}
                   </div>
-                  <p className="mt-1 flex-1 text-[12.5px] text-muted">{i.description}{!exclusive && i.min_level > level && !i.owned ? <span className="mt-1 block text-[11.5px] text-subtle">Requires level {i.min_level}</span> : null}</p>
+                  <p className="mt-1 flex-1 text-[12.5px] text-muted">{i.description}{!exclusive && i.min_level > level && !i.owned ? <span className="mt-1 block text-[11.5px] text-subtle">{t("reqLevel", { n: i.min_level })}</span> : null}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-4">
-                    {exclusive ? <span className="text-[12px] text-muted">{i.available ? "Included in your plan" : `${i.tier_required[0].toUpperCase() + i.tier_required.slice(1)} plan`}</span>
-                      : <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{i.price_xp.toLocaleString()}</span>}
+                    {exclusive ? <span className="text-[12px] text-muted">{i.available ? t("included") : t("planName", { tier: tierName(i.tier_required) })}</span>
+                      : <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{num(i.price_xp)}</span>}
                     {i.owned || (exclusive && i.available) ? (
-                      i.category === "widget" ? <span className="text-[12px] text-muted">Enable on Home</span>
-                        : <Button size="sm" variant={i.equipped ? "secondary" : "primary"} onClick={() => equip(i)} loading={pending}>{i.equipped ? "Unequip" : "Equip"}</Button>
+                      i.category === "widget" ? <span className="text-[12px] text-muted">{t("enableHome")}</span>
+                        : <Button size="sm" variant={i.equipped ? "secondary" : "primary"} onClick={() => equip(i)} loading={pending}>{i.equipped ? t("unequip") : t("equip")}</Button>
                     ) : exclusive ? (
-                      <a href="/pricing" className="inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong px-3 text-[12.5px] text-fg-2 hover:border-violet/50"><Lock className="size-3" />Upgrade</a>
+                      <a href="/pricing" className="inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong px-3 text-[12.5px] text-fg-2 hover:border-violet/50"><Lock className="size-3" />{t("upgrade")}</a>
                     ) : (
-                      levelLocked ? <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-3 text-[12.5px] text-muted" title={`You’re level ${level}`}><Lock className="size-3" />Level {i.min_level}</span>
-                        : <Button size="sm" onClick={() => setConfirm(i)} disabled={short > 0} title={short ? `You need ${short} more XP` : undefined}>{short ? `Need ${short}` : "Unlock"}</Button>
+                      levelLocked ? <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-3 text-[12.5px] text-muted" title={t("youAre", { n: level })}><Lock className="size-3" />{t("levelN", { n: i.min_level })}</span>
+                        : <Button size="sm" onClick={() => setConfirm(i)} disabled={short > 0} title={short ? t("needTitle", { n: short }) : undefined}>{short ? t("needShort", { n: short }) : t("unlock")}</Button>
                     )}
                   </div>
                 </Card>
@@ -113,13 +119,13 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
           })}
         </ul>
       )}
-      <Modal open={!!confirm} onClose={() => setConfirm(null)} title="Confirm purchase">
+      <Modal open={!!confirm} onClose={() => setConfirm(null)} title={t("confirm")}>
         {confirm ? (
           <>
             <ItemPreview category={confirm.category} preview={confirm.preview} name={confirm.name} />
-            <p className="mt-4 text-[14px]">Unlock <strong>{confirm.name}</strong> for <strong>{confirm.price_xp.toLocaleString()} XP</strong>?</p>
-            <p className="mt-1 text-[13px] text-muted">Balance after purchase: {(balance - confirm.price_xp).toLocaleString()} XP. Your level and leaderboard XP don’t change.</p>
-            <div className="mt-5 flex justify-end gap-2"><Button variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button onClick={() => buy(confirm)} loading={pending}>Unlock for {confirm.price_xp} XP</Button></div>
+            <p className="mt-4 text-[14px]">{t.rich("confirmQ", { name: confirm.name, xp: num(confirm.price_xp), b: (c) => <strong>{c}</strong> })}</p>
+            <p className="mt-1 text-[13px] text-muted">{t("after", { xp: num(balance - confirm.price_xp) })}</p>
+            <div className="mt-5 flex justify-end gap-2"><Button variant="secondary" onClick={() => setConfirm(null)}>{t("cancel")}</Button><Button onClick={() => buy(confirm)} loading={pending}>{t("unlockFor", { xp: num(confirm.price_xp) })}</Button></div>
           </>
         ) : null}
       </Modal>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getTier } from "@/lib/server/entitlements";
@@ -7,7 +8,9 @@ import { updateChallenges } from "@/lib/server/engine";
 import { diffDays, localDay } from "@/lib/server/time";
 import { ChallengesView, type ChallengeRow, type ParticipationRow } from "@/components/app/challenges/ChallengesView";
 
-export const metadata: Metadata = { title: "Challenges" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("ch"))("title") };
+}
 
 export default async function ChallengesPage() {
   const user = await requireUser();

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getShell } from "@/lib/server/queries";
 import { tierRank, type Tier } from "@/lib/server/config";
 import { StoreView, type StoreItem } from "@/components/app/store/StoreView";
 
-export const metadata: Metadata = { title: "Rewards Store" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("store"))("title") };
+}
 
 export default async function StorePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;

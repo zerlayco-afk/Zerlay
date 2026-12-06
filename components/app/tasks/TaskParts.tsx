@@ -9,7 +9,7 @@ import {
   addSubtask, createTask, deleteTask, getSubtasks, setTaskDone, updateTask, type TaskInputT,
 } from "@/lib/actions/tasks";
 import { useLocale, useTranslations } from "next-intl";
-import { intlLocale } from "@/lib/i18n/locale";
+import { fmtDay } from "@/lib/i18n/locale";
 
 export type TaskLite = {
   id: string; title: string; description: string; priority: "low" | "medium" | "high"; difficulty: "easy" | "medium" | "difficult";
@@ -30,14 +30,14 @@ const prioTone: Record<string, PillTone> = { high: "pink", medium: "orange", low
 /** Returns a function that labels a due date relative to today, in the user's language. */
 export function useDueLabel() {
   const t = useTranslations("task.due");
-  const loc = intlLocale(useLocale());
+  const lc = useLocale();
   return (due: string | null, today: string) => {
     if (!due) return null;
     if (due === today) return { text: t("today"), tone: "orange" as PillTone, isToday: true };
     const d = Math.round((new Date(`${due}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400000);
     if (d < 0) return { text: d === -1 ? t("yesterday") : t("overdue", { n: -d }), tone: "pink" as PillTone, isToday: false };
     if (d === 1) return { text: t("tomorrow"), tone: "blue" as PillTone, isToday: false };
-    return { text: new Date(`${due}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" }), tone: "neutral" as PillTone, isToday: false };
+    return { text: fmtDay(due, lc), tone: "neutral" as PillTone, isToday: false };
   };
 }
 
@@ -87,7 +87,7 @@ export function FocusChip({ task }: { task: TaskLite }) {
 
 export function TaskCard({ task, today, onOpen, showProject = true }: { task: TaskLite; today: string; onOpen: (t: TaskLite) => void; showProject?: boolean }) {
   const t = useTranslations("task");
-  const loc = intlLocale(useLocale());
+  const lc = useLocale();
   const dueLabel = useDueLabel();
   const due = task.status === "pending" ? dueLabel(task.due_date, today) : null;
   const done = task.status === "completed";
@@ -101,7 +101,7 @@ export function TaskCard({ task, today, onOpen, showProject = true }: { task: Ta
           {task.difficulty !== "medium" ? <Pill tone="neutral"><Gauge className="size-3" aria-hidden="true" /><span className="sr-only">{t("difficultySr")}</span>{t(`diff.${task.difficulty}`)}</Pill> : null}
           {due ? <Pill tone={due.tone}><CalendarDays className="size-3" aria-hidden="true" />{due.text}</Pill> : null}
           <FocusChip task={task} />
-          {done && task.completed_day ? <span>{t("doneOn", { date: new Date(`${task.completed_day}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" }) })}</span> : null}
+          {done && task.completed_day ? <span>{t("doneOn", { date: fmtDay(task.completed_day, lc) })}</span> : null}
           {task.recurrence !== "none" ? <span className="inline-flex items-center gap-1"><Repeat className="size-3" aria-hidden="true" />{t.has(`rec.${task.recurrence}`) ? t(`rec.${task.recurrence}`) : task.recurrence}</span> : null}
           {task.subtasks_total && !done ? <span className="inline-flex items-center gap-1"><ListChecks className="size-3" aria-hidden="true" />{task.subtasks_done}/{task.subtasks_total}</span> : null}
           {showProject && task.project_name ? <span className="inline-flex items-center gap-1"><span className={`size-2 rounded-full ${colorDot[task.project_color ?? "violet"]}`} />{task.project_name}</span> : null}

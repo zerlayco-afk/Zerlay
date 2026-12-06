@@ -8,7 +8,7 @@ import { Button, EmptyState, Input, PageHeader, Select } from "@/components/app/
 import { QuickAdd, TaskCard, TaskEditor, type Option, type TaskLite } from "./TaskParts";
 import { ScrollRow } from "@/components/app/ScrollRow";
 import { useLocale, useTranslations } from "next-intl";
-import { intlLocale } from "@/lib/i18n/locale";
+import { fmtDay } from "@/lib/i18n/locale";
 
 const VIEWS = [
   { id: "today", icon: ListTodo },
@@ -27,7 +27,7 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
   const t = useTranslations("tasks");
   const tt = useTranslations("task");
   const tc = useTranslations("dash.c");
-  const loc = intlLocale(useLocale());
+  const lc = useLocale();
   const [editing, setEditing] = useState<TaskLite | null>(null);
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState(q);
@@ -59,11 +59,11 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
     if ((view !== "upcoming" && view !== "all") || sort !== "due") return [{ key: "", items: filtered }];
     const map = new Map<string, TaskLite[]>();
     for (const task of filtered) {
-      const k = task.status === "completed" ? t("groupDone") : task.due_date ? new Date(`${task.due_date}T12:00:00Z`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }) : t("groupNoDate");
+      const k = task.status === "completed" ? t("groupDone") : task.due_date ? fmtDay(task.due_date, lc, { weekday: true }) : t("groupNoDate");
       map.set(k, [...(map.get(k) ?? []), task]);
     }
     return [...map.entries()].map(([key, items]) => ({ key, items }));
-  }, [filtered, view, sort, t, loc]);
+  }, [filtered, view, sort, t, lc]);
 
   return (
     <>

@@ -22,3 +22,16 @@ test("asLocale falls back to English for anything unknown", () => {
   assert.equal(asLocale("tr"), "en");
   assert.equal(asLocale(undefined), "en");
 });
+
+test("fmtDay formats Azerbaijani by hand and the same for every runtime", async () => {
+  const { fmtDay, fmtNum } = await import("../../lib/i18n/locale.ts");
+  assert.equal(fmtDay("2026-12-06", "az"), "6 dek");
+  assert.equal(fmtDay("2026-12-06", "az", { weekday: true }), "bazar, 6 dek");
+  assert.equal(fmtDay("2026-01-05", "az", { weekday: true, long: true }), "bazar ertəsi, 5 yanvar");
+  assert.equal(fmtDay("2026-12-06T10:05:00Z", "az", { year: true, time: true }, "Asia/Baku"), "6 dek 2026, 14:05");
+  assert.equal(fmtDay("2026-12-31T22:30:00Z", "az", { year: true }, "Asia/Baku"), "1 yan 2027");
+  assert.equal(fmtDay("2026-12-06", "en"), "6 Dec");
+  assert.equal(fmtDay("2026-12-06", "ru"), "6 дек.");
+  assert.equal(fmtNum(12345.6, "az"), "12.345,6");
+  assert.equal(fmtNum(1234, "en"), "1,234");
+});
