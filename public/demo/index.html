@@ -22,11 +22,12 @@
   --sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --tint: 255 255 255; color-scheme: dark;
+  --pink-ink: var(--pink); --orange-ink: var(--orange); --green-ink: var(--green); --proto-ink: var(--orange);
   color-scheme: dark;
 }
 /* Light theme: the visitor's saved choice (shared with the main site), else the system setting. */
-:root[data-theme="light"] { --bg: #f8f3ec; --panel: #fffcf8; --panel-2: #f1e9de; --line: rgba(70,45,20,.10); --line-2: rgba(70,45,20,.17); --fg: #1e1813; --fg-2: #3f342a; --muted: #6f6355; --subtle: #988b7c; --violet-3: #a8481a; --green: #2f8f4e; --orange: #b8571a; --pink: #c43d63; --gold: #b98a12; --tint: 60 40 20; color-scheme: light; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f8f3ec; --panel: #fffcf8; --panel-2: #f1e9de; --line: rgba(70,45,20,.10); --line-2: rgba(70,45,20,.17); --fg: #1e1813; --fg-2: #3f342a; --muted: #6f6355; --subtle: #988b7c; --violet-3: #a8481a; --green: #2f8f4e; --orange: #b8571a; --pink: #c43d63; --gold: #b98a12; --tint: 60 40 20; color-scheme: light; } }
+:root[data-theme="light"] { --bg: #f8f3ec; --panel: #fffcf8; --panel-2: #f1e9de; --line: rgba(70,45,20,.10); --line-2: rgba(70,45,20,.17); --fg: #1e1813; --fg-2: #3f342a; --muted: #6f6355; --subtle: #988b7c; --violet-3: #a8481a; --green: #2f8f4e; --orange: #b8571a; --pink: #c43d63; --gold: #b98a12; --tint: 60 40 20; --pink-ink: #9e2a4b; --orange-ink: #8f3f0c; --green-ink: #226b3a; --proto-ink: #8f3f0c; color-scheme: light; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f8f3ec; --panel: #fffcf8; --panel-2: #f1e9de; --line: rgba(70,45,20,.10); --line-2: rgba(70,45,20,.17); --fg: #1e1813; --fg-2: #3f342a; --muted: #6f6355; --subtle: #988b7c; --violet-3: #a8481a; --green: #2f8f4e; --orange: #b8571a; --pink: #c43d63; --gold: #b98a12; --tint: 60 40 20; --pink-ink: #9e2a4b; --orange-ink: #8f3f0c; --green-ink: #226b3a; --proto-ink: #8f3f0c; color-scheme: light; } }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -39,7 +40,7 @@ button { cursor: pointer; }
 aside { position: sticky; top: 0; height: 100dvh; border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--bg); }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font-weight: 600; letter-spacing: .2em; font-size: 13px; }
 .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 800; letter-spacing: 0; font-size: 16px; }
-.navlabel { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--subtle); padding: 12px 10px 4px; }
+.navlabel { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 12px 10px 4px; }
 .nav { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--muted); text-decoration: none; border: 0; background: none; text-align: left; width: 100%; }
 .nav:hover { color: var(--fg); background: rgb(var(--tint) / .04); }
 .nav[aria-current="page"] { color: var(--fg); background: rgba(238,143,74,.14); }
@@ -57,7 +58,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .chip.xp { border-color: rgba(238,143,74,.4); color: var(--violet-3); background: rgba(238,143,74,.1); }
 .proto { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: rgba(251,146,60,.09); border-bottom: 1px solid rgba(251,146,60,.25); font-size: 12.5px; color: var(--fg-2); text-align: center; }
-.proto b { color: var(--orange); }
+.proto b { color: var(--proto-ink); }
 .linkbtn { background: none; border: 0; color: var(--violet-3); text-decoration: underline; padding: 0; font-size: inherit; }
 .page { padding-block: 26px 90px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); max-width: 1120px; width: 100%; }
 h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
@@ -80,9 +81,9 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .input, select.input { height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--panel-2); padding: 0 12px; min-width: 0; width: 100%; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 500; background: rgb(var(--tint) / .07); color: var(--fg-2); white-space: nowrap; }
-.pill.high { background: rgba(244,114,182,.14); color: var(--pink); }
-.pill.medium { background: rgba(251,146,60,.14); color: var(--orange); }
-.pill.low { background: rgba(74,222,128,.12); color: var(--green); }
+.pill.high { background: rgba(244,114,182,.14); color: var(--pink-ink); }
+.pill.medium { background: rgba(251,146,60,.14); color: var(--orange-ink); }
+.pill.low { background: rgba(74,222,128,.12); color: var(--green-ink); }
 .pill.v { background: rgba(238,143,74,.16); color: var(--violet-3); }
 .pill.gold { background: rgba(250,204,21,.14); color: var(--gold); }
 .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -111,6 +112,12 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .plan { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 .plan li { padding: 9px 11px; border-radius: 10px; background: rgb(var(--tint) / .04); }
 .plan small { color: var(--muted); display: block; }
+.need { min-width: 0; flex: 1; max-width: 190px; display: grid; gap: 4px; font-size: 12px; color: var(--fg-2); text-align: right; }
+.need .bar { height: 6px; border-radius: 99px; background: rgb(var(--tint) / .12); overflow: hidden; }
+.need .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--violet-2)); }
+.need b { color: var(--fg); font-weight: 600; }
+.heat { display: grid; grid-template-columns: repeat(7, 12px); gap: 4px; }
+.heat i { width: 12px; height: 12px; border-radius: 3px; }
 .item .sw { height: 92px; border-radius: 12px; display: grid; place-items: center; font-size: 30px; font-weight: 700; margin-bottom: 12px; }
 .price { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 2px; }
 .plancard.rec { border-color: rgba(250,204,21,.45); background: linear-gradient(180deg, rgba(250,204,21,.07), var(--panel)); }
@@ -451,12 +458,21 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       ${j ? `<div class="row" style="justify-content:space-between;font-size:13px"><span>${p} / ${c.target}</span><span style="color:var(--muted)">${Math.round((p / c.target) * 100)}%</span></div><div class="bar" style="margin:6px 0 12px"><i style="width:${(p / c.target) * 100}%"></i></div>` : ""}
       <div class="row" style="justify-content:space-between"><b style="color:var(--violet-3)">⚡ ${c.xp} XP</b>${claimed ? `<span class="pill low">Claimed</span>` : j ? (p >= c.target ? `<button class="btn sm" type="button" data-claim="${c.id}">Claim reward</button>` : `<span class="pill">Joined</span>`) : `<button class="btn sm" type="button" data-join="${c.id}">Join</button>`}</div></div>`; }).join("")}</div>`;
   };
+  // Shown instead of a greyed-out button: how far you are, as readable text plus a bar.
+  function needXp(cost) {
+    const have = Math.max(0, Math.min(S.xp, cost)), pct = Math.round((have / cost) * 100);
+    return `<div class="need"><span><b>${have} / ${cost} XP</b></span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${cost}" aria-valuenow="${have}" aria-label="XP progress"><i style="width:${pct}%"></i></div><span>Need ${cost - have} XP</span></div>`;
+  }
+  function heatPreview() {
+    const shades = ["#1f3a28", "#2f6b40", "#46a35d", "#7bd389"];
+    return `<div class="heat">${Array.from({ length: 21 }, (_, k) => `<i style="background:${shades[(k * 7 + (k >> 2)) % 4]}"></i>`).join("")}</div>`;
+  }
   V.store = () => {
     const L = level().n;
     return `<div class="ph"><div><h1>Rewards Store</h1><p class="sub">Spend XP you’ve earned. Your level and leaderboard XP don’t go down when you buy.</p></div></div>
-    <div class="grid g3">${ITEMS.map((i) => { const own = S.owned.includes(i.id), short = i.p - S.xp, lock = i.lvl && L < i.lvl; return `<div class="card item"><div class="sw" style="background:${i.sw}">${i.g}</div>
+    <div class="grid g3">${ITEMS.map((i) => { const own = S.owned.includes(i.id), short = i.p - S.xp, lock = i.lvl && L < i.lvl; return `<div class="card item"><div class="sw" aria-hidden="true" style="background:${i.sw};color:${i.ink}">${i.heat ? heatPreview() : i.g}</div>
       <h2>${i.name}${own ? '<span class="pill low">Owned</span>' : ""}</h2>${i.lvl ? `<p class="sub" style="margin:-6px 0 8px;font-size:12px">Requires level ${i.lvl}</p>` : ""}
-      <div class="row" style="justify-content:space-between"><b>⚡ ${i.p}</b>${own ? "" : lock ? `<span class="pill">🔒 Level ${i.lvl}</span>` : `<button class="btn sm" type="button" data-buy="${i.id}" ${short > 0 ? "disabled" : ""}>${short > 0 ? `Need ${short} XP` : "Unlock"}</button>`}</div></div>`; }).join("")}</div>`;
+      <div class="row" style="justify-content:space-between"><b>⚡ ${i.p}</b>${own ? "" : lock ? `<span class="pill">🔒 Level ${i.lvl}</span>` : short > 0 ? needXp(i.p) : `<button class="btn sm" type="button" data-buy="${i.id}">Unlock</button>`}</div></div>`; }).join("")}</div>`;
   };
   V.analytics = () => {
     const days = S.week, total = days.reduce((a, b) => a + b, 0);
@@ -512,7 +528,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
         <div class="c"><div class="time" id="gclock" role="timer">00:${String(GT.left).padStart(2, "0")}</div><div class="state">${GT.run ? "Focus" : "Ready"}</div></div></div>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="gstart">${GT.run ? "Pause" : GT.left < SPRINT.seconds ? "Resume" : "Start demo sprint"}</button></div>`;
     } else if (G.step === "spend") panel = `<h2 id="gstep">3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · ${WORLD_COST} XP</small></span>
-        <button class="btn" type="button" id="grevive" ${S.xp < WORLD_COST ? "disabled" : ""}>Revive for ${WORLD_COST} XP</button></div>
+        ${S.xp < WORLD_COST ? needXp(WORLD_COST) : `<button class="btn" type="button" id="grevive">Revive for ${WORLD_COST} XP</button>`}</div>
         <p class="sub" style="margin:10px 0 0">The first light anyone will see when the system wakes. Small, but it guides everything else home.</p>`;
     else panel = `<h2 id="gstep" tabindex="-1">World restored! ✨</h2><p style="margin:8px 0 4px">“Good morning! I can see you from here.” <small style="color:var(--muted);white-space:nowrap">— Dawn Beacon</small></p>
         <p class="sub" style="margin:0 0 14px">In the demo one purchase wakes this mini system. In your account each of the ${CONFIG.galaxy.worlds} worlds wakes separately with XP from focus, and your streak lights the star.</p>
