@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap } from "lucide-react";
 import { Button, Select } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
@@ -64,6 +65,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
   const [taskId, setTaskId] = useState<string>(fixedTask?.id ?? "");
   const [pending, start] = useTransition();
   const { toast, reward } = useFeedback();
+  const t = useTranslations("focus");
   const router = useRouter();
   const { elapsed, remaining } = useClock(session);
   const notified = useRef(false);
@@ -74,11 +76,11 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
     if (session && prefs.sound) unlockAudio();
     if (over && !notified.current && session?.status === "running") {
       notified.current = true;
-      document.title = session.kind === "break" ? "Break’s over · ZERLAY" : "Time’s up · ZERLAY";
+      document.title = `${session.kind === "break" ? t("docBreakOver") : t("docTimesUp")} · ZERLAY`;
       try { navigator.vibrate?.(200); } catch {}
       if (prefs.sound) chime();
     }
-    if (!over) document.title = session ? `${fmtClock(remaining)} · ${session.kind === "break" ? "Break" : "Focus"} · ZERLAY` : "Focus Mode | ZERLAY";
+    if (!over) document.title = session ? `${fmtClock(remaining)} · ${session.kind === "break" ? t("s.break") : t("s.focus")} · ZERLAY` : `${t("title")} | ZERLAY`;
   }, [over, remaining, session]);
   useEffect(() => () => { document.title = "ZERLAY"; }, []);
 
@@ -134,7 +136,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
         <div className="absolute inset-0 grid place-content-center text-center">
           <p className={`font-mono font-semibold tabular-nums tracking-tight ${large ? "text-6xl" : "text-5xl"}`} role="timer" aria-live="off" suppressHydrationWarning>{session ? (over ? "00:00" : fmtClock(remaining)) : fmtClock(total)}</p>
           <p className={`mt-1 text-[12px] uppercase tracking-[0.16em] ${over ? "text-z-orange" : isBreak ? "text-z-green" : session?.status === "paused" ? "text-muted" : "text-violet-3"}`}>
-            {!session ? "Ready" : over ? (isBreak ? "Break over" : "Time’s up") : session.status === "paused" ? "Paused" : isBreak ? "Break" : "Focus"}
+            {t(`s.${!session ? "ready" : over ? (isBreak ? "breakOver" : "timesUp") : session.status === "paused" ? "paused" : isBreak ? "break" : "focus"}`)}
           </p>
         </div>
       </div>
@@ -142,58 +144,58 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
       {!session ? (
         <div className="mt-6 w-full max-w-sm space-y-3">
           {!fixedTask && tasks ? (
-            <Select aria-label="Task to focus on" value={taskId} onChange={(e) => setTaskId(e.target.value)}>
-              <option value="">No specific task</option>
-              {tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            <Select aria-label={t("taskPick")} value={taskId} onChange={(e) => setTaskId(e.target.value)}>
+              <option value="">{t("noTask")}</option>
+              {tasks.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
             </Select>
           ) : null}
-          <div className="flex justify-center gap-1.5" role="group" aria-label="Session length">
+          <div className="flex justify-center gap-1.5" role="group" aria-label={t("length")}>
             {[prefs.focus, 25, 60].filter((v, i, a) => a.indexOf(v) === i).map((m) => (
-              <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`h-8 rounded-lg px-3 text-[13px] ${minutes === m ? "bg-violet/15 text-violet-3" : "text-muted hover:bg-fg/[0.05]"}`}>{m} min</button>
+              <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`h-8 rounded-lg px-3 text-[13px] ${minutes === m ? "bg-violet/15 text-violet-3" : "text-muted hover:bg-fg/[0.05]"}`}>{t("min", { n: m })}</button>
             ))}
             <label className="flex items-center gap-1 text-[12px] text-muted">
-              <span className="sr-only">Custom minutes</span>
+              <span className="sr-only">{t("custom")}</span>
               <input type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.min(240, Math.max(1, Number(e.target.value) || 1)))} className="h-8 w-16 rounded-lg border border-line-strong bg-ink-850 px-2 text-center text-[13px] text-fg" />
             </label>
           </div>
           <p className="text-center text-[12.5px] text-muted" aria-live="polite">
             {tierXp(tiers, minutes) > 0
-              ? <><Zap className="mr-1 inline size-3.5 -translate-y-px text-violet-3" aria-hidden="true" /><span className="font-medium text-violet-3">+{tierXp(tiers, minutes)} XP</span> when the timer finishes</>
-              : `Sessions of ${tiers[0]?.min ?? 10}+ minutes earn XP`}
+              ? <><Zap className="mr-1 inline size-3.5 -translate-y-px text-violet-3" aria-hidden="true" /><span className="font-medium text-violet-3">{t("earnPre", { xp: tierXp(tiers, minutes) })}</span> {t("earnPost")}</>
+              : t("minEarn", { min: tiers[0]?.min ?? 10 })}
           </p>
           <div className="flex justify-center gap-2">
-            <Button size="lg" onClick={() => begin("focus", minutes)} loading={pending}><Play className="size-4 fill-current" />Start focus</Button>
-            <Button size="lg" variant="secondary" onClick={() => begin("break", prefs.short)} disabled={pending}><Coffee className="size-4" />{prefs.short}-min break</Button>
+            <Button size="lg" onClick={() => begin("focus", minutes)} loading={pending}><Play className="size-4 fill-current" />{t("start")}</Button>
+            <Button size="lg" variant="secondary" onClick={() => begin("break", prefs.short)} disabled={pending}><Coffee className="size-4" />{t("shortBreak", { n: prefs.short })}</Button>
           </div>
         </div>
       ) : over ? (
         isBreak ? (
           <div className="mt-6 w-full max-w-md rounded-2xl border border-line-strong bg-ink-900 p-4 text-center">
-            <p className="text-[14.5px] font-medium">Ready to get back to it?</p>
+            <p className="text-[14.5px] font-medium">{t("backQ")}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <Button onClick={() => finish(session)} variant="secondary" loading={pending}>End break</Button>
-              <Button onClick={() => start(async () => { await completeFocus(session.id); const r = await startFocus({ minutes: prefs.focus, kind: "focus", taskId: taskId || null }); if (r.ok) setSession(r.data); })}><Play className="size-4" />Start next focus</Button>
+              <Button onClick={() => finish(session)} variant="secondary" loading={pending}>{t("endBreak")}</Button>
+              <Button onClick={() => start(async () => { await completeFocus(session.id); const r = await startFocus({ minutes: prefs.focus, kind: "focus", taskId: taskId || null }); if (r.ok) setSession(r.data); })}><Play className="size-4" />{t("next")}</Button>
             </div>
           </div>
         ) : (
-          <p className="mt-6 text-[13.5px] text-muted" role="status">Saving your session…</p>
+          <p className="mt-6 text-[13.5px] text-muted" role="status">{t("saving")}</p>
         )
       ) : (
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {session.status === "running"
-            ? <Button size="lg" variant="secondary" onClick={() => call(() => pauseFocus(session.id))} loading={pending}><Pause className="size-4" />Pause</Button>
-            : <Button size="lg" onClick={() => call(() => resumeFocus(session.id))} loading={pending}><Play className="size-4 fill-current" />Resume</Button>}
-          <Button size="lg" variant="secondary" onClick={() => finish(session)} disabled={pending} title={isBreak ? "End the break now" : "End now: the time so far is logged, without XP"}><CheckCircle2 className="size-4" />{isBreak ? "End break" : "End early"}</Button>
-          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); router.refresh(); })} disabled={pending} title="Cancel this session: nothing is logged"><X className="size-4" />Cancel</Button>
+            ? <Button size="lg" variant="secondary" onClick={() => call(() => pauseFocus(session.id))} loading={pending}><Pause className="size-4" />{t("pause")}</Button>
+            : <Button size="lg" onClick={() => call(() => resumeFocus(session.id))} loading={pending}><Play className="size-4 fill-current" />{t("resume")}</Button>}
+          <Button size="lg" variant="secondary" onClick={() => finish(session)} disabled={pending} title={isBreak ? t("endBreakTitle") : t("endEarlyTitle")}><CheckCircle2 className="size-4" />{isBreak ? t("endBreak") : t("endEarly")}</Button>
+          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); router.refresh(); })} disabled={pending} title={t("cancelTitle")}><X className="size-4" />{t("cancel")}</Button>
           {!isBreak ? (
             <p className="w-full text-center text-[13px] text-muted">
-              {session.task_title ? <>Focusing on <span className="text-fg">{session.task_title}</span> · </> : null}
-              {tierXp(tiers, Math.floor(session.planned_sec / 60)) > 0 ? <><span className="text-violet-3">+{tierXp(tiers, Math.floor(session.planned_sec / 60))} XP</span> when the timer finishes</> : "No XP for sessions this short"}
+              {session.task_title ? t.rich("focusingOn", { task: session.task_title, b: (c) => <span className="text-fg">{c}</span> }) : null}
+              {tierXp(tiers, Math.floor(session.planned_sec / 60)) > 0 ? <><span className="text-violet-3">{t("earnPre", { xp: tierXp(tiers, Math.floor(session.planned_sec / 60)) })}</span> {t("earnPost")}</> : t("tooShort")}
             </p>
           ) : null}
         </div>
       )}
-      {session && !over && session.kind === "focus" ? <p className="mt-3 inline-flex items-center gap-1 text-[12px] text-subtle"><RotateCcw className="size-3" />Your timer keeps running if you leave this page.</p> : null}
+      {session && !over && session.kind === "focus" ? <p className="mt-3 inline-flex items-center gap-1 text-[12px] text-subtle"><RotateCcw className="size-3" />{t("keepsRunning")}</p> : null}
     </div>
   );
 }

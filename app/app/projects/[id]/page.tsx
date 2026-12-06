@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -9,7 +10,9 @@ import { localDay } from "@/lib/server/time";
 import { getConfig } from "@/lib/server/config";
 import { ProjectBoard } from "@/components/app/tasks/ProjectBoard";
 
-export const metadata: Metadata = { title: "Project" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("proj"))("titleOne") };
+}
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -19,10 +22,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!project) notFound();
   const today = localDay(user.timezone);
   const [tasks, projects, categories] = await Promise.all([listTasks(user.id, today, { projectId: id }), listProjects(user.id), listCategories(user.id)]);
-  const cfg = await getConfig();
+  const [cfg, t] = await Promise.all([getConfig(), getTranslations("proj")]);
   return (
     <>
-      <Link href="/app/projects" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4" />All projects</Link>
+      <Link href="/app/projects" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4" />{t("back")}</Link>
       <ProjectBoard project={project} tasks={tasks} today={today} projects={projects.filter((p) => !p.archived)} categories={categories} xp={{ reward: cfg.xp.projectComplete, minTasks: cfg.xp.projectMinTasks }} />
     </>
   );

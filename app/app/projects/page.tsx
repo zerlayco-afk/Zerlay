@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { getEntitlements } from "@/lib/server/entitlements";
 import { listCategories, listProjects } from "@/lib/server/tasks";
 import { ProjectsView } from "@/components/app/tasks/ProjectsView";
 
-export const metadata: Metadata = { title: "Projects" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("proj"))("title") };
+}
 
 export default async function ProjectsPage() {
   const user = await requireUser();

@@ -567,5 +567,114 @@
     "save": "Save",
     "saved": "Intervals saved",
     "watcher": "Focus session: {time} left{paused, select, yes {, paused} other {}}. Open the timer."
+  },
+  "settings": {
+    "title": "Settings",
+    "acc": "Account & security",
+    "email": "Email",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "vSent": "Verification email sent. Check your inbox.",
+    "vFail": "We couldn’t send the email. Please try again later.",
+    "vNoEmail": "Email sending isn’t configured on this server yet.",
+    "resend": "Resend verification email",
+    "devLink": "Development link:",
+    "verifyNow": "verify now",
+    "signOutAll": "Sign out on all devices",
+    "pwChanged": "Password changed",
+    "pwTitle": "Change password",
+    "pwCur": "Current password",
+    "pwNew": "New password",
+    "pwHint": "At least 8 characters. You’ll be signed out on other devices.",
+    "pwBtn": "Update password",
+    "pref": "Appearance & preferences",
+    "prefSub": "Your timezone decides when your day (and streak) starts.",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "Match system",
+    "tz": "Timezone",
+    "lang": "Language",
+    "langHint": "Azerbaijani and Russian are drafts and still need a native-speaker review.",
+    "daily": "Daily goal (tasks)",
+    "weekly": "Weekly goal (tasks)",
+    "savePref": "Save preferences",
+    "prefSaved": "Preferences saved",
+    "accent": "Accent colours and backgrounds are in the <a>Rewards Store</a>.",
+    "pers": "Personalisation",
+    "persSub": "Your goals, challenges, schedule and priorities. The dashboard and AI coach use them.",
+    "editAnswers": "Edit answers",
+    "persSaved": "Personalisation saved.",
+    "persEmpty": "You haven’t added your goals yet. It takes about a minute and makes the coach’s plans fit you.",
+    "setUp": "Set up",
+    "emailT": "Email preferences",
+    "emailOn": "Account emails (verification, password reset, billing) are always sent.",
+    "emailOff": "Email sending isn’t configured on this server yet, so no emails are sent.",
+    "wSum": "Weekly summary",
+    "wSumD": "A short Monday email with last week’s progress.",
+    "upd": "Product updates",
+    "updD": "Occasional news about new ZERLAY features.",
+    "saveEmail": "Save email preferences",
+    "emailSaved": "Email preferences saved",
+    "notif": "Notifications",
+    "notifSub": "In-app notifications. We keep them to what’s useful.",
+    "saveNotif": "Save notification settings",
+    "notifSaved": "Notification settings saved",
+    "n": {
+      "deadline": {
+        "label": "Upcoming deadlines",
+        "desc": "Tasks due today or tomorrow."
+      },
+      "task_reminder": {
+        "label": "Task reminders",
+        "desc": "Overdue tasks that need attention."
+      },
+      "task_completed": {
+        "label": "Completed tasks",
+        "desc": "A note each time you finish a task."
+      },
+      "xp": {
+        "label": "XP earned",
+        "desc": "Bonus XP such as daily and weekly rewards."
+      },
+      "level_up": {
+        "label": "Level-ups",
+        "desc": "When you reach a new level."
+      },
+      "achievement": {
+        "label": "Achievements",
+        "desc": "When you unlock an achievement."
+      },
+      "challenge": {
+        "label": "Challenges",
+        "desc": "Challenge progress and completion."
+      },
+      "friend": {
+        "label": "Friends",
+        "desc": "Friend requests and competition invites."
+      },
+      "subscription": {
+        "label": "Subscription",
+        "desc": "Billing and plan changes."
+      }
+    },
+    "priv": "Privacy",
+    "pub": "Public profile",
+    "pubD": "Others can find you, view your profile and see you on the global leaderboard.",
+    "act": "Show my activity",
+    "actD": "Show XP, streaks and achievements to others (including friends and leaderboards). Turn off to keep them private.",
+    "savePriv": "Save privacy settings",
+    "privSaved": "Privacy settings saved",
+    "sub": "Subscription",
+    "subSub": "You’re on the {plan} plan.",
+    "manage": "Manage subscription",
+    "del": "Delete account",
+    "delSub": "Permanently deletes your account, tasks, XP and rewards. This can’t be undone.",
+    "delBtn": "Delete my account",
+    "delQ": "Delete your account?",
+    "delType": "Type your username <b>{name}</b> to confirm.",
+    "username": "Username",
+    "cancel": "Cancel",
+    "delPerm": "Delete permanently"
   }
 }

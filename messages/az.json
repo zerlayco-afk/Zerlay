@@ -468,7 +468,7 @@
     "catsSub": "Layihələr üzrə tapşırıqlara etiket: Dərs, Oxu, İş. Bəzi çağırışlar kateqoriyadakı tapşırıqları sayır.",
     "noCats": "Hələ kateqoriya yoxdur.",
     "delCat": "{name} kateqoriyasını sil",
-    "newCat": "Yeni kateqoriya, məs. Oxu",
+    "newCat": "Məs., Oxu",
     "newCatLabel": "Yeni kateqoriyanın adı",
     "add": "Əlavə et",
     "tip": "Məsləhət",
@@ -567,5 +567,114 @@
     "save": "Yadda saxla",
     "saved": "İntervallar saxlanıldı",
     "watcher": "Fokus sessiyası: {time} qaldı{paused, select, yes {, fasilədə} other {}}. Taymeri aç."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "acc": "Hesab və təhlükəsizlik",
+    "email": "E-poçt",
+    "verified": "Təsdiqlənib",
+    "notVerified": "Təsdiqlənməyib",
+    "vSent": "Təsdiq məktubu göndərildi. Poçtunu yoxla.",
+    "vFail": "Məktubu göndərmək alınmadı. Bir az sonra yenidən cəhd et.",
+    "vNoEmail": "Bu serverdə e-poçt göndərilməsi hələ qurulmayıb.",
+    "resend": "Təsdiq məktubunu yenidən göndər",
+    "devLink": "Tərtibat linki:",
+    "verifyNow": "indi təsdiqlə",
+    "signOutAll": "Bütün cihazlardan çıx",
+    "pwChanged": "Şifrə dəyişdirildi",
+    "pwTitle": "Şifrəni dəyiş",
+    "pwCur": "Hazırkı şifrə",
+    "pwNew": "Yeni şifrə",
+    "pwHint": "Ən azı 8 simvol. Digər cihazlarda hesabdan çıxış ediləcək.",
+    "pwBtn": "Şifrəni yenilə",
+    "pref": "Görünüş və tənzimləmələr",
+    "prefSub": "Saat qurşağın günün (və seriyanın) nə vaxt başladığını müəyyən edir.",
+    "theme": "Tema",
+    "dark": "Tünd",
+    "light": "Açıq",
+    "system": "Sistemə uyğun",
+    "tz": "Saat qurşağı",
+    "lang": "Dil",
+    "langHint": "Azərbaycan və rus dilləri qaralamadır, hələ ana dili daşıyıcısı tərəfindən yoxlanılmalıdır.",
+    "daily": "Günlük hədəf (tapşırıq)",
+    "weekly": "Həftəlik hədəf (tapşırıq)",
+    "savePref": "Tənzimləmələri saxla",
+    "prefSaved": "Tənzimləmələr saxlanıldı",
+    "accent": "Vurğu rəngləri və fonlar <a>Mükafat mağazasındadır</a>.",
+    "pers": "Fərdiləşdirmə",
+    "persSub": "Məqsədlərin, çətinliklərin, cədvəlin və prioritetlərin. Ana səhifə və AI kouç onlardan istifadə edir.",
+    "editAnswers": "Cavabları dəyiş",
+    "persSaved": "Fərdiləşdirmə saxlanıldı.",
+    "persEmpty": "Hələ məqsədlərini əlavə etməmisən. Bu, təxminən bir dəqiqə çəkir və kouçun planlarını sənə uyğunlaşdırır.",
+    "setUp": "Qur",
+    "emailT": "E-poçt tənzimləmələri",
+    "emailOn": "Hesab məktubları (təsdiq, şifrənin bərpası, ödəniş) həmişə göndərilir.",
+    "emailOff": "Bu serverdə e-poçt göndərilməsi hələ qurulmayıb, ona görə məktub göndərilmir.",
+    "wSum": "Həftəlik xülasə",
+    "wSumD": "Bazar ertəsi keçən həftənin irəliləyişi ilə qısa məktub.",
+    "upd": "Məhsul yenilikləri",
+    "updD": "Arabir ZERLAY-in yeni funksiyaları haqqında xəbərlər.",
+    "saveEmail": "E-poçt tənzimləmələrini saxla",
+    "emailSaved": "E-poçt tənzimləmələri saxlanıldı",
+    "notif": "Bildirişlər",
+    "notifSub": "Tətbiqdaxili bildirişlər. Yalnız faydalı olanlar.",
+    "saveNotif": "Bildiriş tənzimləmələrini saxla",
+    "notifSaved": "Bildiriş tənzimləmələri saxlanıldı",
+    "n": {
+      "deadline": {
+        "label": "Yaxınlaşan son tarixlər",
+        "desc": "Bu gün və ya sabah bitməli tapşırıqlar."
+      },
+      "task_reminder": {
+        "label": "Tapşırıq xatırlatmaları",
+        "desc": "Diqqət tələb edən gecikmiş tapşırıqlar."
+      },
+      "task_completed": {
+        "label": "Tamamlanan tapşırıqlar",
+        "desc": "Hər tapşırığı bitirəndə qısa qeyd."
+      },
+      "xp": {
+        "label": "Qazanılan XP",
+        "desc": "Gündəlik və həftəlik mükafatlar kimi bonus XP."
+      },
+      "level_up": {
+        "label": "Yeni səviyyə",
+        "desc": "Yeni səviyyəyə çatanda."
+      },
+      "achievement": {
+        "label": "Nailiyyətlər",
+        "desc": "Nailiyyət açanda."
+      },
+      "challenge": {
+        "label": "Çağırışlar",
+        "desc": "Çağırışların gedişatı və tamamlanması."
+      },
+      "friend": {
+        "label": "Dostlar",
+        "desc": "Dostluq sorğuları və yarış dəvətləri."
+      },
+      "subscription": {
+        "label": "Abunəlik",
+        "desc": "Ödəniş və plan dəyişiklikləri."
+      }
+    },
+    "priv": "Məxfilik",
+    "pub": "Açıq profil",
+    "pubD": "Başqaları səni tapa, profilinə baxa və ümumi reytinqdə görə bilər.",
+    "act": "Fəaliyyətimi göstər",
+    "actD": "XP, seriya və nailiyyətləri başqalarına göstər (dostlar və reytinqlər daxil). Gizli saxlamaq üçün söndür.",
+    "savePriv": "Məxfilik tənzimləmələrini saxla",
+    "privSaved": "Məxfilik tənzimləmələri saxlanıldı",
+    "sub": "Abunəlik",
+    "subSub": "Planın: {plan}.",
+    "manage": "Abunəliyi idarə et",
+    "del": "Hesabı sil",
+    "delSub": "Hesabın, tapşırıqların, XP və mükafatların həmişəlik silinir. Bunu geri qaytarmaq olmur.",
+    "delBtn": "Hesabımı sil",
+    "delQ": "Hesabın silinsin?",
+    "delType": "Təsdiq üçün istifadəçi adını yaz: <b>{name}</b>.",
+    "username": "İstifadəçi adı",
+    "cancel": "Ləğv et",
+    "delPerm": "Həmişəlik sil"
   }
 }
