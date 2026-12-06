@@ -18,7 +18,8 @@ const data = Object.fromEntries(files.map((f) => [f.replace(".json", ""), flat(J
 const locales = Object.keys(data);
 const allKeys = new Set(locales.flatMap((l) => Object.keys(data[l])));
 // Argument names, including ICU forms such as {hours, plural, one {# hour} other {# hours}}.
-const vars = (s) => [...new Set([...s.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]))].sort().join(",");
+// A brace right after a plural selector (one, few, other, =0, ...) is an option body, not an argument.
+const vars = (s) => [...new Set([...s.matchAll(/(?<!(?:\b(?:zero|one|two|few|many|other)|=\d+)\s*)\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]))].sort().join(",");
 const problems = [];
 for (const key of [...allKeys].sort()) {
   const present = locales.filter((l) => key in data[l]);

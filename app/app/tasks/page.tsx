@@ -3,8 +3,11 @@ import { requireUser } from "@/lib/server/auth";
 import { listCategories, listProjects, listTasks, taskCounts, type TaskView } from "@/lib/server/tasks";
 import { localDay } from "@/lib/server/time";
 import { TaskBoard } from "@/components/app/tasks/TaskBoard";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Tasks" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("tasks"))("title") };
+}
 const VIEWS: TaskView[] = ["today", "upcoming", "overdue", "nodate", "completed", "all"];
 
 export default async function TasksPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {

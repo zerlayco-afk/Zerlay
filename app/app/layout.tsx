@@ -4,7 +4,8 @@ import { requireUser } from "@/lib/server/auth";
 import { getShell } from "@/lib/server/queries";
 import { ensureReminders } from "@/lib/server/reminders";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { levelKey } from "@/lib/i18n/locale";
 import { AppShell } from "@/components/app/AppShell";
 import { sql } from "@/lib/server/db";
 import type { FocusSession } from "@/lib/actions/focus";
@@ -23,7 +24,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       from focus_sessions f left join tasks t on t.id = f.task_id where f.user_id = ${user.id} and f.status in ('running','paused') order by f.started_at desc limit 1`,
   ]);
   const eq = shell.equipped;
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
+  const lk = levelKey(shell.level.level, shell.level.name);
   return (
     <NextIntlClientProvider>
     <AppShell
@@ -31,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       focus={focus ?? null}
       user={{
         name: user.display_name, username: user.username, isAdmin: user.role === "admin", xp: user.xp_balance, streak: shell.streak,
-        tier: shell.tier, level: shell.level.level, levelName: shell.level.name, levelProgress: shell.level.progress, unread: shell.unread,
+        tier: shell.tier, level: shell.level.level, levelName: lk ? t(lk) : shell.level.name, levelProgress: shell.level.progress, unread: shell.unread,
         verified: Boolean(user.email_verified_at),
         demoHours: user.is_demo && user.demo_expires_at ? Math.max(1, Math.ceil((new Date(user.demo_expires_at).getTime() - Date.now()) / 3_600_000)) : null,
       }}

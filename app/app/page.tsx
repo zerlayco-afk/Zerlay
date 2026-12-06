@@ -15,12 +15,19 @@ import { TierBadge } from "@/components/app/UserAvatar";
 import { TodayWidget, CustomizeDashboard, OneThing } from "@/components/app/dashboard/DashboardClient";
 import { CHALLENGES, HOURS } from "@/lib/onboarding";
 import { Target } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { intlLocale, levelKey } from "@/lib/i18n/locale";
 
-export const metadata: Metadata = { title: "Home" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("dash"))("title") };
+}
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ welcome?: string; devVerify?: string }> }) {
   const user = await requireUser();
   const sp = await searchParams;
+  const [t, tl, locale] = await Promise.all([getTranslations("dash"), getTranslations(), getLocale()]);
+  const loc = intlLocale(locale);
+  const lvl = (level: number, name: string) => { const k = levelKey(level, name); return k ? tl(k) : name; };
   const shell = await getShell(user);
   const today = shell.today;
   await updateChallenges(sql, user.id, today).catch(() => {});
@@ -66,32 +73,32 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const pct = totalToday ? Math.round((counts.done / totalToday) * 100) : 0;
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone });
   const h = Number(hour);
-  const greeting = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  const dateLabel = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: user.timezone });
+  const firstName = user.display_name.split(" ")[0];
+  const greeting = t(h < 12 ? "morning" : h < 18 ? "afternoon" : "evening", { name: firstName });
+  const dateLabel = new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", timeZone: user.timezone });
+  const daysToDue = nextDue ? Math.round((new Date(`${nextDue.due_date}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400000) : 0;
   const heatDays = (() => {
     const map = new Map(heat.map((r) => [r.day, r.n]));
     return Array.from({ length: 84 }, (_, i) => { const d = addDays(today, i - 83); return { day: d, value: map.get(d) ?? 0 }; });
   })();
   const widgets = [
-    { id: "goals", label: "Your goals & focus window" }, { id: "today", label: "Today’s tasks" }, { id: "progress", label: "Daily progress & level" }, { id: "streak", label: "Streak" },
-    { id: "coach", label: "AI Coach" }, { id: "focus", label: "Focus Mode" }, { id: "upcoming", label: "Upcoming tasks" }, { id: "week", label: "Weekly chart" },
-    { id: "challenges", label: "Active challenges" }, { id: "achievements", label: "Recent achievements" }, { id: "plan", label: "Subscription" },
-    ...(owned.has("widget-heatmap") ? [{ id: "heatmap", label: "Activity heatmap" }] : []), ...(owned.has("widget-countdown") ? [{ id: "countdown", label: "Deadline countdown" }] : []),
-  ];
+    ...["goals", "today", "progress", "streak", "coach", "focus", "upcoming", "week", "challenges", "achievements", "plan"],
+    ...(owned.has("widget-heatmap") ? ["heatmap"] : []), ...(owned.has("widget-countdown") ? ["countdown"] : []),
+  ].map((id) => ({ id, label: t(`w.${id}`) }));
 
   return (
     <>
       {sp.welcome ? (
         <div className="mb-5 space-y-2">
-          <Alert tone="success"><strong className="text-fg">You’re all set, {user.display_name.split(" ")[0]}!</strong> Add your first task below, then press play on it. When the focus timer finishes, you earn your first XP.</Alert>
-          {sp.devVerify ? <Alert tone="warning">Development mode (no email provider configured): <a href={sp.devVerify} className="break-all underline">verify your email</a></Alert> : null}
+          <Alert tone="success">{t.rich("welcome", { name: firstName, b: (c) => <strong className="text-fg">{c}</strong> })}</Alert>
+          {sp.devVerify ? <Alert tone="warning">{t("devVerify")} <a href={sp.devVerify} className="break-all underline">{t("devVerifyLink")}</a></Alert> : null}
         </div>
       ) : null}
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] text-muted">{dateLabel}</p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-[28px]">{greeting}, {user.display_name.split(" ")[0]}</h1>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-[28px]">{greeting}</h1>
         </div>
         <CustomizeDashboard widgets={widgets} hidden={[...hidden]} />
       </div>
@@ -99,24 +106,24 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {show("progress") ? (
           <Card className="flex flex-col justify-center p-5 lg:col-span-7" aria-labelledby="w-progress">
-            <h2 id="w-progress" className="sr-only">Daily progress and level</h2>
+            <h2 id="w-progress" className="sr-only">{t("progressSr")}</h2>
             <div className="flex flex-wrap items-center gap-6">
               <Ring value={pct / 100} size={96} stroke={10}>
-                <div className="text-center"><p className="text-xl font-semibold tabular-nums">{pct}%</p><p className="text-[10.5px] text-muted">today</p></div>
+                <div className="text-center"><p className="text-xl font-semibold tabular-nums">{pct}%</p><p className="text-[10.5px] text-muted">{t("today")}</p></div>
               </Ring>
               <div className="min-w-[180px] flex-1">
-                <p className="text-[13px] text-muted">{counts.done} of {totalToday} done today <span className="whitespace-nowrap">· goal {user.daily_goal}</span></p>
+                <p className="text-[13px] text-muted">{t("doneToday", { done: counts.done, total: totalToday })} <span className="whitespace-nowrap">{t("goal", { goal: user.daily_goal })}</span></p>
                 <div className="mt-3 flex items-center justify-between text-[13px]">
-                  <span className="font-medium">Level {shell.level.level} · {shell.level.name}</span>
-                  <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString()}{shell.level.next ? ` / ${shell.level.next.toLocaleString()}` : ""} XP</span>
+                  <span className="font-medium">{t("level", { level: shell.level.level, name: lvl(shell.level.level, shell.level.name) })}</span>
+                  <span className="text-muted tabular-nums">{user.xp_lifetime.toLocaleString(loc)}{shell.level.next ? ` / ${shell.level.next.toLocaleString(loc)}` : ""} XP</span>
                 </div>
-                <ProgressBar value={shell.level.progress * 100} className="mt-2" label="Level progress" />
-                <p className="mt-2 flex flex-wrap gap-x-2.5 text-[12px] text-subtle"><span>{shell.level.next ? `${(shell.level.next - user.xp_lifetime).toLocaleString()} XP to ${shell.level.nextName}` : "Top level reached. Legendary."}</span>
-                  {standings[0] ? <Link href="/app/leaderboard" className="whitespace-nowrap text-muted hover:text-fg hover:underline">#{standings[0].rank.toLocaleString()} of {standings[0].total.toLocaleString()} this week</Link> : null}</p>
+                <ProgressBar value={shell.level.progress * 100} className="mt-2" label={t("levelProgress")} />
+                <p className="mt-2 flex flex-wrap gap-x-2.5 text-[12px] text-subtle"><span>{shell.level.next ? t("toNext", { xp: (shell.level.next - user.xp_lifetime).toLocaleString(loc), name: lvl(shell.level.level + 1, shell.level.nextName ?? "") }) : t("topLevel")}</span>
+                  {standings[0] ? <Link href="/app/leaderboard" className="whitespace-nowrap text-muted hover:text-fg hover:underline">{t("rank", { rank: standings[0].rank.toLocaleString(loc), total: standings[0].total.toLocaleString(loc) })}</Link> : null}</p>
               </div>
               <div className="grid w-full grid-cols-2 gap-2 sm:w-48">
-                <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />Balance</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString()}</p></div>
-                <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted"><CheckCircle2 className="size-3" />This week</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done} <span className="text-[12px] font-normal text-muted">{counts.week_done === 1 ? "task" : "tasks"}</span></p></div>
+                <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 text-[11.5px] text-muted"><Zap className="size-3" />{t("balance")}</p><p className="mt-1 text-lg font-semibold tabular-nums">{user.xp_balance.toLocaleString(loc)}</p></div>
+                <div className="rounded-xl border border-line p-2.5"><p className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted"><CheckCircle2 className="size-3" />{t("thisWeek")}</p><p className="mt-1 text-lg font-semibold tabular-nums">{counts.week_done} <span className="text-[12px] font-normal text-muted">{t("tasks", { n: counts.week_done })}</span></p></div>
               </div>
             </div>
           </Card>
@@ -124,32 +131,32 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {show("streak") ? (
           <Card className="flex flex-col justify-between p-5 lg:col-span-5" aria-labelledby="w-streak">
-            <CardHeader id="w-streak" title="Streak" subtitle={`Best: ${user.best_streak} ${user.best_streak === 1 ? "day" : "days"}`} />
+            <CardHeader id="w-streak" title={t("streak")} subtitle={t("best", { n: user.best_streak })} />
             <div className="flex items-end gap-3">
               <Flame className={`size-10 ${shell.streak ? "text-z-orange" : "text-subtle"}`} aria-hidden="true" />
-              <p className="text-4xl font-semibold tabular-nums">{shell.streak}<span className="ml-1 text-base font-normal text-muted">{shell.streak === 1 ? "day" : "days"}</span></p>
+              <p className="text-4xl font-semibold tabular-nums">{shell.streak}<span className="ml-1 text-base font-normal text-muted">{t("days", { n: shell.streak })}</span></p>
             </div>
-            <p className="mt-3 text-[12.5px] text-muted">{shell.streak ? "Complete a task or a focus session today to keep it going." : "Complete one task today to start a streak."} Every 7 days earns a bonus.</p>
+            <p className="mt-3 text-[12.5px] text-muted">{shell.streak ? t("streakKeep") : t("streakStart")} {t("streakBonus")}</p>
           </Card>
         ) : null}
 
         {show("goals") && onboarding.goals?.length ? (
           <Card className="p-5 lg:col-span-12" aria-labelledby="w-goals">
-            <CardHeader id="w-goals" title={<span className="inline-flex items-center gap-2"><Target className="size-4 text-violet-3" />Your goals</span>}
-              action={<Link href="/onboarding?edit=1" className="text-[12.5px] text-violet-3 hover:underline">Edit</Link>} />
+            <CardHeader id="w-goals" title={<span className="inline-flex items-center gap-2"><Target className="size-4 text-violet-3" />{t("goals")}</span>}
+              action={<Link href="/onboarding?edit=1" className="text-[12.5px] text-violet-3 hover:underline">{t("edit")}</Link>} />
             <div className="grid gap-4 md:grid-cols-[1fr_280px]">
               <ul className="flex flex-col gap-2">
                 {onboarding.goals.map((g) => (
                   <li key={g} className="flex flex-1 flex-col justify-center gap-x-4 gap-y-2 rounded-xl border border-line p-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[14px] font-medium">{g}</span>
-                    <Link href={`/app/coach?q=${encodeURIComponent(`Help me make progress on my goal: ${g}. Break it into the next few concrete steps that fit my schedule.`)}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-violet-3 hover:underline">Plan it with the coach <ArrowRight className="size-3" /></Link>
+                    <Link href={`/app/coach?q=${encodeURIComponent(t("goalPrompt", { goal: g }))}`} className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-violet-3 hover:underline">{t("planGoal")} <ArrowRight className="size-3" /></Link>
                   </li>
                 ))}
               </ul>
               <div className="space-y-2 rounded-xl bg-fg/[0.03] p-3.5 text-[13px]">
-                {focusWindow ? <p><span className="text-muted">Your focus window:</span> <strong className="whitespace-nowrap">{focusWindow}</strong></p> : null}
-                {onboarding.dayStart && onboarding.dayEnd ? <p><span className="text-muted">Working hours:</span> {onboarding.dayStart}–{onboarding.dayEnd}</p> : null}
-                {tip ? <p className="text-fg-2"><span className="text-muted">Tip for you:</span> {tip}</p> : null}
+                {focusWindow ? <p><span className="text-muted">{t("focusWindow")}</span> <strong className="whitespace-nowrap">{focusWindow}</strong></p> : null}
+                {onboarding.dayStart && onboarding.dayEnd ? <p><span className="text-muted">{t("workingHours")}</span> {onboarding.dayStart}–{onboarding.dayEnd}</p> : null}
+                {tip ? <p className="text-fg-2"><span className="text-muted">{t("tip")}</span> {tip}</p> : null}
               </div>
             </div>
           </Card>
@@ -157,7 +164,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {show("today") ? (
           <Card className="flex flex-col p-5 lg:col-span-7 lg:min-h-[440px]" aria-labelledby="w-today">
-            <CardHeader id="w-today" title="Today’s tasks" subtitle={pendingToday ? `${pendingToday} left` : totalToday ? "All done. Nice work." : "Nothing planned yet"} action={<Link href="/app/tasks?view=today" className="text-[12.5px] text-violet-3 hover:underline">All tasks</Link>} />
+            <CardHeader id="w-today" title={t("w.today")} subtitle={pendingToday ? t("left", { n: pendingToday }) : totalToday ? t("allDone") : t("nothingPlanned")} action={<Link href="/app/tasks?view=today" className="text-[12.5px] text-violet-3 hover:underline">{t("allTasks")}</Link>} />
             <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} doneToday={counts.done} leftToday={pendingToday} />
           </Card>
         ) : null}
@@ -166,41 +173,41 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {show("coach") ? (
             <Card className="relative overflow-hidden p-5" aria-labelledby="w-coach">
               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-violet/20 blur-3xl" />
-              <CardHeader id="w-coach" title={<span className="inline-flex items-center gap-2"><Sparkles className="size-4 text-violet-3" />AI Coach</span>} />
+              <CardHeader id="w-coach" title={<span className="inline-flex items-center gap-2"><Sparkles className="size-4 text-violet-3" />{t("coach")}</span>} />
               <OneThing />
             </Card>
           ) : null}
           {show("focus") ? (
             <Card className="flex items-center gap-4 p-5" aria-labelledby="w-focus">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-z-pink/12 text-z-pink"><Timer className="size-5" /></span>
-              <div className="min-w-0 flex-1"><h2 id="w-focus" className="text-[15px] font-semibold">Focus Mode</h2><p className="text-[12.5px] text-muted">Start a 25-minute session on your next task.</p></div>
-              <Link href="/app/focus" className="inline-flex h-9 items-center gap-1 rounded-xl bg-fg px-3.5 text-[13px] font-medium text-ink-950">Start <ArrowRight className="size-3.5" /></Link>
+              <div className="min-w-0 flex-1"><h2 id="w-focus" className="text-[15px] font-semibold">{t("focus")}</h2><p className="text-[12.5px] text-muted">{t("focusText")}</p></div>
+              <Link href="/app/focus" className="inline-flex h-9 items-center gap-1 rounded-xl bg-fg px-3.5 text-[13px] font-medium text-ink-950">{t("start")} <ArrowRight className="size-3.5" /></Link>
             </Card>
           ) : null}
           {show("countdown") && nextDue ? (
             <Card className="p-5" aria-labelledby="w-count">
-              <CardHeader id="w-count" title="Next deadline" />
+              <CardHeader id="w-count" title={t("nextDeadline")} />
               <p className="truncate text-[15px] font-medium">{nextDue.title}</p>
-              <p className="mt-1 text-3xl font-semibold tabular-nums text-z-orange">{Math.round((new Date(`${nextDue.due_date}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400000)}<span className="ml-1 text-sm font-normal text-muted">days left</span></p>
+              <p className="mt-1 text-3xl font-semibold tabular-nums text-z-orange">{daysToDue}<span className="ml-1 text-sm font-normal text-muted">{t("daysLeft", { n: daysToDue })}</span></p>
             </Card>
           ) : null}
           {show("upcoming") ? (
             <Card className="flex min-h-0 flex-col p-5 lg:flex-1" aria-labelledby="w-up">
-              <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-violet-3" />Upcoming</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">View all</Link>} />
+              <CardHeader id="w-up" title={<span className="inline-flex items-center gap-2"><CalendarClock className="size-4 text-violet-3" />{t("upcoming")}</span>} action={<Link href="/app/tasks?view=upcoming" className="text-[12.5px] text-violet-3 hover:underline">{t("viewAll")}</Link>} />
               {upcoming.length ? (
                 <ul className="space-y-2">
                   {upcoming.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-[13.5px]">
                       <span className="truncate">{t.title}</span>
-                      <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
+                      <span className="shrink-0 text-[12px] text-muted">{new Date(`${t.due_date}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-[13px] text-muted">No upcoming deadlines. Add due dates to see them here.</p>}
+              ) : <p className="text-[13px] text-muted">{t("noUpcoming")}</p>}
               {upcoming.length < 5 ? (
                 <div className="mt-auto pt-4">
-                  <Link href={`/app/coach?q=${encodeURIComponent("Plan my week. Use my tasks and deadlines.")}`} className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
-                    <span>Plan the week with the coach</span><ArrowRight className="size-3.5 shrink-0" />
+                  <Link href={`/app/coach?q=${encodeURIComponent(t("planWeekPrompt"))}`} className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
+                    <span>{t("planWeek")}</span><ArrowRight className="size-3.5 shrink-0" />
                   </Link>
                 </div>
               ) : null}
@@ -210,18 +217,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {show("week") ? (
           <Card className="flex flex-col p-5 lg:col-span-7" aria-labelledby="w-week">
-            <CardHeader id="w-week" title="This week" subtitle="Tasks completed per day" action={<Link href="/app/analytics" className="text-[12.5px] text-violet-3 hover:underline">Analytics</Link>} />
-            <BarChart label="Tasks completed per day, last 7 days" highlight={6}
-              data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }), value: d.n, title: d.day }))} />
+            <CardHeader id="w-week" title={t("week")} subtitle={t("weekSub")} action={<Link href="/app/analytics" className="text-[12.5px] text-violet-3 hover:underline">{t("analytics")}</Link>} />
+            <BarChart label={t("weekChart")} highlight={6}
+              data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" }), value: d.n, title: d.day }))} />
             {(() => {
               const total = week.reduce((a, d) => a + d.n, 0);
               const best = week.reduce((b, d) => (d.n > b.n ? d : b), week[0] ?? { day: today, n: 0 });
               const active = week.filter((d) => d.n > 0).length;
               return (
                 <div className="mt-auto pt-4"><p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-[12.5px] text-muted">
-                  <span><span className="font-medium tabular-nums text-fg">{total}</span> {total === 1 ? "task" : "tasks"} in 7 days</span>
-                  <span><span className="font-medium tabular-nums text-fg">{active}/7</span> days active</span>
-                  {best && best.n > 0 ? <span className="whitespace-nowrap">Best day: <span className="font-medium text-fg">{new Date(`${best.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</span></span> : null}
+                  <span className="font-medium tabular-nums text-fg">{t("inDays", { n: total })}</span>
+                  <span>{t("daysActive", { n: active })}</span>
+                  {best && best.n > 0 ? <span className="whitespace-nowrap">{t("bestDay")} <span className="font-medium text-fg">{new Date(`${best.day}T12:00:00Z`).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" })}</span></span> : null}
                 </p></div>
               );
             })()}
@@ -231,12 +238,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {show("challenges") ? (
           <Card className="flex flex-col p-5 lg:col-span-5" aria-labelledby="w-ch">
-            <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />Active challenges</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">Browse</Link>} />
+            <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />{t("challenges")}</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">{t("browse")}</Link>} />
             {challenges.length ? (
               <ul className="space-y-3">
                 {challenges.map((c) => (
                   <li key={c.id}>
-                    <div className="flex justify-between text-[13.5px]"><span className="truncate">{c.name}</span><span className="text-muted tabular-nums">{c.status === "completed" ? "Claim reward" : `${Math.min(c.progress, c.target)}/${c.target}`}</span></div>
+                    <div className="flex justify-between text-[13.5px]"><span className="truncate">{c.name}</span><span className="text-muted tabular-nums">{c.status === "completed" ? t("claim") : `${Math.min(c.progress, c.target)}/${c.target}`}</span></div>
                     <ProgressBar value={(Math.min(c.progress, c.target) / c.target) * 100} className="mt-1.5" tone={c.status === "completed" ? "green" : "violet"} label={c.name} />
                   </li>
                 ))}
@@ -244,22 +251,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             ) : null}
             {challenges.length && suggested.length ? (
               <div className="mt-5 border-t border-line pt-4">
-                <p className="text-[12px] text-muted">Try next</p>
+                <p className="text-[12px] text-muted">{t("tryNext")}</p>
                 <Link href="/app/challenges" className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-[13px] transition hover:border-violet/40">
-                  <span className="min-w-0"><span className="block truncate font-medium text-fg">{suggested[0].name}</span><span className="text-[12px] text-muted">{suggested[0].duration_days} {suggested[0].duration_days === 1 ? "day" : "days"}</span></span>
+                  <span className="min-w-0"><span className="block truncate font-medium text-fg">{suggested[0].name}</span><span className="text-[12px] text-muted">{t("challengeDays", { n: suggested[0].duration_days })}</span></span>
                   <span className="shrink-0 rounded-full bg-z-orange/12 px-2 py-0.5 text-[12px] font-medium tabular-nums text-z-orange">+{suggested[0].xp_reward} XP</span>
                 </Link>
               </div>
             ) : null}
             {challenges.length ? null : (
               <div>
-                <p className="text-[13px] text-muted">Join a challenge to earn bonus XP for consistency.</p>
+                <p className="text-[13px] text-muted">{t("joinHint")}</p>
                 {suggested.length ? (
                   <ul className="mt-3 space-y-2">
                     {suggested.map((c) => (
                       <li key={c.id}>
                         <Link href="/app/challenges" className="flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-[13px] transition hover:border-violet/40">
-                          <span className="min-w-0"><span className="block truncate font-medium text-fg">{c.name}</span><span className="text-[12px] text-muted">{c.duration_days} {c.duration_days === 1 ? "day" : "days"}</span></span>
+                          <span className="min-w-0"><span className="block truncate font-medium text-fg">{c.name}</span><span className="text-[12px] text-muted">{t("challengeDays", { n: c.duration_days })}</span></span>
                           <span className="shrink-0 rounded-full bg-z-orange/12 px-2 py-0.5 text-[12px] font-medium tabular-nums text-z-orange">+{c.xp_reward} XP</span>
                         </Link>
                       </li>
@@ -271,7 +278,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {challenges.length < 3 ? (
               <div className="mt-auto pt-4">
                 <Link href="/app/challenges" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong px-3.5 py-3 text-[13px] text-muted transition hover:border-violet/40 hover:text-fg">
-                  <span>Find another challenge for bonus XP</span><ArrowRight className="size-3.5 shrink-0" />
+                  <span>{t("findChallenge")}</span><ArrowRight className="size-3.5 shrink-0" />
                 </Link>
               </div>
             ) : null}
@@ -280,25 +287,25 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {show("achievements") ? (
           <Card className="p-5 lg:col-span-12" aria-labelledby="w-ach">
-            <CardHeader id="w-ach" title="Recent achievements" action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">Gallery</Link>} />
+            <CardHeader id="w-ach" title={t("achievements")} action={<Link href="/app/profile#achievements" className="text-[12.5px] text-violet-3 hover:underline">{t("gallery")}</Link>} />
             {achievements.length ? (
               <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
                 {achievements.map((a) => (
                   <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                     <span className="grid size-8 place-items-center rounded-lg bg-yellow-400/15 text-yellow-500"><Icon name={a.icon} className="size-4" /></span>
                     <span className="flex-1 text-[13.5px]">{a.name}</span>
-                    <span className="text-[12px] tabular-nums text-muted">{new Date(a.unlocked_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                    <span className="text-[12px] tabular-nums text-muted">{new Date(a.unlocked_at).toLocaleDateString(loc, { day: "numeric", month: "short" })}</span>
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[13px] text-muted">Complete your first task to unlock “First Task”.</p>}
+            ) : <p className="text-[13px] text-muted">{t("firstAch")}</p>}
           </Card>
         ) : null}
 
         {show("heatmap") ? (
           <Card className="p-5 lg:col-span-8" aria-labelledby="w-heat">
-            <CardHeader id="w-heat" title="Activity, last 12 weeks" />
-            <Heatmap days={heatDays} label="Tasks completed per day over the last 12 weeks" />
+            <CardHeader id="w-heat" title={t("heatmap")} />
+            <Heatmap days={heatDays} label={t("heatmapLabel")} />
           </Card>
         ) : null}
 
@@ -306,10 +313,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Card className={`flex items-center gap-4 p-5 ${show("heatmap") ? "lg:col-span-4" : "lg:col-span-12"}`} aria-labelledby="w-plan">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-yellow-400/12 text-yellow-500"><Crown className="size-5" /></span>
             <div className="min-w-0 flex-1">
-              <h2 id="w-plan" className="flex items-center gap-2 text-[15px] font-semibold">{shell.plan.name} plan <TierBadge tier={shell.tier} /></h2>
-              <p className="text-[12.5px] text-muted">{shell.plan.aiDaily} AI requests per day</p>
+              <h2 id="w-plan" className="flex items-center gap-2 text-[15px] font-semibold">{t("plan", { name: shell.plan.name })} <TierBadge tier={shell.tier} /></h2>
+              <p className="text-[12.5px] text-muted">{t("aiDaily", { n: shell.plan.aiDaily })}</p>
             </div>
-            <Link href={shell.tier === "free" ? "/pricing" : "/app/billing"} className="text-[13px] font-medium text-violet-3 hover:underline">{shell.tier === "free" ? "Upgrade" : "Manage"}</Link>
+            <Link href={shell.tier === "free" ? "/pricing" : "/app/billing"} className="text-[13px] font-medium text-violet-3 hover:underline">{shell.tier === "free" ? t("upgrade") : t("manage")}</Link>
           </Card>
         ) : null}
       </div>
