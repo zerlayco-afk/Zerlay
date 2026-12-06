@@ -8,6 +8,37 @@ import { addDays, localDay } from "./time";
 export const DEMO_HOURS = 24;
 const MAX_ACTIVE_DEMOS = 500;
 
+// The demo's sample data in the visitor's language (ru/az are drafts that still need a native speaker's review).
+const DEMO_TEXT = {
+  en: {
+    name: "Demo Student", goals: ["Score 7.0 on the IELTS", "Launch my side project"], ielts: "IELTS prep", side: "Side project",
+    essay: "Write IELTS essay: Task 2 practice",
+    essaySteps: ["Read the prompt and underline the question", "Outline 2 body paragraphs (10 min)", "Write the first draft (25 min)", "Check grammar and word count"],
+    vocab: "Vocabulary: 20 new words", reply: "Reply to the landing page feedback", listening: "Listening test: section 3",
+    design: "Design the signup screen", designSteps: ["Sketch 3 layouts", "Pick one and build it in Figma"],
+    book: "Book the IELTS test date", history: "Finish the history reading", plan: "Plan next week",
+    done: ["Reading test: passage 1", "Set up the project repository", "Speaking practice with a friend", "Write the product one-liner", "Grammar drill: conditionals", "Clean up my study desk", "Vocabulary: 20 words"],
+  },
+  ru: {
+    name: "Демо-студент", goals: ["Сдать IELTS на 7.0", "Запустить свой проект"], ielts: "Подготовка к IELTS", side: "Свой проект",
+    essay: "Эссе IELTS: практика Task 2",
+    essaySteps: ["Прочитать задание и подчеркнуть вопрос", "Набросать план двух абзацев (10 мин)", "Написать черновик (25 мин)", "Проверить грамматику и объём"],
+    vocab: "Словарь: 20 новых слов", reply: "Ответить на отзывы о лендинге", listening: "Аудирование: часть 3",
+    design: "Сделать дизайн экрана регистрации", designSteps: ["Набросать 3 варианта", "Выбрать один и собрать в Figma"],
+    book: "Записаться на дату экзамена IELTS", history: "Дочитать материал по истории", plan: "Спланировать следующую неделю",
+    done: ["Чтение: текст 1", "Создать репозиторий проекта", "Разговорная практика с другом", "Описать продукт одной фразой", "Грамматика: условные предложения", "Разобрать учебный стол", "Словарь: 20 слов"],
+  },
+  az: {
+    name: "Demo tələbə", goals: ["IELTS-dən 7.0 almaq", "Öz layihəmi işə salmaq"], ielts: "IELTS hazırlığı", side: "Öz layihəm",
+    essay: "IELTS esse: Task 2 məşqi",
+    essaySteps: ["Tapşırığı oxu və sualın altını cız", "İki abzasın planını qur (10 dəq)", "Qaralamanı yaz (25 dəq)", "Qrammatikanı və söz sayını yoxla"],
+    vocab: "Lüğət: 20 yeni söz", reply: "Lendinq haqqında rəylərə cavab ver", listening: "Dinləmə testi: 3-cü hissə",
+    design: "Qeydiyyat ekranının dizaynını hazırla", designSteps: ["3 variant çək", "Birini seç və Figma-da qur"],
+    book: "IELTS imtahan tarixinə yazıl", history: "Tarix materialını oxuyub bitir", plan: "Gələn həftəni planla",
+    done: ["Oxu testi: 1-ci mətn", "Layihə repozitoriyasını qur", "Dostla danışıq məşqi", "Məhsulu bir cümlə ilə təsvir et", "Qrammatika: şərt cümlələri", "Dərs masamı səliqəyə sal", "Lüğət: 20 söz"],
+  },
+};
+
 /**
  * Creates a real, fully working account filled with a believable week of activity, so visitors can try every
  * feature without signing up. Demo accounts expire after DEMO_HOURS and are removed by the daily job.
@@ -21,18 +52,19 @@ export async function createDemoAccount(timezone: string, locale = "en") {
   const id = randomBytes(4).toString("hex");
   const hash = await hashPassword(randomBytes(24).toString("base64url"));
   const today = localDay(timezone);
+  const T = DEMO_TEXT[locale === "ru" || locale === "az" ? locale : "en"];
 
   return sql.begin(async (tx) => {
     const [u] = await tx<{ id: string }[]>`
       insert into users (email, password_hash, username, display_name, timezone, locale, role, is_demo, demo_expires_at, email_verified_at, onboarded_at, onboarding, daily_goal, weekly_goal)
-      values (${`demo-${id}@demo.zerlay.app`}, ${hash}, ${`demo_${id}`}, 'Demo Student', ${timezone}, ${locale}, 'user', true, now() + ${`${DEMO_HOURS} hours`}::interval, now(), now(),
-        ${tx.json({ role: "student", goals: ["Score 7.0 on the IELTS", "Launch my side project"], challenges: ["procrastination", "starting"], workDays: [1, 2, 3, 4, 5, 6], dayStart: "08:00", dayEnd: "22:00", preferredHours: "morning", priorities: ["studies", "business"], planStyle: "light" } as never)}, 3, 15)
+      values (${`demo-${id}@demo.zerlay.app`}, ${hash}, ${`demo_${id}`}, ${T.name}, ${timezone}, ${locale}, 'user', true, now() + ${`${DEMO_HOURS} hours`}::interval, now(), now(),
+        ${tx.json({ role: "student", goals: T.goals, challenges: ["procrastination", "starting"], workDays: [1, 2, 3, 4, 5, 6], dayStart: "08:00", dayEnd: "22:00", preferredHours: "morning", priorities: ["studies", "business"], planStyle: "light" } as never)}, 3, 15)
       returning id`;
     const uid = u.id;
     await tx`insert into subscriptions (user_id) values (${uid})`;
 
-    const [ielts] = await tx<{ id: string }[]>`insert into projects (user_id, name, color) values (${uid}, 'IELTS prep', 'violet') returning id`;
-    const [side] = await tx<{ id: string }[]>`insert into projects (user_id, name, color) values (${uid}, 'Side project', 'blue') returning id`;
+    const [ielts] = await tx<{ id: string }[]>`insert into projects (user_id, name, color) values (${uid}, ${T.ielts}, 'violet') returning id`;
+    const [side] = await tx<{ id: string }[]>`insert into projects (user_id, name, color) values (${uid}, ${T.side}, 'blue') returning id`;
 
     const task = async (t: { title: string; project?: string; priority?: string; difficulty?: string; due?: string | null; est?: number; doneDay?: string; spent?: number; steps?: string[]; desc?: string }) => {
       const done = Boolean(t.doneDay);
@@ -46,20 +78,20 @@ export async function createDemoAccount(timezone: string, locale = "en") {
     };
 
     // Today and the week ahead
-    const essay = await task({ title: "Write IELTS essay: Task 2 practice", project: ielts.id, priority: "high", difficulty: "difficult", due: today, est: 45, spent: 1500,
-      steps: ["Read the prompt and underline the question", "Outline 2 body paragraphs (10 min)", "Write the first draft (25 min)", "Check grammar and word count"] });
-    await task({ title: "Vocabulary: 20 new words", project: ielts.id, priority: "medium", difficulty: "easy", due: today, est: 15 });
-    await task({ title: "Reply to the landing page feedback", project: side.id, priority: "low", difficulty: "easy", due: today, est: 10 });
-    await task({ title: "Listening test: section 3", project: ielts.id, priority: "medium", due: addDays(today, 1), est: 30 });
-    await task({ title: "Design the signup screen", project: side.id, priority: "high", difficulty: "difficult", due: addDays(today, 2), est: 60, steps: ["Sketch 3 layouts", "Pick one and build it in Figma"] });
-    await task({ title: "Book the IELTS test date", priority: "high", difficulty: "easy", due: addDays(today, 4), est: 10 });
-    await task({ title: "Finish the history reading", priority: "medium", due: addDays(today, -1), est: 40 }); // overdue
-    await task({ title: "Plan next week", difficulty: "easy", est: 15 });
+    const essay = await task({ title: T.essay, project: ielts.id, priority: "high", difficulty: "difficult", due: today, est: 45, spent: 1500,
+      steps: T.essaySteps });
+    await task({ title: T.vocab, project: ielts.id, priority: "medium", difficulty: "easy", due: today, est: 15 });
+    await task({ title: T.reply, project: side.id, priority: "low", difficulty: "easy", due: today, est: 10 });
+    await task({ title: T.listening, project: ielts.id, priority: "medium", due: addDays(today, 1), est: 30 });
+    await task({ title: T.design, project: side.id, priority: "high", difficulty: "difficult", due: addDays(today, 2), est: 60, steps: T.designSteps });
+    await task({ title: T.book, priority: "high", difficulty: "easy", due: addDays(today, 4), est: 10 });
+    await task({ title: T.history, priority: "medium", due: addDays(today, -1), est: 40 }); // overdue
+    await task({ title: T.plan, difficulty: "easy", est: 15 });
 
     // Done earlier this week
     const doneList: [string, number, string | undefined][] = [
-      ["Reading test: passage 1", 0, ielts.id], ["Set up the project repository", 1, side.id], ["Speaking practice with a friend", 1, ielts.id],
-      ["Write the product one-liner", 2, side.id], ["Grammar drill: conditionals", 3, ielts.id], ["Clean up my study desk", 4, undefined], ["Vocabulary: 20 words", 5, ielts.id],
+      [T.done[0], 0, ielts.id], [T.done[1], 1, side.id], [T.done[2], 1, ielts.id],
+      [T.done[3], 2, side.id], [T.done[4], 3, ielts.id], [T.done[5], 4, undefined], [T.done[6], 5, ielts.id],
     ];
     for (const [title, ago, project] of doneList) await task({ title, project, doneDay: addDays(today, -ago), spent: 1500, est: 25 });
 

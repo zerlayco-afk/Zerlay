@@ -276,7 +276,19 @@ How you work:
 
 export type CoachTurn = { role: "user" | "assistant"; content: string };
 
-export async function runCoach(opts: { userId: string; kind: string; plan: Plan; context: string; history: CoachTurn[]; message: string }): Promise<{ output: CoachOutput; refused: boolean }> {
+const LANGUAGE: Record<string, string> = { ru: "Russian", az: "Azerbaijani" };
+/** Instruction that makes the model answer in the user's interface language (English needs none). */
+export function languageNote(locale?: string): string {
+  const name = locale ? LANGUAGE[locale] : undefined;
+  return name ? `\n\nLanguage: write every text the user sees (reply, plan title, task titles, steps, explanations) in ${name}, whatever language the data is in. Keep task names the user wrote as they are.` : "";
+}
+const FIXED: Record<string, { refused: string; failed: string }> = {
+  en: { refused: "I can’t help with that one. Let’s get back to what you want to get done today.", failed: "Sorry, I couldn’t put that together. Could you rephrase?" },
+  ru: { refused: "С этим я помочь не могу. Давайте вернёмся к тому, что вы хотите сделать сегодня.", failed: "Не получилось собрать ответ. Попробуйте сформулировать иначе." },
+  az: { refused: "Bununla kömək edə bilmərəm. Gəl bu gün etmək istədiyin işə qayıdaq.", failed: "Cavabı hazırlaya bilmədim. Başqa cür yazmağa çalış." },
+};
+
+export async function runCoach(opts: { userId: string; kind: string; plan: Plan; context: string; history: CoachTurn[]; message: string; locale?: string }): Promise<{ output: CoachOutput; refused: boolean }> {
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...opts.history.map((h) => ({ role: h.role, content: h.content }) as Anthropic.Beta.BetaMessageParam),
     { role: "user", content: opts.message },
@@ -286,14 +298,15 @@ export async function runCoach(opts: { userId: string; kind: string; plan: Plan;
     userId: opts.userId, kind: opts.kind, messages, schema: coachSchema as unknown as Record<string, unknown>,
     system: [
       { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
-      { type: "text", text: `${capabilities(opts.plan)}\n\nCurrent data:\n${opts.context}` },
+      { type: "text", text: `${capabilities(opts.plan)}\n\nCurrent data:\n${opts.context}${languageNote(opts.locale)}` },
     ],
     parse: (v) => CoachPlanSchema.parse(v),
     // Planning and prioritising benefit from more reasoning than a one-line next step.
     effort: "medium",
   });
-  if (r.refused) return { refused: true, output: { reply: "I can’t help with that one. Let’s get back to what you want to get done today.", plan_title: "", tasks: [] } };
-  const parsed = r.data ?? { reply: "Sorry, I couldn’t put that together. Could you rephrase?", plan_title: "", tasks: [] };
+  const fixed = FIXED[opts.locale ?? "en"] ?? FIXED.en;
+  if (r.refused) return { refused: true, output: { reply: fixed.refused, plan_title: "", tasks: [] } };
+  const parsed = r.data ?? { reply: fixed.failed, plan_title: "", tasks: [] };
   parsed.tasks = parsed.tasks.slice(0, 8).map((t, i, all) => ({
     ...t,
     title: t.title.slice(0, 160),
@@ -316,10 +329,10 @@ const nextStepSchema = {
   },
 } as const;
 
-export async function runNextStep(userId: string, task: { title: string; description: string; steps: { title: string; done: boolean }[]; spentMin: number; estimateMin: number | null }): Promise<NextStep | null> {
+export async function runNextStep(userId: string, task: { title: string; description: string; steps: { title: string; done: boolean }[]; spentMin: number; estimateMin: number | null }, locale?: string): Promise<NextStep | null> {
   const r = await callStructured<NextStep>({
     userId, kind: "next_step", schema: nextStepSchema as unknown as Record<string, unknown>, maxTokens: 1500,
-    system: [{ type: "text", text: "You help people beat procrastination by naming the single next small action for a task. Be concrete and physical (open, write, list, draft, read). Never give a list. Never moralize." }],
+    system: [{ type: "text", text: "You help people beat procrastination by naming the single next small action for a task. Be concrete and physical (open, write, list, draft, read). Never give a list. Never moralize." + languageNote(locale) }],
     messages: [{ role: "user", content: `Task: ${task.title}\nDescription: ${task.description || "(none)"}\nSteps: ${task.steps.length ? task.steps.map((s) => `${s.done ? "[done]" : "[todo]"} ${s.title}`).join("; ") : "(none yet)"}\nTime spent so far: ${task.spentMin} min${task.estimateMin ? ` of an estimated ${task.estimateMin}` : ""}.\nWhat is the next small action?` }],
     parse: (v) => NextStepSchema.parse(v),
   });

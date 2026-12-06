@@ -1,6 +1,7 @@
 import { planFor } from "@/lib/planner";
 import { addDays } from "./time";
 import type { CoachOutput, CoachContext, OpenTask } from "./ai";
+import { words, type Lang, type Words } from "./coach-offline-text";
 
 /**
  * The coach without an AI key: deterministic rules over the user's real tasks, deadlines, steps and focus history.
@@ -13,47 +14,49 @@ const remaining = (t: OpenTask) => Math.max(10, (t.est ?? 30) - t.spent);
 const nextStep = (t: OpenTask) => t.steps.find((s) => !s.done)?.title ?? null;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 const hh = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const list = (xs: string[]) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
-const q = (s: string) => `“${s}”`;
+// The reply language. offlinePlan() sets it before doing anything else, and everything below is
+// synchronous, so one request's language can't leak into another's.
+let W: Words = words("en");
+const list = (xs: string[]) => W.list(xs);
+const q = (s: string) => W.q(s);
 
 /** Urgency score with a human reason, used for every ordering below. */
 export function rank(t: OpenTask, today: string): { score: number; why: string } {
   const prio = t.priority === "high" ? 30 : t.priority === "medium" ? 15 : 0;
-  if (t.due && t.due < today) { const d = daysBetween(t.due, today); return { score: 100 + d * 5 + prio, why: `overdue by ${plural(d, "day")}` }; }
-  if (t.due === today) return { score: 80 + prio, why: t.priority === "high" ? "due today and high priority" : "due today" };
+  if (t.due && t.due < today) { const d = daysBetween(t.due, today); return { score: 100 + d * 5 + prio, why: W.why.overdue(d) }; }
+  if (t.due === today) return { score: 80 + prio, why: t.priority === "high" ? W.why.dueTodayHigh : W.why.dueToday };
   if (t.due) {
     const d = daysBetween(today, t.due);
-    if (d <= 7) return { score: 60 - d * 5 + prio, why: d === 1 ? "due tomorrow" : `due in ${d} days${t.est && t.est >= 45 ? `, and it needs about ${t.est} min, so start early` : ""}` };
+    if (d <= 7) return { score: 60 - d * 5 + prio, why: d === 1 ? W.why.dueTomorrow : W.why.dueIn(d, t.est && t.est >= 45 ? t.est : null) };
   }
-  if (t.priority === "high") return { score: 35, why: "high priority" };
-  if (remaining(t) <= 15) return { score: 20, why: `a quick win, about ${remaining(t)} min` };
-  return { score: 10 + prio - Math.min(10, t.ageDays), why: t.ageDays >= 7 ? `open for ${t.ageDays} days` : "no deadline yet" };
+  if (t.priority === "high") return { score: 35, why: W.why.high };
+  if (remaining(t) <= 15) return { score: 20, why: W.why.quick(remaining(t)) };
+  return { score: 10 + prio - Math.min(10, t.ageDays), why: t.ageDays >= 7 ? W.why.openFor(t.ageDays) : W.why.none };
 }
 
 const ordered = (ctx: Ctx) => [...ctx.open].map((t) => ({ t, ...rank(t, ctx.today) })).sort((a, b) => b.score - a.score);
 
 function startLine(t: OpenTask) {
   const s = nextStep(t);
-  return s ? `Open ${q(t.title)} in Execution Mode and do ${q(s)}.` : `Open ${q(t.title)} in Execution Mode and work on it for one 25-minute session.`;
+  return s ? W.startStep(t.title, s) : W.startSession(t.title);
 }
 
 function bestHourNote(ctx: Ctx, nowMin: number) {
   const later = ctx.insights.bestHours.find((h) => h * 60 > nowMin);
-  return later !== undefined ? `You usually focus best around ${hh(later * 60)}. If you can, save the hardest block for then.` : "";
+  return later !== undefined ? W.bestHour(hh(later * 60)) : "";
 }
 
 /** A timed plan for the rest of today, built only from real open tasks. */
 function planDay(ctx: Ctx, light = false): string {
   const s = ctx.stats;
-  if (!ctx.open.length) return "You have no open tasks. Add the one thing you need to get done today, and I’ll turn it into steps.";
+  if (!ctx.open.length) return W.day.noOpen;
   const [h, m] = ctx.localTime.split(":").map(Number);
   const [sh, sm] = ctx.prefs.dayStart.split(":").map(Number);
   const early = h * 60 + m < sh * 60 + sm;
   let clock = early ? sh * 60 + sm : Math.ceil((h * 60 + m + 5) / 5) * 5;
   if (s.minsLeft < 15) {
     const top = ordered(ctx)[0];
-    return `Your working day is over (it ends at ${ctx.prefs.dayEnd}). Rest now. Tomorrow, start with ${q(top.t.title)} (${top.why}).${nextStep(top.t) ? ` First step: ${nextStep(top.t)}.` : ""}`;
+    return `${W.day.over(ctx.prefs.dayEnd, top.t.title, top.why)}${nextStep(top.t) ? W.firstStep(nextStep(top.t)!) : ""}`;
   }
   // A light plan keeps to about three blocks; a detailed one fills the time left.
   const budget = light ? Math.min(s.minsLeft, 150) : s.minsLeft;
@@ -63,55 +66,55 @@ function planDay(ctx: Ctx, light = false): string {
   const queue = ordered(ctx);
   for (const { t, why } of queue) {
     const need = Math.min(remaining(t), 90);
-    if (used + need > budget || (light && rows.filter((r) => !r.endsWith("Break")).length >= 3)) { later.push(t.title); continue; }
-    if (sinceBreak >= 50) { rows.push(`${hh(clock)}–${hh(clock + 10)} Break`); clock += 10; used += 10; sinceBreak = 0; }
+    if (used + need > budget || (light && rows.filter((r) => !r.endsWith(W.day.brk)).length >= 3)) { later.push(t.title); continue; }
+    if (sinceBreak >= 50) { rows.push(`${hh(clock)}–${hh(clock + 10)} ${W.day.brk}`); clock += 10; used += 10; sinceBreak = 0; }
     const step = nextStep(t);
     rows.push(`${hh(clock)}–${hh(clock + need)} ${t.title}${step ? `: ${step}` : ""} (${why})`);
     clock += need; used += need; sinceBreak += need;
   }
   if (!rows.length) {
     const top = queue[0];
-    return `You have about ${s.minsLeft} minutes left today, less than your next task needs. Do one 25-minute session on ${q(top.t.title)} (${top.why}) and move the rest to tomorrow.\n\nNext action: ${startLine(top.t)}`;
+    return `${W.day.tooLittle(s.minsLeft, top.t.title, top.why)}\n\n${W.nextAction(startLine(top.t))}`;
   }
   const avg = ctx.insights.focus7 / 7;
   const heavy = avg >= 5 && used > avg * 3 && used > 120;
   return [
     s.plannedMin > s.minsLeft
-      ? `Today’s due and overdue work needs about ${s.plannedMin} minutes, but you have about ${s.minsLeft} left. Here’s what fits, most urgent first:`
-      : early ? `Your day starts at ${ctx.prefs.dayStart}. Here’s a plan, most urgent first:` : `Here’s a plan for the time left today (until ${ctx.prefs.dayEnd}), most urgent first:`,
+      ? W.day.overBudget(s.plannedMin, s.minsLeft)
+      : early ? W.day.early(ctx.prefs.dayStart) : W.day.rest(ctx.prefs.dayEnd),
     rows.map((r, i) => `${i + 1}. ${r}`).join("\n"),
-    later.length ? `${light ? "Later, if you have energy" : "Move to tomorrow"}: ${list(later.slice(0, 4))}${later.length > 4 ? ` and ${later.length - 4} more` : ""}.` : "",
-    heavy ? `That’s more focus than your recent average of about ${Math.round(avg)} minutes a day. If it feels like too much, stop after the first two blocks: that still counts.` : "",
+    later.length ? W.day.later(light, list(later.slice(0, 4)), later.length - 4) : "",
+    heavy ? W.day.heavy(Math.round(avg)) : "",
     bestHourNote(ctx, h * 60 + m).trim(),
-    `Next action: ${startLine(queue[0].t)}`,
+    W.nextAction(startLine(queue[0].t)),
   ].filter(Boolean).join("\n\n");
 }
 
 function prioritize(ctx: Ctx): string {
   const top = ordered(ctx).slice(0, 3);
-  if (!top.length) return "You have no open tasks to prioritise. Add what’s on your mind and I’ll sort it.";
-  const words = ["First", "Second", "Third"];
+  if (!top.length) return W.prio.none;
+  const ord = W.prio.ord;
   const rest = ctx.open.length - top.length;
   return [
-    top.map((x, i) => `${i + 1}. ${words[i]}: ${x.t.title}, because it’s ${x.why}.${nextStep(x.t) ? ` Next step: ${nextStep(x.t)}.` : ""}`).join("\n"),
-    rest > 0 ? `The other ${plural(rest, "task")} can wait until these are done.` : "",
-    ctx.insights.stuck.length ? `${q(ctx.insights.stuck[0])} has been sitting for a while. Shrink it to one 10-minute step, or drop it if it no longer matters.` : "",
-    `Next action: ${startLine(top[0].t)}`,
+    top.map((x, i) => `${W.prio.line(i + 1, ord[i], x.t.title, x.why)}${nextStep(x.t) ? W.nextStepInline(nextStep(x.t)!) : ""}`).join("\n"),
+    rest > 0 ? W.prio.rest(rest) : "",
+    ctx.insights.stuck.length ? W.prio.stuck(ctx.insights.stuck[0]) : "",
+    W.nextAction(startLine(top[0].t)),
   ].filter(Boolean).join("\n\n");
 }
 
 function behind(ctx: Ctx): string {
   const o = ordered(ctx);
-  if (!o.length) return "Nothing is open, so you’re not behind. Take a breather, or add tomorrow’s first task now.";
+  if (!o.length) return W.behind.none;
   const keep = o[0];
   const move = o.slice(1).filter((x) => x.t.due && x.t.due <= ctx.today).map((x) => x.t.title);
   const shrink = remaining(keep.t) > 45;
   return [
-    `No guilt, let’s recalculate. Keep one thing: ${q(keep.t.title)} (${keep.why}).`,
-    shrink ? `It needs about ${remaining(keep.t)} minutes. Shrink today’s goal to one 25-minute session on it; that’s enough to stay on track.` : `It needs about ${remaining(keep.t)} minutes, so it still fits today.`,
-    move.length ? `Move to tomorrow: ${list(move.slice(0, 4))}. Change their due dates in Tasks so today’s list is honest.` : "",
-    ctx.insights.freezes ? `Your streak is protected by ${plural(ctx.insights.freezes, "Streak Freeze")} if today slips completely.` : "",
-    `Next action: ${startLine(keep.t)}`,
+    W.behind.keep(keep.t.title, keep.why),
+    shrink ? W.behind.shrink(remaining(keep.t)) : W.behind.fits(remaining(keep.t)),
+    move.length ? W.behind.move(list(move.slice(0, 4))) : "",
+    ctx.insights.freezes ? W.behind.freezes(ctx.insights.freezes) : "",
+    W.nextAction(startLine(keep.t)),
   ].filter(Boolean).join("\n\n");
 }
 
@@ -119,10 +122,10 @@ function report(ctx: Ctx): string {
   const s = ctx.stats;
   const tomorrow = ordered(ctx)[0];
   return [
-    s.doneToday ? `Today you finished ${plural(s.doneToday, "task")}: ${list(ctx.done.slice(0, 5))}${ctx.done.length > 5 ? " and more" : ""}.` : "You didn’t finish a task today.",
-    `Focus: ${s.focusMin} minutes. Still open: ${s.pending}${s.overdue ? ` (${s.overdue} overdue)` : ""}. This week: ${plural(s.weekDone, "task")} done.`,
-    ctx.insights.bet?.status === "active" ? `Focus Bet: ${ctx.insights.bet.done} of ${ctx.insights.bet.target} sessions. ${ctx.insights.bet.target - ctx.insights.bet.done} to go.` : "",
-    tomorrow ? `Tomorrow, start with ${q(tomorrow.t.title)} (${tomorrow.why})${nextStep(tomorrow.t) ? `: ${nextStep(tomorrow.t)}` : ""}. Decide it now so you can begin without thinking.` : "Tomorrow, start by adding the one thing that matters most.",
+    s.doneToday ? W.report.done(s.doneToday, list(ctx.done.slice(0, 5)), ctx.done.length > 5) : W.report.none,
+    W.report.stats(s.focusMin, s.pending, s.overdue, s.weekDone),
+    ctx.insights.bet?.status === "active" ? W.report.bet(ctx.insights.bet.done, ctx.insights.bet.target) : "",
+    tomorrow ? W.report.tomorrow(tomorrow.t.title, tomorrow.why, nextStep(tomorrow.t)) : W.report.tomorrowNone,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -132,25 +135,25 @@ function weeklyReview(ctx: Ctx): string {
   const focus = w.reduce((a, d) => a + d.focus_min, 0);
   const active = w.filter((d) => d.done || d.focus_min).length;
   const best = [...w].sort((a, b) => b.focus_min + b.done * 25 - (a.focus_min + a.done * 25))[0];
-  const zero = w.filter((d) => !d.done && !d.focus_min).map((d) => new Date(`${d.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" }));
-  const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  const zero = w.filter((d) => !d.done && !d.focus_min).map((d) => W.weekday(d.day));
+  const dayName = (d: string) => W.weekday(d);
   const tips: string[] = [];
-  if (active < 4) tips.push("Be active on more days, even with one 10-minute session. Consistency beats long sessions.");
-  if (ctx.stats.overdue) tips.push(`Clear or reschedule the ${plural(ctx.stats.overdue, "overdue task")} first; they drain focus.`);
-  if (ctx.insights.stuck.length) tips.push(`Split or drop ${q(ctx.insights.stuck[0])}: it has been open for a long time.`);
-  if (ctx.insights.avgSessionMin && ctx.insights.avgSessionMin < 20) tips.push("Your sessions average under 20 minutes. Try one 25-minute session a day for deeper work.");
-  if (ctx.insights.bestHours.length) tips.push(`Protect ${hh(ctx.insights.bestHours[0] * 60)} for your hardest task: that’s when you focus best.`);
-  if (!tips.length) tips.push("Keep the rhythm, and plan Monday’s first task before the weekend ends.");
+  if (active < 4) tips.push(W.weekly.tipActive);
+  if (ctx.stats.overdue) tips.push(W.weekly.tipOverdue(ctx.stats.overdue));
+  if (ctx.insights.stuck.length) tips.push(W.weekly.tipStuck(ctx.insights.stuck[0]));
+  if (ctx.insights.avgSessionMin && ctx.insights.avgSessionMin < 20) tips.push(W.weekly.tipShort);
+  if (ctx.insights.bestHours.length) tips.push(W.weekly.tipBest(hh(ctx.insights.bestHours[0] * 60)));
+  if (!tips.length) tips.push(W.weekly.tipKeep);
   return [
-    `Your last 7 days: ${plural(done, "task")} completed and ${focus} minutes of focus across ${plural(ctx.insights.sessions7, "session")}, active on ${active} of 7 days.`,
-    best && (best.done || best.focus_min) ? `Strongest day: ${dayName(best.day)} (${plural(best.done, "task")}, ${best.focus_min} min focus).` : "",
-    zero.length && zero.length < 7 ? `Quiet days: ${list(zero)}.` : "",
-    `For next week:\n${tips.slice(0, 3).map((t, i) => `${i + 1}. ${t}`).join("\n")}`,
+    W.weekly.summary(done, focus, ctx.insights.sessions7, active),
+    best && (best.done || best.focus_min) ? W.weekly.best(dayName(best.day), best.done, best.focus_min) : "",
+    zero.length && zero.length < 7 ? W.weekly.quiet(list(zero)) : "",
+    `${W.weekly.next}\n${tips.slice(0, 3).map((t, i) => `${i + 1}. ${t}`).join("\n")}`,
   ].filter(Boolean).join("\n\n");
 }
 
 function planWeek(ctx: Ctx): string {
-  if (!ctx.open.length) return "You have no open tasks. Tell me your goals for the week and I’ll break them into tasks.";
+  if (!ctx.open.length) return W.week.none;
   const days = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i));
   const load = new Map(days.map((d) => [d, [] as string[]]));
   const mins = new Map(days.map((d) => [d, 0]));
@@ -161,15 +164,15 @@ function planWeek(ctx: Ctx): string {
     const deadline = t.due && t.due <= days[6] ? (t.due < ctx.today ? ctx.today : t.due) : days[6];
     const options = days.filter((d) => d <= deadline);
     const day = options.find((d) => mins.get(d)! + need <= cap) ?? options.sort((a, b) => mins.get(a)! - mins.get(b)!)[0];
-    load.get(day)!.push(`${t.title} (${need} min)`);
+    load.get(day)!.push(`${t.title} (${W.week.min(need)})`);
     mins.set(day, mins.get(day)! + need);
   }
-  const dayName = (d: string) => d === ctx.today ? "Today" : new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  const dayName = (d: string) => d === ctx.today ? W.week.today : W.cap(W.weekday(d));
   return [
-    `Here’s your week, keeping each day to about ${cap} minutes (based on your recent focus):`,
+    W.week.intro(cap),
     days.filter((d) => load.get(d)!.length).map((d) => `${dayName(d)}: ${load.get(d)!.join("; ")}`).join("\n"),
-    "Deadlines are kept; everything else is spread out so no day is overloaded.",
-    `Next action: ${startLine(ordered(ctx)[0].t)}`,
+    W.week.footer,
+    W.nextAction(startLine(ordered(ctx)[0].t)),
   ].join("\n\n");
 }
 
@@ -178,7 +181,7 @@ function mentioned(ctx: Ctx, message: string) {
   const m = message.toLowerCase();
   let best: { t: OpenTask; hits: number } | null = null;
   for (const t of ctx.open) {
-    const words = t.title.toLowerCase().split(/[^a-z0-9а-яё]+/i).filter((w) => w.length > 3);
+    const words = t.title.toLowerCase().split(/[^a-z0-9а-яёəğıöşüç]+/i).filter((w) => w.length > 3);
     const hits = words.filter((w) => m.includes(w)).length;
     if (hits && hits >= Math.min(2, words.length) && (!best || hits > best.hits)) best = { t, hits };
   }
@@ -191,40 +194,40 @@ function chat(ctx: Ctx, message: string): CoachOutput | null {
   const top = o[0];
   const none = (reply: string): CoachOutput => ({ reply, plan_title: "", tasks: [] });
 
-  if (/\b(procrastinat|can'?t start|cannot start|can'?t focus|stuck|lazy|no motivation|unmotivated|distract|overwhelm)/.test(m)) {
-    if (!top) return none("Starting is the hardest part. Write down the one thing you need to do, then do only its first two minutes. I’ll help you break it down: tell me what it is.");
+  if (W.chat.stuckRe.test(m)) {
+    if (!top) return none(W.chat.stuckNone);
     const step = nextStep(top.t);
     return none([
-      "That’s normal, and the fix is to make the start tiny.",
-      `Take ${q(top.t.title)} (${top.why}). ${step ? `Do only this: ${q(step)}.` : "Do only the first two minutes: open it and write one line."}`,
-      "Start a 10-minute focus session. When the timer ends you can stop, guilt-free, and you’ll have earned XP. Most people keep going.",
-      ctx.insights.stuck.includes(top.t.title) ? "It has been open a while, so if it still feels heavy, ask me to break it into smaller steps." : "",
+      W.chat.stuck1,
+      W.chat.stuckTake(top.t.title, top.why, step),
+      W.chat.stuck3,
+      ctx.insights.stuck.includes(top.t.title) ? W.chat.stuckOld : "",
     ].filter(Boolean).join("\n\n"));
   }
-  if (/\b(tired|exhausted|burn(ed|t)? ?out|sleepy|sick|no energy|drained)/.test(m)) {
+  if (W.chat.tiredRe.test(m)) {
     const easy = o.find((x) => x.t.difficulty === "easy" || remaining(x.t) <= 15) ?? top;
     return none([
-      "Then today is about protecting the streak, not doing everything.",
-      easy ? `Pick one light thing: ${q(easy.t.title)} (about ${remaining(easy.t)} min).` : "Pick one light thing that takes 10 minutes.",
-      "Do one 10-minute session, then rest properly. Rest is part of the plan.",
-      ctx.insights.freezes ? `You also hold ${plural(ctx.insights.freezes, "Streak Freeze")} if you need the whole day off.` : "",
+      W.chat.tired1,
+      easy ? W.chat.tiredPick(easy.t.title, remaining(easy.t)) : W.chat.tiredAny,
+      W.chat.tired3,
+      ctx.insights.freezes ? W.chat.tiredFreeze(ctx.insights.freezes) : "",
     ].filter(Boolean).join("\n\n"));
   }
-  if (/\b(what (should|do|can) i (do|start|work)|what('?s| is) next|where (do|should) i start|next task|what now)\b/.test(m)) {
-    if (!top) return none("Nothing is open. What’s the one thing you need to get done today? Tell me and I’ll turn it into steps.");
-    return none(`Do ${q(top.t.title)} next. It’s ${top.why}.${o[1] ? ` After that: ${q(o[1].t.title)} (${o[1].why}).` : ""}\n\nNext action: ${startLine(top.t)}`);
+  if (W.chat.nextRe.test(m)) {
+    if (!top) return none(W.chat.nextNone);
+    return none(`${W.chat.nextDo(top.t.title, top.why)}${o[1] ? W.chat.nextAfter(o[1].t.title, o[1].why) : ""}\n\n${W.nextAction(startLine(top.t))}`);
   }
-  if (/\b(plan|schedule|organi[sz]e)\b.*\b(today|day)\b|\bplan my day\b/.test(m)) return none(planDay(ctx, ctx.prefs.light));
-  if (/\b(prioriti[sz]e|priority|most important|order)\b/.test(m)) return none(prioritize(ctx));
-  if (/\b(behind|late|missed|fell off|falling)\b/.test(m)) return none(behind(ctx));
-  if (/\b(week|weekly)\b/.test(m) && /\bplan\b/.test(m)) return none(planWeek(ctx));
-  if (/\b(xp|level|points|streak|freeze|bet)\b/.test(m)) {
+  if (W.chat.dayRe.test(m)) return none(planDay(ctx, ctx.prefs.light));
+  if (W.chat.prioRe.test(m)) return none(prioritize(ctx));
+  if (W.chat.behindRe.test(m)) return none(behind(ctx));
+  if (W.chat.weekRe.test(m) && W.chat.planRe.test(m)) return none(planWeek(ctx));
+  if (W.chat.xpRe.test(m)) {
     const b = ctx.insights.bet;
     return none([
-      `XP comes from finished focus sessions of 10+ minutes; ticking tasks off pays no XP. You have ${ctx.insights.xpBalance} XP to spend.`,
-      b ? `Your Focus Bet: ${b.done} of ${b.target} sessions this week (${b.status}).` : "You can stake XP on a Focus Bet on the XP page: hit your weekly session target and get double back.",
-      ctx.insights.freezes ? `You hold ${plural(ctx.insights.freezes, "Streak Freeze")}, used automatically if you miss a day.` : "A Streak Freeze (on the XP page) covers one missed day automatically.",
-      top ? `Fastest XP right now: a 25-minute session on ${q(top.t.title)}.` : "",
+      W.chat.xp1(ctx.insights.xpBalance),
+      b ? W.chat.xpBet(b.done, b.target, b.status) : W.chat.xpNoBet,
+      ctx.insights.freezes ? W.chat.xpFreeze(ctx.insights.freezes) : W.chat.xpNoFreeze,
+      top ? W.chat.xpFast(top.t.title) : "",
     ].filter(Boolean).join("\n\n"));
   }
 
@@ -233,9 +236,9 @@ function chat(ctx: Ctx, message: string): CoachOutput | null {
   if (t) {
     const r = rank(t, ctx.today);
     const open = t.steps.filter((s) => !s.done);
-    if (open.length) return none(`${q(t.title)} is ${r.why}. Remaining steps:\n${open.slice(0, 6).map((s, i) => `${i + 1}. ${s.title}`).join("\n")}\n\nNext action: ${startLine(t)}`);
+    if (open.length) return none(`${W.chat.remaining(t.title, r.why)}\n${open.slice(0, 6).map((s, i) => `${i + 1}. ${s.title}`).join("\n")}\n\n${W.nextAction(startLine(t))}`);
     const p = planFor(t.title);
-    if (p.tasks.length) {
+    if (p.tasks.length && W === EN) {
       const steps = p.tasks[0].steps.filter((x) => !x.later).slice(0, 5);
       return {
         reply: `${q(t.title)} is ${r.why}. Here’s a way to break it down. Add the steps and work through them one session at a time.`,
@@ -247,7 +250,10 @@ function chat(ctx: Ctx, message: string): CoachOutput | null {
   return null;
 }
 
-export function offlinePlan(message: string, ctx: Ctx, kind?: string): CoachOutput {
+const EN = words("en");
+
+export function offlinePlan(message: string, ctx: Ctx, kind?: string, lang: Lang = "en"): CoachOutput {
+  W = lang === "en" ? EN : words(lang);
   const none = (reply: string): CoachOutput => ({ reply, plan_title: "", tasks: [] });
   if (kind === "report") return none(report(ctx));
   if (kind === "weekly_review") return none(weeklyReview(ctx));
@@ -258,6 +264,11 @@ export function offlinePlan(message: string, ctx: Ctx, kind?: string): CoachOutp
 
   const c = chat(ctx, message);
   if (c) return c;
+  // The goal planner below only understands English. In ru/az, say what the offline coach can do instead.
+  if (lang !== "en") {
+    const top = ordered(ctx)[0];
+    return none(W.chat.fallback(top ? `${q(top.t.title)} (${top.why})` : null));
+  }
   const g = goalPlan(ctx, message);
   if (g) return g;
 

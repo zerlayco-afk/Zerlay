@@ -11,6 +11,7 @@ import { aiConfigured, buildContext, logAi, offlineNextStep, offlinePlan, refund
 import { localDay } from "@/lib/server/time";
 import { addDays } from "@/lib/server/time";
 import { act } from "./result";
+import { getTranslations } from "next-intl/server";
 
 export type CoachMessage = { id: string; role: "user" | "assistant"; content: string; plan: (CoachOutput & { accepted?: boolean }) | null; source: "ai" | "planner"; created_at: string; accepted_at: string | null };
 
@@ -34,6 +35,8 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
     const kind = input.quick ?? "chat";
     if (!(await rateLimit(`coach:${u.id}`, 12, 60))) throw new ActionError("You’re sending messages very quickly. Wait a moment and try again.");
 
+    // The chat shows the quick action under its button name, in the user's language.
+    const quickLabel = quick ? (await getTranslations("coach"))(`q.${kind}`) : "";
     const ctx = await buildContext(u, { weekly: kind === "weekly_review" });
     let output: CoachOutput;
     let source: "ai" | "planner" = "ai";
@@ -47,7 +50,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
       const history = await sql<{ role: "user" | "assistant"; content: string }[]>`
         select role, content from (select role, content, id from ai_messages where user_id = ${u.id} and created_at > now() - interval '7 days' order by id desc limit 16) h order by id`;
       try {
-        const r = await runCoach({ userId: u.id, kind, plan: ent.plan, context: ctx.text, history, message });
+        const r = await runCoach({ userId: u.id, kind, plan: ent.plan, context: ctx.text, history, message, locale: u.locale });
         output = r.output;
         if (r.refused) await refundQuota(u.id, ctx.today);
       } catch (e) {
@@ -59,12 +62,12 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
       }
     } else {
       source = "planner";
-      output = offlinePlan(message, ctx, input.quick);
+      output = offlinePlan(message, ctx, input.quick, u.locale === "ru" || u.locale === "az" ? u.locale : "en");
       await logAi({ userId: u.id, kind, source: "planner", status: "ok" });
     }
 
     await sql.begin(async (tx) => {
-      await tx`insert into ai_messages (user_id, role, content, source) values (${u.id}, 'user', ${quick ? quick.label : message}, ${source})`;
+      await tx`insert into ai_messages (user_id, role, content, source) values (${u.id}, 'user', ${quick ? quickLabel : message}, ${source})`;
       await tx`insert into ai_messages (user_id, role, content, plan, source) values (${u.id}, 'assistant', ${output.reply}, ${output.tasks.length ? tx.json(output as never) : null}, ${source})`;
     });
     revalidatePath("/app/coach");
@@ -133,7 +136,7 @@ export async function suggestNextStep(taskId: string) {
       throw new ActionError(`You’ve used all ${ent.plan.aiDaily} AI requests for today. Your next unfinished step is still shown on the page.`);
     }
     try {
-      const next = await runNextStep(u.id, { title: t.title, description: t.description, steps, spentMin: t.spent, estimateMin: t.estimate_min });
+      const next = await runNextStep(u.id, { title: t.title, description: t.description, steps, spentMin: t.spent, estimateMin: t.estimate_min }, u.locale);
       if (!next) { await refundQuota(u.id, day); return { next: offlineNextStep({ title: t.title, steps }), source: "planner" as const }; }
       return { next, source: "ai" as const };
     } catch (e) {
