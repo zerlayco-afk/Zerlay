@@ -17,7 +17,8 @@ const flat = (o, p = "", out = {}) => {
 const data = Object.fromEntries(files.map((f) => [f.replace(".json", ""), flat(JSON.parse(readFileSync(join(dir, f), "utf8")))]));
 const locales = Object.keys(data);
 const allKeys = new Set(locales.flatMap((l) => Object.keys(data[l])));
-const vars = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+// Argument names, including ICU forms such as {hours, plural, one {# hour} other {# hours}}.
+const vars = (s) => [...new Set([...s.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]))].sort().join(",");
 const problems = [];
 for (const key of [...allKeys].sort()) {
   const present = locales.filter((l) => key in data[l]);

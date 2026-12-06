@@ -15,36 +15,38 @@ import type { FocusSession } from "@/lib/actions/focus";
 import { listNotifications, markNotificationsRead, type NotificationRow } from "@/lib/actions/notifications";
 import { logout } from "@/lib/actions/auth";
 import { fmtDateTime } from "@/lib/format";
+import { useTranslations } from "next-intl";
 
+/** `label` is a key in messages: shell.nav.<label>. */
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 export const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "Work", items: [
-    { href: "/app", label: "Home", icon: LayoutDashboard },
-    { href: "/app/tasks", label: "Tasks", icon: ListTodo },
-    { href: "/app/projects", label: "Projects", icon: FolderKanban },
-    { href: "/app/coach", label: "AI Coach", icon: Sparkles },
-    { href: "/app/focus", label: "Focus Mode", icon: Timer },
+  { group: "groupWork", items: [
+    { href: "/app", label: "home", icon: LayoutDashboard },
+    { href: "/app/tasks", label: "tasks", icon: ListTodo },
+    { href: "/app/projects", label: "projects", icon: FolderKanban },
+    { href: "/app/coach", label: "coach", icon: Sparkles },
+    { href: "/app/focus", label: "focus", icon: Timer },
   ] },
-  { group: "Progress", items: [
-    { href: "/app/xp", label: "XP & focus", icon: Zap },
-    { href: "/app/challenges", label: "Challenges", icon: Trophy },
-    { href: "/app/galaxy", label: "Galaxy", icon: Orbit },
-    { href: "/app/store", label: "Rewards Store", icon: Store },
-    { href: "/app/leaderboard", label: "Leaderboard", icon: Medal },
-    { href: "/app/analytics", label: "Analytics", icon: ChartColumn },
+  { group: "groupProgress", items: [
+    { href: "/app/xp", label: "xp", icon: Zap },
+    { href: "/app/challenges", label: "challenges", icon: Trophy },
+    { href: "/app/galaxy", label: "galaxy", icon: Orbit },
+    { href: "/app/store", label: "store", icon: Store },
+    { href: "/app/leaderboard", label: "leaderboard", icon: Medal },
+    { href: "/app/analytics", label: "analytics", icon: ChartColumn },
   ] },
-  { group: "Account", items: [
-    { href: "/app/profile", label: "Profile", icon: User },
-    { href: "/app/settings", label: "Settings", icon: Settings },
-    { href: "/app/billing", label: "Subscription", icon: CreditCard },
+  { group: "groupAccount", items: [
+    { href: "/app/profile", label: "profile", icon: User },
+    { href: "/app/settings", label: "settings", icon: Settings },
+    { href: "/app/billing", label: "billing", icon: CreditCard },
   ] },
 ];
 
 const MOBILE_TABS = [
-  { href: "/app", label: "Home", icon: LayoutDashboard },
-  { href: "/app/tasks", label: "Tasks", icon: ListTodo },
-  { href: "/app/coach", label: "Coach", icon: Sparkles },
-  { href: "/app/focus", label: "Focus", icon: Timer },
+  { href: "/app", label: "home", icon: LayoutDashboard },
+  { href: "/app/tasks", label: "tasks", icon: ListTodo },
+  { href: "/app/coach", label: "tabCoach", icon: Sparkles },
+  { href: "/app/focus", label: "tabFocus", icon: Timer },
 ];
 
 type ShellProps = {
@@ -63,6 +65,8 @@ const isActive = (path: string, href: string) => (href === "/app" ? path === "/a
 export function AppShell({ children, user, avatar, frame, theme, focus, locale = "en" }: ShellProps) {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const t = useTranslations("shell");
+  const n = (k: string) => t(`nav.${k}`);
   useEffect(() => setMoreOpen(false), [path]);
 
   return (
@@ -72,14 +76,14 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
         <FocusWatcher initial={focus ?? null} />
         {/* Sidebar (desktop) */}
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-ink-900/80 backdrop-blur-xl lg:flex">
-          <Link href="/app" className="flex h-16 items-center gap-2.5 px-5" aria-label="ZERLAY home">
+          <Link href="/app" className="flex h-16 items-center gap-2.5 px-5" aria-label={n("homeLink")}>
             <LogoMark size={30} />
             <span className="text-[14px] font-semibold tracking-[0.22em] text-fg">ZERLAY</span>
           </Link>
-          <nav aria-label="App" className="flex-1 overflow-y-auto px-3 pb-4">
+          <nav aria-label={n("appNav")} className="flex-1 overflow-y-auto px-3 pb-4">
             {NAV.map((g) => (
               <div key={g.group} className="mt-4 first:mt-1">
-                <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-subtle">{g.group}</p>
+                <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-subtle">{n(g.group)}</p>
                 <ul className="space-y-0.5">
                   {g.items.map(({ href, label, icon: Icon }) => {
                     const active = isActive(path, href);
@@ -87,7 +91,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
                       <li key={href}>
                         <Link href={href} aria-current={active ? "page" : undefined}
                           className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${active ? "bg-violet/12 font-medium text-fg" : "text-muted hover:bg-fg/[0.05] hover:text-fg"}`}>
-                          <Icon className={`size-[18px] ${active ? "text-violet-3" : ""}`} strokeWidth={1.8} aria-hidden="true" />{label}
+                          <Icon className={`size-[18px] ${active ? "text-violet-3" : ""}`} strokeWidth={1.8} aria-hidden="true" />{n(label)}
                         </Link>
                       </li>
                     );
@@ -97,7 +101,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
             ))}
             {user.isAdmin ? (
               <div className="mt-4">
-                <Link href="/admin" className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] text-muted hover:bg-fg/[0.05] hover:text-fg"><ShieldCheck className="size-[18px]" aria-hidden="true" />Admin</Link>
+                <Link href="/admin" className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] text-muted hover:bg-fg/[0.05] hover:text-fg"><ShieldCheck className="size-[18px]" aria-hidden="true" />{n("admin")}</Link>
               </div>
             ) : null}
           </nav>
@@ -106,7 +110,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
               <UserAvatar name={user.name} avatar={avatar} frame={frame} size={34} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 truncate text-[13px] font-medium text-fg">{user.name} <TierBadge tier={user.tier} /></span>
-                <span className="block truncate text-[11.5px] text-muted">Level {user.level} · {user.levelName}</span>
+                <span className="block truncate text-[11.5px] text-muted">{t("level", { level: user.level, name: user.levelName })}</span>
               </span>
             </Link>
           </div>
@@ -115,17 +119,17 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
         {/* Top bar */}
         <header className="sticky top-0 z-30 border-b border-line bg-ink-950/75 backdrop-blur-xl lg:pl-[248px]">
           <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-4 sm:px-6">
-            <Link href="/app" className="mr-auto flex items-center gap-2 lg:hidden" aria-label="ZERLAY home"><LogoMark size={28} /><span className="text-[13px] font-semibold tracking-[0.2em]">ZERLAY</span></Link>
+            <Link href="/app" className="mr-auto flex items-center gap-2 lg:hidden" aria-label={n("homeLink")}><LogoMark size={28} /><span className="text-[13px] font-semibold tracking-[0.2em]">ZERLAY</span></Link>
             <div className="mr-auto hidden min-w-0 items-center gap-3 lg:flex">
               <div className="w-44">
-                <div className="flex justify-between text-[11px] text-muted"><span>Level {user.level} · {user.levelName}</span><span>{Math.round(user.levelProgress * 100)}%</span></div>
+                <div className="flex justify-between text-[11px] text-muted"><span>{t("level", { level: user.level, name: user.levelName })}</span><span>{Math.round(user.levelProgress * 100)}%</span></div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-fg/[0.08]"><div className="h-full rounded-full bg-gradient-to-r from-violet-deep to-violet-2 transition-[width] duration-700" style={{ width: `${user.levelProgress * 100}%` }} /></div>
               </div>
             </div>
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-fg/[0.03] px-3 text-[13px]" title="Current streak">
-              <Flame className={`size-4 ${user.streak ? "text-z-orange" : "text-subtle"}`} aria-hidden="true" /><span className="tabular-nums">{user.streak}</span><span className="sr-only">day streak</span>
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-fg/[0.03] px-3 text-[13px]" title={t("streakTitle")}>
+              <Flame className={`size-4 ${user.streak ? "text-z-orange" : "text-subtle"}`} aria-hidden="true" /><span className="tabular-nums">{user.streak}</span><span className="sr-only">{t("streakSr")}</span>
             </span>
-            <Link href="/app/xp" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 text-[13px] font-medium text-violet-3" title="XP balance">
+            <Link href="/app/xp" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 text-[13px] font-medium text-violet-3" title={t("xpTitle")}>
               <Zap className="size-3.5" aria-hidden="true" /><span className="tabular-nums">{user.xp.toLocaleString()}</span> XP
             </Link>
             <NotificationBell unread={user.unread} />
@@ -133,11 +137,11 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
           </div>
           {user.demoHours != null ? (
             <div className="border-t border-line bg-violet/[0.08] px-4 py-2 text-center text-[12.5px] text-fg-2 lg:pl-[248px]">
-              <span className="max-sm:hidden">You’re in a live demo with sample data. It’s deleted in {user.demoHours} {user.demoHours === 1 ? "hour" : "hours"}. </span><span className="sm:hidden">Live demo · deleted in {user.demoHours} h. </span><Link href="/signup" className="font-medium text-violet-3 underline underline-offset-2">Create your free account</Link>
+              <span className="max-sm:hidden">{t("demoLong", { hours: user.demoHours })} </span><span className="sm:hidden">{t("demoShort", { hours: user.demoHours })} </span><Link href="/signup" className="font-medium text-violet-3 underline underline-offset-2">{t("createAccount")}</Link>
             </div>
           ) : !user.verified ? (
             <div className="border-t border-line bg-z-orange/[0.07] px-4 py-2 text-center text-[12.5px] text-fg-2 lg:pl-[248px]">
-              Please verify your email address. <Link href="/app/settings#account" className="font-medium text-z-orange underline underline-offset-2">Resend the link</Link>
+              {t("verify")} <Link href="/app/settings#account" className="font-medium text-z-orange underline underline-offset-2">{t("verifyLink")}</Link>
             </div>
           ) : null}
         </header>
@@ -147,39 +151,39 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
         </main>
 
         {/* Mobile tab bar */}
-        <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        <nav aria-label={n("appNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
           <ul className="grid grid-cols-5">
             {MOBILE_TABS.map(({ href, label, icon: Icon }) => {
               const active = isActive(path, href);
               return (
                 <li key={href}>
                   <Link href={href} aria-current={active ? "page" : undefined} className={`flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] ${active ? "text-violet-3" : "text-muted"}`}>
-                    <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />{label}
+                    <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />{n(label)}
                   </Link>
                 </li>
               );
             })}
             <li>
               <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-controls="more-sheet" className="flex w-full flex-col items-center gap-0.5 py-2.5 text-[10.5px] text-muted">
-                <Menu className="size-5" strokeWidth={1.8} aria-hidden="true" />More
+                <Menu className="size-5" strokeWidth={1.8} aria-hidden="true" />{n("more")}
               </button>
             </li>
           </ul>
         </nav>
 
         {moreOpen ? (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
-            <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/50" onClick={() => setMoreOpen(false)} />
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={n("more")}>
+            <button type="button" aria-label={n("closeMenu")} className="absolute inset-0 bg-black/50" onClick={() => setMoreOpen(false)} />
             <div id="more-sheet" className="absolute inset-x-0 bottom-0 max-h-[80dvh] animate-[pop-in_.2s_ease-out] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-ink-900 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
               <div className="mb-3 flex items-center justify-between">
-                <p className="text-[15px] font-semibold">Menu</p>
-                <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close" className="grid size-9 place-items-center rounded-full border border-line-strong"><X className="size-4" /></button>
+                <p className="text-[15px] font-semibold">{n("menu")}</p>
+                <button type="button" onClick={() => setMoreOpen(false)} aria-label={n("close")} className="grid size-9 place-items-center rounded-full border border-line-strong"><X className="size-4" /></button>
               </div>
               <ul className="grid grid-cols-3 gap-2">
-                {([...NAV.flatMap((g) => g.items), ...(user.isAdmin ? [{ href: "/admin", label: "Admin", icon: ShieldCheck }] : [])] as NavItem[]).map(({ href, label, icon: Icon }) => (
+                {([...NAV.flatMap((g) => g.items), ...(user.isAdmin ? [{ href: "/admin", label: "admin", icon: ShieldCheck }] : [])] as NavItem[]).map(({ href, label, icon: Icon }) => (
                   <li key={href}>
                     <Link href={href} className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-[12px] ${isActive(path, href) ? "border-violet/40 bg-violet/10 text-fg" : "border-line text-fg-2"}`}>
-                      <Icon className="size-5" aria-hidden="true" />{label}
+                      <Icon className="size-5" aria-hidden="true" />{n(label)}
                     </Link>
                   </li>
                 ))}
@@ -199,6 +203,7 @@ function NotificationBell({ unread }: { unread: number }) {
   const [, start] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const t = useTranslations("shell.notif");
   useEffect(() => setCount(unread), [unread]);
 
   useEffect(() => {
@@ -215,7 +220,7 @@ function NotificationBell({ unread }: { unread: number }) {
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label={`Notifications${count ? `, ${count} unread` : ""}`}
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label={t("aria", { count })}
         className="relative grid size-9 place-items-center rounded-full text-fg-2 hover:bg-fg/[0.06]">
         <Bell className="size-[18px]" aria-hidden="true" />
         {count ? <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-z-pink px-1 text-[9.5px] font-bold text-white">{count > 9 ? "9+" : count}</span> : null}
@@ -223,14 +228,14 @@ function NotificationBell({ unread }: { unread: number }) {
       {open ? (
         <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-24px))] animate-[pop-in_.18s_ease-out] overflow-hidden rounded-2xl border border-line-strong bg-ink-900 shadow-2xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-[14px] font-semibold">Notifications</p>
-            <button type="button" onClick={readAll} className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-fg"><CheckCheck className="size-3.5" />Mark all read</button>
+            <p className="text-[14px] font-semibold">{t("title")}</p>
+            <button type="button" onClick={readAll} className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-fg"><CheckCheck className="size-3.5" />{t("markAll")}</button>
           </div>
           <ul className="max-h-[60dvh] overflow-y-auto">
             {items === null ? (
               <li className="space-y-2 p-4"><div className="skeleton h-10" /><div className="skeleton h-10" /></li>
             ) : items.length === 0 ? (
-              <li className="px-4 py-10 text-center text-[13px] text-muted">You’re all caught up.</li>
+              <li className="px-4 py-10 text-center text-[13px] text-muted">{t("empty")}</li>
             ) : items.map((n) => (
               <li key={n.id} className="border-b border-line last:border-0">
                 <button type="button" onClick={() => { setOpen(false); if (!n.read_at) { markNotificationsRead([n.id]); setCount((c) => Math.max(0, c - 1)); } if (n.link) router.push(n.link); }}
@@ -245,7 +250,7 @@ function NotificationBell({ unread }: { unread: number }) {
               </li>
             ))}
           </ul>
-          <Link href="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-center text-[12.5px] text-violet-3 hover:bg-fg/[0.04]">View all</Link>
+          <Link href="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-center text-[12.5px] text-violet-3 hover:bg-fg/[0.04]">{t("viewAll")}</Link>
         </div>
       ) : null}
     </div>
@@ -255,6 +260,7 @@ function NotificationBell({ unread }: { unread: number }) {
 function UserMenu({ name, username, avatar, frame }: { name: string; username: string; avatar?: Record<string, unknown>; frame?: Record<string, unknown> }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const t = useTranslations("shell");
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
@@ -265,19 +271,19 @@ function UserMenu({ name, username, avatar, frame }: { name: string; username: s
   }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Account menu" className="rounded-full">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label={t("account.aria")} className="rounded-full">
         <UserAvatar name={name} avatar={avatar} frame={frame} size={32} />
       </button>
       {open ? (
         <div className="absolute right-0 top-11 z-50 w-56 animate-[pop-in_.18s_ease-out] overflow-hidden rounded-2xl border border-line-strong bg-ink-900 py-1.5 shadow-2xl">
           <p className="truncate px-4 py-2 text-[13px] font-medium">{name}<span className="block text-[12px] font-normal text-muted">@{username}</span></p>
           <div className="my-1 border-t border-line" />
-          {[["/app/profile", "Profile"], ["/app/settings", "Settings"], ["/app/billing", "Subscription"], ["/pricing", "Plans & pricing"], ["/", "ZERLAY website"]].map(([href, label]) => (
+          {[["/app/profile", t("nav.profile")], ["/app/settings", t("nav.settings")], ["/app/billing", t("nav.billing")], ["/pricing", t("account.pricing")], ["/", t("account.website")]].map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)} className="block px-4 py-2 text-[13.5px] text-fg-2 hover:bg-fg/[0.05] hover:text-fg">{label}</Link>
           ))}
           <div className="my-1 border-t border-line" />
           <form action={logout}>
-            <button type="submit" className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13.5px] text-fg-2 hover:bg-fg/[0.05] hover:text-fg"><LogOut className="size-4" />Sign out</button>
+            <button type="submit" className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13.5px] text-fg-2 hover:bg-fg/[0.05] hover:text-fg"><LogOut className="size-4" />{t("account.signOut")}</button>
           </form>
         </div>
       ) : null}

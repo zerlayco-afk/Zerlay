@@ -153,5 +153,57 @@
     },
     "view2dNote": "Простой вид: экономит батарею, минимум анимации.",
     "residentTitle": "Слово жителей"
+  },
+  "shell": {
+    "nav": {
+      "groupWork": "Работа",
+      "groupProgress": "Прогресс",
+      "groupAccount": "Аккаунт",
+      "home": "Главная",
+      "tasks": "Задачи",
+      "projects": "Проекты",
+      "coach": "AI-коуч",
+      "focus": "Режим фокуса",
+      "xp": "XP и фокус",
+      "challenges": "Челленджи",
+      "galaxy": "Галактика",
+      "store": "Магазин наград",
+      "leaderboard": "Рейтинг",
+      "analytics": "Аналитика",
+      "profile": "Профиль",
+      "settings": "Настройки",
+      "billing": "Подписка",
+      "admin": "Админ",
+      "tabCoach": "Коуч",
+      "tabFocus": "Фокус",
+      "more": "Ещё",
+      "menu": "Меню",
+      "closeMenu": "Закрыть меню",
+      "close": "Закрыть",
+      "appNav": "Приложение",
+      "homeLink": "ZERLAY — главная"
+    },
+    "level": "Уровень {level} · {name}",
+    "streakTitle": "Текущая серия",
+    "streakSr": "дней подряд",
+    "xpTitle": "Баланс XP",
+    "demoLong": "Это демо с примерными данными. Оно удалится через {hours, plural, one {# час} few {# часа} many {# часов} other {# часа}}.",
+    "demoShort": "Демо · удалится через {hours} ч.",
+    "createAccount": "Создать бесплатный аккаунт",
+    "verify": "Подтвердите адрес электронной почты.",
+    "verifyLink": "Отправить ссылку ещё раз",
+    "notif": {
+      "title": "Уведомления",
+      "aria": "Уведомления{count, plural, =0 {} other {, непрочитанных: #}}",
+      "markAll": "Прочитать все",
+      "empty": "Новых уведомлений нет.",
+      "viewAll": "Все уведомления"
+    },
+    "account": {
+      "aria": "Меню аккаунта",
+      "pricing": "Тарифы и цены",
+      "website": "Сайт ZERLAY",
+      "signOut": "Выйти"
+    }
   }
 }

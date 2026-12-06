@@ -153,5 +153,57 @@
     },
     "view2dNote": "Simple view: lighter on battery and motion.",
     "residentTitle": "A word from the residents"
+  },
+  "shell": {
+    "nav": {
+      "groupWork": "Work",
+      "groupProgress": "Progress",
+      "groupAccount": "Account",
+      "home": "Home",
+      "tasks": "Tasks",
+      "projects": "Projects",
+      "coach": "AI Coach",
+      "focus": "Focus Mode",
+      "xp": "XP & focus",
+      "challenges": "Challenges",
+      "galaxy": "Galaxy",
+      "store": "Rewards Store",
+      "leaderboard": "Leaderboard",
+      "analytics": "Analytics",
+      "profile": "Profile",
+      "settings": "Settings",
+      "billing": "Subscription",
+      "admin": "Admin",
+      "tabCoach": "Coach",
+      "tabFocus": "Focus",
+      "more": "More",
+      "menu": "Menu",
+      "closeMenu": "Close menu",
+      "close": "Close",
+      "appNav": "App",
+      "homeLink": "ZERLAY home"
+    },
+    "level": "Level {level} · {name}",
+    "streakTitle": "Current streak",
+    "streakSr": "day streak",
+    "xpTitle": "XP balance",
+    "demoLong": "You’re in a live demo with sample data. It’s deleted in {hours, plural, one {# hour} other {# hours}}.",
+    "demoShort": "Live demo · deleted in {hours} h.",
+    "createAccount": "Create your free account",
+    "verify": "Please verify your email address.",
+    "verifyLink": "Resend the link",
+    "notif": {
+      "title": "Notifications",
+      "aria": "Notifications{count, plural, =0 {} other {, # unread}}",
+      "markAll": "Mark all read",
+      "empty": "You’re all caught up.",
+      "viewAll": "View all"
+    },
+    "account": {
+      "aria": "Account menu",
+      "pricing": "Plans & pricing",
+      "website": "ZERLAY website",
+      "signOut": "Sign out"
+    }
   }
 }

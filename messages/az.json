@@ -153,5 +153,57 @@
     },
     "view2dNote": "Sadə görünüş: batareyaya qənaət edir, az hərəkət.",
     "residentTitle": "Sakinlərdən bir söz"
+  },
+  "shell": {
+    "nav": {
+      "groupWork": "İş",
+      "groupProgress": "İrəliləyiş",
+      "groupAccount": "Hesab",
+      "home": "Ana səhifə",
+      "tasks": "Tapşırıqlar",
+      "projects": "Layihələr",
+      "coach": "AI kouç",
+      "focus": "Fokus rejimi",
+      "xp": "XP və fokus",
+      "challenges": "Çağırışlar",
+      "galaxy": "Qalaktika",
+      "store": "Mükafat mağazası",
+      "leaderboard": "Reytinq",
+      "analytics": "Analitika",
+      "profile": "Profil",
+      "settings": "Ayarlar",
+      "billing": "Abunəlik",
+      "admin": "Admin",
+      "tabCoach": "Kouç",
+      "tabFocus": "Fokus",
+      "more": "Daha çox",
+      "menu": "Menyu",
+      "closeMenu": "Menyunu bağla",
+      "close": "Bağla",
+      "appNav": "Tətbiq",
+      "homeLink": "ZERLAY ana səhifə"
+    },
+    "level": "Səviyyə {level} · {name}",
+    "streakTitle": "Cari seriya",
+    "streakSr": "günlük seriya",
+    "xpTitle": "XP balansı",
+    "demoLong": "Nümunə məlumatlarla canlı demodasan. {hours, plural, other {# saat}} sonra silinəcək.",
+    "demoShort": "Demo · {hours} saata silinir.",
+    "createAccount": "Pulsuz hesab yarat",
+    "verify": "E-poçt ünvanını təsdiqlə.",
+    "verifyLink": "Linki yenidən göndər",
+    "notif": {
+      "title": "Bildirişlər",
+      "aria": "Bildirişlər{count, plural, =0 {} other {, # oxunmamış}}",
+      "markAll": "Hamısını oxunmuş et",
+      "empty": "Yeni bildiriş yoxdur.",
+      "viewAll": "Hamısına bax"
+    },
+    "account": {
+      "aria": "Hesab menyusu",
+      "pricing": "Planlar və qiymətlər",
+      "website": "ZERLAY saytı",
+      "signOut": "Çıxış"
+    }
   }
 }
