@@ -1383,5 +1383,23 @@
       "detailed": "Prefers detailed step-by-step plans."
     },
     "metaTitle": "Set up ZERLAY"
+  },
+  "pub": {
+    "private": "This profile is private",
+    "privateSub": "Only friends can see it.",
+    "level": "Level {n} · {name}",
+    "best": "Best streak {n, plural, one {# day} other {# days}}",
+    "ach": "Achievements ({n})",
+    "noAch": "No achievements yet.",
+    "hidden": "{name} keeps their activity private.",
+    "ctaTitle": "Zero delay. Real progress.",
+    "ctaBody": "Turn big tasks into small steps, focus, and earn XP for real progress.",
+    "cta": "Start free",
+    "report": "Report",
+    "reportTitle": "Report this profile",
+    "reportQ": "What’s wrong with this profile?",
+    "cancel": "Cancel",
+    "send": "Send report",
+    "thanks": "Thanks. Our team will review this report."
   }
 }

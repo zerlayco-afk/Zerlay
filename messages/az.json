@@ -1383,5 +1383,23 @@
       "detailed": "Ətraflı, addım-addım planlara üstünlük verir."
     },
     "metaTitle": "ZERLAY-ı qur"
+  },
+  "pub": {
+    "private": "Bu profil gizlidir",
+    "privateSub": "Onu yalnız dostlar görə bilər.",
+    "level": "Səviyyə {n} · {name}",
+    "best": "Ən uzun seriya: {n} gün",
+    "ach": "Nailiyyətlər ({n})",
+    "noAch": "Hələ nailiyyət yoxdur.",
+    "hidden": "{name} fəaliyyətini gizli saxlayır.",
+    "ctaTitle": "Sıfır gecikmə. Real irəliləyiş.",
+    "ctaBody": "Böyük tapşırıqları kiçik addımlara böl, fokuslan və real irəliləyişə görə XP qazan.",
+    "cta": "Pulsuz başla",
+    "report": "Şikayət et",
+    "reportTitle": "Bu profildən şikayət et",
+    "reportQ": "Bu profildə nə səhvdir?",
+    "cancel": "Ləğv et",
+    "send": "Şikayəti göndər",
+    "thanks": "Təşəkkürlər. Komandamız şikayətə baxacaq."
   }
 }
