@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
@@ -7,7 +8,9 @@ import { ExecutionView } from "@/components/app/focus/ExecutionView";
 import { focusTiers, getConfig, taskFocusTarget } from "@/lib/server/config";
 import type { FocusSession } from "@/lib/actions/focus";
 
-export const metadata: Metadata = { title: "Execution Mode" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("exec"))("title") };
+}
 
 export default async function ExecutePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();

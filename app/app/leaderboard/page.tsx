@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { leaderboard, myStandings, type Period, type Scope } from "@/lib/server/social";
 import { localDay } from "@/lib/server/time";
 import { LeaderboardView } from "@/components/app/social/LeaderboardView";
 
-export const metadata: Metadata = { title: "Leaderboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("lb"))("title") };
+}
 
 export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<{ tab?: string; scope?: string; period?: string }> }) {
   const user = await requireUser();

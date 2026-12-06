@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "./db";
 import { addDays, weekStart } from "./time";
 
-export async function analytics(userId: string, tz: string, today: string, days: number) {
+export async function analytics(userId: string, tz: string, today: string, days: number, locale = "en-GB") {
   const from = addDays(today, -(days - 1));
   const [
     [summary], perDay, [focus], weekdays, xpDays, [challenges], byPriority, byDifficulty, byProject, [hours], [weeks], [months], projects, activity, [month],
@@ -74,8 +74,8 @@ export async function analytics(userId: string, tz: string, today: string, days:
   const bucket = days <= 31 ? "day" : days <= 120 ? "week" : "month";
   const keyOf = (d: string) => (bucket === "day" ? d : bucket === "week" ? weekStart(d) : d.slice(0, 7));
   const labelOf = (k: string) => {
-    if (bucket === "month") return new Date(`${k}-15T12:00:00Z`).toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
-    return new Date(`${k}T12:00:00Z`).toLocaleDateString(undefined, days <= 7 ? { weekday: "short", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" });
+    if (bucket === "month") return new Date(`${k}-15T12:00:00Z`).toLocaleDateString(locale, { month: "short", timeZone: "UTC" });
+    return new Date(`${k}T12:00:00Z`).toLocaleDateString(locale, days <= 7 ? { weekday: "short", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" });
   };
   const keys: string[] = [];
   for (let i = 0; i < days; i++) { const k = keyOf(addDays(from, i)); if (keys[keys.length - 1] !== k) keys.push(k); }

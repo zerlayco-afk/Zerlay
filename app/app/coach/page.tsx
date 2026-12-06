@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getEntitlements } from "@/lib/server/entitlements";
@@ -7,7 +8,9 @@ import { localDay } from "@/lib/server/time";
 import { CoachView } from "@/components/app/coach/CoachView";
 import type { CoachMessage } from "@/lib/actions/coach";
 
-export const metadata: Metadata = { title: "AI Coach" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("coach"))("title") };
+}
 
 export default async function CoachPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
