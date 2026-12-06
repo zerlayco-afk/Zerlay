@@ -1238,6 +1238,8 @@
     "keep": "Want to keep your progress?",
     "limit": "You’ve opened several demos in the last hour. Please try again a little later.",
     "busy": "The demo is busy right now. Please try again in a few minutes.",
+    "unavailable": "The live demo is unavailable right now. Take the quick tour instead: it runs in your browser, no account needed.",
+    "openTour": "Open the quick tour",
     "p1": "Run a real focus timer and earn XP",
     "p2": "Plan your day with the AI coach",
     "p3": "See your place on the leaderboard",

@@ -1238,6 +1238,8 @@
     "keep": "İrəliləyişini saxlamaq istəyirsən?",
     "limit": "Son bir saatda bir neçə demo açmısan. Bir az sonra yenidən cəhd et.",
     "busy": "Demo hazırda məşğuldur. Bir neçə dəqiqədən sonra yenidən cəhd et.",
+    "unavailable": "Canlı demo hazırda əlçatan deyil. Əvəzində qısa tura bax: o, brauzerdə işləyir, hesab lazım deyil.",
+    "openTour": "Qısa turu aç",
     "p1": "Real fokus taymerini işə sal və XP qazan",
     "p2": "Gününü AI kouçla planla",
     "p3": "Reytinqdəki yerinə bax",

@@ -1,11 +1,22 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { sql, type Tx } from "./db";
+import { sql, hasDatabase, type Tx } from "./db";
 import { hashPassword } from "./auth";
 import { focusXpFor, getConfig } from "./config";
 import { addDays, localDay } from "./time";
 
 export const DEMO_HOURS = 24;
+
+/** True when the live demo can start: a database is configured and answers within 2.5 s. */
+export async function demoAvailable(): Promise<boolean> {
+  if (!hasDatabase()) return false;
+  try {
+    await Promise.race([sql`select 1`, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2500))]);
+    return true;
+  } catch {
+    return false;
+  }
+}
 const MAX_ACTIVE_DEMOS = 500;
 
 // The demo's sample data in the visitor's language (ru/az are drafts that still need a native speaker's review).
