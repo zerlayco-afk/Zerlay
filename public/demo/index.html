@@ -121,6 +121,9 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .heat i { width: 12px; height: 12px; border-radius: 3px; }
 .gxcard { padding: 0; overflow: hidden; background: #07060a; min-height: 300px; position: relative; }
 .gxcard canvas { display: block; width: 100%; height: 100%; min-height: 300px; }
+.gxcard.gx-fallback { background: #07060c url("/demo/gx-asleep.webp") center / cover no-repeat; }
+.gxcard.gx-fallback.awake { background-image: url("/demo/gx-awake.webp"); }
+.gxcard.gx-fallback canvas { visibility: hidden; }
 @media (max-width: 640px) { .gxcard, .gxcard canvas { min-height: 220px; } .gxsub { display: none; } }
 .item .sw { height: 92px; border-radius: 12px; display: grid; place-items: center; font-size: 30px; font-weight: 700; margin-bottom: 12px; }
 .price { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 2px; }
@@ -551,7 +554,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
     const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
     return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub gxsub">Every finished focus session brings XP. Spend it to wake a sleeping star system.</p></div></div>
-      <div class="grid g2"><div class="card gxcard"><canvas id="gx" aria-hidden="true"></canvas>
+      <div class="grid g2"><div class="card gxcard ${G.beacon ? "awake" : ""}"><canvas id="gx" aria-hidden="true"></canvas>
       <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>`;
   };
   function gtick() {
@@ -566,120 +569,25 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       if (route === "galaxy") { focusNext("#grevive"); render(); announceEl("#gstep"); }
     }
   }
-  /* Galaxy canvas: one 2D canvas, no WebGL. Asleep = cold, colourless, dusty; awake = warm star with a corona,
-     planets with their own palettes, atmosphere, night lights and probes. The wake-up runs as a flash at the
-     beacon and a heat wave from the star that recolours each world as it passes. */
-  let gxWake = 0; // performance.now() when the wake-up started; 0 = none running
-  const WAKE_MS = 2200;
-  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const mixc = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(",")})`; };
-  const rgba = (h, a) => `rgba(${hex(h).join(",")},${a})`;
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const ease = (v) => v * v * (3 - 2 * v);
-  const seeded = (n) => { let s = n; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
-  // Palettes from the app's catalog (planet-mirel, planet-orin, beacon-dawn); "dead" is the same world drained of colour.
-  const WORLDS = [
-    { orbit: 0.58, speed: 0.22, phase: 2.0, r: 0.12, kind: "rock", live: ["#4a9fd0", "#79c95f", "#e6f3c4"], atm: "#9fd6ff", dead: ["#6c6f75", "#5c5e63", "#8a8d92"], seed: 7 },
-    { orbit: 0.92, speed: 0.13, phase: 4.3, r: 0.15, kind: "gas", live: ["#e7a35f", "#f2789a", "#ffc58f"], atm: "#ffc9a0", dead: ["#6e6a66", "#5f5b58", "#85817c"], seed: 11, ring: true },
-  ];
+  // The galaxy canvas lives in gx.js and loads only when this screen opens. If it can't draw, a picture stands in.
+  const GX_SRC = "/demo/gx.js";
+  let gxLoad = null;
+  function gxFallback() { const card = $(".gxcard"); if (card) card.classList.add("gx-fallback"); }
   function gxMount() {
     const cv = $("#gx"); if (!cv) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
-    const rnd = seeded(42);
-    const stars = Array.from({ length: 140 }, () => [rnd(), rnd(), rnd() * 1.1 + .25, rnd() * 6]);
-    const dust = Array.from({ length: 70 }, () => [rnd(), rnd(), rnd() * 1.4 + .4, rnd() * 6, rnd() * .6 + .2]);
-    const t0 = performance.now();
-    const awake = () => (gal().beacon ? 1 : 0);
-    // How far the wake-up has gone: 0..1 (1 when finished or already awake).
-    const wakeP = (now) => (gxWake ? clamp01((now - gxWake) / (reduce ? 900 : WAKE_MS)) : awake());
-    function sphere(x, y, r, w, k, lx, ly, t) {
-      const pal = w.live.map((c, i) => mixc(w.dead[i], c, k));
-      // Lit side faces the star: offset the highlight toward it.
-      const g = ctx.createRadialGradient(x + lx * r * .45, y + ly * r * .45, r * .1, x, y, r);
-      g.addColorStop(0, mixc(w.dead[2], w.live[2], k)); g.addColorStop(.55, pal[0]); g.addColorStop(1, mixc("#2b2a2c", w.live[0], k * .35));
-      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
-      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      const pr = seeded(w.seed);
-      if (w.kind === "gas") {
-        for (let i = 0; i < 7; i++) { const yy = y - r + (i + pr() * .5) * (2 * r / 7); ctx.fillStyle = i % 2 ? rgba(w.live[1], .45 * k + .06) : rgba(w.live[2], .3 * k + .04); ctx.fillRect(x - r, yy, r * 2, r * (.12 + pr() * .14)); }
-      } else {
-        for (let i = 0; i < 6; i++) { const a = pr() * 7, d = pr() * r * .7, cr = r * (.18 + pr() * .22); ctx.fillStyle = k > 0 ? rgba(w.live[1], .85 * k + .05) : "rgba(120,120,124,.25)"; ctx.beginPath(); ctx.ellipse(x + Math.cos(a + t * .05) * d, y + Math.sin(a) * d * .8, cr, cr * .7, a, 0, 7); ctx.fill(); }
-      }
-      // Night side: dark overlay away from the star.
-      const n = ctx.createLinearGradient(x + lx * r, y + ly * r, x - lx * r, y - ly * r);
-      n.addColorStop(.35, "rgba(4,4,10,0)"); n.addColorStop(.62, `rgba(4,4,10,${.55 + .25 * (1 - k)})`); n.addColorStop(1, `rgba(2,2,6,${.82 + .12 * (1 - k)})`);
-      ctx.fillStyle = n; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      // City lights on the night side once awake.
-      if (k > .05) { const lr = seeded(w.seed + 3); for (let i = 0; i < 14; i++) { const a = Math.atan2(-ly, -lx) + (lr() - .5) * 1.9, d = r * (.25 + lr() * .62); ctx.fillStyle = `rgba(255,214,150,${(.55 + .4 * lr()) * k})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.max(.7, r * .028), 0, 7); ctx.fill(); } }
-      ctx.restore();
-      // Atmosphere rim when awake; a hard, airless edge when asleep.
-      if (k > 0) { const a = ctx.createRadialGradient(x, y, r * .96, x, y, r * 1.22); a.addColorStop(0, rgba(w.atm, .38 * k)); a.addColorStop(1, rgba(w.atm, 0)); ctx.fillStyle = a; ctx.beginPath(); ctx.arc(x, y, r * 1.22, 0, 7); ctx.fill(); }
-      else { ctx.strokeStyle = "rgba(160,160,165,.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); }
-    }
-    const draw = (now) => {
+    const timer = setTimeout(() => { if (document.contains(cv) && !cv.dataset.drawn && !document.hidden) gxFallback(); }, 3000);
+    gxLoad = gxLoad || new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = GX_SRC; sc.onload = res; sc.onerror = rej; document.head.append(sc); });
+    gxLoad.then(() => {
       if (!document.contains(cv)) return;
-      const w = cv.clientWidth, h = cv.clientHeight;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const t = reduce ? 0 : (now - t0) / 1000, p = wakeP(now);
-      const cx = w / 2, cy = h / 2, R = Math.min(w * .5, h * 1.05) * .9, sy = .42;
-      const maxD = Math.hypot(w, h) * .6;
-      const waveR = p * maxD * 1.15; // heat wave radius from the star
-      const kAt = (d) => (gxWake || awake() ? (reduce ? ease(p) : ease(clamp01((waveR - d) / (maxD * .25)))) : 0);
-      const kStar = reduce ? ease(p) : ease(clamp01(p * 1.6));
-      // Space: near-black, a faint warm nebula once awake.
-      ctx.fillStyle = "#06050a"; ctx.fillRect(0, 0, w, h);
-      if (kStar > 0) { const nb = ctx.createRadialGradient(cx * .7, cy * .6, 0, cx, cy, maxD); nb.addColorStop(0, `rgba(238,143,74,${.16 * kStar})`); nb.addColorStop(1, "rgba(238,143,74,0)"); ctx.fillStyle = nb; ctx.fillRect(0, 0, w, h); }
-      for (const [x, y, r, ph] of stars) { ctx.globalAlpha = (.25 + .2 * kStar) + .25 * Math.sin(t * 1.2 + ph); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x * w, y * h, r, 0, 7); ctx.fill(); }
-      ctx.globalAlpha = 1;
-      // Orbits
-      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${kStar > .5 ? "255,215,168" : "170,178,195"},${.08 + .06 * kStar})`;
-      for (const k of [.36, .58, .92]) { ctx.beginPath(); ctx.ellipse(cx, cy, R * k, R * k * sy, 0, 0, 7); ctx.stroke(); }
-      // Star: small, cold and dim asleep; larger, warm, with a slowly turning corona awake.
-      const rS = R * (.06 + .045 * kStar);
-      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, rS * (2.4 + 3 * kStar));
-      halo.addColorStop(0, kStar > 0 ? `rgba(255,${190 + 40 * kStar | 0},140,${.35 + .4 * kStar})` : "rgba(150,165,190,.22)"); halo.addColorStop(1, "rgba(255,150,80,0)");
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, rS * (2.4 + 3 * kStar), 0, 7); ctx.fill();
-      if (kStar > 0) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * .05); for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); const len = rS * (2 + (i % 3) * .55 + .25 * Math.sin(t + i)); const gr = ctx.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, `rgba(255,214,160,${.32 * kStar})`); gr.addColorStop(1, "rgba(255,214,160,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, -rS * .22); ctx.lineTo(len, 0); ctx.lineTo(0, rS * .22); ctx.fill(); } ctx.restore(); }
-      const core = ctx.createRadialGradient(cx - rS * .3, cy - rS * .3, 0, cx, cy, rS);
-      core.addColorStop(0, mixc("#c7cdd8", "#fffaf0", kStar)); core.addColorStop(1, mixc("#7d8596", "#ffb45e", kStar));
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, rS, 0, 7); ctx.fill();
-      // Worlds (draw back-to-front by y)
-      const items = WORLDS.map((wd) => { const a = wd.phase + t * wd.speed; return { wd, x: cx + Math.cos(a) * R * wd.orbit, y: cy + Math.sin(a) * R * wd.orbit * sy, a }; }).sort((A, B) => A.y - B.y);
-      for (const { wd, x, y } of items) {
-        const r = R * wd.r, d = Math.hypot(x - cx, y - cy), k = kAt(d);
-        const len = Math.max(1, d), lx = (cx - x) / len, ly = (cy - y) / len;
-        if (wd.ring) { ctx.strokeStyle = k > 0 ? rgba(wd.live[2], .25 + .35 * k) : "rgba(150,150,150,.22)"; ctx.lineWidth = r * .16; ctx.beginPath(); ctx.ellipse(x, y, r * 1.85, r * .5, -.25, Math.PI, 2 * Math.PI); ctx.stroke(); }
-        sphere(x, y, r, wd, k, lx, ly, t);
-        if (wd.ring) { ctx.strokeStyle = k > 0 ? rgba(wd.live[2], .3 + .4 * k) : "rgba(150,150,150,.26)"; ctx.lineWidth = r * .16; ctx.beginPath(); ctx.ellipse(x, y, r * 1.85, r * .5, -.25, 0, Math.PI); ctx.stroke(); }
-        // Asleep: a few tumbling rocks; awake: a probe on its own little orbit.
-        if (k < 1) { const dr = seeded(wd.seed + 9); ctx.fillStyle = `rgba(150,148,145,${.55 * (1 - k)})`; for (let i = 0; i < 6; i++) { const a = dr() * 7 + t * .2, dd = r * (1.45 + dr() * .7); ctx.beginPath(); ctx.arc(x + Math.cos(a) * dd, y + Math.sin(a) * dd * .55, .8 + dr() * 1.4, 0, 7); ctx.fill(); } }
-        if (k > 0) { const a = t * 1.1 + wd.seed, px = x + Math.cos(a) * r * 1.6, py = y + Math.sin(a) * r * .6; ctx.fillStyle = `rgba(255,236,200,${k})`; ctx.beginPath(); ctx.arc(px, py, Math.max(1.4, r * .07), 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(255,236,200,${.25 * k})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y, r * 1.6, r * .6, 0, a - .9, a); ctx.stroke(); }
-      }
-      // Dawn Beacon on the inner orbit
-      const ba = .6 + t * .32, bx = cx + Math.cos(ba) * R * .36, by = cy + Math.sin(ba) * R * .36 * sy, kb = gxWake ? (reduce ? ease(p) : ease(clamp01(p * 3))) : awake();
-      if (kb > 0) { const bg = ctx.createRadialGradient(bx, by, 0, bx, by, 30); bg.addColorStop(0, `rgba(255,224,178,${.85 * kb})`); bg.addColorStop(1, "rgba(238,143,74,0)"); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, 30, 0, 7); ctx.fill(); }
-      ctx.fillStyle = mixc("#5d5c5f", "#fff1d8", kb); ctx.beginPath(); ctx.moveTo(bx, by - 10); ctx.lineTo(bx + 5.5, by); ctx.lineTo(bx, by + 10); ctx.lineTo(bx - 5.5, by); ctx.closePath(); ctx.fill();
-      // Dust: grey haze while asleep, a few warm sparks awake.
-      for (const [x, y, r, ph, sp] of dust) { const xx = ((x + t * .004 * sp) % 1) * w, yy = y * h; const a = (1 - kStar) * (.22 + .12 * Math.sin(t + ph)) + kStar * .12 * (Math.sin(t * 2 + ph) > .7 ? 1 : 0); if (a <= .01) continue; ctx.fillStyle = kStar > .5 ? `rgba(255,214,160,${a})` : `rgba(170,170,175,${a})`; ctx.beginPath(); ctx.arc(xx, yy, r, 0, 7); ctx.fill(); }
-      // Wake-up effects: flash at the beacon, heat-wave ring from the star, particles. None with reduced motion.
-      if (gxWake && !reduce && p < 1) {
-        const fl = clamp01(1 - p / .25); if (fl > 0) { const f = ctx.createRadialGradient(bx, by, 0, bx, by, 60 + 160 * (1 - fl)); f.addColorStop(0, `rgba(255,250,235,${.95 * fl})`); f.addColorStop(1, "rgba(255,230,190,0)"); ctx.fillStyle = f; ctx.fillRect(0, 0, w, h); }
-        const wa = clamp01(1 - p); ctx.strokeStyle = `rgba(255,190,120,${.55 * wa})`; ctx.lineWidth = 2 + 10 * wa; ctx.beginPath(); ctx.ellipse(cx, cy, waveR, waveR * sy * 1.2, 0, 0, 7); ctx.stroke();
-        for (let i = 0; i < 46; i++) { const ang = i * 2.39996, sp = 30 + (i % 7) * 16, d = 6 + p * sp * 3; ctx.fillStyle = i % 3 ? `rgba(255,214,160,${1 - p})` : `rgba(255,248,232,${1 - p})`; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * d, by + Math.sin(ang) * d * .8, 2.4 * (1 - p) + .4, 0, 7); ctx.fill(); }
-      }
-      if (gxWake && p >= 1) gxWake = 0;
-      if (!reduce || gxWake) requestAnimationFrame(draw);
-    };
-    requestAnimationFrame(draw);
+      try { window.ZerlayGalaxy.mount(cv, { awake: () => !!gal().beacon, onFail: gxFallback }); } catch { clearTimeout(timer); gxFallback(); }
+    }, () => { gxLoad = null; clearTimeout(timer); gxFallback(); });
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || route !== "galaxy") return;
     const G = gal();
     if (b.dataset.gpick) { G.task = b.dataset.gpick; G.step = "sprint"; GT.left = SPRINT.seconds; save(); focusNext("#gstart"); render(); announceEl("#gstep"); }
     else if (b.id === "gstart") { GT.run = !GT.run; clearInterval(GT.h); if (GT.run) GT.h = setInterval(gtick, 1000); render(); }
-    else if (b.id === "grevive") { if (S.xp < WORLD_COST) return; S.xp -= WORLD_COST; G.beacon = 1; G.step = "done"; save(); toast(`<b>World restored!</b> −${WORLD_COST} XP`); gxWake = performance.now(); focusNext("#gstep"); render(); announceEl("#gstep"); }
+    else if (b.id === "grevive") { if (S.xp < WORLD_COST) return; S.xp -= WORLD_COST; G.beacon = 1; G.step = "done"; save(); toast(`<b>World restored!</b> −${WORLD_COST} XP`); if (window.ZerlayGalaxy) window.ZerlayGalaxy.wake(); focusNext("#gstep"); render(); announceEl("#gstep"); }
     else if (b.id === "gagain") { G.step = "pick"; save(); focusNext("[data-gpick]"); render(); announceEl("#gstep"); }
   });
 
