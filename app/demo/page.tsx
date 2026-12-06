@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { DemoStart } from "@/components/demo/DemoStart";
 import { Alert } from "@/components/app/ui";
 import { demoAvailable } from "@/lib/server/demo";
+import { hasDatabase } from "@/lib/server/db";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,6 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  // No database configured at all (e.g. a fresh deploy): the browser-only tour is the demo.
+  if (!hasDatabase()) redirect("/demo/tour");
   const { error } = await searchParams;
   const t = await getTranslations("auth");
   const POINTS = [t("p1"), t("p2"), t("p3"), t("p4")];
