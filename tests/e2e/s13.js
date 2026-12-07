@@ -23,6 +23,7 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   const id = Date.now().toString().slice(-5);
   const T = await signup(b, 'clt' + id, errs), S = await signup(b, 'cls' + id, errs), U = await signup(b, 'clu' + id, errs);
   auto(T.p); auto(S.p);
+  q(`update users set account_type = 'teacher' where id = '${T.uid}'`); // the teacher role itself is tested in s15
   const t = T.p, s = S.p;
 
   // ---------------------------------------------------------------- teacher creates a class
