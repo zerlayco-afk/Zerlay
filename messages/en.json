@@ -3,6 +3,35 @@
     "locale": "en",
     "status": "source"
   },
+  "googleAuth": {
+    "continue": "Continue with Google",
+    "or": "or",
+    "errors": {
+      "cancelled": "Google sign-in was cancelled. You can try again or use your email.",
+      "state": "That sign-in link expired or was opened twice. Please try again.",
+      "token": "Google sign-in didn’t work this time. Please try again.",
+      "claims": "Google sign-in didn’t work this time. Please try again.",
+      "failed": "Google sign-in didn’t work this time. Please try again.",
+      "unverified": "The email on your Google account isn’t verified, so it can’t be used to sign in.",
+      "disabled": "This account has been disabled. Contact support if you think this is a mistake.",
+      "demo": "This email belongs to a demo account and can’t be used with Google.",
+      "conflict": "This ZERLAY account is already linked to a different Google account.",
+      "rate": "Too many attempts. Please wait 15 minutes and try again.",
+      "config": "Sign-in with Google isn’t available right now."
+    },
+    "settings": {
+      "title": "Google sign-in",
+      "linked": "Connected to {email}.",
+      "notLinked": "Not connected. To connect it, sign out and choose “Continue with Google” with the same email.",
+      "noPassword": "You sign in with Google and don’t have a password yet. To add one, choose “Forgot password?” on the sign-in page.",
+      "unlink": "Disconnect Google",
+      "unlinkNeedsPassword": "Set a password first so you can still sign in.",
+      "unlinked": "Google sign-in disconnected.",
+      "linkedNotice": "Google sign-in is now connected to your account.",
+      "resetNotice": "Google sign-in is connected and your email is confirmed. For safety we removed the old password and signed out your other devices. To use a password again, choose “Forgot password?” on the sign-in page.",
+      "forgotLink": "Forgot password?"
+    }
+  },
   "galaxy": {
     "nav": "Galaxy",
     "title": "Your galaxy",

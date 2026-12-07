@@ -3,6 +3,35 @@
     "locale": "az",
     "status": "draft: requires native-speaker review (требует проверки носителем языка)"
   },
+  "googleAuth": {
+    "continue": "Google ilə davam et",
+    "or": "və ya",
+    "errors": {
+      "cancelled": "Google ilə giriş ləğv edildi. Yenidən cəhd et və ya e-poçtla daxil ol.",
+      "state": "Giriş linkinin vaxtı keçib və ya o iki dəfə açılıb. Yenidən cəhd et.",
+      "token": "Google ilə daxil olmaq alınmadı. Yenidən cəhd et.",
+      "claims": "Google ilə daxil olmaq alınmadı. Yenidən cəhd et.",
+      "failed": "Google ilə daxil olmaq alınmadı. Yenidən cəhd et.",
+      "unverified": "Google hesabındakı e-poçt təsdiqlənməyib, ona görə onunla daxil olmaq olmur.",
+      "disabled": "Bu hesab deaktiv edilib. Bunun səhv olduğunu düşünürsənsə, dəstəyə yaz.",
+      "demo": "Bu e-poçt demo hesaba aiddir və Google ilə istifadə edilə bilməz.",
+      "conflict": "Bu ZERLAY hesabı artıq başqa Google hesabına bağlıdır.",
+      "rate": "Həddindən çox cəhd. 15 dəqiqə gözlə və yenidən cəhd et.",
+      "config": "Google ilə giriş hazırda əlçatan deyil."
+    },
+    "settings": {
+      "title": "Google ilə giriş",
+      "linked": "Qoşulub: {email}.",
+      "notLinked": "Qoşulmayıb. Qoşmaq üçün hesabdan çıx və eyni e-poçtla «Google ilə davam et» seç.",
+      "noPassword": "Sən Google ilə daxil olursan, hələ şifrən yoxdur. Şifrə əlavə etmək üçün giriş səhifəsində «Şifrəni unutmusan?» seç.",
+      "unlink": "Google-u ayır",
+      "unlinkNeedsPassword": "Girişi itirməmək üçün əvvəlcə şifrə təyin et.",
+      "unlinked": "Google ilə giriş ayrıldı.",
+      "linkedNotice": "Google ilə giriş hesabına qoşuldu.",
+      "resetNotice": "Google ilə giriş qoşuldu və e-poçtun təsdiqləndi. Təhlükəsizlik üçün köhnə şifrəni sildik və digər cihazlardakı seansları bağladıq. Yenidən şifrə ilə daxil olmaq üçün giriş səhifəsində «Şifrəni unutmusan?» seç.",
+      "forgotLink": "Şifrəni unutmusan?"
+    }
+  },
   "galaxy": {
     "nav": "Qalaktika",
     "title": "Sənin qalaktikan",
