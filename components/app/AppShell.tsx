@@ -5,9 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   LayoutDashboard, ListTodo, FolderKanban, Sparkles, Timer, Trophy, Store, Medal, ChartColumn, User, Settings, CreditCard,
-  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit, Layers,
+  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit, GraduationCap, School,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
+import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
 import { UserAvatar, TierBadge } from "./UserAvatar";
 import { RewardProvider } from "./RewardProvider";
 import { FocusWatcher } from "./focus/FocusWatcher";
@@ -18,6 +19,7 @@ import { fmtDateTime } from "@/lib/format";
 import { useLocale, useTranslations } from "next-intl";
 import { notificationText } from "@/lib/i18n/notifications";
 import { levelKey } from "@/lib/i18n/locale";
+import { HtmlLang } from "@/components/HtmlLang";
 
 /** `label` is a key in messages: shell.nav.<label>. */
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
@@ -28,7 +30,8 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/app/projects", label: "projects", icon: FolderKanban },
     { href: "/app/coach", label: "coach", icon: Sparkles },
     { href: "/app/focus", label: "focus", icon: Timer },
-    { href: "/app/flashcards", label: "flashcards", icon: Layers },
+    { href: "/app/study", label: "study", icon: GraduationCap },
+      { href: "/app/classes", label: "classes", icon: School },
   ] },
   { group: "groupProgress", items: [
     { href: "/app/xp", label: "xp", icon: Zap },
@@ -63,7 +66,7 @@ type ShellProps = {
   focus?: FocusSession | null;
 };
 
-const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/"));
+const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/") || (href === "/app/study" && path.startsWith("/app/flashcards")));
 
 export function AppShell({ children, user, avatar, frame, theme, focus, locale = "en" }: ShellProps) {
   const path = usePathname();
@@ -75,6 +78,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
   return (
     <div lang={locale} className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
       <div className="zapp-bg" aria-hidden="true" />
+      <HtmlLang lang={locale} />
       <RewardProvider confetti={theme.confetti}>
         <FocusWatcher initial={focus ?? null} />
         {/* Sidebar (desktop) */}
@@ -135,6 +139,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
             <Link href="/app/xp" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 text-[13px] font-medium text-violet-3" title={t("xpTitle")}>
               <Zap className="size-3.5" aria-hidden="true" /><span className="tabular-nums">{user.xp.toLocaleString()}</span> XP
             </Link>
+            <LanguageSwitch locale={locale} label={n("language")} className="max-sm:hidden" />
             <NotificationBell unread={user.unread} />
             <UserMenu name={user.name} username={user.username} avatar={avatar} frame={frame} />
           </div>
@@ -182,6 +187,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
                 <p className="text-[15px] font-semibold">{n("menu")}</p>
                 <button type="button" onClick={() => setMoreOpen(false)} aria-label={n("close")} className="grid size-9 place-items-center rounded-full border border-line-strong"><X className="size-4" /></button>
               </div>
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"><span className="text-[13px] text-fg-2">{n("language")}</span><LanguageSwitch locale={locale} label={n("language")} /></div>
               <ul className="grid grid-cols-3 gap-2">
                 {([...NAV.flatMap((g) => g.items), ...(user.isAdmin ? [{ href: "/admin", label: "admin", icon: ShieldCheck }] : [])] as NavItem[]).map(({ href, label, icon: Icon }) => (
                   <li key={href}>

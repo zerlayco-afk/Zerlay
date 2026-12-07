@@ -19,6 +19,7 @@ import { homePath, LANDING_ALTERNATES, type LandingLocale } from "@/lib/i18n/lan
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import az from "@/messages/az.json";
+import { HtmlLang } from "@/components/HtmlLang";
 
 const LAND = { en: en.land, ru: ru.land, az: az.land } as const;
 
@@ -57,6 +58,7 @@ export function Landing({ locale }: { locale: LandingLocale }) {
   ];
   return (
     <NextIntlClientProvider locale={locale} messages={{ land }}>
+      <HtmlLang lang={locale} />
       <div lang={locale}>
         <Navbar />
         <main id="main">

@@ -5,11 +5,13 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { LogoMark } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
+import { HtmlLang } from "@/components/HtmlLang";
 
 export async function AuthCard({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const [t, locale, messages] = await Promise.all([getTranslations("auth"), getLocale(), getMessages()]);
   return (
     <NextIntlClientProvider locale={locale} messages={{ auth: messages.auth }}>
+      <HtmlLang lang={locale} />
       <main id="main" lang={locale} className="zapp relative grid min-h-dvh justify-items-center px-4 pb-12 pt-[clamp(48px,14vh,140px)]" data-theme="site">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(50%_60%_at_50%_0%,rgba(238,143,74,0.25),transparent)]" />
         <div className="absolute right-4 top-4 flex items-center gap-2">

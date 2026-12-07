@@ -2,27 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { Languages } from "lucide-react";
 import { setVisitorLocale } from "@/lib/actions/locale";
 
-const NAMES = [["en", "English"], ["az", "Azərbaycan dili"], ["ru", "Русский"]] as const;
+const LANGS = [
+  { v: "az", code: "AZ", name: "Azərbaycan dili" },
+  { v: "ru", code: "RU", name: "Русский" },
+  { v: "en", code: "ENG", name: "English" },
+] as const;
 
 /**
- * Language picker for signed-out pages. Saves a cookie, then either opens the page's URL for that
- * language (`paths`, used by the landing page: /, /ru, /az) or re-renders the current page.
+ * AZ / RU / ENG toggle. Saves the choice (cookie, and the account when signed in), then either opens
+ * the page's URL for that language (`paths`, used by the landing page: /, /ru, /az) or re-renders.
+ * `compact` is kept for older call sites; the toggle is always the short codes.
  */
-/** `compact` shows the language code (EN, AZ, RU) instead of the name, for tight headers. */
-export function LanguageSwitch({ locale, label, className = "", paths, compact = false }: { locale: string; label: string; className?: string; paths?: Record<string, string>; compact?: boolean }) {
+export function LanguageSwitch({ locale, label, className = "", paths }: { locale: string; label: string; className?: string; paths?: Record<string, string>; compact?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const pick = (v: string) => {
+    if (v === locale || pending) return;
+    start(async () => { await setVisitorLocale(v); if (paths?.[v]) window.location.assign(paths[v]); else router.refresh(); }); // full load so <html lang> follows
+  };
   return (
-    <label className={`relative inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong pl-3 pr-2 text-[13px] text-fg-2 ${pending ? "opacity-60" : ""} ${className}`}>
-      <Languages className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
-      <span className="sr-only">{label}</span>
-      <select value={locale} disabled={pending} onChange={(e) => { const v = e.target.value; start(async () => { await setVisitorLocale(v); if (paths?.[v]) router.push(paths[v]); else router.refresh(); }); }}
-        className="cursor-pointer appearance-none bg-transparent pr-1 text-[13px] text-fg-2 focus:outline-none">
-        {NAMES.map(([v, n]) => <option key={v} value={v} lang={v} label={compact ? v.toUpperCase() : n} className="bg-ink-900 text-fg">{compact ? v.toUpperCase() : n}</option>)}
-      </select>
-    </label>
+    <div role="group" aria-label={label} className={`inline-flex h-9 shrink-0 items-center rounded-full border border-line-strong p-0.5 text-[12px] font-medium ${pending ? "opacity-60" : ""} ${className}`}>
+      {LANGS.map(({ v, code, name }) => (
+        <button key={v} type="button" lang={v} title={name} aria-label={name} aria-pressed={locale === v} disabled={pending} onClick={() => pick(v)}
+          className={`h-full rounded-full px-2.5 transition-colors ${locale === v ? "bg-violet/20 text-fg" : "text-muted hover:text-fg"}`}>
+          {code}
+        </button>
+      ))}
+    </div>
   );
 }
