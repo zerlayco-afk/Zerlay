@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { requireUser } from "@/lib/server/auth";
+import { aiConfigured } from "@/lib/server/ai";
+import { deckOptions, listTests } from "@/lib/server/study";
+import { TestsView } from "@/components/app/study/TestsView";
+
+export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("study.tests"))("title") };
+}
+
+export default async function TestsPage() {
+  const user = await requireUser();
+  const [tests, decks] = await Promise.all([listTests(user.id), deckOptions(user.id)]);
+  return <TestsView ai={aiConfigured()} demo={user.is_demo} decks={decks}
+    tests={tests.map((t) => ({ id: t.id, title: t.title, subject: t.subject, source: t.source, count: t.count, attempts: t.attempts, best: t.best }))} />;
+}
