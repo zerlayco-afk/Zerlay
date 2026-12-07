@@ -1,23 +1,63 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
-import { Button, ButtonLink, Card, CardHeader, PageHeader, Pill } from "@/components/app/ui";
-import { leaveClass } from "@/lib/actions/classes";
+import { ArrowLeft, CheckCircle2, Megaphone, MessageSquareText } from "lucide-react";
+import { Alert, Button, ButtonLink, Card, CardHeader, PageHeader, Pill, Textarea } from "@/components/app/ui";
+import { leaveClass, submitHomework } from "@/lib/actions/classes";
 
-type A = { id: string; kind: "task" | "deck" | "test"; title: string; instructions: string; due_date: string | null; test_id: string | null; task_id: string | null; task_done: boolean | null; deck_id: string | null; best: number | null };
-type Data = { id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; assignments: A[] };
+type Kind = "task" | "deck" | "test" | "homework";
+type A = {
+  id: string; kind: Kind; title: string; topic: string; instructions: string; due_date: string | null; test_id: string | null;
+  task_id: string | null; task_done: boolean | null; deck_id: string | null; deck_total: number | null; deck_studied: number | null; best: number | null;
+  sub_body: string | null; submitted_at: string | null; feedback: string | null; score: number | null; feedback_at: string | null;
+};
+type Data = { id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; assignments: A[]; announcements: { id: string; body: string; created_at: string }[] };
+export const kindTone = (k: Kind) => (k === "task" ? "blue" : k === "deck" ? "green" : k === "homework" ? "orange" : "violet") as "blue" | "green" | "orange" | "violet";
+
+function isDone(a: A) {
+  if (a.kind === "task") return Boolean(a.task_done);
+  if (a.kind === "test") return a.best !== null;
+  if (a.kind === "homework") return a.submitted_at !== null;
+  return !!a.deck_total && a.deck_studied === a.deck_total;
+}
+
+function Homework({ a, disabled }: { a: A; disabled: boolean }) {
+  const t = useTranslations("classes");
+  const router = useRouter();
+  const [open, setOpen] = useState(!a.submitted_at);
+  const [text, setText] = useState(a.sub_body ?? "");
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  if (!open) return <Button size="sm" variant="secondary" className="mt-2" onClick={() => setOpen(true)}>{t("hw.edit")}</Button>;
+  return (
+    <form className="mt-2 w-full space-y-2" onSubmit={(e) => { e.preventDefault(); setErr(null); start(async () => { const r = await submitHomework(a.id, text); if (!r.ok) { setErr(r.error); return; } setOpen(false); router.refresh(); }); }}>
+      {err ? <Alert tone="error">{err}</Alert> : null}
+      <label htmlFor={`hw-${a.id}`} className="sr-only">{t("hw.answer")}</label>
+      <Textarea id={`hw-${a.id}`} rows={4} maxLength={10000} placeholder={t("hw.placeholder")} value={text} onChange={(e) => setText(e.target.value)} disabled={disabled} />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" loading={pending} disabled={disabled || !text.trim()}>{a.submitted_at ? t("hw.resubmit") : t("hw.submit")}</Button>
+        {a.submitted_at ? <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>{t("hw.cancel")}</Button> : null}
+      </div>
+    </form>
+  );
+}
 
 export function StudentClass({ data }: { data: Data }) {
   const t = useTranslations("classes");
   const locale = useLocale();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const fmt = (d: string) => d.length === 10
+    ? new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })
+    : new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
   const leave = () => { if (confirm(data.status === "pending" ? t("cancelConfirm") : t("leaveConfirm"))) start(async () => { const r = await leaveClass(data.id); if (r.ok) router.push("/app/classes"); }); };
+  const today = new Date().toISOString().slice(0, 10);
+  const done = data.assignments.filter(isDone).length;
+  const scores = data.assignments.map((a) => (a.kind === "test" ? a.best : a.score)).filter((x): x is number => x !== null);
+  const overdue = data.assignments.filter((a) => !isDone(a) && a.due_date && a.due_date < today).length;
 
   return (
     <>
@@ -28,23 +68,55 @@ export function StudentClass({ data }: { data: Data }) {
         <Card className="p-6 text-center"><p className="text-[15px] font-medium text-fg">{t("waitingT")}</p><p className="mt-1 text-[14px] text-muted">{t("waitingB")}</p></Card>
       ) : (
         <>
+          <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_1.3fr]">
+            <Card className="p-5 sm:p-6" aria-labelledby="my-perf">
+              <CardHeader id="my-perf" title={t("me.title")} subtitle={t("me.subtitle")} />
+              <ul className="grid grid-cols-3 gap-2 text-center">
+                <li className="rounded-xl border border-line p-3"><p className="font-display text-[22px] font-semibold text-fg">{data.assignments.length ? Math.round((100 * done) / data.assignments.length) : 0}%</p><p className="text-[12px] text-muted">{t("me.done", { n: done, total: data.assignments.length })}</p></li>
+                <li className="rounded-xl border border-line p-3"><p className="font-display text-[22px] font-semibold text-fg">{scores.length ? `${Math.round(scores.reduce((s, x) => s + x, 0) / scores.length)}%` : "–"}</p><p className="text-[12px] text-muted">{t("me.avg")}</p></li>
+                <li className="rounded-xl border border-line p-3"><p className={`font-display text-[22px] font-semibold ${overdue ? "text-z-orange" : "text-fg"}`}>{overdue}</p><p className="text-[12px] text-muted">{t("me.overdue")}</p></li>
+              </ul>
+            </Card>
+            <Card className="p-5 sm:p-6" aria-labelledby="ann-s">
+              <CardHeader id="ann-s" title={t("ann.title")} />
+              {data.announcements.length ? (
+                <ul className="max-h-64 space-y-3 overflow-y-auto">
+                  {data.announcements.map((n) => (
+                    <li key={n.id} className="flex gap-2.5"><Megaphone className="mt-0.5 size-4 shrink-0 text-violet-3" aria-hidden="true" /><div className="min-w-0"><p className="whitespace-pre-wrap break-words text-[14px] text-fg">{n.body}</p><p className="text-[12px] text-muted">{fmt(n.created_at)}</p></div></li>
+                  ))}
+                </ul>
+              ) : <p className="text-[14px] text-muted">{t("ann.none")}</p>}
+            </Card>
+          </div>
+
           <Card className="p-5 sm:p-6">
             <CardHeader title={t("assignmentsT", { n: data.assignments.length })} />
             {!data.assignments.length ? <p className="text-[14px] text-muted">{t("noAssignmentsStudent")}</p> : (
               <ul className="divide-y divide-line">
                 {data.assignments.map((a) => {
-                  const done = a.kind === "task" ? Boolean(a.task_done) : a.kind === "test" ? a.best !== null : false;
+                  const d = isDone(a);
                   return (
-                    <li key={a.id} className="flex flex-wrap items-start gap-3 py-3">
+                    <li key={a.id} className="flex flex-wrap items-start gap-3 py-3" data-assignment={a.title}>
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1.5 text-[14.5px] font-medium text-fg">{done ? <CheckCircle2 className="size-4 text-z-green" aria-label={t("done")} /> : null}{a.title}</p>
+                        <p className="flex items-center gap-1.5 text-[14.5px] font-medium text-fg">{d ? <CheckCircle2 className="size-4 text-z-green" aria-label={t("done")} /> : null}{a.title}</p>
                         {a.instructions ? <p className="mt-0.5 whitespace-pre-wrap text-[13.5px] text-fg-2">{a.instructions}</p> : null}
                         <p className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
-                          <Pill tone={a.kind === "task" ? "blue" : a.kind === "deck" ? "green" : "violet"}>{t(`kinds.${a.kind}`)}</Pill>
-                          {a.due_date ? <span>{t("dueOn", { date: fmt(a.due_date) })}</span> : null}
+                          <Pill tone={kindTone(a.kind)}>{t(`kinds.${a.kind}`)}</Pill>
+                          {a.topic ? <span>{a.topic}</span> : null}
+                          {a.due_date ? <span className={!d && a.due_date < today ? "text-z-orange" : ""}>{t("dueOn", { date: fmt(a.due_date) })}</span> : null}
                           {a.kind === "test" && a.best !== null ? <span>{t("bestScore", { pct: a.best })}</span> : null}
                           {a.kind === "task" ? <span>{a.task_id ? (a.task_done ? t("done") : t("inYourTasks")) : t("taskRemoved")}</span> : null}
+                          {a.kind === "homework" ? <span>{a.submitted_at ? t("hw.submittedOn", { date: fmt(a.submitted_at) }) : t("hw.notSubmitted")}</span> : null}
+                          {a.kind === "deck" && a.deck_total ? <span>{t("deckProgress", { studied: a.deck_studied ?? 0, total: a.deck_total })}</span> : null}
                         </p>
+                        {a.kind === "homework" && a.submitted_at && a.sub_body ? <p className="mt-2 line-clamp-4 whitespace-pre-wrap break-words rounded-lg bg-fg/[0.04] px-3 py-2 text-[13.5px] text-fg-2">{a.sub_body}</p> : null}
+                        {a.feedback || a.score !== null ? (
+                          <div className="mt-2 rounded-lg border border-violet/30 bg-violet/[0.06] px-3 py-2" data-testid="feedback">
+                            <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-fg"><MessageSquareText className="size-3.5 text-violet-3" aria-hidden="true" />{t("fb.fromTeacher")}{a.score !== null ? <span className="ml-1 text-fg-2">· {t("fb.score", { n: a.score })}</span> : null}</p>
+                            {a.feedback ? <p className="mt-1 whitespace-pre-wrap break-words text-[13.5px] text-fg-2">{a.feedback}</p> : null}
+                          </div>
+                        ) : null}
+                        {a.kind === "homework" && !data.archived ? <Homework a={a} disabled={data.archived} /> : null}
                       </div>
                       {a.kind === "task" && a.task_id && !a.task_done ? <ButtonLink size="sm" variant="secondary" href="/app/tasks">{t("openTasks")}</ButtonLink> : null}
                       {a.kind === "deck" && a.deck_id ? <ButtonLink size="sm" variant="secondary" href={`/app/flashcards/${a.deck_id}`}>{t("openDeck")}</ButtonLink> : null}
