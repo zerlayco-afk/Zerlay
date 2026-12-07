@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { intlLocale } from "@/lib/i18n/locale";
 import Link from "next/link";
-import { CheckCircle2, Hourglass, Percent, Timer, Flame, Trophy, Lock, TrendingUp, TrendingDown, Lightbulb } from "lucide-react";
+import { CheckCircle2, Hourglass, Percent, Timer, Flame, Trophy, Lock, TrendingUp, TrendingDown, Lightbulb, Sparkles } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { getShell } from "@/lib/server/queries";
 import { analytics } from "@/lib/server/analytics";
@@ -66,6 +66,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")}
         actions={
+          <div className="flex flex-wrap items-center gap-2">
+          <Link href="/app/study/wrapped" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-violet/40 bg-violet/10 px-3 text-[13px] font-medium text-fg hover:bg-violet/15"><Sparkles className="size-3.5 text-violet-3" aria-hidden="true" />{t("wrappedLink")}</Link>
           <div className="flex rounded-xl border border-line p-1" role="group" aria-label={t("range")}>
             {RANGES.map((r) => {
               const allowed = r <= plan.analyticsDays;
@@ -73,6 +75,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 ? <Link key={r} href={`/app/analytics?range=${r}`} aria-current={days === r ? "true" : undefined} className={`rounded-lg px-3 py-1 text-[13px] ${days === r ? "bg-fg/[0.08] text-fg" : "text-muted hover:text-fg"}`}>{rangeL(r)}</Link>
                 : <Link key={r} href="/pricing" className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[13px] text-subtle" title={t("longer")}><Lock className="size-3" />{rangeL(r)}</Link>;
             })}
+          </div>
           </div>
         } />
 

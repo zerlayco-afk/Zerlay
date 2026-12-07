@@ -12,6 +12,7 @@ const TABS = [
   { href: "/app/study/notes", key: "notes" },
   { href: "/app/study/exams", key: "exams" },
   { href: "/app/study/calendar", key: "calendar" },
+  { href: "/app/study/wrapped", key: "wrapped" },
 ] as const;
 
 /** Sub-navigation shared by every study page (flashcards included). */

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Bot, CalendarDays, ClipboardCheck, GraduationCap, Layers, NotebookPen } from "lucide-react";
+import { Bot, CalendarDays, ClipboardCheck, GraduationCap, Layers, NotebookPen, Sparkles } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { aiConfigured } from "@/lib/server/ai";
 import { listDecks, reviewStats } from "@/lib/server/flashcards";
@@ -32,6 +32,7 @@ export default async function StudyHub() {
     { href: "/app/study/notes", icon: NotebookPen, key: "notes" },
     { href: "/app/study/exams", icon: GraduationCap, key: "exams" },
     { href: "/app/study/calendar", icon: CalendarDays, key: "calendar" },
+    { href: "/app/study/wrapped", icon: Sparkles, key: "wrapped" },
   ] as const;
 
   return (

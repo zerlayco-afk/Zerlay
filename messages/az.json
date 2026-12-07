@@ -1099,7 +1099,8 @@
         "Sat": "şənbə",
         "Sun": "bazar"
       }
-    }
+    },
+    "wrappedLink": "Təhsil yekunu"
   },
   "exec": {
     "title": "İcra rejimi",
@@ -1937,7 +1938,8 @@
       "tests": "Testlər",
       "notes": "Konspektlər",
       "exams": "İmtahanlar",
-      "calendar": "Təqvim"
+      "calendar": "Təqvim",
+      "wrapped": "Yekun"
     },
     "source": {
       "ai": "AI ilə hazırlanıb",
@@ -1965,7 +1967,8 @@
         "tests": "Mövzudan, konspektdən və ya dəstdən",
         "notes": "Mətnindən xülasə və terminlər",
         "exams": "Geri sayım və gündəlik plan",
-        "calendar": "Günlərə görə tapşırıqlar, imtahanlar və təkrarlar"
+        "calendar": "Günlərə görə tapşırıqlar, imtahanlar və təkrarlar",
+        "wrapped": "Saatlar, əsas fənlər və rekordlar"
       }
     },
     "league": {
@@ -2253,5 +2256,105 @@
     "takeTest": "Testi keç",
     "retake": "Yenidən keç",
     "privacyStudent": "Müəllimin gördükləri: bu sinfin tapşırıqlarını bitirib-bitirmədiyin, sinif dəstlərindən neçə kart öyrəndiyin və sinif testlərində ən yaxşı nəticən. AI müəllimlə söhbətlərini, konspektlərini, şəxsi tapşırıq və dəstlərini görmür."
+  },
+  "wrapped": {
+    "title": "Təhsil yekunu",
+    "subtitle": "Dərs vaxtın rəqəmlərlə. Bu səhifəni yalnız sən görürsən.",
+    "period": {
+      "label": "Dövr",
+      "7d": "Son 7 gün",
+      "30d": "Son 30 gün",
+      "year": "Bu il",
+      "all": "Bütün vaxt"
+    },
+    "play": "Yekuna bax",
+    "emptyT": "Hələ yekun yoxdur",
+    "emptyB": "Bir fokus sessiyasını bitir, burada dərs saatların, fənlərin və rekordların görünəcək.",
+    "emptyCta": "Fokusa başla",
+    "studied": "dərs",
+    "hours": "{n, plural, other {# saat}}",
+    "heroSub": "{days, plural, other {# gündə}} {sessions, plural, other {# sessiya}}",
+    "vsUp": "Əvvəlki dövrə nisbətən +{pct}%",
+    "vsDown": "Əvvəlki dövrə nisbətən −{pct}%",
+    "prevNone": "Əvvəlki dövrdə dərs vaxtı olmayıb",
+    "dur": {
+      "h": "{h} saat",
+      "m": "{m} dəq",
+      "hm": "{h} saat {m} dəq"
+    },
+    "stats": {
+      "title": "Statistikan",
+      "sessions": "Sessiyalar",
+      "avg": "Orta sessiya",
+      "longest": "Ən uzun sessiya",
+      "bestDay": "Ən yaxşı gün",
+      "streak": "Ən uzun seriya",
+      "streakV": "{n, plural, other {# gün}}",
+      "finish": "Bitirilən sessiyalar",
+      "finishV": "başlanan {all} sessiyadan {done}",
+      "tasks": "Bitirilən tapşırıqlar",
+      "xp": "Qazanılan XP"
+    },
+    "subjects": {
+      "title": "Əsas fənlər",
+      "subtitle": "Dərs vaxtına görə",
+      "none": "Fənsiz",
+      "hint": "Kateqoriyası, layihəsi və ya sinfi olmayan tapşırıqlardakı sessiyalar “Fənsiz” sayılır. Ən çox nə oxuduğunu görmək üçün tapşırıqlara kateqoriya əlavə et.",
+      "sessions": "{n, plural, other {# sessiya}}"
+    },
+    "when": {
+      "title": "Nə vaxt oxuyursan",
+      "weekdays": "Həftənin günlərinə görə",
+      "hours": "Başlama saatına görə",
+      "peak": "sessiyaların çoxu təxminən {hour}-da başlayır",
+      "day": "{day} ən güclü günündür",
+      "early": "Erkən quş",
+      "morning": "Səhər oxuyan",
+      "afternoon": "Gündüz çalışan",
+      "evening": "Axşam oxuyan",
+      "night": "Gecə bayquşu"
+    },
+    "activity": {
+      "title": "Fəallıq",
+      "subtitle": "Gün ərzində dərs dəqiqələri",
+      "months": "Aylar üzrə dəqiqələr",
+      "less": "Az",
+      "more": "Çox",
+      "cell": "{day}: {n} dəq",
+      "unit": "dəqiqə"
+    },
+    "cards": {
+      "title": "Kartlar və testlər",
+      "reviews": "Təkrarlanan kartlar",
+      "days": "{n, plural, other {# gündə}}",
+      "topT": "Ən çox təkrarlanan dəstlər",
+      "tests": "Həll edilən testlər",
+      "avg": "Orta test balı",
+      "best": "Ən yaxşı: {n}%",
+      "none": "Bu dövrdə kart təkrarı və ya test olmayıb."
+    },
+    "story": {
+      "label": "Təhsil yekunun",
+      "step": "{n}-dən {i}",
+      "close": "Bağla",
+      "next": "Növbəti",
+      "back": "Geri",
+      "copy": "Yekunu kopyala",
+      "copied": "Kopyalandı",
+      "intro": "Təhsil yekunun",
+      "studied": "Sən oxumusan",
+      "subject": "Əsas fənnin",
+      "subjectSub": "Dərs vaxtının {share}%-i · {dur}",
+      "time": "Oxuma tərzin",
+      "timeSub": "Sessiyaların çoxu təxminən {hour}-da başlayır. {day} ən güclü günündür.",
+      "records": "Ən uzun sessiyan",
+      "recordsSub": "{date}. Ən uzun seriya: {streak}.",
+      "cardsBig": "{n, plural, other {# kart}}",
+      "cardsSub": "təkrarlanıb · {tests, plural, other {# test}}",
+      "summary": "Budur yekunun",
+      "summaryText": "ZERLAY-da təhsil yekunum ({period}): {sessions, plural, other {# sessiyada}} {hours}.",
+      "summaryTop": " Əsas fənn: {subject}."
+    },
+    "how": "Bitirilmiş fokus sessiyaları (taymer serverdə işləyib), kart təkrarları və testlər sayılır. Fasilələr və ləğv edilmiş vaxt daxil deyil."
   }
 }

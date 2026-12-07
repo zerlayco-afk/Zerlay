@@ -1099,7 +1099,8 @@
         "Sat": "Saturday",
         "Sun": "Sunday"
       }
-    }
+    },
+    "wrappedLink": "Study Wrapped"
   },
   "exec": {
     "title": "Execution Mode",
@@ -1937,7 +1938,8 @@
       "tests": "Tests",
       "notes": "Notes",
       "exams": "Exams",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "wrapped": "Wrapped"
     },
     "source": {
       "ai": "Made with AI",
@@ -1965,7 +1967,8 @@
         "tests": "From a topic, your notes or a deck",
         "notes": "Summaries and key terms from your text",
         "exams": "Countdown and a daily plan",
-        "calendar": "Tasks, exams and reviews by day"
+        "calendar": "Tasks, exams and reviews by day",
+        "wrapped": "Hours, top subjects and records"
       }
     },
     "league": {
@@ -2253,5 +2256,105 @@
     "takeTest": "Take test",
     "retake": "Take again",
     "privacyStudent": "What your teacher sees: whether you finished the tasks from this class, how many cards of the class decks you studied, and your best score on class tests. Never your AI tutor chats, notes, personal tasks or decks."
+  },
+  "wrapped": {
+    "title": "Study Wrapped",
+    "subtitle": "Your study time in numbers. Only you can see this page.",
+    "period": {
+      "label": "Period",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "year": "This year",
+      "all": "All time"
+    },
+    "play": "Play your recap",
+    "emptyT": "Nothing to recap yet",
+    "emptyB": "Finish a focus session and your study hours, subjects and records will show up here.",
+    "emptyCta": "Start focusing",
+    "studied": "studied",
+    "hours": "{n, plural, one {# hour} other {# hours}}",
+    "heroSub": "{sessions, plural, one {# session} other {# sessions}} on {days, plural, one {# day} other {# days}}",
+    "vsUp": "+{pct}% vs the previous period",
+    "vsDown": "−{pct}% vs the previous period",
+    "prevNone": "No study time in the previous period",
+    "dur": {
+      "h": "{h} h",
+      "m": "{m} min",
+      "hm": "{h} h {m} min"
+    },
+    "stats": {
+      "title": "Your stats",
+      "sessions": "Sessions",
+      "avg": "Average session",
+      "longest": "Longest session",
+      "bestDay": "Best day",
+      "streak": "Longest streak",
+      "streakV": "{n, plural, one {# day} other {# days}}",
+      "finish": "Sessions finished",
+      "finishV": "{done} of {all} started",
+      "tasks": "Tasks completed",
+      "xp": "XP earned"
+    },
+    "subjects": {
+      "title": "Top subjects",
+      "subtitle": "By study time",
+      "none": "No subject",
+      "hint": "Sessions on tasks without a category, project or class count as “No subject”. Give your tasks a category to see what you study most.",
+      "sessions": "{n, plural, one {# session} other {# sessions}}"
+    },
+    "when": {
+      "title": "When you study",
+      "weekdays": "By weekday",
+      "hours": "By start hour",
+      "peak": "most sessions start around {hour}",
+      "day": "{day} is your strongest day",
+      "early": "Early bird",
+      "morning": "Morning learner",
+      "afternoon": "Afternoon achiever",
+      "evening": "Evening studier",
+      "night": "Night owl"
+    },
+    "activity": {
+      "title": "Activity",
+      "subtitle": "Minutes studied per day",
+      "months": "Minutes per month",
+      "less": "Less",
+      "more": "More",
+      "cell": "{day}: {n} min",
+      "unit": "minutes"
+    },
+    "cards": {
+      "title": "Flashcards and tests",
+      "reviews": "Cards reviewed",
+      "days": "{n, plural, one {on # day} other {on # days}}",
+      "topT": "Most reviewed decks",
+      "tests": "Practice tests taken",
+      "avg": "Average test score",
+      "best": "Best: {n}%",
+      "none": "No flashcard reviews or practice tests in this period."
+    },
+    "story": {
+      "label": "Your study recap",
+      "step": "{i} of {n}",
+      "close": "Close",
+      "next": "Next",
+      "back": "Back",
+      "copy": "Copy summary",
+      "copied": "Copied",
+      "intro": "Your study recap",
+      "studied": "You studied",
+      "subject": "Your top subject",
+      "subjectSub": "{share}% of your study time · {dur}",
+      "time": "Your study style",
+      "timeSub": "Most of your sessions start around {hour}. {day} is your strongest day.",
+      "records": "Your longest session",
+      "recordsSub": "On {date}. Longest streak: {streak}.",
+      "cardsBig": "{n, plural, one {# card} other {# cards}}",
+      "cardsSub": "reviewed · {tests, plural, one {# practice test} other {# practice tests}}",
+      "summary": "That's your recap",
+      "summaryText": "My ZERLAY study recap ({period}): {hours} in {sessions, plural, one {# session} other {# sessions}}.",
+      "summaryTop": " Top subject: {subject}."
+    },
+    "how": "Counted from finished focus sessions (the timer ran on the server), flashcard reviews and practice tests. Paused or cancelled time is not included."
   }
 }
