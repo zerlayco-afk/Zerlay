@@ -1,0 +1,61 @@
+// Test double for the Anthropic Messages API, used only by the e2e suite (never in the app).
+// It answers with fixed, well-formed JSON for each study feature and records every request, so the
+// tests can check what the server sent (model, schema, language, key header) without a real key.
+const http = require('http');
+
+function reply(system, messages) {
+  const sys = system.map((s) => s.text).join('\n');
+  const last = String(messages.at(-1)?.content ?? '');
+  if (last.includes('REFUSE')) return { refusal: true };
+  if (sys.includes('ZERLAY AI Tutor')) {
+    return { reply: `Step 1: subtract 5 from both sides. Step 2: divide by 2. So x = 6. (mode seen: ${/Mode: (\w+)/.exec(sys)?.[1]})`, check_question: 'What is x if 2x + 5 = 21?' };
+  }
+  if (sys.includes('write practice tests')) {
+    return {
+      title: 'Photosynthesis quiz',
+      questions: [
+        { type: 'mcq', prompt: 'Where does photosynthesis happen?', options: ['Chloroplast', 'Nucleus', 'Ribosome', 'Cell wall'], answer_index: 0, answer: 'Chloroplast', explanation: 'Chloroplasts hold chlorophyll.' },
+        { type: 'mcq', prompt: 'Which gas do plants take in?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], answer_index: 1, answer: 'Carbon dioxide', explanation: 'CO2 is used to make sugar.' },
+        { type: 'mcq', prompt: 'Broken question with three options', options: ['A', 'B', 'C'], answer_index: 0, answer: 'A', explanation: '' },
+        { type: 'short', prompt: 'What does photosynthesis produce besides oxygen?', options: [], answer_index: -1, answer: 'Glucose (sugar)', explanation: 'Plants store energy as glucose.' },
+      ],
+    };
+  }
+  if (sys.includes('grade students')) {
+    const idx = [...last.matchAll(/#(\d+)\nQuestion: [^\n]*\nModel answer: [^\n]*\nStudent answer: ([^\n]*)/g)].map((m) => ({ index: Number(m[1]), given: m[2] }));
+    return { results: idx.map((i) => ({ index: i.index, correct: /sugar|glucose/i.test(i.given), feedback: /sugar|glucose/i.test(i.given) ? 'Right: sugar is glucose.' : 'Think about what plants store.' })) };
+  }
+  if (sys.includes('revision notes')) {
+    return { title: 'The cell (AI notes)', summary: 'Cells are the basic unit of life. AI SUMMARY MARKER.', key_points: ['Cells have membranes', 'The nucleus holds DNA'], terms: [{ term: 'Nucleus', definition: 'Holds DNA' }, { term: 'Membrane', definition: 'Controls what enters' }] };
+  }
+  if (sys.includes('make flashcards')) {
+    return { cards: [{ front: 'What holds DNA?', back: 'The nucleus' }, { front: 'What makes energy?', back: 'Mitochondria' }] };
+  }
+  return { error: 'unknown prompt' };
+}
+
+function start(port) {
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      let json = {};
+      try { json = JSON.parse(body || '{}'); } catch { /* ignore */ }
+      requests.push({ path: req.url, headers: req.headers, body: json });
+      if (!req.url.startsWith('/v1/messages')) { res.writeHead(404).end('{}'); return; }
+      const out = reply(json.system || [], json.messages || []);
+      const msg = {
+        id: 'msg_test', type: 'message', role: 'assistant', model: json.model,
+        content: out.refusal ? [] : [{ type: 'text', text: JSON.stringify(out) }],
+        stop_reason: out.refusal ? 'refusal' : 'end_turn', stop_sequence: null,
+        usage: { input_tokens: 120, output_tokens: 80, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+      };
+      res.writeHead(200, { 'content-type': 'application/json', 'request-id': 'req_test' });
+      res.end(JSON.stringify(msg));
+    });
+  });
+  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve({ server, requests })));
+}
+
+module.exports = { start };
