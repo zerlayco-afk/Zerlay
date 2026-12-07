@@ -5,6 +5,7 @@ const { execSync } = require('child_process');
 const B = process.env.TEST_BASE_URL || 'http://127.0.0.1:3100';
 const R = []; const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x !== '' ? `  (${x})` : ''}`);
 const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433 -U postgres zerlay'} -tAc ${JSON.stringify(s.replace(/\s+/g, ' '))}`).toString().trim();
+const tab = (p, name) => p.click(`button[role=tab]:has-text("${name}")`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function signup(b, uname, errs, viewport = { width: 1280, height: 900 }) {
@@ -42,7 +43,7 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   const testId = q(`insert into practice_tests (user_id, title, source, questions) values ('${T.uid}', 'Quiz', 'deck', '[{"type":"mcq","prompt":"2+2","options":["3","4","5","6"],"answer":1,"explanation":""},{"type":"mcq","prompt":"3+3","options":["6","7","8","9"],"answer":0,"explanation":""}]') returning id`).split('\n')[0];
 
   // Assigned before the student is approved: delivered on approval
-  await t.reload(); await t.waitForLoadState('networkidle');
+  await t.reload(); await t.waitForLoadState('networkidle'); await tab(t, 'Assign');
   await t.fill('#as-title', 'Read chapter 4'); await t.fill('#as-instr', 'Answer questions 1-5.');
   await t.click('form button:has-text("Assign")');
   await t.waitForSelector('text=Assigned to no students yet');
@@ -69,6 +70,7 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   ok('Task carries the teacher’s instructions and class name', q(`select description from tasks where user_id='${S.uid}' and assignment_id is not null`).includes('From your class: 9B Biology'));
 
   // New task assignment goes straight to the student's task list
+  await tab(t, 'Assign');
   await t.fill('#as-title', 'Worksheet 2'); await t.fill('#as-due', '2030-01-15'); await t.selectOption('#as-est', '45');
   await t.click('form button:has-text("Assign")');
   await t.waitForSelector('text=Assigned to 1 student');
@@ -100,7 +102,7 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   q(`insert into tutor_messages (user_id, role, content, source) values ('${S.uid}', 'user', 'Private tutor question ${id}', 'ai')`);
 
   // ---------------------------------------------------------------- teacher sees progress, not private data
-  await t.reload(); await t.waitForLoadState('networkidle');
+  await t.reload(); await t.waitForLoadState('networkidle'); await tab(t, 'Progress');
   const table = await t.locator('table').innerText();
   ok('Progress: task done, deck 2/5 studied, test 50%', table.includes('Done') && table.includes('2/5 studied') && table.includes('50%'), table.replace(/\s+/g, ' ').slice(0, 160));
   const page = await t.content();
@@ -119,17 +121,20 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   ok('Code guessing is rate limited', (await U.p.locator('text=Too many attempts').count()) === 1);
   q('delete from rate_limits');
 
+  await tab(t, 'Overview');
   await t.getByRole('switch', { name: 'Accept join requests' }).click(); await sleep(1200);
   await U.p.fill('#cl-code', code); await U.p.click('button:has-text("Join")');
   await U.p.waitForSelector('text=isn’t accepting new students');
   ok('Closed class refuses new requests', q(`select count(*) from class_members where class_id='${classId}' and user_id='${U.uid}'`) === '0');
 
   // Delete an assignment: untouched tasks go, finished ones stay
+  await tab(t, 'Assign');
   await t.locator('li:has-text("Worksheet 2") button[aria-label^="Delete assignment"]').click(); await sleep(1500);
   ok('Untouched assigned task removed from the student', q(`select count(*) from tasks where user_id='${S.uid}' and title='Worksheet 2'`) === '0');
   ok('Finished assigned task kept', q(`select count(*) from tasks where user_id='${S.uid}' and title='Read chapter 4'`) === '1');
 
   // Remove the student: they lose access but keep their work
+  await tab(t, 'Students');
   await t.locator(`li:has-text("Name cls${id}") button:has-text("Remove")`).click(); await sleep(1500);
   ok('Removed student loses access', (await s.goto(B + `/app/classes/${classId}`)).status() === 404);
   ok('Removed student keeps tasks and deck copy', q(`select count(*) from tasks where user_id='${S.uid}' and assignment_id is not null`) === '1' && q(`select count(*) from flashcard_decks where id='${copy}'`) === '1');
