@@ -60,3 +60,31 @@ These are list prices as published by each vendor (check them before deciding; t
 - **Payments failing:** check `/admin → Payments` (provider status and notification log), then the provider's merchant portal. Plans never activate without a verified notification, so a broken notification URL shows up as orders stuck in `pending`.
 - **AI errors:** check `/admin → AI usage → Recent errors`. While the API is down the coach falls back to the offline planner, and quota is refunded for failed requests.
 - **Emails not arriving:** check the Resend dashboard and domain DNS (SPF/DKIM).
+
+## Sign in with Google
+
+Off until both keys are set; with them missing the button is not shown at all.
+
+**Who sets it up.** The Google Cloud project and the OAuth consent screen are created under Google Cloud's terms, which require an adult. A parent, guardian or adult business representative creates them; the developer only receives the two values below and puts them in the server's environment variables (never in chat, never in the repository).
+
+**Steps (adult account holder).**
+1. Google Cloud console → create a project → *APIs & Services* → *OAuth consent screen*: app name ZERLAY, support email, scopes `openid`, `email`, `profile`. While in *Testing*, only the listed test users can sign in.
+2. *Credentials* → *Create credentials* → *OAuth client ID* → type *Web application*.
+3. *Authorized redirect URIs*: `<APP_URL>/api/auth/google/callback`, exactly, one per environment (for example the test service and, later, production).
+4. Copy the client ID and client secret into the service's environment variables.
+
+**Environment variables (server only).**
+
+| Variable | Notes |
+|---|---|
+| `GOOGLE_CLIENT_ID` | From the OAuth client. |
+| `GOOGLE_CLIENT_SECRET` | Secret. Never `NEXT_PUBLIC_`, never committed. |
+| `APP_URL` | Must match the redirect URI's origin. |
+
+`GOOGLE_TEST_ENDPOINTS`, `GOOGLE_AUTH_URL` and `GOOGLE_TOKEN_URL` exist only for the local e2e suite (a fake Google). They are ignored on Render, Netlify and Vercel production.
+
+**How it works.** Authorization code flow with PKCE (S256), `state` and `nonce` kept in a 10-minute, single-use, httpOnly cookie. The code is exchanged server to server; the ID token's `iss`, `aud`/`azp`, `exp`, `iat`, `nonce`, `sub` and `email_verified` are checked before any session is created. Accounts are linked by Google's `sub` (table `user_identities`, migration 014).
+
+**Existing emails.** Verified email → linked automatically. Unverified email → linked, marked verified, its password removed, every other session ended and pending email links cancelled (protects against someone registering the address before its owner). New email → new account without a password; the owner can add one with "Forgot password?" (needs email sending).
+
+**Rollback.** `supabase/rollback/014_google_identities.down.sql` (run by hand; read its notes first: Google-only accounts then need "Forgot password?").
