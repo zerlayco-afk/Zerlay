@@ -9,6 +9,12 @@ type Rule = [RegExp, Tr];
 
 // $1, $2 are the captured parts. "$c1" means: the captured part, translated as a catalog name.
 const RULES: Rule[] = [
+  [/^New join request: (.+)$/, { ru: "Новая заявка в класс: $1", az: "Sinifə yeni sorğu: $1" }],
+  [/^(.+) wants to join\. Approve or decline on the class page\.$/, { ru: "$1 хочет вступить. Одобрите или отклоните на странице класса.", az: "$1 qoşulmaq istəyir. Sinif səhifəsində təsdiqlə və ya rədd et." }],
+  [/^You joined (.+)$/, { ru: "Вы вступили в класс «$1»", az: "“$1” sinfinə qoşuldun" }],
+  [/^Your teacher approved your request\. Assignments are in your task list\.$/, { ru: "Учитель одобрил вашу заявку. Задания уже в вашем списке задач.", az: "Müəllim sorğunu təsdiqlədi. Tapşırıqlar siyahındadır." }],
+  [/^New assignment: (.+)$/, { ru: "Новое задание: $1", az: "Yeni tapşırıq: $1" }],
+  [/^From (.+)\.$/, { ru: "Класс: $1.", az: "Sinif: $1." }],
   [/^Focus session completed: \+(\d+) XP$/, { ru: "Сессия фокуса завершена: +$1 XP", az: "Fokus sessiyası tamamlandı: +$1 XP" }],
   [/^You focused for (\d+) minutes on “(.+)”\.$/, { ru: "Вы сосредоточились на $1 мин: «$2».", az: "$1 dəqiqə fokuslandın: “$2”." }],
   [/^You focused for (\d+) minutes\.$/, { ru: "Вы сосредоточились на $1 мин.", az: "$1 dəqiqə fokuslandın." }],
