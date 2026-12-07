@@ -2217,13 +2217,15 @@
     "kinds": {
       "task": "Tapşırıq",
       "deck": "Kart dəsti",
-      "test": "Test"
+      "test": "Test",
+      "homework": "Ev tapşırığı"
     },
     "aTitle": "Ad",
     "aTitlePh": {
       "task": "məs. 4-cü fəsli oxu və 1–5 suallara cavab ver",
       "deck": "məs. Hüceyrə terminləri",
-      "test": "məs. Test: fotosintez"
+      "test": "məs. Test: fotosintez",
+      "homework": "məs. Esse: Birinci Dünya müharibəsinin səbəbləri"
     },
     "due": "Son tarix (istəyə bağlı)",
     "estimate": "Lazım olan vaxt",
@@ -2238,7 +2240,8 @@
     "kindHint": {
       "task": "Təlimatınla birlikdə hər şagirdin tapşırıq siyahısına avtomatik əlavə olunur.",
       "deck": "Hər şagird aralıqlı təkrar üçün dəstin öz nüsxəsini alır.",
-      "test": "Şagirdlər testi keçir, sən hər birinin ən yaxşı nəticəsini görürsən."
+      "test": "Şagirdlər testi keçir, sən hər birinin ən yaxşı nəticəsini görürsən.",
+      "homework": "Şagirdlər cavabı sinif səhifəsində yazır. Hər cavabı oxuyub rəy və bal verirsən."
     },
     "assign": "Ver",
     "assigned": "{n, plural, =0 {Hələ şagird yoxdur} other {# şagirdə verildi}}.",
@@ -2273,9 +2276,90 @@
     "openDeck": "Dəsti öyrən",
     "takeTest": "Testi keç",
     "retake": "Yenidən keç",
-    "privacyStudent": "Müəllimin gördükləri: bu sinfin tapşırıqlarını bitirib-bitirmədiyin, sinif dəstlərindən neçə kart öyrəndiyin və sinif testlərində ən yaxşı nəticən. AI müəllimlə söhbətlərini, konspektlərini, şəxsi tapşırıq və dəstlərini görmür.",
+    "privacyStudent": "Müəllimin gördükləri: bu sinfin tapşırıqlarını bitirib-bitirmədiyin, ev tapşırığı cavabların, sinif dəstlərindən neçə kart öyrəndiyin və sinif testlərində ən yaxşı nəticən. AI müəllimlə söhbətlərini, konspektlərini, şəxsi tapşırıq və dəstlərini görmür.",
     "teacherOnly": "Sinifləri yalnız müəllim hesabları yarada bilər.",
-    "switchType": "Müəllim hesabına keç"
+    "switchType": "Müəllim hesabına keç",
+    "topic": "Mövzu (istəyə görə)",
+    "topicHint": "Nəticələri qruplaşdırmaq üçün, məs. “Kəsrlər”. Statistikada ən çətin mövzular görünür.",
+    "archivedNoAssign": "Sinif arxivdədir. Tapşırıq əlavə etmək üçün onu bərpa et.",
+    "tabs": {
+      "label": "Sinif bölmələri",
+      "overview": "İcmal",
+      "assign": "Tapşır",
+      "progress": "İrəliləyiş",
+      "students": "Şagirdlər ({n})"
+    },
+    "expiry": {
+      "expired": "Kodun müddəti bitib. Yenisini yarat.",
+      "until": "{date} tarixinədək etibarlıdır",
+      "never": "Müddətsiz",
+      "label": "Yeni kodun müddəti",
+      "optNever": "Müddətsiz",
+      "optDays": "{n} gün"
+    },
+    "ann": {
+      "title": "Elanlar",
+      "teacherB": "Şagirdlər bunları sinif səhifəsində görür və bildiriş alır.",
+      "label": "Yeni elan",
+      "placeholder": "məs. Cümə günü 3–4-cü fəsillər üzrə test.",
+      "post": "Paylaş",
+      "posted": "Elan paylaşıldı",
+      "delete": "Sil",
+      "deleteConfirm": "Bu elan silinsin?",
+      "none": "Hələ elan yoxdur."
+    },
+    "stats": {
+      "title": "Sinif statistikası",
+      "export": "CSV ixrac",
+      "filters": "Filtrlər",
+      "fAssignment": "Tapşırıq",
+      "fStudent": "Şagird",
+      "fFrom": "Son tarix: başlanğıc",
+      "fTo": "Son tarix: son",
+      "all": "Hamısı",
+      "completion": "İcra",
+      "avg": "Orta bal",
+      "overdueStudents": "Gecikmiş işi olan şagirdlər",
+      "hardest": "Ən çətin mövzu",
+      "trend": "Həftələr üzrə icra (son tarixə görə)",
+      "topicsT": "Mövzular",
+      "topicsB": "Əvvəlcə ən çətinlər — bal və icraya görə.",
+      "topicLine": "orta {avg} · icra {done}",
+      "overdueT": "Gecikmiş",
+      "overdueN": "{n} gecikmiş",
+      "noOverdue": "Gecikmiş iş yoxdur.",
+      "doneShort": "{pct}% icra",
+      "studentLine": "icra {done} · orta {avg} · {overdue} gecikmiş"
+    },
+    "fb": {
+      "title": "Cavablar və rəylər",
+      "pick": "Cavabları oxumaq və rəy vermək üçün filtrlərdə tapşırıq seç.",
+      "label": "Rəy",
+      "scoreLabel": "Bal (0–100)",
+      "send": "Rəy göndər",
+      "update": "Rəyi yenilə",
+      "saved": "Rəy göndərildi: {name}",
+      "fromTeacher": "Müəllimin rəyi",
+      "score": "Bal: {n}%"
+    },
+    "hw": {
+      "answer": "Cavabın",
+      "placeholder": "Cavabını bura yaz…",
+      "submit": "Göndər",
+      "resubmit": "Yenidən göndər",
+      "edit": "Cavabı dəyiş",
+      "cancel": "Ləğv et",
+      "submitted": "Təhvil verildi",
+      "notSubmitted": "Təhvil verilməyib",
+      "submittedOn": "Təhvil verildi: {date}"
+    },
+    "me": {
+      "title": "Nəticələrim",
+      "subtitle": "Bunu yalnız sən və müəllimin görür.",
+      "done": "{total} tapşırıqdan {n} icra edilib",
+      "avg": "Orta bal",
+      "overdue": "Gecikmiş"
+    }
   },
   "wrapped": {
     "title": "Təhsil yekunu",

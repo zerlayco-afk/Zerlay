@@ -7,6 +7,18 @@
 type Tr = { ru: string; az: string };
 
 const EXACT: Record<string, Tr> = {
+  "This class code has expired. Ask your teacher for a new one.": { ru: "Срок действия кода класса истёк. Попросите у учителя новый.", az: "Sinif kodunun müddəti bitib. Müəllimdən yenisini istə." },
+  "Announcement not found.": { ru: "Объявление не найдено.", az: "Elan tapılmadı." },
+  "Write the announcement first.": { ru: "Сначала напишите объявление.", az: "Əvvəlcə elanı yaz." },
+  "Keep announcements under 2,000 characters.": { ru: "Объявление должно быть короче 2000 символов.", az: "Elan 2000 simvoldan qısa olmalıdır." },
+  "Too many announcements. Try again later.": { ru: "Слишком много объявлений. Попробуйте позже.", az: "Çox elan. Sonra yenidən cəhd et." },
+  "This class is archived. Restore it first.": { ru: "Класс в архиве. Сначала восстановите его.", az: "Sinif arxivdədir. Əvvəlcə onu bərpa et." },
+  "Write your answer first.": { ru: "Сначала напишите ответ.", az: "Əvvəlcə cavabını yaz." },
+  "Keep your answer under 10,000 characters.": { ru: "Ответ должен быть короче 10 000 символов.", az: "Cavab 10 000 simvoldan qısa olmalıdır." },
+  "Write feedback or give a score.": { ru: "Напишите отзыв или поставьте оценку.", az: "Rəy yaz və ya bal ver." },
+  "Keep feedback under 2,000 characters.": { ru: "Отзыв должен быть короче 2000 символов.", az: "Rəy 2000 simvoldan qısa olmalıdır." },
+  "Student or assignment not found in your class.": { ru: "Ученик или задание не найдены в вашем классе.", az: "Şagird və ya tapşırıq sinfində tapılmadı." },
+  "Keep the topic under 60 characters.": { ru: "Тема должна быть короче 60 символов.", az: "Mövzu 60 simvoldan qısa olmalıdır." },
   "Only teacher accounts can create classes. Switch your account type to Teacher in Settings.": { ru: "Создавать классы могут только аккаунты учителя. Смените тип аккаунта на «Учитель» в настройках.", az: "Sinifləri yalnız müəllim hesabları yarada bilər. Ayarlarda hesab növünü Müəllim et." },
   "A class can have up to 300 assignments. Delete old ones first.": { ru: "В классе может быть до 300 заданий. Сначала удалите старые.", az: "Sinifdə ən çoxu 300 tapşırıq ola bilər. Əvvəlcə köhnələri sil." },
   "A test from a deck needs at least 4 cards with different answers.": { ru: "Для теста из колоды нужно минимум 4 карточки с разными ответами.", az: "Dəstdən test üçün fərqli cavablı ən azı 4 kart lazımdır." },

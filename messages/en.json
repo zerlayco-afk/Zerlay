@@ -2217,13 +2217,15 @@
     "kinds": {
       "task": "Task",
       "deck": "Flashcard deck",
-      "test": "Practice test"
+      "test": "Practice test",
+      "homework": "Homework"
     },
     "aTitle": "Title",
     "aTitlePh": {
       "task": "e.g. Read chapter 4 and answer questions 1–5",
       "deck": "e.g. Cell biology terms",
-      "test": "e.g. Quiz: photosynthesis"
+      "test": "e.g. Quiz: photosynthesis",
+      "homework": "e.g. Essay: causes of World War I"
     },
     "due": "Due date (optional)",
     "estimate": "Time needed",
@@ -2238,7 +2240,8 @@
     "kindHint": {
       "task": "Added automatically to each student’s task list, with your instructions.",
       "deck": "Each student gets their own copy of the deck to study with spaced repetition.",
-      "test": "Students take the test; you see each student’s best score."
+      "test": "Students take the test; you see each student’s best score.",
+      "homework": "Students write their answer on the class page. You read each answer and give feedback and a score."
     },
     "assign": "Assign",
     "assigned": "Assigned to {n, plural, =0 {no students yet} one {# student} other {# students}}.",
@@ -2273,9 +2276,90 @@
     "openDeck": "Study deck",
     "takeTest": "Take test",
     "retake": "Take again",
-    "privacyStudent": "What your teacher sees: whether you finished the tasks from this class, how many cards of the class decks you studied, and your best score on class tests. Never your AI tutor chats, notes, personal tasks or decks.",
+    "privacyStudent": "What your teacher sees: whether you finished the tasks from this class, your homework answers, how many cards of the class decks you studied, and your best score on class tests. Never your AI tutor chats, notes, personal tasks or decks.",
     "teacherOnly": "Only teacher accounts can create classes.",
-    "switchType": "Switch to a teacher account"
+    "switchType": "Switch to a teacher account",
+    "topic": "Topic (optional)",
+    "topicHint": "Used to group results, e.g. “Fractions”. Shown in stats as the hardest topics.",
+    "archivedNoAssign": "This class is archived. Restore it to add assignments.",
+    "tabs": {
+      "label": "Class sections",
+      "overview": "Overview",
+      "assign": "Assign",
+      "progress": "Progress",
+      "students": "Students ({n})"
+    },
+    "expiry": {
+      "expired": "This code has expired. Make a new one.",
+      "until": "Valid until {date}",
+      "never": "Never expires",
+      "label": "New code valid for",
+      "optNever": "No expiry",
+      "optDays": "{n, plural, one {# day} other {# days}}"
+    },
+    "ann": {
+      "title": "Announcements",
+      "teacherB": "Students see these on the class page and get a notification.",
+      "label": "New announcement",
+      "placeholder": "e.g. Test on Friday covers chapters 3–4.",
+      "post": "Post",
+      "posted": "Announcement posted",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this announcement?",
+      "none": "No announcements yet."
+    },
+    "stats": {
+      "title": "Class stats",
+      "export": "Export CSV",
+      "filters": "Filters",
+      "fAssignment": "Assignment",
+      "fStudent": "Student",
+      "fFrom": "Due from",
+      "fTo": "Due to",
+      "all": "All",
+      "completion": "Completion",
+      "avg": "Average score",
+      "overdueStudents": "Students with overdue work",
+      "hardest": "Hardest topic",
+      "trend": "Completion by week (by due date)",
+      "topicsT": "Topics",
+      "topicsB": "Hardest first, from scores and completion.",
+      "topicLine": "avg {avg} · done {done}",
+      "overdueT": "Overdue",
+      "overdueN": "{n} overdue",
+      "noOverdue": "Nothing overdue.",
+      "doneShort": "{pct}% done",
+      "studentLine": "done {done} · avg {avg} · {overdue} overdue"
+    },
+    "fb": {
+      "title": "Answers and feedback",
+      "pick": "Choose an assignment in the filters to read answers and give feedback.",
+      "label": "Feedback",
+      "scoreLabel": "Score (0–100)",
+      "send": "Send feedback",
+      "update": "Update feedback",
+      "saved": "Feedback sent to {name}",
+      "fromTeacher": "Feedback from your teacher",
+      "score": "Score: {n}%"
+    },
+    "hw": {
+      "answer": "Your answer",
+      "placeholder": "Write your answer here…",
+      "submit": "Submit",
+      "resubmit": "Submit again",
+      "edit": "Edit answer",
+      "cancel": "Cancel",
+      "submitted": "Submitted",
+      "notSubmitted": "Not submitted",
+      "submittedOn": "Submitted {date}"
+    },
+    "me": {
+      "title": "My performance",
+      "subtitle": "Only you and your teacher see this.",
+      "done": "{n} of {total} done",
+      "avg": "Average score",
+      "overdue": "Overdue"
+    }
   },
   "wrapped": {
     "title": "Study Wrapped",
