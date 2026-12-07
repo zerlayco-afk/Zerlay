@@ -15,6 +15,7 @@ import { TierBadge } from "@/components/app/UserAvatar";
 import { TodayWidget, CustomizeDashboard, OneThing } from "@/components/app/dashboard/DashboardClient";
 import { CHALLENGES, HOURS } from "@/lib/onboarding";
 import { Target } from "lucide-react";
+import { RoleHome } from "@/components/app/dashboard/RoleHome";
 import { getLocale, getTranslations } from "next-intl/server";
 import { catalogText } from "@/lib/i18n/catalog";
 import { intlLocale, levelKey } from "@/lib/i18n/locale";
@@ -104,6 +105,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
         <CustomizeDashboard widgets={widgets} hidden={[...hidden]} />
       </div>
+
+      <RoleHome type={user.account_type} userId={user.id} today={today} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {show("progress") ? (

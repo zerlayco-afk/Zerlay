@@ -12,5 +12,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ClassesPage() {
   const user = await requireUser();
   const { teaching, enrolled } = await myClasses(user.id);
-  return <ClassesView teaching={teaching} enrolled={enrolled} demo={user.is_demo} />;
+  return <ClassesView teaching={teaching} enrolled={enrolled} demo={user.is_demo} teacher={user.account_type === "teacher"} />;
 }

@@ -41,6 +41,7 @@ export async function createClass(input: z.input<typeof ClassInput>) {
   return act(async () => {
     const u = await actionUser();
     if (u.is_demo) throw new ActionError("Demo accounts can’t create classes. Create a free account first.");
+    if (u.account_type !== "teacher") throw new ActionError("Only teacher accounts can create classes. Switch your account type to Teacher in Settings.");
     const v = ClassInput.parse(input);
     const id = await sql.begin(async (tx) => {
       const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from classes where teacher_id = ${u.id} and archived_at is null`;

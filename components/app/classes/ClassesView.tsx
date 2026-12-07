@@ -11,7 +11,7 @@ import { createClass, joinClass } from "@/lib/actions/classes";
 type Teaching = { id: string; name: string; subject: string; code: string; joining_open: boolean; archived: boolean; students: number; pending: number; assignments: number };
 type Enrolled = { id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; open: number };
 
-export function ClassesView({ teaching, enrolled, demo }: { teaching: Teaching[]; enrolled: Enrolled[]; demo: boolean }) {
+export function ClassesView({ teaching, enrolled, demo, teacher }: { teaching: Teaching[]; enrolled: Enrolled[]; demo: boolean; teacher: boolean }) {
   const t = useTranslations("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -33,11 +33,15 @@ export function ClassesView({ teaching, enrolled, demo }: { teaching: Teaching[]
         </Card>
         <Card className="p-5 sm:p-6">
           <CardHeader title={t("createT")} subtitle={t("createB")} />
-          <form className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await createClass(f); if (!r.ok) { setMsg({ tone: "error", text: r.error }); return; } router.push(`/app/classes/${r.data.id}`); }); }}>
-            <Field label={t("name")} htmlFor="cl-name"><Input id="cl-name" required maxLength={80} placeholder={t("namePh")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} disabled={demo} /></Field>
-            <Field label={t("subject")} htmlFor="cl-subject"><Input id="cl-subject" maxLength={60} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} disabled={demo} /></Field>
-            <Button type="submit" loading={pending} disabled={demo}>{t("create")}</Button>
-          </form>
+          {teacher ? (
+            <form className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await createClass(f); if (!r.ok) { setMsg({ tone: "error", text: r.error }); return; } router.push(`/app/classes/${r.data.id}`); }); }}>
+              <Field label={t("name")} htmlFor="cl-name"><Input id="cl-name" required maxLength={80} placeholder={t("namePh")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} disabled={demo} /></Field>
+              <Field label={t("subject")} htmlFor="cl-subject"><Input id="cl-subject" maxLength={60} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} disabled={demo} /></Field>
+              <Button type="submit" loading={pending} disabled={demo}>{t("create")}</Button>
+            </form>
+          ) : (
+            <p className="text-[14px] text-muted">{t("teacherOnly")} <Link href="/app/settings#account-type" className="text-violet-3 underline">{t("switchType")}</Link></p>
+          )}
         </Card>
       </div>
       {demo ? <p className="mt-3 text-[13px] text-muted">{t("demo")}</p> : null}

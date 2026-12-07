@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       user={{
         name: user.display_name, username: user.username, isAdmin: user.role === "admin", xp: user.xp_balance, streak: shell.streak,
         tier: shell.tier, level: shell.level.level, levelName: lk ? t(lk) : shell.level.name, levelProgress: shell.level.progress, unread: shell.unread,
-        verified: Boolean(user.email_verified_at),
+        verified: Boolean(user.email_verified_at), accountType: user.account_type,
         demoHours: user.is_demo && user.demo_expires_at ? Math.max(1, Math.ceil((new Date(user.demo_expires_at).getTime() - Date.now()) / 3_600_000)) : null,
       }}
       avatar={eq.avatar?.preview}

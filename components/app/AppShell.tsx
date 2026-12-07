@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   LayoutDashboard, ListTodo, FolderKanban, Sparkles, Timer, Trophy, Store, Medal, ChartColumn, User, Settings, CreditCard,
-  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit, GraduationCap, School,
+  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit, GraduationCap, School, Users,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
@@ -23,43 +23,51 @@ import { HtmlLang } from "@/components/HtmlLang";
 
 /** `label` is a key in messages: shell.nav.<label>. */
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
-export const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "groupWork", items: [
-    { href: "/app", label: "home", icon: LayoutDashboard },
-    { href: "/app/tasks", label: "tasks", icon: ListTodo },
-    { href: "/app/projects", label: "projects", icon: FolderKanban },
-    { href: "/app/coach", label: "coach", icon: Sparkles },
-    { href: "/app/focus", label: "focus", icon: Timer },
-    { href: "/app/study", label: "study", icon: GraduationCap },
-      { href: "/app/classes", label: "classes", icon: School },
-  ] },
-  { group: "groupProgress", items: [
-    { href: "/app/xp", label: "xp", icon: Zap },
-    { href: "/app/challenges", label: "challenges", icon: Trophy },
-    { href: "/app/galaxy", label: "galaxy", icon: Orbit },
-    { href: "/app/store", label: "store", icon: Store },
-    { href: "/app/leaderboard", label: "leaderboard", icon: Medal },
-    { href: "/app/analytics", label: "analytics", icon: ChartColumn },
-  ] },
-  { group: "groupAccount", items: [
-    { href: "/app/profile", label: "profile", icon: User },
-    { href: "/app/settings", label: "settings", icon: Settings },
-    { href: "/app/billing", label: "billing", icon: CreditCard },
-  ] },
-];
+const I = {
+  home: { href: "/app", label: "home", icon: LayoutDashboard },
+  tasks: { href: "/app/tasks", label: "tasks", icon: ListTodo },
+  projects: { href: "/app/projects", label: "projects", icon: FolderKanban },
+  coach: { href: "/app/coach", label: "coach", icon: Sparkles },
+  focus: { href: "/app/focus", label: "focus", icon: Timer },
+  study: { href: "/app/study", label: "study", icon: GraduationCap },
+  classes: { href: "/app/classes", label: "classes", icon: School },
+  parent: { href: "/app/parent", label: "parent", icon: Users },
+  xp: { href: "/app/xp", label: "xp", icon: Zap },
+  challenges: { href: "/app/challenges", label: "challenges", icon: Trophy },
+  galaxy: { href: "/app/galaxy", label: "galaxy", icon: Orbit },
+  store: { href: "/app/store", label: "store", icon: Store },
+  leaderboard: { href: "/app/leaderboard", label: "leaderboard", icon: Medal },
+  analytics: { href: "/app/analytics", label: "analytics", icon: ChartColumn },
+  profile: { href: "/app/profile", label: "profile", icon: User },
+  settings: { href: "/app/settings", label: "settings", icon: Settings },
+  billing: { href: "/app/billing", label: "billing", icon: CreditCard },
+} satisfies Record<string, NavItem>;
 
-const MOBILE_TABS = [
-  { href: "/app", label: "home", icon: LayoutDashboard },
-  { href: "/app/tasks", label: "tasks", icon: ListTodo },
-  { href: "/app/coach", label: "tabCoach", icon: Sparkles },
-  { href: "/app/focus", label: "tabFocus", icon: Timer },
-];
+export type AccountType = "student" | "teacher" | "personal" | "parent";
+const PROGRESS = { group: "groupProgress", items: [I.xp, I.challenges, I.galaxy, I.store, I.leaderboard, I.analytics] };
+const ACCOUNT = { group: "groupAccount", items: [I.profile, I.settings, I.billing] };
+
+/** Menu per account type. Every page stays reachable for everyone; only the order and grouping change. */
+export function navFor(type: AccountType): { group: string; items: NavItem[] }[] {
+  if (type === "student") return [{ group: "groupStudy", items: [I.home, I.study, I.classes, I.tasks, I.focus, I.coach, I.projects] }, PROGRESS, ACCOUNT];
+  if (type === "teacher") return [{ group: "groupTeach", items: [I.home, I.classes, I.tasks, I.focus, I.study, I.coach, I.projects] }, PROGRESS, ACCOUNT];
+  if (type === "parent") return [{ group: "groupFamily", items: [I.home, I.parent, I.tasks, I.focus, I.coach, I.study] }, PROGRESS, ACCOUNT];
+  return [{ group: "groupWork", items: [I.home, I.tasks, I.projects, I.coach, I.focus, I.study, I.classes] }, PROGRESS, ACCOUNT];
+}
+export const NAV = navFor("personal");
+
+function mobileTabs(type: AccountType): NavItem[] {
+  if (type === "student") return [I.home, I.study, I.tasks, { ...I.focus, label: "tabFocus" }];
+  if (type === "teacher") return [I.home, I.classes, I.tasks, { ...I.focus, label: "tabFocus" }];
+  if (type === "parent") return [I.home, I.parent, I.tasks, { ...I.focus, label: "tabFocus" }];
+  return [I.home, I.tasks, { ...I.coach, label: "tabCoach" }, { ...I.focus, label: "tabFocus" }];
+}
 
 type ShellProps = {
   children: ReactNode;
   /** Page language (en, az, ru); sets lang on the app root for screen readers and hyphenation. */
   locale?: string;
-  user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean; demoHours?: number | null };
+  user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean; demoHours?: number | null; accountType?: AccountType };
   avatar?: Record<string, unknown>;
   frame?: Record<string, unknown>;
   theme: { appearance: string; accent?: string; bg?: string; compact: boolean; confetti: boolean };
@@ -74,6 +82,8 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
   const t = useTranslations("shell");
   const n = (k: string) => t(`nav.${k}`);
   useEffect(() => setMoreOpen(false), [path]);
+  const nav = navFor(user.accountType ?? "personal");
+  const tabs = mobileTabs(user.accountType ?? "personal");
 
   return (
     <div lang={locale} className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
@@ -88,7 +98,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
             <span className="text-[14px] font-semibold tracking-[0.22em] text-fg">ZERLAY</span>
           </Link>
           <nav aria-label={n("appNav")} className="flex-1 overflow-y-auto px-3 pb-4">
-            {NAV.map((g) => (
+            {nav.map((g) => (
               <div key={g.group} className="mt-4 first:mt-1">
                 <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-subtle">{n(g.group)}</p>
                 <ul className="space-y-0.5">
@@ -161,7 +171,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
         {/* Mobile tab bar */}
         <nav aria-label={n("appNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
           <ul className="grid grid-cols-5">
-            {MOBILE_TABS.map(({ href, label, icon: Icon }) => {
+            {tabs.map(({ href, label, icon: Icon }) => {
               const active = isActive(path, href);
               return (
                 <li key={href}>
@@ -189,7 +199,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
               </div>
               <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"><span className="text-[13px] text-fg-2">{n("language")}</span><LanguageSwitch locale={locale} label={n("language")} /></div>
               <ul className="grid grid-cols-3 gap-2">
-                {([...NAV.flatMap((g) => g.items), ...(user.isAdmin ? [{ href: "/admin", label: "admin", icon: ShieldCheck }] : [])] as NavItem[]).map(({ href, label, icon: Icon }) => (
+                {([...nav.flatMap((g) => g.items), ...(user.isAdmin ? [{ href: "/admin", label: "admin", icon: ShieldCheck }] : [])] as NavItem[]).map(({ href, label, icon: Icon }) => (
                   <li key={href}>
                     <Link href={href} className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-[12px] ${isActive(path, href) ? "border-violet/40 bg-violet/10 text-fg" : "border-line text-fg-2"}`}>
                       <Icon className="size-5" aria-hidden="true" />{n(label)}
