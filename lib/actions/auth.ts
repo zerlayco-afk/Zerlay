@@ -130,6 +130,8 @@ export async function changePassword(input: { current: string; next: string }): 
     const u = await actionUser();
     const pw = password.parse(input.next);
     const [row] = await sql<{ password_hash: string }[]>`select password_hash from users where id = ${u.id}`;
+    // Accounts created or re-secured through Google have no password ("!…"); they add one with the reset email.
+    if (row.password_hash.startsWith("!")) throw new ActionError("Your account doesn’t have a password yet. Choose “Forgot password?” on the sign-in page to set one.");
     if (!(await verifyPassword(String(input.current || ""), row.password_hash))) throw new ActionError("Your current password isn’t correct.");
     await sql`update users set password_hash = ${await hashPassword(pw)} where id = ${u.id}`;
     await sql`delete from sessions where user_id = ${u.id}`;
