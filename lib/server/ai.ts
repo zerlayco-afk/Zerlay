@@ -55,11 +55,11 @@ export async function logAi(row: { userId: string | null; kind: string; source: 
 }
 
 /** One structured-output call to Claude, logged with tokens, cost and latency. */
-async function callStructured<T>(opts: { userId: string; kind: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number; effort?: "low" | "medium" | "high" }): Promise<{ data: T | null; refused: boolean }> {
+export async function callStructured<T>(opts: { userId: string; kind: string; model?: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number; effort?: "low" | "medium" | "high" }): Promise<{ data: T | null; refused: boolean }> {
   const started = Date.now();
   try {
     const response = await getClient().beta.messages.create({
-      model: AI_MODEL,
+      model: opts.model ?? AI_MODEL,
       max_tokens: opts.maxTokens ?? 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
@@ -275,6 +275,9 @@ How you work:
 - Only put items in "tasks" when the user asked for a plan, a breakdown, or new work to add. The user reviews and accepts them; they are not added automatically. Leave "tasks" empty for check-ins, questions, reviews and reports.`;
 
 export type CoachTurn = { role: "user" | "assistant"; content: string };
+
+/** Cheaper model for short, well-defined jobs (grading answers). Defaults to the main model. */
+export const AI_MODEL_FAST = process.env.AI_MODEL_FAST || AI_MODEL;
 
 const LANGUAGE: Record<string, string> = { ru: "Russian", az: "Azerbaijani" };
 /** Instruction that makes the model answer in the user's interface language (English needs none). */
