@@ -37,6 +37,7 @@ export type SessionUser = {
   dashboard_widgets: string[];
   bio: string;
   locale: string;
+  account_type: "student" | "teacher" | "personal" | "parent";
   created_at: Date;
   onboarding: import("@/lib/onboarding").Onboarding;
   onboarded_at: Date | null;
@@ -88,7 +89,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   const rows = await sql<SessionUser[]>`
     select u.id, u.email::text as email, u.username::text as username, u.display_name, u.role, u.email_verified_at, u.timezone, u.appearance, u.avatar,
            u.xp_balance, u.xp_lifetime, u.current_streak, u.best_streak, u.last_active_day::text as last_active_day,
-           u.streak_freezes, u.is_demo, u.demo_expires_at, u.daily_goal, u.weekly_goal, u.is_public, u.show_activity, u.notification_prefs, u.dashboard_widgets, u.bio, u.locale, u.created_at,
+           u.streak_freezes, u.is_demo, u.demo_expires_at, u.daily_goal, u.weekly_goal, u.is_public, u.show_activity, u.notification_prefs, u.dashboard_widgets, u.bio, u.locale, u.account_type, u.created_at,
            u.onboarding, u.onboarded_at, u.email_prefs
     from sessions s join users u on u.id = s.user_id
     where s.id = ${sha256(token)} and s.expires_at > now() and u.disabled_at is null`;

@@ -45,6 +45,27 @@ export function LoginForm() {
   );
 }
 
+/** "I am a…" choice at signup. It sets the dashboard and menu and can be changed later in Settings. */
+function AccountTypePicker() {
+  const t = useTranslations("auth.type");
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[13.5px] font-medium text-fg">{t("label")}</legend>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {(["student", "teacher", "personal"] as const).map((k) => (
+          <label key={k} className="flex cursor-pointer flex-col rounded-xl border border-line p-3 transition-colors has-[:checked]:border-violet has-[:checked]:bg-violet/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-violet">
+            <span className="flex items-center gap-2 text-[14px] font-medium text-fg">
+              <input type="radio" name="accountType" value={k} defaultChecked={k === "personal"} className="accent-[var(--color-violet)]" />{t(k)}
+            </span>
+            <span className="mt-1 text-[12px] leading-snug text-muted">{t(`${k}D`)}</span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[12px] text-subtle">{t("hint")}</p>
+    </fieldset>
+  );
+}
+
 export function SignupForm() {
   const t = useTranslations("auth");
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +80,7 @@ export function SignupForm() {
     start(async () => {
       const r = await signup({
         displayName: String(f.get("displayName")), username: String(f.get("username")), email: String(f.get("email")),
-        password: String(f.get("password")), timezone: tz,
+        password: String(f.get("password")), timezone: tz, accountType: (f.get("accountType") || "personal") as "student" | "teacher" | "personal",
       });
       if (!r.ok) { setError(r.error); return; }
       router.push(r.data.devLink ? `/onboarding?devVerify=${encodeURIComponent(r.data.devLink)}` : "/onboarding");
@@ -75,6 +96,7 @@ export function SignupForm() {
       </div>
       <Field label={t("email")} htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required /></Field>
       <Field label={t("password")} htmlFor="password" hint={t("pwHint")}><PasswordInput id="password" autoComplete="new-password" /></Field>
+      <AccountTypePicker />
       <p className="text-[12.5px] text-subtle">{t.rich("agree", { terms: (c) => <Link href="/terms" className="underline">{c}</Link>, privacy: (c) => <Link href="/privacy" className="underline">{c}</Link> })}</p>
       <Button type="submit" size="lg" loading={pending} className="w-full">{t("create")}</Button>
     </form>

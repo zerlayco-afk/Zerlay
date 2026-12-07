@@ -29,6 +29,7 @@ const SignupInput = z.object({
   email,
   password,
   timezone: z.string().optional(),
+  accountType: z.enum(["student", "teacher", "personal"]).default("personal"),
 });
 
 async function sendVerification(userId: string, to: string) {
@@ -50,8 +51,8 @@ export async function signup(input: z.input<typeof SignupInput>): Promise<Action
     try {
       userId = await sql.begin(async (tx) => {
         const [u] = await tx<{ id: string }[]>`
-          insert into users (email, password_hash, username, display_name, timezone, role, locale)
-          values (${data.email}, ${hash}, ${data.username}, ${data.displayName}, ${tz}, ${admins.includes(data.email) ? "admin" : "user"}, ${locale})
+          insert into users (email, password_hash, username, display_name, timezone, role, locale, account_type)
+          values (${data.email}, ${hash}, ${data.username}, ${data.displayName}, ${tz}, ${admins.includes(data.email) ? "admin" : "user"}, ${locale}, ${data.accountType})
           returning id`;
         await tx`insert into subscriptions (user_id) values (${u.id})`;
         return u.id;

@@ -6,6 +6,7 @@ import { emailConfigured } from "@/lib/server/email";
 import type { Onboarding } from "@/lib/onboarding";
 import { PageHeader } from "@/components/app/ui";
 import { SettingsView } from "@/components/app/settings/SettingsView";
+import { AccountTypeCard } from "@/components/app/settings/AccountTypeCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("settings"))("title") };
@@ -32,6 +33,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title={t("title")} />
+      <AccountTypeCard current={user.account_type} />
       <SettingsView email={user.email} verified={!!user.email_verified_at} username={user.username} timezone={user.timezone} appearance={user.appearance} locale={user.locale}
         dailyGoal={user.daily_goal} weeklyGoal={user.weekly_goal} isPublic={user.is_public} showActivity={user.show_activity} prefs={user.notification_prefs ?? {}}
         planName={shell.plan.name} emailEnabled={emailConfigured()}

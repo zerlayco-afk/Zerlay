@@ -106,3 +106,14 @@ export async function updateEmailPrefs(input: { weeklySummary: boolean; productU
     return null;
   });
 }
+
+/** Switch the account type (dashboard and menu). "parent" is set only by linking to a student. */
+export async function setAccountType(type: "student" | "teacher" | "personal") {
+  return act(async () => {
+    const u = await actionUser();
+    const t = z.enum(["student", "teacher", "personal"]).parse(type);
+    await sql`update users set account_type = ${t} where id = ${u.id}`;
+    revalidatePath("/app", "layout");
+    return null;
+  });
+}
