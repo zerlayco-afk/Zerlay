@@ -100,6 +100,17 @@ const EXACT: Record<string, Tr> = {
   "You’ve reached the limit of 2,000 open tasks. Complete or delete some first.": { ru: "Достигнут лимит в 2000 открытых задач. Сначала выполните или удалите часть.", az: "2000 açıq tapşırıq limitinə çatmısan. Əvvəlcə bəzilərini tamamla və ya sil." },
   "You’ve sent a lot of requests. Try again later.": { ru: "Вы отправили много запросов. Попробуйте позже.", az: "Çox sorğu göndərmisən. Sonra yenidən cəhd et." },
   "You’ve sent several reports today. Our team will review them.": { ru: "Сегодня вы уже отправили несколько жалоб. Команда их рассмотрит.", az: "Bu gün artıq bir neçə şikayət göndərmisən. Komandamız onlara baxacaq." },
+  "Give the deck a name.": { ru: "Дайте колоде название.", az: "Dəstəyə ad ver." },
+  "Keep the deck name under 80 characters.": { ru: "Название колоды должно быть короче 80 символов.", az: "Dəstənin adı 80 simvoldan qısa olmalıdır." },
+  "Write the question side.": { ru: "Заполните сторону с вопросом.", az: "Sual tərəfini yaz." },
+  "Write the answer side.": { ru: "Заполните сторону с ответом.", az: "Cavab tərəfini yaz." },
+  "Keep the question under 500 characters.": { ru: "Вопрос должен быть короче 500 символов.", az: "Sual 500 simvoldan qısa olmalıdır." },
+  "Keep the answer under 1,000 characters.": { ru: "Ответ должен быть короче 1000 символов.", az: "Cavab 1000 simvoldan qısa olmalıdır." },
+  "Deck not found.": { ru: "Колода не найдена.", az: "Dəstə tapılmadı." },
+  "Card not found.": { ru: "Карточка не найдена.", az: "Kart tapılmadı." },
+  "You can have up to 100 decks.": { ru: "Можно создать не больше 100 колод.", az: "Ən çoxu 100 dəstə yarada bilərsən." },
+  "A deck can hold up to 1,000 cards. Start a new deck for the rest.": { ru: "В колоде может быть не больше 1000 карточек. Для остальных создайте новую колоду.", az: "Dəstədə ən çoxu 1000 kart ola bilər. Qalanları üçün yeni dəstə yarat." },
+  "No cards found. Put one card per line: question - answer.": { ru: "Карточки не найдены. Пишите по одной на строку: вопрос - ответ.", az: "Kart tapılmadı. Hər sətirdə bir kart yaz: sual - cavab." },
 };
 
 // Messages with numbers or names. Each pattern matches the English text; $1, $2 are the captured parts.
