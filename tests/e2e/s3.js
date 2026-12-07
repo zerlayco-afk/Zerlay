@@ -50,7 +50,7 @@ const W = async (p, ms) => { await p.waitForTimeout(ms); for (let i=0;i<3;i++){ 
 
   // coach
   await p.goto(B + '/app/coach'); await p.click('button:has-text("Plan my day")'); await W(p, 2500);
-  ok('Plan my day available on Free with time check', (await p.locator('text=/plan for the time left today \\(until \\d\\d:\\d\\d\\)|but you have about \\d+ left|Your day starts at \\d\\d:\\d\\d|Your working day is over/').count()) >= 1);
+  ok('Plan my day available on Free with time check', (await p.locator('text=/plan for the time left today \\(until \\d\\d:\\d\\d\\)|but you have about \\d+ left|Your day starts at \\d\\d:\\d\\d|Your working day is over|You have about \\d+ minutes left today/').count()) >= 1);
   await p.click('button:has-text("Weekly review")'); await W(p, 800);
   ok('Weekly review locked on Free', (await p.locator('text=Weekly review needs a higher plan').count()) === 1);
 

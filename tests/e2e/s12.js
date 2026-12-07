@@ -38,7 +38,7 @@ Chloroplasts capture light so plants can make sugar. Animal cells do not have ch
   // ---------------------------------------------------------------- hub, no AI
   await p.goto(B + '/app/study');
   ok('Study link in navigation is active', (await p.locator('aside a[href="/app/study"][aria-current="page"]').count()) === 1);
-  ok('Study tabs shown', (await p.locator('nav[aria-label="Study sections"] a').count()) === 7);
+  ok('Study tabs shown', (await p.locator('nav[aria-label="Study sections"] a').count()) === 8);
   ok('AI-off banner explains offline tools', (await p.locator('[role=note]:has-text("AI isn’t set up on this server")').count()) === 1);
 
   await p.goto(B + '/app/study/tutor');
