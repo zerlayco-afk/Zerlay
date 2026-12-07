@@ -31,21 +31,22 @@ export async function roleIn(userId: string, classId: string, db: Db = sql): Pro
   return r?.role ?? null;
 }
 
-export type Assignment = { id: string; kind: "task" | "deck" | "test"; title: string; instructions: string; due_date: string | null; estimate_min: number | null; test_id: string | null; source_deck_id: string | null; created_at: Date };
+export type Assignment = { id: string; kind: "task" | "deck" | "test" | "homework"; title: string; topic: string; instructions: string; due_date: string | null; estimate_min: number | null; test_id: string | null; source_deck_id: string | null; created_at: Date };
 
 /**
  * Teacher view. Progress comes only from what the assignment created: the assigned task's status,
  * the student's copy of the assigned deck, and attempts made for the assignment. Nothing else.
  */
 export async function teacherClass(userId: string, classId: string) {
-  const [c] = await sql<{ id: string; name: string; subject: string; code: string; joining_open: boolean; archived: boolean }[]>`
-    select id, name, subject, code, joining_open, archived_at is not null as archived from classes where id = ${classId} and teacher_id = ${userId}`;
+  const [c] = await sql<{ id: string; name: string; subject: string; code: string; joining_open: boolean; archived: boolean; code_expires_at: Date | null; code_expired: boolean }[]>`
+    select id, name, subject, code, joining_open, archived_at is not null as archived, code_expires_at, coalesce(code_expires_at <= now(), false) as code_expired
+    from classes where id = ${classId} and teacher_id = ${userId}`;
   if (!c) return null;
-  const [members, assignments, tasks, decks, tests] = await Promise.all([
+  const [members, assignments, tasks, decks, tests, attempts, submissions, announcements] = await Promise.all([
     sql<{ user_id: string; display_name: string; username: string; status: "pending" | "active"; requested_at: Date }[]>`
       select m.user_id, u.display_name, u.username, m.status, m.requested_at from class_members m join users u on u.id = m.user_id
       where m.class_id = ${classId} order by m.status desc, u.display_name`,
-    sql<Assignment[]>`select id, kind, title, instructions, due_date::text as due_date, estimate_min, test_id, source_deck_id, created_at from class_assignments where class_id = ${classId} order by created_at desc`,
+    sql<Assignment[]>`select id, kind, title, topic, instructions, due_date::text as due_date, estimate_min, test_id, source_deck_id, created_at from class_assignments where class_id = ${classId} order by created_at desc`,
     sql<{ assignment_id: string; user_id: string; done: boolean }[]>`
       select k.assignment_id, k.user_id, k.status = 'completed' as done from tasks k join class_assignments a on a.id = k.assignment_id where a.class_id = ${classId}`,
     sql<{ assignment_id: string; user_id: string; total: number; studied: number; mastered: number }[]>`
@@ -57,8 +58,17 @@ export async function teacherClass(userId: string, classId: string) {
     sql<{ assignment_id: string; user_id: string; best: number; tries: number }[]>`
       select p.assignment_id, p.user_id, max(round(100.0 * p.score / p.total))::int as best, count(*)::int as tries
       from practice_attempts p join class_assignments a on a.id = p.assignment_id where a.class_id = ${classId} group by p.assignment_id, p.user_id`,
+    sql<{ assignment_id: string; user_id: string; pct: number; day: string }[]>`
+      select p.assignment_id, p.user_id, round(100.0 * p.score / p.total)::int as pct, p.finished_at::date::text as day
+      from practice_attempts p join class_assignments a on a.id = p.assignment_id where a.class_id = ${classId} order by p.finished_at`,
+    sql<{ assignment_id: string; user_id: string; body: string | null; submitted_at: Date | null; feedback: string | null; score: number | null; feedback_at: Date | null }[]>`
+      select s.assignment_id, s.user_id, s.body, s.submitted_at, s.feedback, s.score, s.feedback_at
+      from class_submissions s join class_assignments a on a.id = s.assignment_id
+      join class_members m on m.class_id = a.class_id and m.user_id = s.user_id and m.status = 'active'
+      where a.class_id = ${classId}`,
+    sql<{ id: string; body: string; created_at: Date }[]>`select id, body, created_at from class_announcements where class_id = ${classId} order by created_at desc limit 50`,
   ]);
-  return { ...c, members, assignments, progress: { tasks, decks, tests } };
+  return { ...c, members, assignments, announcements, submissions, progress: { tasks, decks, tests, attempts } };
 }
 
 /** Student view: the class, its assignments and only this student's own progress on them. */
@@ -68,16 +78,24 @@ export async function studentClass(userId: string, classId: string) {
     from class_members m join classes c on c.id = m.class_id join users t on t.id = c.teacher_id
     where m.class_id = ${classId} and m.user_id = ${userId}`;
   if (!c) return null;
-  if (c.status !== "active") return { ...c, assignments: [] };
-  const assignments = await sql<(Assignment & { task_id: string | null; task_done: boolean | null; deck_id: string | null; best: number | null })[]>`
-    select a.id, a.kind, a.title, a.instructions, a.due_date::text as due_date, a.estimate_min, a.test_id, a.source_deck_id, a.created_at,
-      k.id as task_id, k.status = 'completed' as task_done, d.id as deck_id,
-      (select max(round(100.0 * p.score / p.total))::int from practice_attempts p where p.assignment_id = a.id and p.user_id = ${userId}) as best
-    from class_assignments a
-    left join tasks k on k.assignment_id = a.id and k.user_id = ${userId}
-    left join flashcard_decks d on d.assignment_id = a.id and d.user_id = ${userId}
-    where a.class_id = ${classId} order by a.due_date asc nulls last, a.created_at desc`;
-  return { ...c, assignments };
+  if (c.status !== "active") return { ...c, assignments: [], announcements: [] };
+  const [assignments, announcements] = await Promise.all([
+    sql<(Assignment & { task_id: string | null; task_done: boolean | null; deck_id: string | null; deck_total: number | null; deck_studied: number | null; best: number | null;
+      sub_body: string | null; submitted_at: Date | null; feedback: string | null; score: number | null; feedback_at: Date | null })[]>`
+      select a.id, a.kind, a.title, a.topic, a.instructions, a.due_date::text as due_date, a.estimate_min, a.test_id, a.source_deck_id, a.created_at,
+        k.id as task_id, k.status = 'completed' as task_done, d.id as deck_id,
+        (select count(*)::int from flashcards f where f.deck_id = d.id) as deck_total,
+        (select count(*)::int from flashcards f where f.deck_id = d.id and (f.repetitions > 0 or f.lapses > 0)) as deck_studied,
+        (select max(round(100.0 * p.score / p.total))::int from practice_attempts p where p.assignment_id = a.id and p.user_id = ${userId}) as best,
+        s.body as sub_body, s.submitted_at, s.feedback, s.score, s.feedback_at
+      from class_assignments a
+      left join tasks k on k.assignment_id = a.id and k.user_id = ${userId}
+      left join flashcard_decks d on d.assignment_id = a.id and d.user_id = ${userId}
+      left join class_submissions s on s.assignment_id = a.id and s.user_id = ${userId}
+      where a.class_id = ${classId} order by a.due_date asc nulls last, a.created_at desc`,
+    sql<{ id: string; body: string; created_at: Date }[]>`select id, body, created_at from class_announcements where class_id = ${classId} order by created_at desc limit 20`,
+  ]);
+  return { ...c, assignments, announcements };
 }
 
 /** Teacher's own decks and tests that can be assigned. */
