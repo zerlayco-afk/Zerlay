@@ -185,7 +185,11 @@
       "flashcards": "Flashcards",
       "study": "Study",
       "classes": "Classes",
-      "language": "Language"
+      "language": "Language",
+      "groupStudy": "Study",
+      "groupTeach": "Teaching",
+      "groupFamily": "Family",
+      "parent": "Parent view"
     },
     "level": "Level {level} · {name}",
     "streakTitle": "Current streak",
@@ -683,7 +687,11 @@
     "delType": "Type your username <b>{name}</b> to confirm.",
     "username": "Username",
     "cancel": "Cancel",
-    "delPerm": "Delete permanently"
+    "delPerm": "Delete permanently",
+    "typeT": "Account type",
+    "typeSub": "Changes your home page and menu. Nothing is deleted.",
+    "typeSave": "Save account type",
+    "typeSaved": "Account type saved."
   },
   "xp": {
     "title": "XP & focus",
@@ -1256,7 +1264,17 @@
     "deleted": "Demo accounts are deleted after 24 hours.",
     "tour": "Or take a quick tour without an account",
     "preparing": "Preparing your demo…",
-    "open": "Open the live demo"
+    "open": "Open the live demo",
+    "type": {
+      "label": "I am a…",
+      "student": "Student",
+      "studentD": "Study tools, classes, exams and focus first.",
+      "teacher": "Teacher",
+      "teacherD": "Create classes, give assignments, see progress.",
+      "personal": "Personal",
+      "personalD": "Tasks, projects, focus and coaching.",
+      "hint": "You can change this later in Settings."
+    }
   },
   "rw": {
     "project": "Project completed: {name}",
@@ -2255,7 +2273,9 @@
     "openDeck": "Study deck",
     "takeTest": "Take test",
     "retake": "Take again",
-    "privacyStudent": "What your teacher sees: whether you finished the tasks from this class, how many cards of the class decks you studied, and your best score on class tests. Never your AI tutor chats, notes, personal tasks or decks."
+    "privacyStudent": "What your teacher sees: whether you finished the tasks from this class, how many cards of the class decks you studied, and your best score on class tests. Never your AI tutor chats, notes, personal tasks or decks.",
+    "teacherOnly": "Only teacher accounts can create classes.",
+    "switchType": "Switch to a teacher account"
   },
   "wrapped": {
     "title": "Study Wrapped",
@@ -2356,5 +2376,29 @@
       "summaryTop": " Top subject: {subject}."
     },
     "how": "Counted from finished focus sessions (the timer ran on the server), flashcard reviews and practice tests. Paused or cancelled time is not included."
+  },
+  "home": {
+    "studentT": "Your study today",
+    "openStudy": "Open Study",
+    "assignmentsT": "Class assignments",
+    "dueOn": "due {d}",
+    "overdueOn": "overdue since {d}",
+    "noDue": "no due date",
+    "noAssignments": "No open class assignments.",
+    "joinClass": "Join a class",
+    "cardsDue": "{n, plural, =0 {No cards due} one {# card due} other {# cards due}}",
+    "examIn": "{title}: {n, plural, =0 {today} one {in # day} other {in # days}}",
+    "noExam": "Add an exam to get a revision plan",
+    "tutor": "AI tutor",
+    "tests": "Practice test",
+    "teacherT": "Your classes",
+    "openClasses": "All classes",
+    "classesN": "Active classes",
+    "studentsN": "Students",
+    "requestsN": "Join requests",
+    "overdueN": "Overdue student tasks",
+    "classLine": "{s, plural, one {# student} other {# students}}{p, plural, =0 {} one { · # request} other { · # requests}}",
+    "noClasses": "You have no classes yet.",
+    "createClass": "Create a class"
   }
 }

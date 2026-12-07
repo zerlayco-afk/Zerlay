@@ -185,7 +185,11 @@
       "flashcards": "Kartlar",
       "study": "Təhsil",
       "classes": "Siniflər",
-      "language": "Dil"
+      "language": "Dil",
+      "groupStudy": "Təhsil",
+      "groupTeach": "Tədris",
+      "groupFamily": "Ailə",
+      "parent": "Valideyn görünüşü"
     },
     "level": "Səviyyə {level} · {name}",
     "streakTitle": "Cari seriya",
@@ -683,7 +687,11 @@
     "delType": "Təsdiq üçün istifadəçi adını yaz: <b>{name}</b>.",
     "username": "İstifadəçi adı",
     "cancel": "Ləğv et",
-    "delPerm": "Həmişəlik sil"
+    "delPerm": "Həmişəlik sil",
+    "typeT": "Hesab növü",
+    "typeSub": "Ana səhifəni və menyunu dəyişir. Heç nə silinmir.",
+    "typeSave": "Hesab növünü yadda saxla",
+    "typeSaved": "Hesab növü yadda saxlanıldı."
   },
   "xp": {
     "title": "XP və fokus",
@@ -1256,7 +1264,17 @@
     "deleted": "Demo hesablar 24 saatdan sonra silinir.",
     "tour": "Və ya hesabsız qısa tura bax",
     "preparing": "Demo hazırlanır…",
-    "open": "Canlı demonu aç"
+    "open": "Canlı demonu aç",
+    "type": {
+      "label": "Mən…",
+      "student": "Şagird",
+      "studentD": "Əvvəlcə təhsil: siniflər, imtahanlar, fokus.",
+      "teacher": "Müəllim",
+      "teacherD": "Sinif yarat, tapşırıq ver, irəliləyişi gör.",
+      "personal": "Şəxsi",
+      "personalD": "Tapşırıqlar, layihələr, fokus və kouç.",
+      "hint": "Bunu sonra Ayarlarda dəyişə bilərsən."
+    }
   },
   "rw": {
     "project": "Layihə tamamlandı: {name}",
@@ -2255,7 +2273,9 @@
     "openDeck": "Dəsti öyrən",
     "takeTest": "Testi keç",
     "retake": "Yenidən keç",
-    "privacyStudent": "Müəllimin gördükləri: bu sinfin tapşırıqlarını bitirib-bitirmədiyin, sinif dəstlərindən neçə kart öyrəndiyin və sinif testlərində ən yaxşı nəticən. AI müəllimlə söhbətlərini, konspektlərini, şəxsi tapşırıq və dəstlərini görmür."
+    "privacyStudent": "Müəllimin gördükləri: bu sinfin tapşırıqlarını bitirib-bitirmədiyin, sinif dəstlərindən neçə kart öyrəndiyin və sinif testlərində ən yaxşı nəticən. AI müəllimlə söhbətlərini, konspektlərini, şəxsi tapşırıq və dəstlərini görmür.",
+    "teacherOnly": "Sinifləri yalnız müəllim hesabları yarada bilər.",
+    "switchType": "Müəllim hesabına keç"
   },
   "wrapped": {
     "title": "Təhsil yekunu",
@@ -2356,5 +2376,29 @@
       "summaryTop": " Əsas fənn: {subject}."
     },
     "how": "Bitirilmiş fokus sessiyaları (taymer serverdə işləyib), kart təkrarları və testlər sayılır. Fasilələr və ləğv edilmiş vaxt daxil deyil."
+  },
+  "home": {
+    "studentT": "Bu günün dərsləri",
+    "openStudy": "Təhsili aç",
+    "assignmentsT": "Sinif tapşırıqları",
+    "dueOn": "son tarix {d}",
+    "overdueOn": "{d}-dən gecikib",
+    "noDue": "son tarix yoxdur",
+    "noAssignments": "Açıq sinif tapşırığı yoxdur.",
+    "joinClass": "Sinfə qoşul",
+    "cardsDue": "{n, plural, =0 {Təkrar üçün kart yoxdur} other {Təkrar üçün # kart}}",
+    "examIn": "{title}: {n, plural, =0 {bu gün} other {# gün sonra}}",
+    "noExam": "Təkrar planı üçün imtahan əlavə et",
+    "tutor": "Süni intellekt müəllimi",
+    "tests": "Sınaq testi",
+    "teacherT": "Siniflərin",
+    "openClasses": "Bütün siniflər",
+    "classesN": "Aktiv siniflər",
+    "studentsN": "Şagirdlər",
+    "requestsN": "Qoşulma sorğuları",
+    "overdueN": "Şagirdlərin gecikmiş tapşırıqları",
+    "classLine": "{s, plural, other {# şagird}}{p, plural, =0 {} other { · # sorğu}}",
+    "noClasses": "Hələ sinfin yoxdur.",
+    "createClass": "Sinif yarat"
   }
 }

@@ -7,6 +7,7 @@
 type Tr = { ru: string; az: string };
 
 const EXACT: Record<string, Tr> = {
+  "Only teacher accounts can create classes. Switch your account type to Teacher in Settings.": { ru: "Создавать классы могут только аккаунты учителя. Смените тип аккаунта на «Учитель» в настройках.", az: "Sinifləri yalnız müəllim hesabları yarada bilər. Ayarlarda hesab növünü Müəllim et." },
   "A class can have up to 300 assignments. Delete old ones first.": { ru: "В классе может быть до 300 заданий. Сначала удалите старые.", az: "Sinifdə ən çoxu 300 tapşırıq ola bilər. Əvvəlcə köhnələri sil." },
   "A test from a deck needs at least 4 cards with different answers.": { ru: "Для теста из колоды нужно минимум 4 карточки с разными ответами.", az: "Dəstdən test üçün fərqli cavablı ən azı 4 kart lazımdır." },
   "Answer format doesn’t match the test.": { ru: "Формат ответов не совпадает с тестом.", az: "Cavabların formatı testə uyğun deyil." },
