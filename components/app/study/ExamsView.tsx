@@ -44,7 +44,7 @@ export function ExamsView({ exams, decks, today, personal = true, adaptive = tru
           <Field label={t("level")} htmlFor="ex-level"><Select id="ex-level" value={f.level} disabled={!personal} onChange={(e) => setF({ ...f, level: e.target.value as Level })}>{(["new", "some", "confident"] as const).map((l) => <option key={l} value={l}>{t(`levels.${l}`)}</option>)}</Select></Field>
           <Field label={t("minutes")} htmlFor="ex-min"><Select id="ex-min" value={f.minutesPerDay} disabled={!personal} onChange={(e) => setF({ ...f, minutesPerDay: Number(e.target.value) })}>{[15, 30, 45, 60, 90, 120].map((n) => <option key={n} value={n}>{t("minPerDay", { n })}</option>)}</Select></Field>
           {!personal ? <PlanLock plan="Silver" className="sm:col-span-2 lg:col-span-3" /> : null}
-          <Button type="submit" loading={pending}>{t("save")}</Button>
+          <Button type="submit" loading={pending} className="sm:col-span-2 sm:justify-self-start sm:px-8 lg:col-span-1 lg:px-4">{t("save")}</Button>
         </form>
       </Card>
       {exams.length === 0 ? <EmptyState icon={<CalendarClock className="size-6" aria-hidden="true" />} title={t("emptyT")} body={t("emptyB")} /> : (
