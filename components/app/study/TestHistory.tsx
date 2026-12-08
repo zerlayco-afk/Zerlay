@@ -60,8 +60,8 @@ export function TestHistory({ attempts, chart, trend, topics, weak, average }: {
               <CardHeader title={t("topicsT")} subtitle={t("topicsB")} />
               <ul className="space-y-2" data-testid="h-topics">
                 {topics.map((x) => (
-                  <li key={x.topic} className="grid grid-cols-[minmax(0,1fr)_minmax(80px,200px)_64px] items-center gap-3 text-[13.5px]">
-                    <span className="truncate text-fg">{x.topic}</span>
+                  <li key={x.topic} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(80px,240px)_52px] text-[13.5px]">
+                    <span className="truncate text-fg" title={x.topic}>{x.topic}</span>
                     <span className="h-2 overflow-hidden rounded-full bg-fg/[0.08]"><span className={`block h-full rounded-full ${x.pct < 60 ? "bg-z-orange" : x.pct < 80 ? "bg-violet" : "bg-z-green"}`} style={{ width: `${x.pct}%` }} /></span>
                     <span className="text-right text-fg-2">{x.pct}%</span>
                   </li>

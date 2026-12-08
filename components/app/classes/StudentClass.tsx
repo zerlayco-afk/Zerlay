@@ -63,7 +63,7 @@ export function StudentClass({ data }: { data: Data }) {
     <>
       <Link href="/app/classes" className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-3.5" aria-hidden="true" />{t("back")}</Link>
       <PageHeader title={data.name} subtitle={`${t("teacher", { name: data.teacher })}${data.subject ? ` · ${data.subject}` : ""}`}
-        actions={<Button variant="ghost" loading={pending} onClick={leave}>{data.status === "pending" ? t("cancelRequest") : t("leave")}</Button>} />
+        actions={<Button variant="secondary" size="sm" loading={pending} onClick={leave}>{data.status === "pending" ? t("cancelRequest") : t("leave")}</Button>} />
       {data.status === "pending" ? (
         <Card className="p-6 text-center"><p className="text-[15px] font-medium text-fg">{t("waitingT")}</p><p className="mt-1 text-[14px] text-muted">{t("waitingB")}</p></Card>
       ) : (

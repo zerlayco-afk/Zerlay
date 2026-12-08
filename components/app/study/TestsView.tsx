@@ -90,7 +90,7 @@ export function TestsView({ tests, decks, notes, weak, ai, demo, plan }: { tests
                 </div>
               </fieldset>
             ) : <p className="text-[13px] text-muted" role="note">{t("offlineHint")}</p>}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Field label={t("count")} htmlFor="t-count"><Select id="t-count" value={f.count} onChange={(e) => setF({ ...f, count: Number(e.target.value) })}>{[5, 8, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
               <Field label={t("difficulty")} htmlFor="t-diff"><Select id="t-diff" value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value as typeof f.difficulty })} disabled={off}>{(["easy", "medium", "hard"] as const).map((d) => <option key={d} value={d}>{t(`diff.${d}`)}</option>)}</Select></Field>
               <Field label={t("timer")} htmlFor="t-timer"><Select id="t-timer" value={f.timeLimit} onChange={(e) => setF({ ...f, timeLimit: Number(e.target.value) })}>{[0, 5, 10, 20, 30, 45, 60].map((n) => <option key={n} value={n}>{n ? t("minutes", { n }) : t("noTimer")}</option>)}</Select></Field>

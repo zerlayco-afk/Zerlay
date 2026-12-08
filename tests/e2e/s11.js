@@ -63,7 +63,7 @@ async function signup(b, uname, errs) {
   await p.keyboard.press(' '); await p.keyboard.press('4'); await p.waitForSelector('text=3 of 4');
   await p.click('button:has-text("Show answer")'); await p.click('button:has-text("Hard")');
   await p.waitForSelector('text=Session complete');
-  ok('Done screen counts the forgotten card', (await p.locator('text=1 cards come back in 10 minutes').count()) === 1);
+  ok('Done screen counts the forgotten card', (await p.locator('text=1 card comes back in 10 minutes').count()) === 1);
 
   ok('4 reviews written with grades 2,0,3,1', q(`select string_agg(grade::text, ',' order by reviewed_at) from flashcard_reviews where user_id='${A.uid}'`) === '2,0,3,1');
   ok('Good on a new card: due in 1 day', q(`select count(*) from flashcards f join flashcard_reviews r on r.card_id=f.id where r.grade=2 and f.interval_days=1 and f.repetitions=1 and f.due_at between now()+interval '23 hours' and now()+interval '25 hours'`) === '1');

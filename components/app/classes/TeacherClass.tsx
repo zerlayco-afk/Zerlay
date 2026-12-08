@@ -130,7 +130,7 @@ export function TeacherClass({ data, options }: { data: Data; options: Options }
                 <Field label={t("expiry.label")} htmlFor="code-exp"><Select id="code-exp" value={expiry} onChange={(e) => setExpiry(e.target.value)}>
                   {["0", "1", "7", "30"].map((d) => <option key={d} value={d}>{d === "0" ? t("expiry.optNever") : t("expiry.optDays", { n: Number(d) })}</option>)}
                 </Select></Field>
-                <Button size="sm" variant="ghost" onClick={() => run(() => newClassCode(data.id, Number(expiry)) as Promise<R>, () => t("newCodeDone"))}>{t("newCode")}</Button>
+                <Button size="sm" variant="secondary" onClick={() => run(() => newClassCode(data.id, Number(expiry)) as Promise<R>, () => t("newCodeDone"))}>{t("newCode")}</Button>
               </div>
               <Toggle checked={data.joining_open} disabled={data.archived || pending} onChange={(v) => run(() => updateClass(data.id, { name: data.name, subject: data.subject, joiningOpen: v }) as Promise<R>)} label={t("joining")} description={t("joiningHint")} />
               <div className="mt-2 flex flex-wrap gap-2">

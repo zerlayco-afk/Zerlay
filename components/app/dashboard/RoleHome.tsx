@@ -54,8 +54,8 @@ export async function RoleHome({ type, userId, today }: { type: string; userId: 
       <CardHeader id="rh-teacher" title={t("teacherT")} action={<Link href="/app/classes" className="inline-flex items-center gap-1 text-[13px] text-violet-3 hover:underline">{t("openClasses")}<ArrowRight className="size-3.5" aria-hidden="true" /></Link>} />
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {([[School, t("classesN"), h.counts.classes], [GraduationCap, t("studentsN"), h.counts.students], [UserPlus, t("requestsN"), h.counts.pending], [AlertTriangle, t("overdueN"), h.counts.overdue]] as const).map(([Icon, label, n]) => (
-          <li key={label} className="rounded-xl border border-line p-3">
-            <p className="flex items-center gap-1.5 text-[12.5px] text-muted"><Icon className="size-3.5" aria-hidden="true" />{label}</p>
+          <li key={label} className="flex flex-col justify-between rounded-xl border border-line p-3">
+            <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-muted"><Icon className="mt-[2px] size-3.5 shrink-0" aria-hidden="true" />{label}</p>
             <p className="mt-1 font-display text-[24px] font-semibold text-fg">{n}</p>
           </li>
         ))}
