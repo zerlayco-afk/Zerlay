@@ -203,7 +203,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           coalesce(sum(cost_usd) filter (where created_at::date = current_date), 0)::float as cost_today,
           avg(latency_ms) filter (where source = 'ai' and status = 'ok')::float as avg_ms
         from ai_requests where created_at > now() - interval '30 days' and (user_id is null or user_id not in (select id from users where is_demo))`,
-      sql<{ kind: string; n: number; cost: number }[]>`select kind, count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost from ai_requests where created_at > now() - interval '30 days' group by 1 order by 2 desc`,
+      sql<{ kind: string; n: number; cost: number; cached: number; errors: number }[]>`select kind, count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost, count(*) filter (where source = 'cache')::int as cached, count(*) filter (where status = 'error')::int as errors from ai_requests where created_at > now() - interval '30 days' group by 1 order by 2 desc`,
       sql<{ day: string; n: number; cost: number }[]>`select created_at::date::text as day, count(*)::int as n, coalesce(sum(cost_usd), 0)::float as cost from ai_requests where created_at > now() - interval '14 days' group by 1 order by 1`,
       sql<{ created_at: string; kind: string; error: string | null; model: string | null }[]>`select created_at::text as created_at, kind, error, model from ai_requests where status = 'error' order by id desc limit 15`,
       sql<{ username: string; n: number; cost: number }[]>`
@@ -223,7 +223,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="p-5"><CardHeader title="By request type" subtitle="Requests and cost, 30 days." />
-            <ul className="space-y-1.5 text-[13.5px]">{byKind.map((k) => <li key={k.kind} className="flex justify-between"><span>{kindLabel(k.kind)}</span><span className="tabular-nums text-muted">{k.n} · {usd(k.cost)}</span></li>)}</ul>
+            <ul className="space-y-1.5 text-[13.5px]">{byKind.map((k) => <li key={k.kind} className="flex justify-between gap-3" data-kind={k.kind}><span>{kindLabel(k.kind)}</span><span className="tabular-nums text-muted">{k.n}{k.cached ? ` (${k.cached} cached)` : ""}{k.errors ? ` · ${k.errors} errors` : ""} · {usd(k.cost)}</span></li>)}</ul>
           </Card>
           <Card className="p-5"><CardHeader title="Last 14 days" subtitle="Requests and cost per day." />
             <ul className="space-y-1.5 text-[13.5px]">{byDay.map((d) => <li key={d.day} className="flex justify-between"><span>{fmtDate(`${d.day}T12:00:00Z`)}</span><span className="tabular-nums text-muted">{d.n} · {usd(d.cost)}</span></li>)}</ul>

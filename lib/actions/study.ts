@@ -23,7 +23,8 @@ const MAX_TESTS = 200, MAX_NOTES = 200, MAX_CARDS_PER_DECK = 1000;
 const canUseAi = (u: U) => aiConfigured() && !u.is_demo;
 
 /** One AI request: rate limit, daily plan quota, refund on failure or refusal, friendly errors. */
-async function withAi<T>(u: U, kind: string, fn: () => Promise<{ refused: boolean; value: T | null }>): Promise<T> {
+/** Runs an AI call under the daily quota. An answer served from the 24-hour cache (`cached`) costs nothing, so it gives the request back. */
+async function withAi<T>(u: U, kind: string, fn: () => Promise<{ refused: boolean; value: T | null; cached?: boolean }>): Promise<T> {
   if (!(await rateLimit(`study-ai:${u.id}`, 10, 60))) throw new ActionError("You’re asking very quickly. Wait a moment and try again.");
   const ent = await getEntitlements(u.id);
   const day = localDay(u.timezone);
@@ -35,6 +36,7 @@ async function withAi<T>(u: U, kind: string, fn: () => Promise<{ refused: boolea
     const r = await fn();
     if (r.refused) { await refundQuota(u.id, day); throw new ActionError("The AI can’t help with that request. Try rephrasing it as a study question."); }
     if (r.value === null) { await refundQuota(u.id, day); throw new ActionError("The AI couldn’t produce a usable answer. Please try again. This request didn’t count toward your limit."); }
+    if (r.cached) await refundQuota(u.id, day);
     return r.value;
   } catch (e) {
     if (e instanceof ActionError) throw e;
@@ -225,7 +227,7 @@ export async function submitAttempt(input: { testId: string; answers: (number | 
     let aiGrades: Map<number, { correct: boolean; feedback: string }> | null = null;
     if (shortItems.length && canUseAi(u)) {
       try {
-        aiGrades = await withAi(u, "grade_short", async () => ({ refused: false, value: await gradeShortAnswers(u.id, shortItems.filter((s) => s.given), u.locale) }));
+        aiGrades = await withAi(u, "grade_short", async () => { const g = await gradeShortAnswers(u.id, shortItems.filter((s) => s.given), u.locale); return { refused: false, value: g?.grades ?? null, cached: g?.cached }; });
       } catch (e) {
         if (!(e instanceof ActionError)) throw e;
         aiGrades = null; // fall back to word matching rather than losing the attempt
@@ -236,7 +238,7 @@ export async function submitAttempt(input: { testId: string; answers: (number | 
     let written: Map<number, { correct: boolean; feedback: string }> | null = null;
     if (writtenItems.length && canUseAi(u)) {
       try {
-        written = await withAi(u, "grade_written", async () => ({ refused: false, value: await gradeWritten(u.id, writtenItems, u.locale) }));
+        written = await withAi(u, "grade_written", async () => { const g = await gradeWritten(u.id, writtenItems, u.locale); return { refused: false, value: g?.grades ?? null, cached: g?.cached }; });
       } catch (e) {
         if (!(e instanceof ActionError)) throw e;
         written = null; // keep the attempt; written answers stay pending
@@ -269,7 +271,7 @@ export async function createNotes(input: { title?: string; text: string }) {
     let notes: { title: string; summary: string; keyPoints: string[]; terms: { term: string; definition: string }[] };
     let source: "ai" | "offline" = "ai";
     if (canUseAi(u)) {
-      notes = await withAi(u, "notes", async () => { const r = await generateNotes(u.id, v.text, u.locale); return { refused: r.refused, value: r.notes }; });
+      notes = await withAi(u, "notes", async () => { const r = await generateNotes(u.id, v.text, u.locale); return { refused: r.refused, value: r.notes, cached: r.cached }; });
     } else {
       source = "offline";
       const o = offlineNotes(v.text);
@@ -307,7 +309,7 @@ export async function suggestCards(input: { text: string; count?: number }) {
     const u = await actionUser();
     const v = CardsInput.parse(input);
     if (canUseAi(u)) {
-      const cards = await withAi(u, "cards", async () => { const r = await generateCards(u.id, v.text, v.count, u.locale); return { refused: r.refused, value: r.cards.length ? r.cards : null }; });
+      const cards = await withAi(u, "cards", async () => { const r = await generateCards(u.id, v.text, v.count, u.locale); return { refused: r.refused, value: r.cards.length ? r.cards : null, cached: r.cached }; });
       return { cards, source: "ai" as const };
     }
     const fromTerms = extractTerms(v.text, v.count).map((t) => ({ front: t.term, back: t.definition }));

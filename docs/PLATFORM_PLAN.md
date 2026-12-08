@@ -67,6 +67,14 @@ Covered by unit tests and e2e `s15`–`s18`, run against the local test database
 
   Prices and checkout are unchanged. The pricing page comparison table is built from the same config. **ZERLAY EDU** is shown as "coming soon" with tiers by student count, with no price and no checkout. Until it launches, teachers get free limits: 3 active classes and 40 active students per class (existing larger classes are kept; only new classes, joins and approvals are refused). The weekly test count uses tests made in the last 7 days, so deleting a test frees a slot; this is a fair-use limit, not a billing meter.
 
+## 3c. Phases E–G (productivity, parent portal, AI infrastructure)
+
+- **Coach patterns (E):** `lib/coach/patterns.ts` (unit tested) finds tasks postponed 3+ times (`tasks.postponed_count`, migration 021, counted when a due date moves later), a usual start 2+ hours after the planned day start (median of first focus sessions, 4+ days of data), tasks of 90+ minutes without steps, and missed deadlines (recovery: smallest first). Shown on the coach page with or without AI, and added to the AI context.
+- **Calendar (E):** focus minutes and class work appear per day; tasks move by drag and drop or with the keyboard "Move to date" form.
+- **Leagues (E):** class league inside each class, opt-in per student (off by default), points from flashcard answers and finished tests only; streak league on the study page (public profiles only). Plans never change points.
+- **Parent portal (F):** the student creates an 8-character code in Settings (7 days, single use, at most 3 links), the parent enters it on `/app/parent`, the student approves and can remove access at any time. The parent sees study days (14), weekly focus / tasks / tests / average, class work completion and deadlines, exams. Never tutor chats, notes, personal task names, AI history or test answers (checked in e2e `s20`). For children, school or guardian consent rules depend on local law: a guardian or school representative should confirm before a real rollout.
+- **AI infrastructure (G):** identical notes, card and grading requests from the same user within 24 hours reuse the stored answer (`ai_cache`, migration 022, key = hash of user, kind, model, prompt and schema; never shared between users; deleted with the user). Practice tests are not cached, so a new test can differ. Cache hits are logged with source `cache` and no cost. The SDK retries 429, 5xx and "overloaded" up to 3 times with backoff. Grading uses `AI_MODEL_FAST` when set. The admin AI page shows requests, cache hits, errors and cost per feature. Checked against the local fake API in e2e `s21`; the live site still needs `ANTHROPIC_API_KEY` on Render, set by an adult account owner.
+
 ## 4. Waiting for a decision
 
 | Item | Why it waits |
@@ -83,4 +91,5 @@ Covered by unit tests and e2e `s15`–`s18`, run against the local test database
 3. ✅ AI study tools (offline mode until a key is set).
 4. ✅ Classroom with teacher control, task assignments, AZ / RU / ENG switch.
 5. ✅ Roles, classroom plus, study v2, plan limits and EDU "coming soon" (phases A–D).
-6. Merge order of open branches: `feature/study` already contains `feature/polish`, which contains `feature/i18n`. `feature/google-auth` is based on `main` and conflicts only in three pages (resolved in a trial merge). Merging needs an explicit "yes".
+6. ✅ Coach patterns, calendar moves, leagues (E) and the optional parent portal (F).
+7. Merge order of open branches: `feature/study` already contains `feature/polish`, which contains `feature/i18n`. `feature/google-auth` is based on `main` and conflicts only in three pages (resolved in a trial merge). Merging needs an explicit "yes".

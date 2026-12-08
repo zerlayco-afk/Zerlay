@@ -1,5 +1,6 @@
 import "server-only";
 import { detectPatterns, patternText } from "@/lib/coach/patterns";
+import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { sql } from "./db";
@@ -26,7 +27,7 @@ export function estimateCost(model: string, input: number, output: number) {
 let client: Anthropic | null = null;
 function getClient() {
   // Explicit key and base URL: the key never leaves the server.
-  client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, baseURL: process.env.ANTHROPIC_API_BASE_URL || "https://api.anthropic.com", maxRetries: 2, timeout: 60_000 });
+  client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, baseURL: process.env.ANTHROPIC_API_BASE_URL || "https://api.anthropic.com", maxRetries: 3, timeout: 60_000 });
   return client;
 }
 
@@ -47,7 +48,7 @@ export async function quotaUsed(userId: string, day: string) {
   const [r] = await sql<{ count: number }[]>`select count from ai_usage where user_id = ${userId} and day = ${day}`;
   return r?.count ?? 0;
 }
-export async function logAi(row: { userId: string | null; kind: string; source: "ai" | "planner"; model?: string | null; status: "ok" | "refused" | "error" | "quota"; inputTokens?: number; outputTokens?: number; latencyMs?: number; error?: string }) {
+export async function logAi(row: { userId: string | null; kind: string; source: "ai" | "planner" | "cache"; model?: string | null; status: "ok" | "refused" | "error" | "quota"; inputTokens?: number; outputTokens?: number; latencyMs?: number; error?: string }) {
   const cost = row.source === "ai" && row.model ? estimateCost(row.model, row.inputTokens ?? 0, row.outputTokens ?? 0) : 0;
   await sql`
     insert into ai_requests (user_id, kind, source, model, status, input_tokens, output_tokens, cost_usd, latency_ms, error)
@@ -55,12 +56,34 @@ export async function logAi(row: { userId: string | null; kind: string; source: 
     .catch((e) => console.error("[ai] log failed", e));
 }
 
-/** One structured-output call to Claude, logged with tokens, cost and latency. */
-export async function callStructured<T>(opts: { userId: string; kind: string; model?: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number; effort?: "low" | "medium" | "high" }): Promise<{ data: T | null; refused: boolean }> {
+/** Hash of everything that decides the answer. The user id is part of it, so a cached answer is never shared between users. */
+export function aiCacheKey(parts: { userId: string; kind: string; model: string; system: unknown; messages: unknown; schema: unknown }) {
+  return createHash("sha256").update(JSON.stringify([parts.userId, parts.kind, parts.model, parts.system, parts.messages, parts.schema])).digest("hex");
+}
+
+/**
+ * One structured-output call to Claude, logged with tokens, cost and latency. The SDK retries 429, 5xx and
+ * connection errors up to 3 times with exponential backoff. With `cache: true`, an identical request from the same user
+ * in the last 24 hours returns the stored answer without a model call (logged as a cache hit, no cost).
+ */
+export async function callStructured<T>(opts: { userId: string; kind: string; model?: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number; effort?: "low" | "medium" | "high"; cache?: boolean }): Promise<{ data: T | null; refused: boolean; cached?: boolean }> {
   const started = Date.now();
+  const model = opts.model ?? AI_MODEL;
+  const key = opts.cache ? aiCacheKey({ userId: opts.userId, kind: opts.kind, model, system: opts.system, messages: opts.messages, schema: opts.schema }) : null;
+  if (key) {
+    const [hit] = await sql<{ value: unknown }[]>`select value from ai_cache where key = ${key} and created_at > now() - interval '24 hours'`.catch(() => []);
+    if (hit) {
+      let data: T | null = null;
+      try { data = opts.parse(hit.value); } catch { data = null; }
+      if (data) {
+        await logAi({ userId: opts.userId, kind: opts.kind, source: "cache", model, status: "ok", latencyMs: Date.now() - started });
+        return { data, refused: false, cached: true };
+      }
+    }
+  }
   try {
     const response = await getClient().beta.messages.create({
-      model: opts.model ?? AI_MODEL,
+      model,
       max_tokens: opts.maxTokens ?? 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
@@ -78,9 +101,14 @@ export async function callStructured<T>(opts: { userId: string; kind: string; mo
     let data: T | null = null;
     try { data = opts.parse(JSON.parse(text)); } catch { data = null; }
     await logAi({ ...base, status: data ? "ok" : "error", error: data ? undefined : "Unparseable structured output" });
+    if (key && data) {
+      await sql`insert into ai_cache (key, user_id, kind, value) values (${key}, ${opts.userId}, ${opts.kind}, ${sql.json(JSON.parse(text))})
+                on conflict (key) do update set value = excluded.value, created_at = now()`.catch((e) => console.error("[ai] cache write failed", e));
+      if (Math.random() < 0.05) await sql`delete from ai_cache where created_at < now() - interval '24 hours'`.catch(() => undefined);
+    }
     return { data, refused: false };
   } catch (e) {
-    await logAi({ userId: opts.userId, kind: opts.kind, source: "ai", model: AI_MODEL, status: "error", latencyMs: Date.now() - started, error: e instanceof Error ? e.message : String(e) });
+    await logAi({ userId: opts.userId, kind: opts.kind, source: "ai", model, status: "error", latencyMs: Date.now() - started, error: e instanceof Error ? e.message : String(e) });
     throw e;
   }
 }

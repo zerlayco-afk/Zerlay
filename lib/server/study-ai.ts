@@ -137,15 +137,15 @@ const WrittenOut = z.object({ results: z.array(z.object({ index: z.number().int(
 
 /** Grades written answers against the model answer and rubric. Returns null if the model gave no usable result. */
 export async function gradeWritten(userId: string, items: { index: number; prompt: string; rubric: string; given: string }[], locale?: string) {
-  if (!items.length) return new Map<number, { correct: boolean; feedback: string }>();
+  if (!items.length) return { cached: true, grades: new Map<number, { correct: boolean; feedback: string }>() };
   const r = await callStructured<z.infer<typeof WrittenOut>>({
-    userId, kind: "grade_written", schema: gradeSchema as unknown as Record<string, unknown>, maxTokens: 4000, effort: "low",
+    userId, kind: "grade_written", model: AI_MODEL_FAST, cache: true, schema: gradeSchema as unknown as Record<string, unknown>, maxTokens: 4000, effort: "low",
     system: [{ type: "text", text: `You mark students' written answers against a model answer and rubric. Mark "correct" only if the answer covers the rubric's key points accurately; wording and spelling do not matter. Feedback: 1-3 short sentences, kind and specific: what was good and the one most important missing or wrong point. ${STUDENT_RULES}${languageNote(locale)}` }],
     messages: [{ role: "user", content: items.map((i) => `#${i.index}\nQuestion: ${i.prompt}\nModel answer and rubric: ${i.rubric}\nStudent answer: ${i.given}`).join("\n\n") }],
     parse: (v) => WrittenOut.parse(v),
   });
   if (!r.data) return null;
-  return new Map(r.data.results.filter((x) => items.some((i) => i.index === x.index)).map((x) => [x.index, { correct: x.correct, feedback: x.feedback.slice(0, 400) }]));
+  return { cached: !!r.cached, grades: new Map(r.data.results.filter((x) => items.some((i) => i.index === x.index)).map((x) => [x.index, { correct: x.correct, feedback: x.feedback.slice(0, 400) }])) };
 }
 
 const GradeOut = z.object({ results: z.array(z.object({ index: z.number().int(), correct: z.boolean(), feedback: z.string() })) });
@@ -156,15 +156,15 @@ const gradeSchema = {
 
 /** Grades short answers by meaning (spelling and wording don't matter). Returns null if the model gave no usable result. */
 export async function gradeShortAnswers(userId: string, items: { index: number; prompt: string; expected: string; given: string }[], locale?: string) {
-  if (!items.length) return new Map<number, { correct: boolean; feedback: string }>();
+  if (!items.length) return { cached: true, grades: new Map<number, { correct: boolean; feedback: string }>() };
   const r = await callStructured<z.infer<typeof GradeOut>>({
-    userId, kind: "grade_short", model: AI_MODEL_FAST, schema: gradeSchema as unknown as Record<string, unknown>, maxTokens: 3000,
+    userId, kind: "grade_short", model: AI_MODEL_FAST, cache: true, schema: gradeSchema as unknown as Record<string, unknown>, maxTokens: 3000,
     system: [{ type: "text", text: `You grade students' short answers against a model answer. Accept answers that mean the same thing, even with spelling mistakes or different wording. Mark wrong if a key part is missing or incorrect. Be fair and brief.${languageNote(locale)}` }],
     messages: [{ role: "user", content: items.map((i) => `#${i.index}\nQuestion: ${i.prompt}\nModel answer: ${i.expected}\nStudent answer: ${i.given || "(blank)"}`).join("\n\n") }],
     parse: (v) => GradeOut.parse(v),
   });
   if (!r.data) return null;
-  return new Map(r.data.results.filter((x) => items.some((i) => i.index === x.index)).map((x) => [x.index, { correct: x.correct, feedback: x.feedback.slice(0, 300) }]));
+  return { cached: !!r.cached, grades: new Map(r.data.results.filter((x) => items.some((i) => i.index === x.index)).map((x) => [x.index, { correct: x.correct, feedback: x.feedback.slice(0, 300) }])) };
 }
 
 /* ------------------------------------------------------------------ notes and cards from text */
@@ -181,15 +181,16 @@ const notesSchema = {
 
 export async function generateNotes(userId: string, text: string, locale?: string) {
   const r = await callStructured<z.infer<typeof NotesOut>>({
-    userId, kind: "notes", schema: notesSchema as unknown as Record<string, unknown>, maxTokens: 6000,
+    userId, kind: "notes", cache: true, schema: notesSchema as unknown as Record<string, unknown>, maxTokens: 6000,
     system: [{ type: "text", text: `You turn study material into clear revision notes for a student. Use only what the text says; do not add outside facts. ${STUDENT_RULES}${languageNote(locale)}` }],
     messages: [{ role: "user", content: `Material:\n"""\n${text}\n"""` }],
     parse: (v) => NotesOut.parse(v),
   });
-  if (!r.data) return { refused: r.refused, notes: null };
+  if (!r.data) return { refused: r.refused, cached: false, notes: null };
   const d = r.data;
   return {
     refused: false,
+    cached: !!r.cached,
     notes: {
       title: d.title.trim().slice(0, 120) || "Notes",
       summary: d.summary.trim().slice(0, 4000),
@@ -207,10 +208,10 @@ const cardsSchema = {
 
 export async function generateCards(userId: string, text: string, count: number, locale?: string) {
   const r = await callStructured<z.infer<typeof CardsOut>>({
-    userId, kind: "cards", schema: cardsSchema as unknown as Record<string, unknown>, maxTokens: 6000,
+    userId, kind: "cards", cache: true, schema: cardsSchema as unknown as Record<string, unknown>, maxTokens: 6000,
     system: [{ type: "text", text: `You make flashcards for spaced repetition from study material. One fact per card, a clear question on the front, a short exact answer on the back. Cover the most important ideas first. Use only the material. ${STUDENT_RULES}${languageNote(locale)}` }],
     messages: [{ role: "user", content: `Make up to ${count} flashcards.\nMaterial:\n"""\n${text}\n"""` }],
     parse: (v) => CardsOut.parse(v),
   });
-  return { refused: r.refused, cards: (r.data?.cards ?? []).map((c) => ({ front: c.front.trim().slice(0, 500), back: c.back.trim().slice(0, 1000) })).filter((c) => c.front && c.back).slice(0, count) };
+  return { refused: r.refused, cached: !!r.cached, cards: (r.data?.cards ?? []).map((c) => ({ front: c.front.trim().slice(0, 500), back: c.back.trim().slice(0, 1000) })).filter((c) => c.front && c.back).slice(0, count) };
 }
