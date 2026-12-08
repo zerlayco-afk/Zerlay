@@ -8,22 +8,28 @@ function reply(system, messages) {
   const last = String(messages.at(-1)?.content ?? '');
   if (last.includes('REFUSE')) return { refusal: true };
   if (sys.includes('ZERLAY AI Tutor')) {
-    return { reply: `Step 1: subtract 5 from both sides. Step 2: divide by 2. So x = 6. (mode seen: ${/Mode: (\w+)/.exec(sys)?.[1]})`, check_question: 'What is x if 2x + 5 = 21?' };
+    return { reply: `Step 1: subtract 5 from both sides. Step 2: divide by 2. So x = 6. (mode seen: ${/Mode: ([\w ]+?)\./.exec(sys)?.[1]}; level seen: ${/Student level: (\w+)/.exec(sys)?.[1]}; weak seen: ${/Weak topics[^:]*: ([^\n]*)/.exec(sys)?.[1] ?? 'none'})`, check_question: 'What is x if 2x + 5 = 21?' };
   }
   if (sys.includes('write practice tests')) {
     return {
       title: 'Photosynthesis quiz',
       questions: [
-        { type: 'mcq', prompt: 'Where does photosynthesis happen?', options: ['Chloroplast', 'Nucleus', 'Ribosome', 'Cell wall'], answer_index: 0, answer: 'Chloroplast', explanation: 'Chloroplasts hold chlorophyll.' },
-        { type: 'mcq', prompt: 'Which gas do plants take in?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], answer_index: 1, answer: 'Carbon dioxide', explanation: 'CO2 is used to make sugar.' },
-        { type: 'mcq', prompt: 'Broken question with three options', options: ['A', 'B', 'C'], answer_index: 0, answer: 'A', explanation: '' },
-        { type: 'short', prompt: 'What does photosynthesis produce besides oxygen?', options: [], answer_index: -1, answer: 'Glucose (sugar)', explanation: 'Plants store energy as glucose.' },
+        { type: 'mcq', topic: 'Cell parts', prompt: 'Where does photosynthesis happen?', options: ['Chloroplast', 'Nucleus', 'Ribosome', 'Cell wall'], answer_index: 0, answer: 'Chloroplast', explanation: 'Chloroplasts hold chlorophyll.' },
+        { type: 'mcq', topic: 'Gases', prompt: 'Which gas do plants take in?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], answer_index: 1, answer: 'Carbon dioxide', explanation: 'CO2 is used to make sugar.' },
+        { type: 'mcq', topic: 'Broken', prompt: 'Broken question with three options', options: ['A', 'B', 'C'], answer_index: 0, answer: 'A', explanation: '' },
+        { type: 'short', topic: 'Products', prompt: 'What does photosynthesis produce besides oxygen?', options: [], answer_index: -1, answer: 'Glucose (sugar)', explanation: 'Plants store energy as glucose.' },
+        ...(last.includes('true/false') ? [{ type: 'tf', topic: 'Gases', prompt: 'Plants release oxygen.', options: [], answer_index: 1, answer: 'True', explanation: 'Oxygen is a by-product.' }] : []),
+        ...(last.includes('written answer') ? [{ type: 'written', topic: 'Products', prompt: 'Explain why photosynthesis matters for animals.', options: [], answer_index: -1, answer: 'It makes oxygen and food (glucose) that animals depend on. Key points: oxygen; food chain.', explanation: 'Animals breathe oxygen and eat plants.' }] : []),
       ],
     };
   }
   if (sys.includes('grade students')) {
     const idx = [...last.matchAll(/#(\d+)\nQuestion: [^\n]*\nModel answer: [^\n]*\nStudent answer: ([^\n]*)/g)].map((m) => ({ index: Number(m[1]), given: m[2] }));
     return { results: idx.map((i) => ({ index: i.index, correct: /sugar|glucose/i.test(i.given), feedback: /sugar|glucose/i.test(i.given) ? 'Right: sugar is glucose.' : 'Think about what plants store.' })) };
+  }
+  if (sys.includes('mark students\' written answers')) {
+    const idx = [...last.matchAll(/#(\d+)\nQuestion: [^\n]*\nModel answer and rubric: [^\n]*\nStudent answer: ([^\n]*)/g)].map((m) => ({ index: Number(m[1]), given: m[2] }));
+    return { results: idx.map((i) => ({ index: i.index, correct: /oxygen/i.test(i.given) && /food|glucose/i.test(i.given), feedback: /oxygen/i.test(i.given) ? 'Good: you named oxygen. WRITTEN FEEDBACK MARKER.' : 'Mention oxygen and food. WRITTEN FEEDBACK MARKER.' })) };
   }
   if (sys.includes('revision notes')) {
     return { title: 'The cell (AI notes)', summary: 'Cells are the basic unit of life. AI SUMMARY MARKER.', key_points: ['Cells have membranes', 'The nucleus holds DNA'], terms: [{ term: 'Nucleus', definition: 'Holds DNA' }, { term: 'Membrane', definition: 'Controls what enters' }] };

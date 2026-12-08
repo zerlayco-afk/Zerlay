@@ -64,9 +64,9 @@ Chloroplasts capture light so plants can make sugar. Animal cells do not have ch
 
   // ---------------------------------------------------------------- test from the deck
   await p.goto(B + '/app/study/tests'); await p.waitForLoadState('networkidle');
-  ok('AI test form disabled without AI', await p.locator('#t-topic').isDisabled());
+  ok('Without AI the test form offers a test from text', (await p.locator('button:text-is("Make test without AI")').count()) === 1 && (await p.locator('[role=note]:has-text("Without AI the test is multiple choice")').count()) === 1);
   await p.selectOption('#t-dcount', '5');
-  await p.click('button:has-text("Make test")');
+  await p.click('button:text-is("Make test")');
   await p.waitForURL(/\/app\/study\/tests\/[0-9a-f-]{36}$/);
   const testId = p.url().split('/').pop();
   const html = await p.content();
@@ -96,9 +96,8 @@ Chloroplasts capture light so plants can make sugar. Animal cells do not have ch
   await p.waitForSelector('text=/\\d+ study tasks added/');
   const planned = q(`select count(*) from tasks where user_id='${A.uid}' and description like 'Study plan for exam %'`);
   ok('10 study tasks (today to the day before the exam)', planned === '10', planned);
-  await p.click('button:has-text("Add plan to my tasks")');
-  await p.waitForSelector('text=already in your tasks');
-  ok('Plan is not added twice', q(`select count(*) from tasks where user_id='${A.uid}' and description like 'Study plan for exam %'`) === '10');
+  await p.waitForLoadState('networkidle');
+  ok('Plan is not added twice', (await p.locator('button:has-text("Add plan to my tasks")').count()) === 0 && q(`select count(*) from tasks where user_id='${A.uid}' and description like 'Study plan for exam %'`) === '10');
 
   await p.goto(B + `/app/study/calendar?m=${addDays(10).slice(0, 7)}`);
   const examDay = p.locator(`button[aria-label*="1 exam"]`);
@@ -153,7 +152,7 @@ Chloroplasts capture light so plants can make sugar. Animal cells do not have ch
     // AI test: malformed question dropped, short answer graded by AI
     await c.goto(B2 + '/app/study/tests'); await c.waitForLoadState('networkidle');
     await c.fill('#t-topic', 'Photosynthesis'); await c.selectOption('#t-count', '5');
-    await c.getByRole('switch', { name: 'Include short-answer questions' }).click();
+    await c.check('input[name=qtype][value=short]');
     await c.click('button:has-text("Generate test")');
     await c.waitForURL(/\/app\/study\/tests\/[0-9a-f-]{36}$/);
     ok('AI test saved with 3 valid questions (broken one dropped)', (await c.locator('ol > li').count()) === 3 && (await c.locator('text=Made with AI').count()) >= 1);
