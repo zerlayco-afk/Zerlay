@@ -7,6 +7,8 @@ import type { Onboarding } from "@/lib/onboarding";
 import { PageHeader } from "@/components/app/ui";
 import { SettingsView } from "@/components/app/settings/SettingsView";
 import { AccountTypeCard } from "@/components/app/settings/AccountTypeCard";
+import { ParentAccessCard } from "@/components/app/settings/ParentAccessCard";
+import { studentLinks } from "@/lib/server/parents";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("settings"))("title") };
@@ -29,11 +31,12 @@ function summary(o: Onboarding, t: Awaited<ReturnType<typeof getTranslations<"on
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser();
-  const [shell, t, to] = await Promise.all([getShell(user), getTranslations("settings"), getTranslations("onb")]);
+  const [shell, t, to, links] = await Promise.all([getShell(user), getTranslations("settings"), getTranslations("onb"), studentLinks(user.id)]);
   return (
     <>
       <PageHeader title={t("title")} />
       <AccountTypeCard current={user.account_type} />
+      {user.account_type !== "parent" && !user.is_demo ? <ParentAccessCard links={JSON.parse(JSON.stringify(links))} /> : null}
       <SettingsView email={user.email} verified={!!user.email_verified_at} username={user.username} timezone={user.timezone} appearance={user.appearance} locale={user.locale}
         dailyGoal={user.daily_goal} weeklyGoal={user.weekly_goal} isPublic={user.is_public} showActivity={user.show_activity} prefs={user.notification_prefs ?? {}}
         planName={shell.plan.name} emailEnabled={emailConfigured()}

@@ -1,6 +1,6 @@
 import { site } from "@/lib/site";
 
-export const PRIVACY_UPDATED = "5 December 2026";
+export const PRIVACY_UPDATED = "8 December 2026";
 
 export function PrivacyContent() {
   return (
@@ -27,6 +27,12 @@ export function PrivacyContent() {
         <li>To reply to your questions.</li>
       </ul>
       <p>We do not sell your information or share it with advertisers.</p>
+      <h2>Classes and parent links</h2>
+      <ul>
+        <li><strong>Classes:</strong> a teacher sees only your progress on work they assigned (task status, cards studied, test scores, homework you submit). Teachers never see your personal tasks, notes or tutor chats. The class league shows your name and points only if you turn it on.</li>
+        <li><strong>Parent links (optional):</strong> nothing is shared unless you create a code, your parent or guardian enters it, and you approve. They then see study days, class work completion, upcoming deadlines and weekly numbers, never tutor chats, notes, personal task names, AI history or test answers. You can remove access at any time in Settings.</li>
+      </ul>
+      <p>If you are under 18, some schools and countries require a parent, guardian or school to agree before students use online study tools. Please check this with them.</p>
       <h2>Where it is stored</h2>
       <p>Data is stored with our database provider (Supabase). Payments go through our payment provider (Epoint, PASHA Bank or Stripe). We use Anthropic for the AI coach and Resend for email. Access is limited to the ZERLAY team.</p>
       <h2>How long we keep it</h2>
