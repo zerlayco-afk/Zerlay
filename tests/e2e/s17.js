@@ -23,13 +23,15 @@ async function signup(b, base, uname, errs) {
   return { ctx, p, uid: q(`select id from users where username='${uname}'`) };
 }
 const TERMS = ['Osmosis - movement of water through a membrane', 'Diffusion - spreading of particles from high to low concentration', 'Mitosis - cell division into two identical cells', 'Ribosome - makes proteins', 'Nucleus - holds the DNA', 'Chlorophyll - green pigment that absorbs light'];
+// Tests from text/PDF, weak topics, the advanced tutor and rebalancing are Gold features (s18 checks the limits).
+const gold = (uid) => q(`insert into subscriptions (user_id, tier, status, provider) values ('${uid}', 'gold', 'active', 'admin') on conflict (user_id) do update set tier = 'gold', status = 'active'`);
 const jq = (o) => JSON.stringify(o).replace(/'/g, "''");
 
 (async () => {
   q('delete from rate_limits');
   const b = await chromium.launch(); const errs = [];
   const id = Date.now().toString().slice(-5);
-  const A = await signup(b, B, 'sva' + id, errs); const p = A.p;
+  const A = await signup(b, B, 'sva' + id, errs); const p = A.p; gold(A.uid);
 
   // ---------------------------------------------------------------- test from pasted text without AI, with a timer
   await p.goto(B + '/app/study/tests'); await p.waitForLoadState('networkidle');
@@ -148,7 +150,7 @@ const jq = (o) => JSON.stringify(o).replace(/'/g, "''");
   const srv = spawn('npx', ['next', 'start', '-p', '3104', '-H', '127.0.0.1'], { cwd: path.join(__dirname, '../..'), env, stdio: 'ignore', detached: true });
   for (let i = 0; i < 40; i++) { try { execSync(`curl -sf -o /dev/null ${B2}/`); break; } catch { await sleep(500); } }
   try {
-    const C = await signup(b, B2, 'svc' + id, errs); const c = C.p;
+    const C = await signup(b, B2, 'svc' + id, errs); const c = C.p; gold(C.uid);
     await c.goto(B2 + '/app/study/tests'); await c.waitForLoadState('networkidle');
     await c.fill('#t-topic', 'Photosynthesis');
     for (const v of ['tf', 'short', 'written']) await c.check(`input[name=qtype][value=${v}]`);
