@@ -72,14 +72,31 @@ export async function teacherClass(userId: string, classId: string) {
 }
 
 /** Student view: the class, its assignments and only this student's own progress on them. */
-export async function studentClass(userId: string, classId: string) {
-  const [c] = await sql<{ id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean }[]>`
-    select c.id, c.name, c.subject, t.display_name as teacher, m.status, c.archived_at is not null as archived
+/**
+ * Class league: this week's study points (flashcard answers + 10 per finished practice test) of active members
+ * who opted in. Nobody appears without choosing to; the teacher is not listed.
+ */
+export async function classLeague(classId: string, userId: string, tz: string, monday: string) {
+  return sql<{ display_name: string; points: number; me: boolean; rank: number }[]>`
+    with since as (select (${monday}::date::timestamp at time zone ${tz}) as t),
+    members as (select user_id from class_members where class_id = ${classId} and status = 'active' and league_opt_in),
+    pts as (
+      select user_id, count(*)::int as p from flashcard_reviews where reviewed_at >= (select t from since) and user_id in (select user_id from members) group by user_id
+      union all
+      select user_id, 10 * count(*)::int from practice_attempts where finished_at >= (select t from since) and user_id in (select user_id from members) group by user_id)
+    select u.display_name, coalesce(sum(p.p), 0)::int as points, u.id = ${userId} as me, rank() over (order by coalesce(sum(p.p), 0) desc)::int as rank
+    from members m join users u on u.id = m.user_id left join pts p on p.user_id = m.user_id
+    group by u.id, u.display_name order by rank, u.display_name limit 50`;
+}
+
+export async function studentClass(userId: string, classId: string, week?: { tz: string; monday: string }) {
+  const [c] = await sql<{ id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; league_opt_in: boolean }[]>`
+    select c.id, c.name, c.subject, t.display_name as teacher, m.status, c.archived_at is not null as archived, m.league_opt_in
     from class_members m join classes c on c.id = m.class_id join users t on t.id = c.teacher_id
     where m.class_id = ${classId} and m.user_id = ${userId}`;
   if (!c) return null;
-  if (c.status !== "active") return { ...c, assignments: [], announcements: [] };
-  const [assignments, announcements] = await Promise.all([
+  if (c.status !== "active") return { ...c, assignments: [], announcements: [], league: [] };
+  const [assignments, announcements, league] = await Promise.all([
     sql<(Assignment & { task_id: string | null; task_done: boolean | null; deck_id: string | null; deck_total: number | null; deck_studied: number | null; best: number | null;
       sub_body: string | null; submitted_at: Date | null; feedback: string | null; score: number | null; feedback_at: Date | null })[]>`
       select a.id, a.kind, a.title, a.topic, a.instructions, a.due_date::text as due_date, a.estimate_min, a.test_id, a.source_deck_id, a.created_at,
@@ -94,8 +111,9 @@ export async function studentClass(userId: string, classId: string) {
       left join class_submissions s on s.assignment_id = a.id and s.user_id = ${userId}
       where a.class_id = ${classId} order by a.due_date asc nulls last, a.created_at desc`,
     sql<{ id: string; body: string; created_at: Date }[]>`select id, body, created_at from class_announcements where class_id = ${classId} order by created_at desc limit 20`,
+    week ? classLeague(classId, userId, week.tz, week.monday) : Promise.resolve([]),
   ]);
-  return { ...c, assignments, announcements };
+  return { ...c, assignments, announcements, league };
 }
 
 /** Teacher's own decks and tests that can be assigned. */

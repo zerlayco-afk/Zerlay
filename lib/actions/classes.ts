@@ -84,6 +84,18 @@ export async function newClassCode(classId: string, expiresDays = 0) {
   });
 }
 
+/** A student joins or leaves their class league (opt-in; off by default). */
+export async function setLeagueOptIn(classId: string, on: boolean) {
+  return act(async () => {
+    const u = await actionUser();
+    const id = uuid.parse(classId);
+    const res = await sql`update class_members set league_opt_in = ${z.boolean().parse(on)} where class_id = ${id} and user_id = ${u.id} and status = 'active'`;
+    if (!res.count) throw new ActionError("Class not found.");
+    refresh(id);
+    return null;
+  });
+}
+
 export async function setClassArchived(classId: string, archived: boolean) {
   return act(async () => {
     const u = await actionUser();

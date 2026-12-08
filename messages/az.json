@@ -668,6 +668,10 @@
       "class": {
         "label": "Siniflər",
         "desc": "Müəllimlərdən qoşulma sorğuları və yeni tapşırıqlar."
+      },
+      "family": {
+        "label": "Valideyn bağlantıları",
+        "desc": "Valideyn bağlantısı sorğuları, təsdiqlər və dəyişikliklər."
       }
     },
     "priv": "Məxfilik",
@@ -1200,7 +1204,17 @@
     "lockedHint": "Müqayisə üçün Planlar səhifəsinə bax.",
     "msgL": "Kouça mesaj",
     "ph": "Nə etməlisən?",
-    "send": "Göndər"
+    "send": "Göndər",
+    "patterns": {
+      "title": "Məlumatlarında {n} nümunə görüldü",
+      "show": "Göstər",
+      "postponed": "«{title}» {n} dəfə təxirə salınıb. Bu gün yalnız 10 dəqiqəlik ilk addımı et və ya ondan imtina et.",
+      "lateStart": "Adətən fokusa {usual} radələrində başlayırsan, halbuki günün {planned}-da başlayır. İlk bloku real vaxta planla və ya kiçik isinmə ilə başla.",
+      "overload": "«{title}» üçün hələ təxminən {n} dəqiqə lazımdır və addımları yoxdur. Onu 25–45 dəqiqəlik addımlara böl.",
+      "recovery": "Buraxılmış son tarix: {n}. Ən kiçiyi olan «{first}» ilə yenidən başla, qalanlarını real günlərə köçür.",
+      "open": "Tapşırıqları aç",
+      "warmup": "Qısa fokus başlat"
+    }
   },
   "auth": {
     "tagline": "Sıfır gecikmə. Real irəliləyiş.",
@@ -1994,7 +2008,14 @@
       "subtitle": "Bu həftə",
       "you": "Sən",
       "points": "{n} xal",
-      "how": "Hər kart cavabı 1 xal, hər bitmiş test 10 xal. Yalnız açıq profillər göstərilir; Ayarlarda söndürə bilərsən."
+      "how": "Hər kart cavabı 1 xal, hər bitmiş test 10 xal. Yalnız açıq profillər göstərilir; Ayarlarda söndürə bilərsən.",
+      "streakSub": "Açıq profili olanların cari seriyaları.",
+      "tab": {
+        "study": "Təhsil xalları",
+        "streak": "Seriyalar"
+      },
+      "days": "{n} gün",
+      "streakHow": "Seriya bitmiş tapşırıq və ya fokus sessiyası olan ardıcıl günlərdir. Yalnız açıq profillər."
     },
     "tutor": {
       "title": "AI müəllim",
@@ -2228,7 +2249,14 @@
       "legendCards": "Kartlar",
       "nothing": "Bu gün üçün heç nə planlanmayıb.",
       "exam": "İmtahan: {title}",
-      "cardsDue": "{n} kart təkrar üçün"
+      "cardsDue": "{n} kart təkrar üçün",
+      "moved": "{date} tarixinə köçürüldü.",
+      "legendFocus": "Fokus",
+      "dragHint": "Tapşırığı başqa günə sürüşdür və ya yanındakı «Köçür» düyməsini istifadə et.",
+      "focusMin": "Fokus: {n} dəq",
+      "classTag": "Sinif",
+      "moveTo": "«{title}» tapşırığını tarixə köçür",
+      "move": "Köçür"
     },
     "pdf": {
       "use": "PDF yüklə",
@@ -2459,6 +2487,15 @@
       "done": "{total} tapşırıqdan {n} icra edilib",
       "avg": "Orta bal",
       "overdue": "Gecikmiş"
+    },
+    "league": {
+      "title": "Sinif liqası",
+      "subtitle": "Qoşulan sinif yoldaşlarının bu həftəki təhsil xalları.",
+      "optIn": "Məni sinif liqasında göstər",
+      "you": "Sən",
+      "points": "{n} xal",
+      "empty": "Hələ heç kim sinif liqasına qoşulmayıb.",
+      "how": "Xallar: hər kart cavabına 1, hər bitmiş testə 10, bazar ertəsindən. Yalnız adın və xalların görünür. Plan xallara təsir etmir."
     }
   },
   "wrapped": {
@@ -2588,5 +2625,50 @@
   "plans": {
     "lock": "{plan} planına daxildir.",
     "see": "Planlara bax"
+  },
+  "parent": {
+    "title": "Valideyn görünüşü",
+    "subtitle": "Övladının təhsilinin necə getdiyinə dair qısa xülasə. Yalnız paylaşmağa razı olduğu məlumat.",
+    "joinT": "Şagirdlə bağlan",
+    "joinB": "Şagirddən Ayarlarındakı 8 simvollu kodu istə. Sən nəsə görmədən əvvəl o, bağlantını təsdiqləyir.",
+    "code": "Kod",
+    "link": "Sorğu göndər",
+    "sent": "Sorğu göndərildi. Şagird təsdiqlədikdən sonra xülasəni görəcəksən.",
+    "waiting": "{name} tərəfindən təsdiq gözlənilir.",
+    "privacyT": "Nə görünür, nə görünmür",
+    "privacyB": "Təhsilin müntəzəmliyini, sinif tapşırıqlarının icrasını, yaxın son tarixləri və bu həftənin rəqəmlərini görürsən. Repetitor söhbətlərini, qeydləri, şəxsi tapşırıq adlarını, AI tarixçəsini və test cavablarını heç vaxt görmürsən. Şagird bağlantını istənilən vaxt bitirə bilər.",
+    "none": "Hələ bağlı şagird yoxdur.",
+    "remove": "Sil",
+    "removeConfirm": "{name} xülasəsini görməyi dayandırırsan?",
+    "consistency": "Təhsil günləri (son 14)",
+    "activeDays": "{n} aktiv gün",
+    "dayTip": "{focus} dəq fokus, {reviews} kart, {tasks} tapşırıq",
+    "wFocus": "Bu həftə fokus",
+    "wTasks": "Bitmiş tapşırıqlar",
+    "wTests": "Testlər",
+    "wAvg": "Orta bal",
+    "min": "{n} dəq",
+    "assign": "Sinif işləri: {total} işdən {done} bitib.",
+    "noAssign": "Hələ sinif tapşırığı yoxdur.",
+    "overdue": "{n} gecikib.",
+    "deadlines": "Yaxın son tarixlər (2 həftə)",
+    "exam": "İmtahan: {title}",
+    "noDeadlines": "Növbəti iki həftədə son tarix yoxdur.",
+    "settings": {
+      "title": "Valideyn girişi (istəyə görə)",
+      "subtitle": "Valideyn və ya qəyyum qısa təhsil xülasəsini görə bilər. Dəvət edib təsdiqləməyincə bağlıdır.",
+      "sees": "Görür: təhsil günləri, sinif işlərinin icrası, yaxın son tarixlər və həftəlik rəqəmlər.",
+      "never": "Heç vaxt görmür: repetitor söhbətləri, qeydlər, şəxsi tapşırıq adları, AI tarixçəsi və test cavabları.",
+      "expires": "Kod {date} tarixinədək etibarlıdır. Onu yalnız valideyninə və ya qəyyumuna ver.",
+      "cancel": "Ləğv et",
+      "wants": "{name} xülasəni görmək istəyir.",
+      "approve": "Təsdiqlə",
+      "decline": "Rədd et",
+      "linked": "{name} xülasəni görür.",
+      "revoke": "Girişi bağla",
+      "revokeConfirm": "{name} üçün girişi bağlayırsan? Xülasə dərhal görünməz olacaq.",
+      "create": "Valideyn kodu yarat",
+      "how": "Valideyn kodu öz ZERLAY hesabında (Valideyn görünüşü) daxil edir. Sən təsdiqləyirsən və istənilən vaxt girişi bağlaya bilərsən."
+    }
   }
 }

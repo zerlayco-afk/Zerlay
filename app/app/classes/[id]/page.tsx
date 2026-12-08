@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
+import { localDay, weekStart } from "@/lib/server/time";
 import { assignable, studentClass, teacherClass } from "@/lib/server/classes";
 import { TeacherClass } from "@/components/app/classes/TeacherClass";
 import { StudentClass } from "@/components/app/classes/StudentClass";
@@ -21,7 +22,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
     const options = await assignable(user.id);
     return <TeacherClass data={JSON.parse(JSON.stringify(asTeacher))} options={options} />;
   }
-  const asStudent = await studentClass(user.id, id);
+  const asStudent = await studentClass(user.id, id, { tz: user.timezone, monday: weekStart(localDay(user.timezone)) });
   if (!asStudent) notFound(); // not a member: looks the same as a missing class
   return <StudentClass data={JSON.parse(JSON.stringify(asStudent))} />;
 }

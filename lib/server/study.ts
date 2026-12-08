@@ -124,17 +124,29 @@ export async function listExams(userId: string, today: string): Promise<ExamRow[
 
 /** Everything with a date in one month, in the user's time zone. */
 export async function calendarMonth(userId: string, tz: string, from: string, to: string) {
-  const [tasks, exams, cards] = await Promise.all([
-    sql<{ day: string; id: string; title: string; done: boolean }[]>`
-      select due_date::text as day, id, title, status = 'completed' as done from tasks
+  const [tasks, exams, cards, focus] = await Promise.all([
+    sql<{ day: string; id: string; title: string; done: boolean; cls: boolean }[]>`
+      select due_date::text as day, id, title, status = 'completed' as done, assignment_id is not null as cls from tasks
       where user_id = ${userId} and parent_id is null and due_date between ${from} and ${to} order by due_date, created_at`,
     sql<{ day: string; id: string; title: string }[]>`select exam_date::text as day, id, title from exams where user_id = ${userId} and exam_date between ${from} and ${to}`,
     sql<{ day: string; n: number }[]>`
       select greatest((due_at at time zone ${tz})::date, (now() at time zone ${tz})::date)::text as day, count(*)::int as n
       from flashcards where user_id = ${userId} and (due_at at time zone ${tz})::date <= ${to}::date
       group by 1`, // overdue cards count as due today
+    sql<{ day: string; min: number }[]>`
+      select local_day::text as day, (sum(actual_sec) / 60)::int as min from focus_sessions
+      where user_id = ${userId} and kind = 'focus' and status = 'completed' and local_day between ${from} and ${to} group by 1 having sum(actual_sec) >= 60`,
   ]);
-  return { tasks, exams, cards: cards.filter((c) => c.day >= from && c.day <= to) };
+  return { tasks, exams, focus, cards: cards.filter((c) => c.day >= from && c.day <= to) };
+}
+
+/** Streak league: current streak in days. Public, non-demo profiles with a streak (top 20), plus the viewer. */
+export async function streakLeague(userId: string) {
+  return sql<{ id: string; display_name: string; points: number; me: boolean; rank: number }[]>`
+    with ranked as (
+      select id, display_name, current_streak as points, id = ${userId} as me, rank() over (order by current_streak desc)::int as rank
+      from users where id = ${userId} or (is_public and not is_demo and current_streak > 0))
+    select * from ranked where rank <= 20 or me order by rank, display_name limit 21`;
 }
 
 /**

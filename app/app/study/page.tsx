@@ -5,7 +5,8 @@ import { Bot, CalendarDays, ClipboardCheck, GraduationCap, Layers, NotebookPen, 
 import { requireUser } from "@/lib/server/auth";
 import { aiConfigured } from "@/lib/server/ai";
 import { listDecks, reviewStats } from "@/lib/server/flashcards";
-import { listExams, listTests, studyLeague } from "@/lib/server/study";
+import { listExams, listTests, streakLeague, studyLeague } from "@/lib/server/study";
+import { LeagueCard } from "@/components/app/study/LeagueCard";
 import { localDay, weekStart } from "@/lib/server/time";
 import { examPlan } from "@/lib/study/exam";
 import { ButtonLink, Card, CardHeader, PageHeader } from "@/components/app/ui";
@@ -20,8 +21,8 @@ export default async function StudyHub() {
   const user = await requireUser();
   const t = await getTranslations("study");
   const today = localDay(user.timezone);
-  const [decks, stats, exams, tests, league] = await Promise.all([
-    listDecks(user.id), reviewStats(user.id), listExams(user.id, today), listTests(user.id), studyLeague(user.id, user.timezone, weekStart(today)),
+  const [decks, stats, exams, tests, league, streaks] = await Promise.all([
+    listDecks(user.id), reviewStats(user.id), listExams(user.id, today), listTests(user.id), studyLeague(user.id, user.timezone, weekStart(today)), streakLeague(user.id),
   ]);
   const due = decks.reduce((a, d) => a + d.due, 0);
   const upcoming = exams.filter((e) => e.exam_date >= today).slice(0, 3);
@@ -57,19 +58,7 @@ export default async function StudyHub() {
             </ul>
           ) : <p className="text-[14px] text-muted">{t("hub.noExams")} <Link href="/app/study/exams" className="text-violet-3 underline">{t("hub.addExam")}</Link></p>}
         </Card>
-        <Card className="p-5">
-          <CardHeader title={t("league.title")} subtitle={t("league.subtitle")} />
-          <ol className="space-y-1.5 text-[14px]">
-            {league.map((r) => (
-              <li key={r.id} className={`flex items-center gap-2 rounded-lg px-2 py-1 ${r.me ? "bg-violet/10 font-medium" : ""}`}>
-                <span className="w-6 text-right text-muted">{r.rank}</span>
-                <span className="min-w-0 flex-1 truncate text-fg">{r.me ? t("league.you") : r.display_name}</span>
-                <span className="text-fg-2">{t("league.points", { n: r.points })}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-[12px] text-muted">{t("league.how")}</p>
-        </Card>
+        <LeagueCard study={league} streaks={streaks} />
       </div>
       <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tools.map(({ href, icon: Icon, key }) => (

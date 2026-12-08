@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, Megaphone, MessageSquareText } from "lucide-react";
-import { Alert, Button, ButtonLink, Card, CardHeader, PageHeader, Pill, Textarea } from "@/components/app/ui";
-import { leaveClass, submitHomework } from "@/lib/actions/classes";
+import { Alert, Button, ButtonLink, Card, CardHeader, PageHeader, Pill, Textarea, Toggle } from "@/components/app/ui";
+import { leaveClass, setLeagueOptIn, submitHomework } from "@/lib/actions/classes";
 
 type Kind = "task" | "deck" | "test" | "homework";
 type A = {
@@ -14,7 +14,7 @@ type A = {
   task_id: string | null; task_done: boolean | null; deck_id: string | null; deck_total: number | null; deck_studied: number | null; best: number | null;
   sub_body: string | null; submitted_at: string | null; feedback: string | null; score: number | null; feedback_at: string | null;
 };
-type Data = { id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; assignments: A[]; announcements: { id: string; body: string; created_at: string }[] };
+type Data = { id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; league_opt_in: boolean; assignments: A[]; announcements: { id: string; body: string; created_at: string }[]; league: { display_name: string; points: number; me: boolean; rank: number }[] };
 export const kindTone = (k: Kind) => (k === "task" ? "blue" : k === "deck" ? "green" : k === "homework" ? "orange" : "violet") as "blue" | "green" | "orange" | "violet";
 
 function isDone(a: A) {
@@ -126,6 +126,22 @@ export function StudentClass({ data }: { data: Data }) {
                 })}
               </ul>
             )}
+          </Card>
+          <Card className="mt-5 p-5 sm:p-6" aria-labelledby="league-h" data-testid="class-league">
+            <CardHeader id="league-h" title={t("league.title")} subtitle={t("league.subtitle")} />
+            <Toggle checked={data.league_opt_in} disabled={pending} onChange={(v) => start(async () => { await setLeagueOptIn(data.id, v); router.refresh(); })} label={t("league.optIn")} />
+            {data.league.length ? (
+              <ol className="mt-3 divide-y divide-line text-[14px]">
+                {data.league.map((r) => (
+                  <li key={`${r.rank}-${r.display_name}`} className={`flex items-center gap-3 py-2 ${r.me ? "font-semibold" : ""}`}>
+                    <span className="w-6 text-right tabular-nums text-muted">{r.rank}</span>
+                    <span className="min-w-0 flex-1 truncate text-fg">{r.me ? t("league.you") : r.display_name}</span>
+                    <span className="tabular-nums text-fg-2">{t("league.points", { n: r.points })}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="mt-3 text-[13.5px] text-muted">{t("league.empty")}</p>}
+            <p className="mt-3 text-[12px] text-muted">{t("league.how")}</p>
           </Card>
           <p className="mt-4 rounded-xl border border-line bg-fg/[0.03] px-4 py-3 text-[13px] text-fg-2" role="note">{t("privacyStudent")}</p>
         </>

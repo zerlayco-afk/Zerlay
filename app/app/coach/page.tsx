@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getEntitlements } from "@/lib/server/entitlements";
-import { aiConfigured, quotaUsed } from "@/lib/server/ai";
+import { aiConfigured, buildContext, quotaUsed } from "@/lib/server/ai";
+import { CoachPatterns } from "@/components/app/coach/CoachPatterns";
 import { localDay } from "@/lib/server/time";
 import { CoachView } from "@/components/app/coach/CoachView";
 import type { CoachMessage } from "@/lib/actions/coach";
@@ -16,11 +17,12 @@ export default async function CoachPage({ searchParams }: { searchParams: Promis
   const user = await requireUser();
   const { q } = await searchParams;
   const ent = await getEntitlements(user.id);
-  const [messages, used] = await Promise.all([
+  const [messages, used, ctx] = await Promise.all([
     sql<CoachMessage[]>`
       select id::text as id, role, content, plan, source, created_at::text as created_at, accepted_at::text as accepted_at
       from (select * from ai_messages where user_id = ${user.id} order by id desc limit 40) m order by id`,
     quotaUsed(user.id, localDay(user.timezone)),
+    buildContext(user),
   ]);
-  return <CoachView messages={messages} features={ent.plan.features} used={used} limit={ent.plan.aiDaily} aiOn={aiConfigured() && !user.is_demo} planName={ent.plan.name} initialQ={(q ?? "").slice(0, 2000)} />;
+  return <CoachView top={<CoachPatterns patterns={ctx.patterns} />} messages={messages} features={ent.plan.features} used={used} limit={ent.plan.aiDaily} aiOn={aiConfigured() && !user.is_demo} planName={ent.plan.name} initialQ={(q ?? "").slice(0, 2000)} />;
 }

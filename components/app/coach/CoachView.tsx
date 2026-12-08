@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { SendHorizontal, Sparkles, Lock, CalendarDays, ListOrdered, CalendarRange, LifeBuoy, FileText, Check, Clock3, Trash2, Info, ChartNoAxesColumn, CornerDownRight } from "lucide-react";
 import { Button, Pill } from "@/components/app/ui";
@@ -66,8 +66,8 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
   );
 }
 
-export function CoachView({ messages, features, used, limit, aiOn, planName, initialQ }: {
-  messages: CoachMessage[]; features: string[]; used: number; limit: number; aiOn: boolean; planName: string; initialQ: string;
+export function CoachView({ messages, features, used, limit, aiOn, planName, initialQ, top }: {
+  messages: CoachMessage[]; features: string[]; used: number; limit: number; aiOn: boolean; planName: string; initialQ: string; top?: ReactNode;
 }) {
   const [text, setText] = useState(initialQ);
   const [pending, start] = useTransition();
@@ -107,6 +107,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
         </div>
         {messages.length ? <Button variant="ghost" size="sm" className="-ml-3 lg:ml-0" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />{t("clear")}</Button> : null}
       </div>
+      {top}
 
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-line bg-ink-950/40">
         <div className="h-full space-y-4 overflow-y-auto p-4 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black)] sm:p-5" aria-live="polite">

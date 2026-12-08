@@ -668,6 +668,10 @@
       "class": {
         "label": "Classes",
         "desc": "Join requests and new assignments from your teachers."
+      },
+      "family": {
+        "label": "Parent links",
+        "desc": "Parent link requests, approvals and changes."
       }
     },
     "priv": "Privacy",
@@ -1200,7 +1204,17 @@
     "lockedHint": "See Plans & pricing to compare.",
     "msgL": "Message the coach",
     "ph": "What do you need to get done?",
-    "send": "Send"
+    "send": "Send",
+    "patterns": {
+      "title": "{n, plural, one {# pattern} other {# patterns}} noticed in your data",
+      "show": "Show",
+      "postponed": "“{title}” was moved {n} times. Try only a 10-minute first step today, or drop it.",
+      "lateStart": "You usually start focusing around {usual}, though your day starts at {planned}. Plan the first block for a realistic time, or begin with a tiny warm-up.",
+      "overload": "“{title}” still needs about {n} minutes and has no steps. Split it into steps of 25–45 minutes.",
+      "recovery": "{n, plural, one {# deadline was missed} other {# deadlines were missed}}. Restart with “{first}” (the smallest), then move the rest to realistic days.",
+      "open": "Open tasks",
+      "warmup": "Start a short focus"
+    }
   },
   "auth": {
     "tagline": "Zero delay. Real progress.",
@@ -1994,7 +2008,14 @@
       "subtitle": "This week",
       "you": "You",
       "points": "{n} pts",
-      "how": "1 point per flashcard answer, 10 per finished test. Only public profiles are listed; turn yours off in Settings."
+      "how": "1 point per flashcard answer, 10 per finished test. Only public profiles are listed; turn yours off in Settings.",
+      "streakSub": "Current streaks of people with a public profile.",
+      "tab": {
+        "study": "Study points",
+        "streak": "Streaks"
+      },
+      "days": "{n, plural, one {# day} other {# days}}",
+      "streakHow": "A streak counts days in a row with a finished task or focus session. Public profiles only."
     },
     "tutor": {
       "title": "AI tutor",
@@ -2228,7 +2249,14 @@
       "legendCards": "Cards due",
       "nothing": "Nothing planned for this day.",
       "exam": "Exam: {title}",
-      "cardsDue": "{n} flashcards to review"
+      "cardsDue": "{n} flashcards to review",
+      "moved": "Moved to {date}.",
+      "legendFocus": "Focus",
+      "dragHint": "Drag a task onto another day to move it, or use “Move” next to it.",
+      "focusMin": "Focus: {n} min",
+      "classTag": "Class",
+      "moveTo": "Move “{title}” to date",
+      "move": "Move"
     },
     "pdf": {
       "use": "Use a PDF",
@@ -2459,6 +2487,15 @@
       "done": "{n} of {total} done",
       "avg": "Average score",
       "overdue": "Overdue"
+    },
+    "league": {
+      "title": "Class league",
+      "subtitle": "This week’s study points of classmates who joined.",
+      "optIn": "Show me in the class league",
+      "you": "You",
+      "points": "{n} pts",
+      "empty": "Nobody has joined the class league yet.",
+      "how": "Points: 1 per flashcard answer, 10 per finished practice test, from Monday. Only your name and points are shown. Your plan doesn’t change points."
     }
   },
   "wrapped": {
@@ -2588,5 +2625,50 @@
   "plans": {
     "lock": "Part of the {plan} plan.",
     "see": "See plans"
+  },
+  "parent": {
+    "title": "Parent view",
+    "subtitle": "A short summary of how your child is doing with their studies. Only what they agreed to share.",
+    "joinT": "Link to a student",
+    "joinB": "Ask the student for the 8-character code from their Settings. They approve the link before you see anything.",
+    "code": "Code",
+    "link": "Send request",
+    "sent": "Request sent. You’ll see the summary once the student approves.",
+    "waiting": "Waiting for {name} to approve.",
+    "privacyT": "What you can and can’t see",
+    "privacyB": "You see study consistency, class assignment completion, upcoming deadlines and this week’s numbers. You never see tutor chats, notes, personal task names, AI history or test answers. The student can end the link at any time.",
+    "none": "No linked students yet.",
+    "remove": "Remove",
+    "removeConfirm": "Stop seeing {name}’s summary?",
+    "consistency": "Study days (last 14)",
+    "activeDays": "{n, plural, one {# active day} other {# active days}}",
+    "dayTip": "{focus} min focus, {reviews} cards, {tasks} tasks done",
+    "wFocus": "Focus this week",
+    "wTasks": "Tasks done",
+    "wTests": "Practice tests",
+    "wAvg": "Average score",
+    "min": "{n} min",
+    "assign": "Class work done: {done} of {total}.",
+    "noAssign": "No class assignments yet.",
+    "overdue": "{n} overdue.",
+    "deadlines": "Coming up (next 2 weeks)",
+    "exam": "Exam: {title}",
+    "noDeadlines": "Nothing due in the next two weeks.",
+    "settings": {
+      "title": "Parent access (optional)",
+      "subtitle": "Let a parent or guardian see a short study summary. Off unless you invite someone and approve them.",
+      "sees": "They see: study days, class work completion, upcoming deadlines and weekly numbers.",
+      "never": "They never see: tutor chats, notes, names of personal tasks, AI history or test answers.",
+      "expires": "Code valid until {date}. Give it only to your parent or guardian.",
+      "cancel": "Cancel",
+      "wants": "{name} wants to see your summary.",
+      "approve": "Approve",
+      "decline": "Decline",
+      "linked": "{name} can see your summary.",
+      "revoke": "Remove access",
+      "revokeConfirm": "Remove {name}’s access? They’ll stop seeing your summary at once.",
+      "create": "Create a parent code",
+      "how": "The parent enters the code on their own ZERLAY account (Parent view). You approve, and you can remove access at any time."
+    }
   }
 }
