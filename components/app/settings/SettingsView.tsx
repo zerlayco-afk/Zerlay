@@ -84,7 +84,7 @@ export function SettingsView(p: Props) {
           <Field label={t("weekly")} htmlFor="weekly"><Input id="weekly" name="weekly" type="number" min={1} max={100} defaultValue={p.weeklyGoal} /></Field>
           <div className="sm:col-span-2 lg:col-span-3"><Button type="submit" loading={pending}>{t("savePref")}</Button></div>
         </form>
-        <p className="mt-4 text-[12.5px] text-muted">{t.rich("accent", { a: (c) => <Link href="/app/store?tab=themes" className="text-violet-3 hover:underline">{c}</Link> })}</p>
+        <p className="mt-4 text-[12.5px] text-muted">{t.rich("accent", { a: (c) => <Link href="/app/store?tab=themes" className="text-violet-3 underline underline-offset-2 hover:no-underline">{c}</Link> })}</p>
       </Card>
 
       <Card className="p-5 sm:p-6" id="personalization" aria-labelledby="s-pers">

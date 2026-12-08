@@ -48,7 +48,7 @@ export function CalendarView({ month, today, data }: { month: string; today: str
           <Link href={`/app/study/calendar?m=${shift(month, 1)}`} aria-label={t("next")} className="grid size-9 place-items-center rounded-lg hover:bg-fg/[0.05]"><ChevronRight className="size-4" aria-hidden="true" /></Link>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-[11.5px] text-muted" aria-hidden="true">{weekdays.map((w) => <div key={w} className="py-1">{w}</div>)}</div>
-        <div className="grid grid-cols-7 gap-1" role="grid" aria-label={title}>
+        <div className="grid grid-cols-7 gap-1" role="group" aria-label={title}>
           {Array.from({ length: lead }, (_, i) => <div key={`l${i}`} />)}
           {Array.from({ length: days }, (_, i) => {
             const d = key(i + 1); const x = by(d);

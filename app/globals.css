@@ -15,7 +15,7 @@
   --color-fg: #f7f1ea;
   --color-fg-2: #d9cfc4;
   --color-muted: #9d9184;
-  --color-subtle: #6d6359;
+  --color-subtle: #8c8073;
 
   /* Accent (ember). violet-3 is the accent used for text and icons on the canvas. */
   --color-violet: #ee8f4a;
@@ -147,9 +147,9 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 :root[data-theme="light"], .zapp[data-theme="light"] {
   --color-ink-950: #f8f3ec; --color-ink-900: #fffcf8; --color-ink-850: #fffaf4; --color-ink-800: #f1e9de; --color-ink-700: #e6dccd;
   --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
-  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #6f6355; --color-subtle: #988b7c;
+  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #625649; --color-subtle: #776b5d;
   --color-violet-3: #a8481a;
-  --color-z-green: #2f8f4e; --color-z-pink: #c43d63; --color-z-blue: #3a6fb0; --color-z-orange: #b8571a;
+  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16;
   --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
   --tg-1: #2a1a10; --tg-2: #a8481a; --tg-3: #d9682e;
   color-scheme: light;
@@ -158,9 +158,9 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   :root:not([data-theme="dark"]), .zapp[data-theme="system"] {
   --color-ink-950: #f8f3ec; --color-ink-900: #fffcf8; --color-ink-850: #fffaf4; --color-ink-800: #f1e9de; --color-ink-700: #e6dccd;
   --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
-  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #6f6355; --color-subtle: #988b7c;
+  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #625649; --color-subtle: #776b5d;
   --color-violet-3: #a8481a;
-  --color-z-green: #2f8f4e; --color-z-pink: #c43d63; --color-z-blue: #3a6fb0; --color-z-orange: #b8571a;
+  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16;
   --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
   --tg-1: #2a1a10; --tg-2: #a8481a; --tg-3: #d9682e;
   color-scheme: light;
@@ -169,7 +169,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .zapp[data-theme="dark"] {
   --color-ink-950: #0f0c0a; --color-ink-900: #15110e; --color-ink-850: #1a1511; --color-ink-800: #211b16; --color-ink-700: #2c241d;
   --color-line: rgb(255 236 214 / 0.075); --color-line-strong: rgb(255 236 214 / 0.13);
-  --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #6d6359;
+  --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #8c8073;
   --color-violet-3: #fcd3a5;
   --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b;
   --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
@@ -180,7 +180,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   .zapp[data-theme="system"] {
   --color-ink-950: #0f0c0a; --color-ink-900: #15110e; --color-ink-850: #1a1511; --color-ink-800: #211b16; --color-ink-700: #2c241d;
   --color-line: rgb(255 236 214 / 0.075); --color-line-strong: rgb(255 236 214 / 0.13);
-  --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #6d6359;
+  --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #8c8073;
   --color-violet-3: #fcd3a5;
   --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b;
   --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
