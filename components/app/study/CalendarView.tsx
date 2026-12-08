@@ -79,7 +79,7 @@ export function CalendarView({ month, today, data }: { month: string; today: str
         <p className="mt-1.5 text-[12px] text-subtle">{t("dragHint")}</p>
       </Card>
       <Card className="mt-4 p-5" aria-live="polite">
-        <h2 className="mb-2 text-[15px] font-semibold text-fg">{fmtDay(sel, locale, { weekday: true, long: true })}</h2>
+        <h2 className="mb-2 text-[15px] font-semibold text-fg first-letter:uppercase">{fmtDay(sel, locale, { weekday: true, long: true })}</h2>
         {msg ? <div className="mb-3"><Alert tone={msg.tone}>{msg.text}</Alert></div> : null}
         {!s.exams.length && !s.tasks.length && !s.cards && !s.focus ? <p className="text-[14px] text-muted">{t("nothing")}</p> : (
           <ul className="space-y-1.5 text-[14px]">
