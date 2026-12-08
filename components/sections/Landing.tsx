@@ -24,6 +24,8 @@ import { HtmlLang } from "@/components/HtmlLang";
 const LAND = { en: en.land, ru: ru.land, az: az.land } as const;
 
 /** Title, description, canonical URL and hreflang links for one language of the landing page. */
+const SHARE_ALT = "ZERLAY: Stop procrastinating. Start executing."; // the image text is English
+
 export function landingMetadata(locale: LandingLocale): Metadata {
   const m = LAND[locale].meta;
   const path = homePath(locale);
@@ -35,8 +37,9 @@ export function landingMetadata(locale: LandingLocale): Metadata {
     title: { absolute: title },
     description: desc,
     alternates: { canonical: path, languages: { ...LANDING_ALTERNATES } },
-    openGraph: { type: "website", url: path, siteName: site.name, title, description: desc, locale },
-    twitter: { card: "summary_large_image", title, description: desc },
+    // The share image lives at the root route; /ru and /az are their own segments, so name it explicitly.
+    openGraph: { type: "website", url: path, siteName: site.name, title, description: desc, locale, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SHARE_ALT }] },
+    twitter: { card: "summary_large_image", title, description: desc, images: [{ url: "/twitter-image", alt: SHARE_ALT }] },
   };
 }
 
