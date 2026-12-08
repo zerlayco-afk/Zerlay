@@ -138,6 +138,7 @@ function Shop({ t, owned, tier, inventory, balance, prices, fmt, onBought }: {
 
   return (
     <Card className="p-4 sm:p-5">
+      <h2 className="sr-only">{t("shop.tabs.shop")}</h2>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="max-w-xl text-[12.5px] text-muted">{t("shop.shopNote")}</p>
         <div role="group" aria-label={t("shop.filterRarity")} className="flex flex-wrap gap-1">
@@ -205,7 +206,7 @@ function Collection({ t, inventory }: { t: T; inventory: Instance[] }) {
       </header>
       {(["common", "rare", "epic", "legendary"] as const).map((r) => (
         <section key={r} className="mb-4 last:mb-0" aria-label={t(`shop.rarity.${r}`)}>
-          <h3 className="mb-2 text-[12px] font-medium uppercase tracking-wide" style={{ color: RARITY_COLOR[r] }}>{t(`shop.rarity.${r}`)}</h3>
+          <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-wide text-fg-2"><span className="size-2 rounded-full" style={{ background: RARITY_COLOR[r] }} aria-hidden="true" />{t(`shop.rarity.${r}`)}</h3>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
             {all.filter((i) => i.rarity === r).map((i) => {
               const n = counts.get(i.id) ?? 0;
