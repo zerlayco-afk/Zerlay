@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPES = [
   { id: "challenge", label: "Challenges", description: "Challenge progress and completion.", default: true },
   { id: "friend", label: "Friends", description: "Friend requests and competition invites.", default: true },
   { id: "class", label: "Classes", description: "Join requests and new assignments from your teachers.", default: true },
+  { id: "family", label: "Parent links", description: "Parent link requests, approvals and changes.", default: true },
   { id: "subscription", label: "Subscription", description: "Billing and plan changes.", default: true },
 ] as const;
 

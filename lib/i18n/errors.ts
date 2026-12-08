@@ -207,6 +207,16 @@ const EXACT: Record<string, Tr> = {
   "You can have up to 100 decks.": { ru: "Можно создать не больше 100 колод.", az: "Ən çoxu 100 dəstə yarada bilərsən." },
   "A deck can hold up to 1,000 cards. Start a new deck for the rest.": { ru: "В колоде может быть не больше 1000 карточек. Для остальных создайте новую колоду.", az: "Dəstədə ən çoxu 1000 kart ola bilər. Qalanları üçün yeni dəstə yarat." },
   "No cards found. Put one card per line: question - answer.": { ru: "Карточки не найдены. Пишите по одной на строку: вопрос - ответ.", az: "Kart tapılmadı. Hər sətirdə bir kart yaz: sual - cavab." },
+  "Demo accounts can’t invite a parent. Create a free account first.": { ru: "Демо-аккаунт не может пригласить родителя. Сначала создайте бесплатный аккаунт.", az: "Demo hesab valideyn dəvət edə bilməz. Əvvəlcə pulsuz hesab yarat." },
+  "You can have up to 3 parent links and invites. Remove one first.": { ru: "Можно иметь не больше 3 родительских связей и приглашений. Сначала удалите одно.", az: "Ən çoxu 3 valideyn bağlantısı və dəvət ola bilər. Əvvəlcə birini sil." },
+  "Couldn’t make a code. Try again.": { ru: "Не удалось создать код. Попробуйте ещё раз.", az: "Kod yaratmaq alınmadı. Yenə cəhd et." },
+  "Demo accounts can’t link to a student. Create a free account first.": { ru: "Демо-аккаунт не может связаться с учеником. Сначала создайте бесплатный аккаунт.", az: "Demo hesab şagirdlə bağlana bilməz. Əvvəlcə pulsuz hesab yarat." },
+  "The code has 8 letters and numbers.": { ru: "Код состоит из 8 букв и цифр.", az: "Kod 8 hərf və rəqəmdən ibarətdir." },
+  "This code isn’t valid. Ask for a new one.": { ru: "Код недействителен. Попросите новый.", az: "Bu kod etibarsızdır. Yenisini istə." },
+  "This code has expired. Ask for a new one.": { ru: "Срок действия кода истёк. Попросите новый.", az: "Kodun müddəti bitib. Yenisini istə." },
+  "You can’t link to your own account.": { ru: "Нельзя связаться со своим же аккаунтом.", az: "Öz hesabınla bağlana bilməzsən." },
+  "You’re already linked to this student, or waiting for approval.": { ru: "Вы уже связаны с этим учеником или ждёте подтверждения.", az: "Bu şagirdlə artıq bağlısan və ya təsdiq gözləyirsən." },
+  "Link not found.": { ru: "Связь не найдена.", az: "Bağlantı tapılmadı." },
 };
 
 // Messages with numbers or names. Each pattern matches the English text; $1, $2 are the captured parts.
