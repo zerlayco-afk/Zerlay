@@ -47,10 +47,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const btn = p.locator('[data-galaxy-panel] button:has-text("Restore for 50 XP")');
   ok('Too expensive: button disabled with an explanation', (await btn.isDisabled()) && (await p.locator('[data-galaxy-panel]:has-text("You need 50 more XP")').count()) === 1);
 
-  // The server re-checks everything: with 0 XP a forced click must not change anything
-  await btn.evaluate((el) => { el.disabled = false; el.click(); });
-  await sleep(1500);
+  // The server re-checks everything. React ignores clicks on a disabled button, so use a stale page instead:
+  // the button is enabled on load, then the XP is spent elsewhere before the click.
+  q(`insert into xp_transactions (user_id, amount, reason, ref_key) values ('${uid}', 50, 'test_grant', 'test:b:${id}')`);
+  q(`update users set xp_balance = xp_balance + 50, xp_lifetime = xp_lifetime + 50 where id='${uid}'`);
+  await p.reload(); await p.click('section[aria-label="All worlds"] button:has-text("Echo Satellite")');
+  const fresh = p.locator('[data-galaxy-panel] button:has-text("Restore for 50 XP")');
+  ok('With 50 XP the button is enabled', !(await fresh.isDisabled()));
+  q(`insert into xp_transactions (user_id, amount, reason, ref_key, competitive) values ('${uid}', -50, 'streak_freeze', 'test:spend:${id}', false)`);
+  q(`update users set xp_balance = xp_balance - 50 where id='${uid}'`);
+  await fresh.click(); await sleep(1500);
   ok('Server refuses a purchase without enough XP', q(`select count(*) from galaxy_objects where user_id='${uid}' and object_id='sat-echo'`) === '0' && q(`select xp_balance from users where id='${uid}'`) === '0');
+  ok('…and shows why', (await p.locator('[data-galaxy-panel]:has-text("You need 50 more XP")').count()) >= 1);
   ok('Balance equals the ledger', q(`select (xp_balance = (select sum(amount) from xp_transactions where user_id='${uid}'))::text from users where id='${uid}'`) === 'true');
   ok('Progress shows 1 of 14 restored', (await p.locator('text=1 of 14').count()) >= 1);
 

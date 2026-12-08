@@ -16,6 +16,7 @@ import { advanceGalaxyObject } from "@/lib/actions/galaxy";
 import { makeT, type MessageTree, type T } from "@/lib/i18n/t";
 import { Alert, Card, ProgressBar, Pill } from "@/components/app/ui";
 import { GalaxyArt, StarArt } from "./GalaxyArt";
+import { GalaxyRewards, type RewardsInitial } from "./GalaxyRewards";
 import type { Quality } from "./engine";
 
 const GalaxyScene = dynamic(() => import("./GalaxyScene").then((m) => m.GalaxyScene), { ssr: false });
@@ -71,7 +72,7 @@ function chime() {
   } catch { /* audio not available */ }
 }
 
-export function GalaxyView({ initial, messages, locale }: { initial: GalaxyInitial; messages: MessageTree; locale: string }) {
+export function GalaxyView({ initial, rewards, messages, locale }: { initial: GalaxyInitial; rewards?: RewardsInitial; messages: MessageTree; locale: string }) {
   const t = useMemo(() => makeT(messages), [messages]);
   const router = useRouter();
   const [levels, setLevels] = useState(initial.levels);
@@ -283,6 +284,12 @@ export function GalaxyView({ initial, messages, locale }: { initial: GalaxyIniti
       ) : (
         <CardsView t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} flashId={flashId} fmt={fmt} onOpen={open} />
       )}
+
+      {rewards ? (
+        <div className={view === "3d" ? "order-3 sm:order-none" : ""}>
+          <GalaxyRewards t={t} initial={rewards} balance={balance} setBalance={setBalance} fmt={fmt} />
+        </div>
+      ) : null}
 
       {selected && typeof document !== "undefined" ? createPortal(
         <div lang={locale}><Panel id={selected} t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} dust={dust}

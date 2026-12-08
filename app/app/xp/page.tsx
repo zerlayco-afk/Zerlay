@@ -106,7 +106,10 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
           {rows.slice(0, 50).map((r) => {
             const focusRow = r.reason === "focus_session";
-            const detail = focusRow ? (r.minutes ? t("min", { n: r.minutes }) : "") : (r.title ? catalogText(r.title, locale) : null) ?? r.task ?? (r.meta?.name ? catalogText(String(r.meta.name), locale) : "");
+            const bonusRow = r.reason === "study_bonus";
+            const plan = Number(r.meta?.planBonus) > 0 ? " × " + t("planPart", { plan: String(r.meta.tier).replace(/^./, (c) => c.toUpperCase()), pct: Math.round(Number(r.meta.planBonus) * 100) }) : "";
+            const detail = bonusRow ? t("bonusOf", { base: String(r.meta?.base ?? "?"), mult: String(r.meta?.multiplier ?? 1), plan })
+              : focusRow ? (r.minutes ? t("min", { n: r.minutes }) : "") : (r.title ? catalogText(r.title, locale) : null) ?? r.task ?? (r.meta?.name ? catalogText(String(r.meta.name), locale) : "");
             return (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3">
                 <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${r.amount > 0 ? (focusRow ? "bg-violet/12 text-violet-3" : "bg-z-green/12 text-z-green") : "bg-z-orange/12 text-z-orange"}`}>

@@ -21,6 +21,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
 import { catalogText } from "@/lib/i18n/catalog";
 import { levelKey } from "@/lib/i18n/locale";
+import { asLocale, translator } from "@/lib/i18n/messages";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,8 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
   const { username } = await params;
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) notFound();
   const viewer = await getUser();
-  const [u] = await sql<{ id: string; username: string; display_name: string; bio: string; is_public: boolean; show_activity: boolean; xp_lifetime: number; best_streak: number; created_at: string }[]>`
-    select id, username::text as username, display_name, bio, is_public, show_activity, xp_lifetime, best_streak, created_at::text as created_at from users where username = ${username} and disabled_at is null and not is_demo`;
+  const [u] = await sql<{ id: string; username: string; display_name: string; bio: string; is_public: boolean; show_activity: boolean; show_galaxy: boolean; xp_lifetime: number; best_streak: number; created_at: string }[]>`
+    select id, username::text as username, display_name, bio, is_public, show_activity, show_galaxy, xp_lifetime, best_streak, created_at::text as created_at from users where username = ${username} and disabled_at is null and not is_demo`;
   if (!u) notFound();
   const isSelf = viewer?.id === u.id;
   const isFriend = viewer ? (await friendIds(viewer.id)).includes(u.id) : false;
@@ -70,6 +71,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
                 {u.bio ? <p className="mt-2 text-[14.5px] text-fg-2">{u.bio}</p> : null}
                 <div className="mt-3 overflow-hidden"><p className="-ml-3.5 flex flex-wrap text-[13px] text-fg-2"><span className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">{t("level", { n: level.level, name: levelName })}</span>{showActivity ? <span className="relative whitespace-nowrap pl-3.5 before:absolute before:left-[5px] before:content-['·']">{t("best", { n: u.best_streak })}</span> : null}</p></div>
               </div>
+              {u.show_galaxy ? <Link href={`/u/${u.username}/galaxy`} data-testid="galaxy-link" className="inline-flex h-9 items-center rounded-xl border border-line-strong px-3 text-[13px] hover:border-violet/40">{translator(asLocale(locale), "galaxy")("visit.link")}</Link> : null}
               {viewer && !isSelf ? <ReportButton userId={u.id} /> : null}
             </div>
             {gallery ? (

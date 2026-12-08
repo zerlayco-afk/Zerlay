@@ -152,7 +152,300 @@
       "filterRestored": "Restored"
     },
     "view2dNote": "Simple view: lighter on battery and motion.",
-    "residentTitle": "A word from the residents"
+    "residentTitle": "A word from the residents",
+    "ladder": {
+      "title": "Galaxy ladder",
+      "subtitle": "Every galaxy you open multiplies the points of every study session. The extra points are yours to spend; levels and leaderboards count only the base, so they stay fair.",
+      "planBonus": "{plan} +{pct}%",
+      "plans": {
+        "free": "Free",
+        "silver": "Silver",
+        "gold": "Gold",
+        "diamond": "Diamond"
+      },
+      "stepN": "Step {n}",
+      "steps": {
+        "starter": "Starter Planet",
+        "beginner": "Beginner Galaxy",
+        "intermediate": "Intermediate Galaxy",
+        "advanced": "Advanced Galaxy",
+        "expert": "Expert Galaxy"
+      },
+      "req": {
+        "starter": "Restore every small and medium world on the Starter Planet",
+        "hours": "{n} verified study hours",
+        "streak": "Best study streak of {n} days",
+        "tests": "{n} practice tests",
+        "legendary": "{n} Legendary object from the shop"
+      },
+      "met": "done",
+      "notMet": "not done yet",
+      "starterNote": "Your first world. Restore its objects with XP to open the next galaxy.",
+      "active": "Active: pays this multiplier",
+      "owned": "Owned",
+      "unlock": "Unlock for {xp} XP",
+      "unlocking": "Unlocking…",
+      "why": {
+        "previous": "Open the previous galaxy first.",
+        "requirements": "Finish the conditions above first.",
+        "xp": "You need {xp} more XP."
+      },
+      "fairNote": "Your highest galaxy sets the multiplier. Every month you get 4 free streak restores, so one missed day doesn’t reset your progress."
+    },
+    "shop": {
+      "tabs": {
+        "ladder": "Galaxies",
+        "shop": "Shop",
+        "collection": "Collection",
+        "arrange": "Arrange"
+      },
+      "tabsLabel": "Galaxy sections",
+      "all": "All",
+      "rarity": {
+        "common": "Common",
+        "rare": "Rare",
+        "epic": "Epic",
+        "legendary": "Legendary"
+      },
+      "kinds": {
+        "star": "Star",
+        "planet": "Planet",
+        "moon": "Moon",
+        "nebula": "Nebula",
+        "comet": "Comet",
+        "ring": "Ring",
+        "effect": "Effect",
+        "decoration": "Decoration"
+      },
+      "buy": "Buy for {xp} XP",
+      "buying": "Buying…",
+      "owned": "Owned {n}/{limit}",
+      "why": {
+        "galaxy": "Needs the {galaxy}",
+        "plan": "Comes with the {plan} plan",
+        "limit": "You have the most copies",
+        "xp": "You need {xp} more XP"
+      },
+      "bought": "{name} added to your collection",
+      "collectible": "Earned for a milestone, not sold",
+      "shopNote": "Prices are fixed and shown up front. Objects are cosmetic: they never change how many points you earn.",
+      "filterRarity": "Filter by rarity",
+      "collectionTitle": "Your collection",
+      "collectionCount": "{owned} of {total} objects",
+      "notYet": "Not collected yet",
+      "copies": "×{n}",
+      "arrangeTitle": "Arrange your galaxy",
+      "arrangeHint": "Drag objects on the map. Select one to resize, turn or remove it. Arrow keys move the selected object. Changes save automatically.",
+      "tray": "Not placed yet",
+      "trayEmpty": "Everything you own is on the map. Buy objects in the Shop.",
+      "noItems": "You don’t own any objects yet. Buy your first one in the Shop.",
+      "place": "Place {name}",
+      "remove": "Remove from map",
+      "bigger": "Bigger",
+      "smaller": "Smaller",
+      "turn": "Turn",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "unsaved": "Not saved",
+      "galaxyPick": "Galaxy",
+      "placed": "{n}/200 placed",
+      "map": "Galaxy map: {galaxy}",
+      "selectedHint": "Selected: {name}",
+      "visitTitle": "Visitors",
+      "visitToggle": "Show my galaxy to visitors",
+      "visitNote": "Friends can always visit if this is on. Everyone else can visit only while your profile is public.",
+      "visitLink": "Open my public galaxy page",
+      "visitPrivate": "Your profile is private, so only friends can visit."
+    },
+    "items": {
+      "star-ember": {
+        "name": "Ember Star",
+        "desc": "A small warm star that flickers like a campfire."
+      },
+      "star-frost": {
+        "name": "Frost Star",
+        "desc": "A cool blue star for quiet study nights."
+      },
+      "planet-pebble": {
+        "name": "Pebble Planet",
+        "desc": "A tiny rocky world. Every galaxy starts with a pebble."
+      },
+      "planet-moss": {
+        "name": "Moss Planet",
+        "desc": "Soft green hills that grow while you focus."
+      },
+      "moon-chalk": {
+        "name": "Chalk Moon",
+        "desc": "A pale moon, dusty like a school board."
+      },
+      "moon-rust": {
+        "name": "Rust Moon",
+        "desc": "An orange moon with old craters."
+      },
+      "comet-spark": {
+        "name": "Spark Comet",
+        "desc": "A quick bright comet with a golden tail."
+      },
+      "deco-lantern": {
+        "name": "Space Lantern",
+        "desc": "A floating lantern that lights the way home."
+      },
+      "deco-buoy": {
+        "name": "Star Buoy",
+        "desc": "Marks a calm spot in your galaxy."
+      },
+      "deco-flag": {
+        "name": "Explorer Flag",
+        "desc": "Plant it where you finished something hard."
+      },
+      "effect-dust": {
+        "name": "Stardust",
+        "desc": "A soft sparkle of dust around your worlds."
+      },
+      "star-twin": {
+        "name": "Twin Star",
+        "desc": "Two stars that orbit each other. Study buddies."
+      },
+      "planet-tide": {
+        "name": "Tide Planet",
+        "desc": "An ocean world with slow blue waves."
+      },
+      "planet-dune": {
+        "name": "Dune Planet",
+        "desc": "A sandy ringed planet, warm and patient."
+      },
+      "moon-glass": {
+        "name": "Glass Moon",
+        "desc": "A clear moon that catches starlight."
+      },
+      "comet-blue": {
+        "name": "Blue Comet",
+        "desc": "Leaves a cold blue trail across the sky."
+      },
+      "ring-copper": {
+        "name": "Copper Ring",
+        "desc": "A shining copper ring for any planet."
+      },
+      "nebula-rose": {
+        "name": "Rose Nebula",
+        "desc": "A pink cloud where new stars are born."
+      },
+      "deco-observatory": {
+        "name": "Little Observatory",
+        "desc": "A tiny telescope dome for curious minds."
+      },
+      "effect-aurora": {
+        "name": "Aurora Veil",
+        "desc": "Green and blue lights that move like silk."
+      },
+      "deco-satellite": {
+        "name": "Silver Satellite",
+        "desc": "A small satellite that circles your galaxy. Silver plan."
+      },
+      "star-blue-giant": {
+        "name": "Blue Giant",
+        "desc": "A huge bright star. Hard to miss."
+      },
+      "planet-crystal": {
+        "name": "Crystal Planet",
+        "desc": "A violet world made of glowing crystals."
+      },
+      "planet-lava": {
+        "name": "Lava Planet",
+        "desc": "Hot rivers of light under a dark crust."
+      },
+      "planet-ringed-jade": {
+        "name": "Jade Planet",
+        "desc": "A green planet with a wide ring."
+      },
+      "nebula-violet": {
+        "name": "Violet Nebula",
+        "desc": "A deep purple cloud full of quiet light."
+      },
+      "comet-golden": {
+        "name": "Golden Comet",
+        "desc": "Appears once in a long while. Like a perfect test score."
+      },
+      "ring-halo": {
+        "name": "Halo Ring",
+        "desc": "A glowing golden halo for your best world."
+      },
+      "effect-meteor-shower": {
+        "name": "Meteor Shower",
+        "desc": "Bright streaks across your galaxy."
+      },
+      "deco-space-garden": {
+        "name": "Space Garden",
+        "desc": "A floating garden dome. Gold plan."
+      },
+      "planet-storm": {
+        "name": "Storm Planet",
+        "desc": "Big slow storms swirl across its face."
+      },
+      "nebula-emerald": {
+        "name": "Emerald Nebula",
+        "desc": "A green cloud from the Advanced galaxy."
+      },
+      "legend-binary-suns": {
+        "name": "Binary Suns",
+        "desc": "Two suns in a slow dance. Legendary."
+      },
+      "legend-black-pearl": {
+        "name": "Black Pearl",
+        "desc": "A dark ringed planet with a violet shine. Legendary."
+      },
+      "legend-phoenix-nebula": {
+        "name": "Phoenix Nebula",
+        "desc": "A cloud shaped like a rising bird. Legendary."
+      },
+      "legend-crown-ring": {
+        "name": "Crown Ring",
+        "desc": "A golden crown for the planet you love most. Legendary."
+      },
+      "legend-diamond-star": {
+        "name": "Diamond Star",
+        "desc": "A star that shines like a cut gem. Legendary, Diamond plan."
+      },
+      "collect-streak-flame": {
+        "name": "Streak Flame",
+        "desc": "Earned for a 7-day study streak. Can’t be bought."
+      },
+      "collect-first-galaxy": {
+        "name": "First Light",
+        "desc": "Earned for unlocking your first galaxy. Can’t be bought."
+      },
+      "collect-scholar-owl": {
+        "name": "Scholar Owl",
+        "desc": "Earned for 50 practice tests. Can’t be bought."
+      },
+      "collect-challenge-comet": {
+        "name": "Challenge Comet",
+        "desc": "Earned for 30 daily challenges. Can’t be bought."
+      }
+    },
+    "visit": {
+      "title": "{name}’s galaxy",
+      "hidden": "This galaxy isn’t shared",
+      "hiddenSub": "The owner keeps it private, or only shares it with friends.",
+      "selfOff": "Only you can see this page. Turn on “Show my galaxy” on your Galaxy page to share it.",
+      "objects": "{n} of {total} objects collected",
+      "back": "Back to profile",
+      "empty": "Nothing placed here yet.",
+      "link": "Visit galaxy"
+    },
+    "daily": {
+      "title": "Today’s challenges",
+      "subtitle": "The same 3 for everyone, new every day. Points go through your galaxy multiplier.",
+      "done": "Done",
+      "reward": "+{n} base points",
+      "items": {
+        "focus2": "Finish 2 focus sessions",
+        "focus60": "Focus for 60 minutes",
+        "tests2": "Take 2 practice tests",
+        "test80": "Score 80%+ on a practice test",
+        "flash40": "Review 40 flashcards"
+      }
+    }
   },
   "shell": {
     "nav": {
@@ -714,7 +1007,18 @@
       "streak_freeze": "Streak Freeze",
       "bet_stake": "Focus Bet placed",
       "bet_refund": "Focus Bet stake returned",
-      "bet_win": "Focus Bet won"
+      "bet_win": "Focus Bet won",
+      "practice_test": "Practice test",
+      "flashcards": "Flashcards",
+      "homework": "Homework submitted",
+      "homework_feedback": "Homework: good score",
+      "study_bonus": "Galaxy bonus",
+      "galaxy_restore": "Galaxy: world restored",
+      "galaxy_upgrade": "Galaxy: world upgraded",
+      "galaxy_unlock": "New galaxy unlocked",
+      "daily_goal": "Daily goal",
+      "daily_challenge": "Daily challenge",
+      "galaxy_item": "Galaxy shop"
     },
     "min": "{n} min",
     "hm": "{h} h {m} min",
@@ -773,7 +1077,9 @@
     "needTitle": "You need {n} more XP",
     "win": "Win <b>{xp} XP</b>",
     "betBtn": "Bet {xp} XP",
-    "placed": "Bet placed: {target} focus sessions this week for {win} XP back."
+    "placed": "Bet placed: {target} focus sessions this week for {win} XP back.",
+    "bonusOf": "{base} base × {mult} galaxy{plan}",
+    "planPart": "{plan} +{pct}%"
   },
   "ch": {
     "title": "Challenges",

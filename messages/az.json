@@ -152,7 +152,300 @@
       "filterRestored": "Bərpa olunanlar"
     },
     "view2dNote": "Sadə görünüş: batareyaya qənaət edir, az hərəkət.",
-    "residentTitle": "Sakinlərdən bir söz"
+    "residentTitle": "Sakinlərdən bir söz",
+    "ladder": {
+      "title": "Qalaktika pilləkəni",
+      "subtitle": "Açdığın hər qalaktika hər dərs sessiyasının xallarını artırır. Əlavə xalları xərcləyə bilərsən; səviyyələr və reytinqlər yalnız əsas xalları sayır, ona görə ədalətlidir.",
+      "planBonus": "{plan} +{pct}%",
+      "plans": {
+        "free": "Free",
+        "silver": "Silver",
+        "gold": "Gold",
+        "diamond": "Diamond"
+      },
+      "stepN": "Pillə {n}",
+      "steps": {
+        "starter": "Başlanğıc planet",
+        "beginner": "Yeni başlayan qalaktikası",
+        "intermediate": "Orta qalaktika",
+        "advanced": "İrəli qalaktika",
+        "expert": "Ekspert qalaktikası"
+      },
+      "req": {
+        "starter": "Başlanğıc planetdəki bütün kiçik və orta dünyaları bərpa et",
+        "hours": "{n} təsdiqlənmiş dərs saatı",
+        "streak": "Ən yaxşı dərs seriyası {n} gün",
+        "tests": "{n} sınaq testi",
+        "legendary": "Mağazadan {n} əfsanəvi obyekt"
+      },
+      "met": "edildi",
+      "notMet": "hələ edilməyib",
+      "starterNote": "İlk dünyan. Növbəti qalaktikanı açmaq üçün obyektlərini XP ilə bərpa et.",
+      "active": "Aktiv: bu əmsalı verir",
+      "owned": "Açılıb",
+      "unlock": "{xp} XP-yə aç",
+      "unlocking": "Açılır…",
+      "why": {
+        "previous": "Əvvəlcə əvvəlki qalaktikanı aç.",
+        "requirements": "Əvvəlcə yuxarıdakı şərtləri tamamla.",
+        "xp": "Daha {xp} XP lazımdır."
+      },
+      "fairNote": "Əmsalı ən yüksək qalaktikan müəyyən edir. Hər ay 4 pulsuz seriya bərpası var, ona görə bir buraxılmış gün irəliləyişi sıfırlamır."
+    },
+    "shop": {
+      "tabs": {
+        "ladder": "Qalaktikalar",
+        "shop": "Mağaza",
+        "collection": "Kolleksiya",
+        "arrange": "Düzülüş"
+      },
+      "tabsLabel": "Qalaktika bölmələri",
+      "all": "Hamısı",
+      "rarity": {
+        "common": "Adi",
+        "rare": "Nadir",
+        "epic": "Epik",
+        "legendary": "Əfsanəvi"
+      },
+      "kinds": {
+        "star": "Ulduz",
+        "planet": "Planet",
+        "moon": "Ay",
+        "nebula": "Dumanlıq",
+        "comet": "Komet",
+        "ring": "Halqa",
+        "effect": "Effekt",
+        "decoration": "Bəzək"
+      },
+      "buy": "{xp} XP-yə al",
+      "buying": "Alınır…",
+      "owned": "Var {n}/{limit}",
+      "why": {
+        "galaxy": "{galaxy} lazımdır",
+        "plan": "{plan} planına daxildir",
+        "limit": "Maksimum nüsxə səndədir",
+        "xp": "Daha {xp} XP lazımdır"
+      },
+      "bought": "{name} kolleksiyana əlavə olundu",
+      "collectible": "Nailiyyət üçün verilir, satılmır",
+      "shopNote": "Qiymətlər sabitdir və əvvəlcədən görünür. Obyektlər yalnız gözəllik üçündür: qazandığın xalları dəyişmir.",
+      "filterRarity": "Nadirliyə görə süz",
+      "collectionTitle": "Kolleksiyan",
+      "collectionCount": "{total} obyektdən {owned}",
+      "notYet": "Hələ toplanmayıb",
+      "copies": "×{n}",
+      "arrangeTitle": "Qalaktikanı düz",
+      "arrangeHint": "Obyektləri xəritədə sürüşdür. Ölçüsünü dəyişmək, çevirmək və ya silmək üçün birini seç. Ox düymələri seçilmiş obyekti hərəkət etdirir. Dəyişikliklər avtomatik saxlanır.",
+      "tray": "Hələ yerləşdirilməyib",
+      "trayEmpty": "Bütün obyektlərin xəritədədir. Yenilərini mağazadan al.",
+      "noItems": "Hələ obyektin yoxdur. İlkini mağazadan al.",
+      "place": "Yerləşdir: {name}",
+      "remove": "Xəritədən götür",
+      "bigger": "Böyük",
+      "smaller": "Kiçik",
+      "turn": "Çevir",
+      "saving": "Saxlanılır…",
+      "saved": "Saxlanıldı",
+      "unsaved": "Saxlanılmayıb",
+      "galaxyPick": "Qalaktika",
+      "placed": "{n}/200 yerləşdirilib",
+      "map": "Qalaktika xəritəsi: {galaxy}",
+      "selectedHint": "Seçilib: {name}",
+      "visitTitle": "Qonaqlar",
+      "visitToggle": "Qalaktikamı qonaqlara göstər",
+      "visitNote": "Açıq olduqda dostlar həmişə gələ bilər. Digərləri yalnız profilin açıq olduqda.",
+      "visitLink": "Açıq qalaktika səhifəmi aç",
+      "visitPrivate": "Profilin bağlıdır, ona görə yalnız dostlar gələ bilər."
+    },
+    "items": {
+      "star-ember": {
+        "name": "Köz ulduzu",
+        "desc": "Tonqal kimi titrəyən kiçik isti ulduz."
+      },
+      "star-frost": {
+        "name": "Şaxta ulduzu",
+        "desc": "Sakit dərs gecələri üçün sərin mavi ulduz."
+      },
+      "planet-pebble": {
+        "name": "Çınqıl planeti",
+        "desc": "Kiçik daşlı dünya. Hər qalaktika bir çınqılla başlayır."
+      },
+      "planet-moss": {
+        "name": "Mamır planeti",
+        "desc": "Diqqət etdikcə böyüyən yumşaq yaşıl təpələr."
+      },
+      "moon-chalk": {
+        "name": "Təbaşir ayı",
+        "desc": "Məktəb lövhəsi kimi tozlu solğun ay."
+      },
+      "moon-rust": {
+        "name": "Pas ayı",
+        "desc": "Köhnə kraterli narıncı ay."
+      },
+      "comet-spark": {
+        "name": "Qığılcım kometi",
+        "desc": "Qızılı quyruqlu sürətli parlaq komet."
+      },
+      "deco-lantern": {
+        "name": "Kosmik fənər",
+        "desc": "Evə yolu işıqlandıran üzən fənər."
+      },
+      "deco-buoy": {
+        "name": "Ulduz şamandırası",
+        "desc": "Qalaktikanda sakit bir yeri göstərir."
+      },
+      "deco-flag": {
+        "name": "Kəşfiyyatçı bayrağı",
+        "desc": "Çətin bir işi bitirdiyin yerə sanc."
+      },
+      "effect-dust": {
+        "name": "Ulduz tozu",
+        "desc": "Dünyalarının ətrafında yumşaq parıltılı toz."
+      },
+      "star-twin": {
+        "name": "Əkiz ulduz",
+        "desc": "Bir-birinin ətrafında fırlanan iki ulduz. Dərs yoldaşları kimi."
+      },
+      "planet-tide": {
+        "name": "Qabarma planeti",
+        "desc": "Yavaş mavi dalğalı okean dünyası."
+      },
+      "planet-dune": {
+        "name": "Dün planeti",
+        "desc": "Halqalı qumlu planet, isti və səbirli."
+      },
+      "moon-glass": {
+        "name": "Şüşə ay",
+        "desc": "Ulduz işığını tutan şəffaf ay."
+      },
+      "comet-blue": {
+        "name": "Mavi komet",
+        "desc": "Səmada soyuq mavi iz buraxır."
+      },
+      "ring-copper": {
+        "name": "Mis halqa",
+        "desc": "İstənilən planet üçün parlaq mis halqa."
+      },
+      "nebula-rose": {
+        "name": "Qızılgül dumanlığı",
+        "desc": "Yeni ulduzların doğulduğu çəhrayı bulud."
+      },
+      "deco-observatory": {
+        "name": "Kiçik rəsədxana",
+        "desc": "Maraqlı ağıllar üçün kiçik teleskop qübbəsi."
+      },
+      "effect-aurora": {
+        "name": "Qütb parıltısı",
+        "desc": "İpək kimi axan yaşıl və mavi işıqlar."
+      },
+      "deco-satellite": {
+        "name": "Gümüş peyk",
+        "desc": "Qalaktikanın ətrafında fırlanan kiçik peyk. Silver planı."
+      },
+      "star-blue-giant": {
+        "name": "Mavi nəhəng",
+        "desc": "Nəhəng parlaq ulduz. Görməmək çətindir."
+      },
+      "planet-crystal": {
+        "name": "Kristal planet",
+        "desc": "Parlayan kristallardan ibarət bənövşəyi dünya."
+      },
+      "planet-lava": {
+        "name": "Lava planeti",
+        "desc": "Qaranlıq qabığın altında isti işıq çayları."
+      },
+      "planet-ringed-jade": {
+        "name": "Yəşəm planeti",
+        "desc": "Geniş halqalı yaşıl planet."
+      },
+      "nebula-violet": {
+        "name": "Bənövşəyi dumanlıq",
+        "desc": "Sakit işıqla dolu tünd bənövşəyi bulud."
+      },
+      "comet-golden": {
+        "name": "Qızıl komet",
+        "desc": "Nadir hallarda görünür. Mükəmməl test nəticəsi kimi."
+      },
+      "ring-halo": {
+        "name": "Halə halqası",
+        "desc": "Ən yaxşı dünyan üçün parlayan qızılı halə."
+      },
+      "effect-meteor-shower": {
+        "name": "Meteor yağışı",
+        "desc": "Qalaktikan boyunca parlaq zolaqlar."
+      },
+      "deco-space-garden": {
+        "name": "Kosmik bağ",
+        "desc": "Üzən bağ qübbəsi. Gold planı."
+      },
+      "planet-storm": {
+        "name": "Fırtına planeti",
+        "desc": "Səthində böyük yavaş fırtınalar fırlanır."
+      },
+      "nebula-emerald": {
+        "name": "Zümrüd dumanlığı",
+        "desc": "İrəli qalaktikadan yaşıl bulud."
+      },
+      "legend-binary-suns": {
+        "name": "Qoşa günəşlər",
+        "desc": "Yavaş rəqsdə iki günəş. Əfsanəvi."
+      },
+      "legend-black-pearl": {
+        "name": "Qara mirvari",
+        "desc": "Bənövşəyi parıltılı tünd halqalı planet. Əfsanəvi."
+      },
+      "legend-phoenix-nebula": {
+        "name": "Feniks dumanlığı",
+        "desc": "Yüksələn quş formalı bulud. Əfsanəvi."
+      },
+      "legend-crown-ring": {
+        "name": "Tac halqa",
+        "desc": "Ən sevdiyin planet üçün qızıl tac. Əfsanəvi."
+      },
+      "legend-diamond-star": {
+        "name": "Almaz ulduz",
+        "desc": "Kəsilmiş daş kimi parlayan ulduz. Əfsanəvi, Diamond planı."
+      },
+      "collect-streak-flame": {
+        "name": "Seriya alovu",
+        "desc": "7 günlük dərs seriyası üçün. Satılmır."
+      },
+      "collect-first-galaxy": {
+        "name": "İlk işıq",
+        "desc": "İlk qalaktikanı açdığın üçün. Satılmır."
+      },
+      "collect-scholar-owl": {
+        "name": "Alim bayquş",
+        "desc": "50 sınaq testi üçün. Satılmır."
+      },
+      "collect-challenge-comet": {
+        "name": "Sınaq kometi",
+        "desc": "30 gündəlik tapşırıq üçün. Satılmır."
+      }
+    },
+    "visit": {
+      "title": "{name} qalaktikası",
+      "hidden": "Bu qalaktika gizlidir",
+      "hiddenSub": "Sahibi onu gizli saxlayır və ya yalnız dostlara göstərir.",
+      "selfOff": "Bu səhifəni yalnız sən görürsən. Paylaşmaq üçün qalaktika səhifəsində “Qalaktikamı qonaqlara göstər”i aç.",
+      "objects": "{total} obyektdən {n} toplanıb",
+      "back": "Profilə qayıt",
+      "empty": "Burada hələ heç nə yerləşdirilməyib.",
+      "link": "Qalaktikaya bax"
+    },
+    "daily": {
+      "title": "Bugünkü tapşırıqlar",
+      "subtitle": "Hamı üçün eyni 3 tapşırıq, hər gün yeni. Xallar qalaktika əmsalına vurulur.",
+      "done": "Hazırdır",
+      "reward": "+{n} əsas xal",
+      "items": {
+        "focus2": "2 fokus sessiyası bitir",
+        "focus60": "60 dəqiqə fokuslan",
+        "tests2": "2 sınaq testi keç",
+        "test80": "Sınaq testində 80%+",
+        "flash40": "40 kartı təkrarla"
+      }
+    }
   },
   "shell": {
     "nav": {
@@ -714,7 +1007,18 @@
       "streak_freeze": "Seriya dondurma",
       "bet_stake": "Fokus mərci qoyuldu",
       "bet_refund": "Mərc geri qaytarıldı",
-      "bet_win": "Fokus mərci qazanıldı"
+      "bet_win": "Fokus mərci qazanıldı",
+      "practice_test": "Sınaq testi",
+      "flashcards": "Kartlar",
+      "homework": "Ev tapşırığı təhvil verildi",
+      "homework_feedback": "Ev tapşırığı: yaxşı qiymət",
+      "study_bonus": "Qalaktika bonusu",
+      "galaxy_restore": "Qalaktika: dünya bərpa olundu",
+      "galaxy_upgrade": "Qalaktika: dünya yaxşılaşdırıldı",
+      "galaxy_unlock": "Yeni qalaktika açıldı",
+      "daily_goal": "Gündəlik məqsəd",
+      "daily_challenge": "Gündəlik tapşırıq",
+      "galaxy_item": "Qalaktika mağazası"
     },
     "min": "{n} dəq",
     "hm": "{h} saat {m} dəq",
@@ -773,7 +1077,9 @@
     "needTitle": "Daha {n} XP lazımdır",
     "win": "Qazanc <b>{xp} XP</b>",
     "betBtn": "{xp} XP qoy",
-    "placed": "Mərc qoyuldu: bu həftə {target} fokus sessiyası, qazanc {win} XP."
+    "placed": "Mərc qoyuldu: bu həftə {target} fokus sessiyası, qazanc {win} XP.",
+    "bonusOf": "əsas {base} × {mult} qalaktika{plan}",
+    "planPart": "{plan} +{pct}%"
   },
   "ch": {
     "title": "Çağırışlar",

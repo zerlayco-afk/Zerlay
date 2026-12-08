@@ -5,7 +5,9 @@ import { focusXpFor, getConfig, levelInfo, taskFocusTarget, tierRank, type Tier 
 import { getTier } from "./entitlements";
 import { notify } from "./notify";
 import { addDays, diffDays, localDay, weekStart } from "./time";
-import { applyMultipliers, capRoom, coverMissedDays, highestStep, payableFocusMinutes, restoresLeft, testBasePoints, flashPointsFor, PLAN_BONUS, REWARD_RULES, type PlanTier } from "@/lib/game/rewards";
+import { DAILY_NAME_EN, dailyPicks, dailyProgress, type DailyCounts } from "@/lib/game/daily";
+import { LEGENDARY_IDS } from "@/lib/game/galaxy-items";
+import { applyMultipliers, capRoom, longestDayRun, coverMissedDays, highestStep, payableFocusMinutes, restoresLeft, testBasePoints, flashPointsFor, PLAN_BONUS, REWARD_RULES, type PlanTier } from "@/lib/game/rewards";
 
 /** What the user earned from an action; returned to the client for feedback animations. */
 export type Reward = {
@@ -75,7 +77,7 @@ export async function awardXp(
 }
 
 /** Ledger reasons that count as study points (they share the daily base cap and get galaxy/plan bonuses). */
-export const STUDY_REASONS = ["focus_session", "practice_test", "flashcards", "homework", "homework_feedback"] as const;
+export const STUDY_REASONS = ["focus_session", "practice_test", "flashcards", "homework", "homework_feedback", "daily_challenge"] as const;
 export type StudyReason = (typeof STUDY_REASONS)[number];
 
 /** The user's highest galaxy multiplier (Starter Planet = 1). */
@@ -127,7 +129,10 @@ export async function withStudyReward(userId: string, cb: (tx: Tx, today: string
     const cfg = await getConfig();
     const before = levelInfo(user.xp_lifetime, cfg.levels).level;
     const reward = emptyReward();
-    await cb(tx, localDay(user.timezone), reward);
+    const today = localDay(user.timezone);
+    await cb(tx, today, reward);
+    await galaxyExtras(tx, userId, today, reward);
+    await evaluateAchievements(tx, userId, today, reward);
     await finalizeReward(tx, userId, before, reward);
     return reward;
   });
@@ -162,11 +167,14 @@ export async function awardFlashReview(tx: Tx, userId: string, reviewId: number)
     select count(*)::int as n from flashcard_reviews
     where user_id = ${userId} and counted and (reviewed_at at time zone ${user.timezone})::date = ${today}::date`;
   const pts = flashPointsFor(n);
-  if (pts <= 0) return null;
   const cfg = await getConfig();
   const before = levelInfo(user.xp_lifetime, cfg.levels).level;
   const reward = emptyReward();
-  await awardStudyPoints(tx, userId, "flashcards", pts, `flash:${today}:${n / REWARD_RULES.flashBlock}`, { day: today, label: `${n} flashcards reviewed`, meta: { reviews: n }, reward });
+  if (pts > 0) await awardStudyPoints(tx, userId, "flashcards", pts, `flash:${today}:${n / REWARD_RULES.flashBlock}`, { day: today, label: `${n} flashcards reviewed`, meta: { reviews: n }, reward });
+  // The flashcard daily challenge can finish on any counted review, not only on every 20th.
+  await galaxyExtras(tx, userId, today, reward);
+  if (pts <= 0 && reward.xp === 0) return null;
+  await evaluateAchievements(tx, userId, today, reward);
   await finalizeReward(tx, userId, before, reward);
   return reward;
 }
@@ -466,8 +474,67 @@ export async function afterActivity(tx: Tx, user: LockedUser, today: string, rew
     if (ok) await notify(tx, user.id, { type: "xp", title: `Weekly goal reached! +${cfg.xp.weeklyGoal} XP`, link: "/app/analytics", dedupeKey: `weekly:${ws}` });
   }
 
+  await galaxyExtras(tx, user.id, today, reward);
   await evaluateAchievements(tx, user.id, today, reward);
   await updateChallenges(tx, user.id, today, reward);
+}
+
+// ---------------------------------------------------------------- Galaxy Rewards: daily challenges, collectibles
+
+/** Today's counts for the daily challenges, from verified rows in the user's local day. */
+export async function dailyCounts(db: Db | Tx, userId: string, today: string, timezone: string): Promise<DailyCounts> {
+  const min = REWARD_RULES.testMinQuestions;
+  const [c] = await db<{ fs: number; fm: number; t: number; t80: number; fr: number }[]>`
+    select
+      (select count(*)::int from focus_sessions where user_id = ${userId} and kind = 'focus' and status = 'completed' and verified and local_day = ${today}) as fs,
+      (select coalesce(sum(actual_sec), 0)::int / 60 from focus_sessions where user_id = ${userId} and kind = 'focus' and status = 'completed' and verified and local_day = ${today}) as fm,
+      (select count(*)::int from practice_attempts where user_id = ${userId} and total >= ${min} and (finished_at at time zone ${timezone})::date = ${today}::date) as t,
+      (select count(*)::int from practice_attempts where user_id = ${userId} and total >= ${min} and score * 10 >= total * 8 and (finished_at at time zone ${timezone})::date = ${today}::date) as t80,
+      (select count(*)::int from flashcard_reviews where user_id = ${userId} and counted and (reviewed_at at time zone ${timezone})::date = ${today}::date) as fr`;
+  return { focus_sessions: c.fs, focus_minutes: c.fm, tests: c.t, test80: c.t80, flash_reviews: c.fr };
+}
+
+/**
+ * Pays today's finished daily challenges (once each) and hands out collectibles whose milestone is
+ * reached. Idempotent: daily_challenges_done has one row per user, day and challenge; collectibles use
+ * the inventory ref key "collect:<item>".
+ */
+export async function galaxyExtras(tx: Tx, userId: string, today: string, reward: Reward) {
+  const [u] = await tx<{ timezone: string }[]>`select timezone from users where id = ${userId}`;
+  const counts = await dailyCounts(tx, userId, today, u.timezone);
+  for (const c of dailyPicks(today)) {
+    if (!dailyProgress(c, counts).done) continue;
+    const ins = await tx`insert into daily_challenges_done (user_id, day, challenge_id) values (${userId}, ${today}, ${c.id}) on conflict do nothing returning 1`;
+    if (!ins.length) continue;
+    const ref = `daily-ch:${today}:${c.id}`;
+    await awardStudyPoints(tx, userId, "daily_challenge", c.base, ref, { day: today, label: `Daily challenge: ${DAILY_NAME_EN[c.id] ?? c.id}`, meta: { challenge: c.id }, reward });
+    await tx`update daily_challenges_done set xp_tx_id = (select id from xp_transactions where user_id = ${userId} and ref_key = ${ref})
+      where user_id = ${userId} and day = ${today} and challenge_id = ${c.id}`;
+    reward.challengesCompleted.push(DAILY_NAME_EN[c.id] ?? c.id);
+  }
+  await grantCollectibles(tx, userId);
+}
+
+/** Collectibles are never sold; each is earned once for a milestone (texts in galaxy.items.collect-*). */
+export async function grantCollectibles(tx: Tx, userId: string) {
+  const [m] = await tx<{ best: number; galaxies: number; tests: number; daily: number }[]>`
+    select
+      (select coalesce(best_streak, 0)::int from users where id = ${userId}) as best,
+      (select count(*)::int from user_galaxies where user_id = ${userId}) as galaxies,
+      (select count(*)::int from practice_attempts where user_id = ${userId}) as tests,
+      (select count(*)::int from daily_challenges_done where user_id = ${userId}) as daily`;
+  const earned: [string, boolean, string][] = [
+    ["collect-streak-flame", m.best >= 7, "Streak Flame"],
+    ["collect-first-galaxy", m.galaxies >= 1, "First Light"],
+    ["collect-scholar-owl", m.tests >= 50, "Scholar Owl"],
+    ["collect-challenge-comet", m.daily >= 30, "Challenge Comet"],
+  ];
+  for (const [item, ok, name] of earned) {
+    if (!ok) continue;
+    const ins = await tx`insert into galaxy_inventory (user_id, item_id, source, ref_key) values (${userId}, ${item}, 'collectible', ${`collect:${item}`})
+      on conflict (user_id, ref_key) do nothing returning 1`;
+    if (ins.length) await notify(tx, userId, { type: "xp", title: `New collectible: ${name}`, body: "It’s in your galaxy collection. Place it on your map.", link: "/app/galaxy#collection", dedupeKey: `collect:${item}` });
+  }
 }
 
 export async function finalizeReward(tx: Tx, userId: string, levelBefore: number, reward: Reward) {
@@ -488,6 +555,7 @@ export async function achievementStats(db: Db, userId: string) {
   const [s] = await db<{
     tasks_completed: number; best_streak: number; focus_sessions: number; focus_seconds: number;
     weekly_goals: number; perfect_days: number; on_time: number; xp_lifetime: number; projects_completed: number;
+    galaxies: number; items: number; legendary: number; study_seconds: number; daily_challenges: number;
   }[]>`
     select
       (select count(*)::int from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and focus_verified) as tasks_completed,
@@ -498,8 +566,15 @@ export async function achievementStats(db: Db, userId: string) {
       (select count(*)::int from xp_transactions where user_id = ${userId} and reason = 'daily_bonus') as perfect_days,
       (select count(*)::int from tasks where user_id = ${userId} and parent_id is null and status = 'completed' and focus_verified and due_date is not null and completed_day <= due_date) as on_time,
       (select xp_lifetime from users where id = ${userId}) as xp_lifetime,
-      (select count(*)::int from projects where user_id = ${userId} and completed_at is not null) as projects_completed`;
-  return s;
+      (select count(*)::int from projects where user_id = ${userId} and completed_at is not null) as projects_completed,
+      (select count(*)::int from user_galaxies where user_id = ${userId}) as galaxies,
+      (select count(distinct item_id)::int from galaxy_inventory where user_id = ${userId}) as items,
+      (select count(*)::int from galaxy_inventory where user_id = ${userId} and item_id = any(${LEGENDARY_IDS})) as legendary,
+      (select coalesce(sum(actual_sec), 0)::int from focus_sessions where user_id = ${userId} and kind = 'focus' and status = 'completed' and verified) as study_seconds,
+      (select count(*)::int from daily_challenges_done where user_id = ${userId}) as daily_challenges`;
+  const days = await db<{ d: string }[]>`
+    select distinct (a.finished_at at time zone u.timezone)::date::text as d from practice_attempts a join users u on u.id = a.user_id where a.user_id = ${userId}`;
+  return { ...s, test_days: longestDayRun(days.map((r) => r.d)) };
 }
 
 export function achievementProgress(criteria: { type: string; count: number }, s: Awaited<ReturnType<typeof achievementStats>>, level: number) {
@@ -512,7 +587,13 @@ export function achievementProgress(criteria: { type: string; count: number }, s
     criteria.type === "perfect_day" ? s.perfect_days :
     criteria.type === "on_time_tasks" ? s.on_time :
     criteria.type === "level" ? level :
-    criteria.type === "projects_completed" ? s.projects_completed : 0;
+    criteria.type === "projects_completed" ? s.projects_completed :
+    criteria.type === "galaxies" ? s.galaxies :
+    criteria.type === "items" ? s.items :
+    criteria.type === "legendary" ? s.legendary :
+    criteria.type === "study_hours" ? Math.floor(s.study_seconds / 3600) :
+    criteria.type === "test_days" ? s.test_days :
+    criteria.type === "daily_challenges" ? s.daily_challenges : 0;
   return Math.min(v, criteria.count);
 }
 

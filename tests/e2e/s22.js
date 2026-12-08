@@ -20,6 +20,8 @@ const dismiss = async (p) => { for (let i = 0; i < 3; i++) { await p.click('[rol
   await p.click('button[type=submit]'); await p.waitForURL(/onboarding/); await p.click('button:has-text("Skip for now")'); await p.waitForURL(/\/app/);
   const uid = q(`select id from users where username='${uname}'`);
   const today = q(`select (now() at time zone timezone)::date::text from users where id='${uid}'`);
+  // Daily challenges have their own suite (s25). Mark today's as done so they don't pay here and change the numbers.
+  q(`insert into daily_challenges_done (user_id, day, challenge_id) select '${uid}', '${today}', unnest(array['focus2','focus60','tests2','test80','flash40'])`);
   const row = (where) => q(`select amount || '/' || competitive from xp_transactions where user_id='${uid}' and ${where}`);
   const count = (where) => q(`select count(*) from xp_transactions where user_id='${uid}' and ${where}`);
   const runSession = async (min, pings) => {
