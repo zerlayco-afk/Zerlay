@@ -131,6 +131,11 @@ export function progress(levels: Record<string, GalaxyLevel>, t?: GalaxyTuning) 
   };
 }
 
+/** Galaxy Rewards: the Starter Planet counts as built once every small and medium object is restored. */
+export function starterCoreComplete(levels: Record<string, GalaxyLevel>): boolean {
+  return GALAXY_CATALOG.filter((o) => o.size !== "large").every((o) => (levels[o.id] ?? 0) >= 1);
+}
+
 export type StarPhase = "dim" | "amber" | "warm" | "gold";
 
 /** The star is not bought: it brightens with the focus streak. */
