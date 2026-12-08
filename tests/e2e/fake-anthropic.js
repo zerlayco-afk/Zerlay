@@ -42,6 +42,8 @@ function reply(system, messages) {
 
 function start(port) {
   const requests = [];
+  const failed = new Set(); // RETRY_ONCE_MARKER: the first request with it gets a 529 "overloaded", like a busy API
+
   const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', (c) => { body += c; });
@@ -50,6 +52,14 @@ function start(port) {
       try { json = JSON.parse(body || '{}'); } catch { /* ignore */ }
       requests.push({ path: req.url, headers: req.headers, body: json });
       if (!req.url.startsWith('/v1/messages')) { res.writeHead(404).end('{}'); return; }
+      const raw = JSON.stringify(json.messages || []);
+      const mark = raw.match(/RETRY_ONCE_MARKER_\w+/)?.[0];
+      if (mark && !failed.has(mark)) {
+        failed.add(mark);
+        res.writeHead(529, { 'content-type': 'application/json', 'retry-after-ms': '50' });
+        res.end(JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }));
+        return;
+      }
       const out = reply(json.system || [], json.messages || []);
       const msg = {
         id: 'msg_test', type: 'message', role: 'assistant', model: json.model,
