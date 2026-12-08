@@ -7,10 +7,11 @@ import { sql, type Db } from "@/lib/server/db";
 import { ActionError, actionUser } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { notify } from "@/lib/server/notify";
+import { TEACHER_FREE } from "@/lib/server/config";
 import { act } from "./result";
 
 const uuid = z.uuid("Invalid id.");
-const MAX_CLASSES = 30, MAX_MEMBERS = 200, MAX_ASSIGNMENTS = 300, MAX_PENDING_REQUESTS = 20;
+const MAX_MEMBERS = 200, MAX_ASSIGNMENTS = 300, MAX_PENDING_REQUESTS = 20;
 
 async function ownClass(db: Db, userId: string, classId: string, opts: { lock?: boolean } = {}) {
   const [c] = opts.lock
@@ -45,7 +46,7 @@ export async function createClass(input: z.input<typeof ClassInput>) {
     const v = ClassInput.parse(input);
     const id = await sql.begin(async (tx) => {
       const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from classes where teacher_id = ${u.id} and archived_at is null`;
-      if (n >= MAX_CLASSES) throw new ActionError("You can run up to 30 active classes. Archive one first.");
+      if (n >= TEACHER_FREE.maxClasses) throw new ActionError(`Until ZERLAY EDU launches, a teacher can run up to ${TEACHER_FREE.maxClasses} active classes for free. Archive one first.`);
       const [row] = await tx<{ id: string }[]>`insert into classes (teacher_id, name, subject, code) values (${u.id}, ${v.name}, ${v.subject}, ${await freshCode(tx)}) returning id`;
       return row.id;
     });
@@ -87,7 +88,11 @@ export async function setClassArchived(classId: string, archived: boolean) {
   return act(async () => {
     const u = await actionUser();
     const id = uuid.parse(classId);
-    await ownClass(sql, u.id, id);
+    const c = await ownClass(sql, u.id, id);
+    if (!archived && c.archived) {
+      const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from classes where teacher_id = ${u.id} and archived_at is null`;
+      if (n >= TEACHER_FREE.maxClasses) throw new ActionError(`Until ZERLAY EDU launches, a teacher can run up to ${TEACHER_FREE.maxClasses} active classes for free. Archive one first.`);
+    }
     await sql`update classes set archived_at = ${archived ? sql`now()` : null}, joining_open = ${!archived} where id = ${id}`;
     refresh(id);
     return null;
@@ -127,6 +132,8 @@ export async function joinClass(rawCode: string) {
       if (pending >= MAX_PENDING_REQUESTS) throw new ActionError("You have too many requests waiting. Wait for teachers to answer.");
       const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from class_members where class_id = ${c.id}`;
       if (n >= MAX_MEMBERS) throw new ActionError("This class is full.");
+      const [{ active }] = await tx<{ active: number }[]>`select count(*)::int as active from class_members where class_id = ${c.id} and status = 'active'`;
+      if (active >= TEACHER_FREE.maxStudents) throw new ActionError(`This class is full: up to ${TEACHER_FREE.maxStudents} students until ZERLAY EDU launches.`);
       await tx`insert into class_members (class_id, user_id, status) values (${c.id}, ${u.id}, 'pending')`;
       await notify(tx, c.teacher_id, { type: "class", title: `New join request: ${c.name}`, body: `${u.display_name} wants to join. Approve or decline on the class page.`, link: `/app/classes/${c.id}`, dedupeKey: `join:${c.id}:${u.id}` });
       return { id: c.id, name: c.name };
@@ -174,6 +181,8 @@ export async function approveMember(classId: string, userId: string) {
     const id = uuid.parse(classId), sid = uuid.parse(userId);
     await sql.begin(async (tx) => {
       const c = await ownClass(tx, u.id, id, { lock: true });
+      const [{ active }] = await tx<{ active: number }[]>`select count(*)::int as active from class_members where class_id = ${id} and status = 'active'`;
+      if (active >= TEACHER_FREE.maxStudents) throw new ActionError(`This class is full: up to ${TEACHER_FREE.maxStudents} students until ZERLAY EDU launches.`);
       const [m] = await tx`update class_members set status = 'active', approved_at = now() where class_id = ${id} and user_id = ${sid} and status = 'pending' returning user_id`;
       if (!m) throw new ActionError("This request is no longer waiting.");
       const list = await tx<{ id: string; kind: string; title: string; instructions: string; due_date: string | null; estimate_min: number | null; source_deck_id: string | null }[]>`

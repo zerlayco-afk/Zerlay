@@ -9,7 +9,9 @@ export type Feature =
   | "ai_planning" | "ai_prioritization" | "weekly_reports" | "advanced_categories" | "custom_themes"
   | "detailed_stats" | "ai_coach_advanced" | "execution_mode" | "ai_long_plans" | "schedule_optimization"
   | "advanced_analytics" | "unlimited_projects" | "custom_recurrence" | "ai_recommendations"
-  | "multi_goal" | "long_term_planning" | "insights" | "early_access";
+  | "multi_goal" | "long_term_planning" | "insights" | "early_access"
+  // study
+  | "study_plans" | "doc_tests" | "tutor_advanced" | "weak_topics" | "adaptive_revision";
 
 export type Plan = {
   tier: Tier;
@@ -22,37 +24,78 @@ export type Plan = {
   aiDaily: number;
   maxProjects: number | null; // null = unlimited
   analyticsDays: number;
+  testsWeekly: number;  // practice tests a user can create in any 7 days (fair-use cap on the top plan)
+  planDays: number;     // how many days ahead an exam study plan can schedule
   features: Feature[];
   highlights: string[];
 };
 
 const free: Feature[] = [];
-const silver: Feature[] = [...free, "ai_planning", "ai_prioritization", "weekly_reports", "advanced_categories", "custom_themes", "detailed_stats"];
-const gold: Feature[] = [...silver, "ai_coach_advanced", "execution_mode", "ai_long_plans", "schedule_optimization", "advanced_analytics", "unlimited_projects", "custom_recurrence", "ai_recommendations"];
+const silver: Feature[] = [...free, "study_plans", "ai_planning", "ai_prioritization", "weekly_reports", "advanced_categories", "custom_themes", "detailed_stats"];
+const gold: Feature[] = [...silver, "doc_tests", "tutor_advanced", "weak_topics", "adaptive_revision", "ai_coach_advanced", "execution_mode", "ai_long_plans", "schedule_optimization", "advanced_analytics", "unlimited_projects", "custom_recurrence", "ai_recommendations"];
 const diamond: Feature[] = [...gold, "multi_goal", "long_term_planning", "insights", "early_access"];
 
 export const DEFAULT_PLANS: Record<Tier, Plan> = {
   free: {
     tier: "free", name: "Free", tagline: "For everyone starting their productivity journey.",
-    priceMonthly: 0, priceYearly: 0, localPriceMonthly: 0, localPriceYearly: 0, aiDaily: 5, maxProjects: 3, analyticsDays: 7, features: free,
-    highlights: ["Basic task management", "5 AI requests daily", "Basic AI task breakdown", "Daily dashboard", "Basic XP and levelling", "Standard achievements", "Basic focus timer", "Basic productivity analytics", "Selected challenges"],
+    priceMonthly: 0, priceYearly: 0, localPriceMonthly: 0, localPriceYearly: 0, aiDaily: 5, maxProjects: 3, analyticsDays: 7, testsWeekly: 3, planDays: 30, features: free,
+    highlights: ["Basic task management", "5 AI requests daily", "Basic AI task breakdown", "Daily dashboard", "Basic XP and levelling", "Standard achievements", "Basic focus timer", "Basic productivity analytics", "Selected challenges", "3 practice tests a week", "Flashcards and join classes", "Basic exam prep"],
   },
   silver: {
     tier: "silver", name: "Silver", tagline: "For users who want to improve consistency.",
-    priceMonthly: 2.99, priceYearly: 24.99, localPriceMonthly: 4.99, localPriceYearly: 41.99, aiDaily: 20, maxProjects: 10, analyticsDays: 30, features: silver,
-    highlights: ["20 AI requests daily", "Personalised daily planning", "AI task prioritisation", "Weekly productivity reports", "Advanced task categorisation", "Custom themes", "Detailed statistics", "Additional challenges", "Silver profile badge"],
+    priceMonthly: 2.99, priceYearly: 24.99, localPriceMonthly: 4.99, localPriceYearly: 41.99, aiDaily: 20, maxProjects: 10, analyticsDays: 30, testsWeekly: 15, planDays: 30, features: silver,
+    highlights: ["20 AI requests daily", "Personalised daily planning", "AI task prioritisation", "Weekly productivity reports", "Advanced task categorisation", "Custom themes", "Detailed statistics", "Additional challenges", "15 practice tests a week", "Personalised exam study plans", "Silver profile badge"],
   },
   gold: {
     tier: "gold", name: "Gold", tagline: "For ambitious students, professionals and entrepreneurs.",
-    priceMonthly: 5.99, priceYearly: 49.99, localPriceMonthly: 9.99, localPriceYearly: 84.99, aiDaily: 60, maxProjects: null, analyticsDays: 365, features: gold,
-    highlights: ["60 AI requests daily", "Advanced AI Accountability Coach", "Adaptive Execution Mode", "AI weekly and monthly plans", "Smart schedule optimisation", "Advanced productivity analytics", "Unlimited active projects", "Custom recurring workflows", "Personalised AI recommendations", "Exclusive Gold achievements and themes", "Gold profile badge"],
+    priceMonthly: 5.99, priceYearly: 49.99, localPriceMonthly: 9.99, localPriceYearly: 84.99, aiDaily: 60, maxProjects: null, analyticsDays: 365, testsWeekly: 50, planDays: 60, features: gold,
+    highlights: ["60 AI requests daily", "Advanced AI Accountability Coach", "Adaptive Execution Mode", "AI weekly and monthly plans", "Smart schedule optimisation", "Advanced productivity analytics", "Unlimited active projects", "Custom recurring workflows", "Personalised AI recommendations", "Exclusive Gold achievements and themes", "Tests from PDFs, notes and text", "Advanced tutor and weak-topic analysis", "Adaptive revision", "Gold profile badge"],
   },
   diamond: {
     tier: "diamond", name: "Diamond", tagline: "For users who want the complete ZERLAY experience.",
-    priceMonthly: 11.99, priceYearly: 99.99, localPriceMonthly: 19.99, localPriceYearly: 169.99, aiDaily: 150, maxProjects: null, analyticsDays: 3650, features: diamond,
-    highlights: ["150 AI requests daily", "Advanced personalised AI coaching", "Multi-goal optimisation", "Long-term AI planning", "Advanced productivity insights", "Priority access to new features", "Exclusive Diamond themes and animations", "Premium challenges", "Early access to experimental features", "Diamond profile badge"],
+    priceMonthly: 11.99, priceYearly: 99.99, localPriceMonthly: 19.99, localPriceYearly: 169.99, aiDaily: 150, maxProjects: null, analyticsDays: 3650, testsWeekly: 200, planDays: 120, features: diamond,
+    highlights: ["150 AI requests daily", "Advanced personalised AI coaching", "Multi-goal optimisation", "Long-term AI planning", "Advanced productivity insights", "Priority access to new features", "Exclusive Diamond themes and animations", "Premium challenges", "Early access to experimental features", "Long-term exam planning (up to 120 days)", "Diamond profile badge"],
   },
 };
+
+/** Free limits for teachers until ZERLAY EDU launches. Existing larger classes are kept. */
+export const TEACHER_FREE = { maxClasses: 3, maxStudents: 40 };
+
+/** ZERLAY EDU (schools and teachers): shown on the pricing page, not sold yet. Tiers by student count. */
+export const EDU_TIERS = [
+  { id: "classroom", name: "Classroom", students: "Up to 40 students", points: ["Unlimited classes", "Homework, feedback and class stats", "CSV export"] },
+  { id: "department", name: "Department", students: "Up to 300 students", points: ["Everything in Classroom", "Several teachers", "Shared class templates"] },
+  { id: "school", name: "School", students: "300+ students", points: ["Everything in Department", "School-wide reports", "Onboarding help"] },
+] as const;
+
+/** Rows of the public comparison table, read from the plan config so the page and the server agree. */
+export type CompareRow = { label: string; value: (p: Plan) => string | boolean };
+const unl = (n: number | null, u = "Unlimited") => (n === null ? u : String(n));
+export const COMPARE_ROWS: CompareRow[] = [
+  { label: "AI requests per day", value: (p) => String(p.aiDaily) },
+  { label: "Task management, XP, levels, streaks", value: () => true },
+  { label: "AI task breakdown", value: () => true },
+  { label: "Personalised daily planning", value: (p) => p.features.includes("ai_planning") },
+  { label: "AI task prioritisation", value: (p) => p.features.includes("ai_prioritization") },
+  { label: "Weekly productivity reports", value: (p) => p.features.includes("weekly_reports") },
+  { label: "Active projects", value: (p) => unl(p.maxProjects) },
+  { label: "Analytics history", value: (p) => (p.analyticsDays >= 3650 ? "Full history" : p.analyticsDays >= 365 ? "1 year" : `${p.analyticsDays} days`) },
+  { label: "Adaptive Execution Mode", value: (p) => p.features.includes("execution_mode") },
+  { label: "AI weekly & monthly plans", value: (p) => p.features.includes("ai_long_plans") },
+  { label: "Custom recurring workflows", value: (p) => p.features.includes("custom_recurrence") },
+  { label: "Multi-goal & long-term AI planning", value: (p) => p.features.includes("multi_goal") },
+  { label: "Flashcards, AI tutor, joining classes", value: () => true },
+  { label: "Practice tests per week", value: (p) => String(p.testsWeekly) },
+  { label: "Exam prep: countdown, readiness, reminders", value: () => true },
+  { label: "Personalised exam plans (level, minutes per day)", value: (p) => p.features.includes("study_plans") },
+  { label: "Exam plan length", value: (p) => `${p.planDays} days` },
+  { label: "Tests from PDFs, notes and pasted text", value: (p) => p.features.includes("doc_tests") },
+  { label: "Advanced tutor (advanced level, practice, what next)", value: (p) => p.features.includes("tutor_advanced") },
+  { label: "Weak-topic analysis and tests", value: (p) => p.features.includes("weak_topics") },
+  { label: "Adaptive revision (rebalance missed days)", value: (p) => p.features.includes("adaptive_revision") },
+  { label: "Exclusive themes", value: (p) => (p.tier === "free" ? false : p.name) },
+  { label: "Premium challenges", value: (p) => ({ free: "Selected", silver: "More", gold: "More", diamond: "All" })[p.tier] },
+];
 
 /**
  * XP is earned by finished focus sessions. A session pays the XP of the longest tier its planned

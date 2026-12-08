@@ -5,6 +5,7 @@ import { z } from "zod";
 import { sql } from "@/lib/server/db";
 import { ActionError, actionUser } from "@/lib/server/auth";
 import { localDay } from "@/lib/server/time";
+import { getEntitlements, requireFeature } from "@/lib/server/entitlements";
 import { rebalance, topicPlan } from "@/lib/study/readiness";
 import { act } from "./result";
 
@@ -25,6 +26,7 @@ export async function createExam(input: z.input<typeof ExamInput>) {
   return act(async () => {
     const u = await actionUser();
     const v = ExamInput.parse(input);
+    if (v.level !== "some" || v.minutesPerDay !== 45) await requireFeature(u.id, "study_plans", "A personalised study plan (your level and minutes per day)");
     const today = localDay(u.timezone);
     if (v.examDate < today) throw new ActionError("The exam date is in the past.");
     if (v.examDate > `${Number(today.slice(0, 4)) + 2}${today.slice(4)}`) throw new ActionError("Pick a date within the next two years.");
@@ -60,6 +62,7 @@ export async function addExamTasks(id: string) {
   return act(async () => {
     const u = await actionUser();
     const examId = z.uuid().parse(id);
+    const { plan } = await getEntitlements(u.id);
     const created = await sql.begin(async (tx) => {
       const [e] = await tx<{ title: string; exam_date: string; deck_id: string | null; topics: string[]; level: "new" | "some" | "confident"; minutes_per_day: number }[]>`
         select title, exam_date::text as exam_date, deck_id, topics, level, minutes_per_day from exams where id = ${examId} and user_id = ${u.id} for update`;
@@ -68,7 +71,7 @@ export async function addExamTasks(id: string) {
       const [{ n: existing }] = await tx<{ n: number }[]>`select count(*)::int as n from tasks where user_id = ${u.id} and description = ${marker} and status = 'pending'`;
       if (existing) throw new ActionError("The study plan for this exam is already in your tasks.");
       const [{ n: newCards }] = e.deck_id ? await tx<{ n: number }[]>`select count(*)::int as n from flashcards where deck_id = ${e.deck_id} and repetitions = 0 and lapses = 0` : [{ n: 0 }];
-      const days = topicPlan({ today: localDay(u.timezone), examDate: e.exam_date, topics: Array.isArray(e.topics) ? e.topics : [], newCards, level: e.level, minutesPerDay: e.minutes_per_day, max: 30 });
+      const days = topicPlan({ today: localDay(u.timezone), examDate: e.exam_date, topics: Array.isArray(e.topics) ? e.topics : [], newCards, level: e.level, minutesPerDay: e.minutes_per_day, max: plan.planDays });
       if (!days.length) throw new ActionError("There are no study days left before this exam.");
       for (const d of days) {
         const parts = [
@@ -92,6 +95,7 @@ export async function rebalanceExam(id: string) {
   return act(async () => {
     const u = await actionUser();
     const examId = z.uuid().parse(id);
+    await requireFeature(u.id, "adaptive_revision", "Rebalancing a study plan");
     const today = localDay(u.timezone);
     const moved = await sql.begin(async (tx) => {
       const [e] = await tx<{ exam_date: string }[]>`select exam_date::text as exam_date from exams where id = ${examId} and user_id = ${u.id} for update`;

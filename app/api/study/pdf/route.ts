@@ -3,6 +3,7 @@ import { getUser } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { pdfText, PdfError, PDF_MAX_BYTES } from "@/lib/server/pdf";
 import { translateError } from "@/lib/i18n/errors";
+import { getEntitlements } from "@/lib/server/entitlements";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
   if (!origin || !host || new URL(origin).host !== host) return say("Invalid request.", 403);
   const len = Number(req.headers.get("content-length") || 0);
   if (len > PDF_MAX_BYTES + 64 * 1024) return say("PDFs can be up to 10 MB.", 413);
+  if (!(await getEntitlements(user.id)).has("doc_tests")) return say("Reading PDFs is part of the Gold plan. You can upgrade on the Subscription page.", 403);
   if (!(await rateLimit(`pdf:${user.id}`, 10, 600))) return say("Too many uploads. Try again in a few minutes.", 429);
   let file: FormDataEntryValue | null;
   try { file = (await req.formData()).get("file"); } catch { return say("Invalid request.", 400); }

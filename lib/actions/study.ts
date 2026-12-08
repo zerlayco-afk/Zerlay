@@ -5,7 +5,7 @@ import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 import { sql } from "@/lib/server/db";
 import { ActionError, actionUser } from "@/lib/server/auth";
-import { getEntitlements } from "@/lib/server/entitlements";
+import { getEntitlements, requireFeature } from "@/lib/server/entitlements";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { aiConfigured, logAi, refundQuota, takeQuota } from "@/lib/server/ai";
 import { generateCards, generateNotes, generateTest, gradeShortAnswers, gradeWritten, runTutor, type TutorLevel, type TutorMode } from "@/lib/server/study-ai";
@@ -63,10 +63,12 @@ export async function sendTutorMessage(input: { subject?: string; mode: TutorMod
   return act(async () => {
     const u = await actionUser();
     const { subject, mode, level, message } = TutorInput.parse(input);
+    const ent = await getEntitlements(u.id);
+    if ((level === "advanced" || mode === "practice" || mode === "next") && !ent.has("tutor_advanced")) await requireFeature(u.id, "tutor_advanced", "The advanced tutor (advanced level, practice exercises and “what next”)");
     if (!canUseAi(u)) throw new ActionError(u.is_demo ? "The AI tutor is turned off for demo accounts. Create a free account to use it." : "The AI tutor isn’t available on this server yet: the AI service hasn’t been set up.");
     const history = await sql<{ role: "user" | "assistant"; content: string }[]>`
       select role, content from (select role, content, id from tutor_messages where user_id = ${u.id} and created_at > now() - interval '3 days' order by id desc limit 12) h order by id`;
-    const weak = (await recentWeakTopics(u.id)).map((t) => `${t.topic} (${t.pct}%)`);
+    const weak = ent.has("weak_topics") ? (await recentWeakTopics(u.id)).map((t) => `${t.topic} (${t.pct}%)`) : [];
     const out = await withAi(u, `tutor_${mode}`, async () => {
       const r = await runTutor({ userId: u.id, subject, mode, level, weakTopics: weak, history, message, locale: u.locale });
       return { refused: r.refused, value: r.data };
@@ -96,6 +98,13 @@ async function testRoom(userId: string) {
   if (n >= MAX_TESTS) throw new ActionError("You can keep up to 200 tests. Delete some old ones first.");
 }
 
+/** The plan's weekly practice-test allowance (tests made in the last 7 days, from any source). */
+async function weeklyTests(userId: string) {
+  const ent = await getEntitlements(userId);
+  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from practice_tests where user_id = ${userId} and created_at > now() - interval '7 days'`;
+  if (n >= ent.plan.testsWeekly) throw new ActionError(`Your ${ent.plan.name} plan includes ${ent.plan.testsWeekly} practice tests a week. Try again in a few days, or upgrade for more.`);
+}
+
 const QTYPES = ["mcq", "tf", "short", "written"] as const;
 const AiTestInput = z.object({
   topic: z.string().trim().max(200, "Keep the topic under 200 characters.").default(""),
@@ -120,6 +129,8 @@ export async function createAiTest(input: z.input<typeof AiTestInput>) {
     const u = await actionUser();
     const v = AiTestInput.parse(input);
     let material = v.material, topic = v.topic, focus: string[] = [];
+    if (v.noteId || material) await requireFeature(u.id, "doc_tests", "Making tests from documents, notes and pasted text");
+    if (v.weakTopics) await requireFeature(u.id, "weak_topics", "Weak-topic tests");
     if (v.noteId) {
       const [n] = await sql<{ title: string; source_text: string }[]>`select title, source_text from study_notes where id = ${v.noteId} and user_id = ${u.id}`;
       if (!n) throw new ActionError("Note not found.");
@@ -133,6 +144,7 @@ export async function createAiTest(input: z.input<typeof AiTestInput>) {
     if (topic.length < 2 && material.length < 50) throw new ActionError("Give a topic or paste at least a few sentences of material.");
     const types: QType[] = v.types.length ? [...new Set(v.types)] : v.shortAnswers ? ["mcq", "short"] : ["mcq"];
     await testRoom(u.id);
+    await weeklyTests(u.id);
 
     if (!canUseAi(u)) {
       if (material.length < 50) throw new ActionError(u.is_demo ? "AI tests are turned off for demo accounts. Paste some material or use a flashcard deck to make a test without AI." : "AI tests aren’t available on this server yet. Paste some material or use a flashcard deck to make a test without AI.");
@@ -164,6 +176,7 @@ export async function createDeckTest(deckId: string, count: number) {
     const [deck] = await sql<{ title: string; subject: string }[]>`select title, subject from flashcard_decks where id = ${id} and user_id = ${u.id}`;
     if (!deck) throw new ActionError("Deck not found.");
     await testRoom(u.id);
+    await weeklyTests(u.id);
     const cards = await sql<{ front: string; back: string }[]>`select front, back from flashcards where deck_id = ${id} order by created_at`;
     const qs = testFromCards(cards, n, Date.now() % 100000);
     if (!qs.length) throw new ActionError("A test from a deck needs at least 4 cards with different answers.");

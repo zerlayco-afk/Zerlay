@@ -228,10 +228,20 @@ const PATTERNS: [RegExp, Tr][] = [
   [/^You’ve used all (\d+) AI requests for today on the (\w+) plan\. They reset tomorrow, or upgrade for more\.$/, { ru: "Вы использовали все AI-запросы на сегодня ($1, тариф $2). Они обновятся завтра, или повысьте тариф.", az: "$2 planında bu günkü $1 AI sorğusunun hamısını istifadə etmisən. Sabah yenilənir, və ya planı yüksəlt." }],
   [/^You’ve used all (\d+) AI requests for today\. Your next unfinished step is still shown on the page\.$/, { ru: "Вы использовали все AI-запросы на сегодня ($1). Следующий незавершённый шаг по-прежнему показан на странице.", az: "Bu günkü $1 AI sorğusunun hamısını istifadə etmisən. Növbəti bitməmiş addım səhifədə göstərilir." }],
   [/^(.+) is part of a higher plan\. On Free you can break down tasks, plan your day and get end-of-day reports\.$/, { ru: "«$1» входит в более высокий тариф. На Free можно разбивать задачи, планировать день и получать отчёт за день.", az: "“$1” daha yüksək plana daxildir. Free planında tapşırıqları bölə, günü planlaya və gün sonu hesabatı ala bilərsən." }],
+  [/^(.+) is part of the (\w+) plan\. You can upgrade on the Subscription page\.$/, { ru: "«$1» — часть тарифа $2. Повысить тариф можно на странице «Подписка».", az: "«$1» $2 planına daxildir. Planı Abunəlik səhifəsində yüksəldə bilərsən." }],
+  [/^Your (\w+) plan includes (\d+) practice tests a week\. Try again in a few days, or upgrade for more\.$/, { ru: "В тарифе $1 доступно тестов в неделю: $2. Попробуйте через несколько дней или повысьте тариф.", az: "$1 planına həftədə $2 test daxildir. Bir neçə gündən sonra yenə yoxla və ya planı yüksəlt." }],
+  [/^Until ZERLAY EDU launches, a teacher can run up to (\d+) active classes for free\. Archive one first\.$/, { ru: "До запуска ZERLAY EDU учитель может бесплатно вести до $1 активных классов. Сначала отправьте один в архив.", az: "ZERLAY EDU başlayana qədər müəllim pulsuz ən çoxu $1 aktiv sinif apara bilər. Əvvəlcə birini arxivlə." }],
+  [/^This class is full: up to (\d+) students until ZERLAY EDU launches\.$/, { ru: "Класс заполнен: до запуска ZERLAY EDU в нём может быть до $1 учеников.", az: "Sinif doludur: ZERLAY EDU başlayana qədər ən çoxu $1 şagird ola bilər." }],
 ];
 
 // Names that appear inside templated messages (the AI coach quick actions in lib/actions/coach.ts).
 const NAMES: Record<string, Tr> = {
+  "Making tests from documents, notes and pasted text": { ru: "Тесты из документов, конспектов и текста", az: "Sənəd, qeyd və mətndən testlər" },
+  "Weak-topic tests": { ru: "Тесты по слабым темам", az: "Zəif mövzular üzrə testlər" },
+  "The advanced tutor (advanced level, practice exercises and “what next”)": { ru: "Продвинутый тьютор (продвинутый уровень, упражнения и «что дальше»)", az: "Təkmil repetitor (təkmil səviyyə, tapşırıqlar və «sonra nə»)" },
+  "A personalised study plan (your level and minutes per day)": { ru: "Персональный план подготовки (ваш уровень и минуты в день)", az: "Fərdi hazırlıq planı (səviyyən və gündəlik dəqiqələr)" },
+  "Rebalancing a study plan": { ru: "Перераспределение плана подготовки", az: "Hazırlıq planını yenidən bölmək" },
+  "Reading PDFs": { ru: "Чтение PDF", az: "PDF oxumaq" },
   "Daily plan": { ru: "План на день", az: "Gündəlik plan" },
   "Weekly AI review": { ru: "Недельный AI-обзор", az: "Həftəlik AI icmalı" },
   "AI task prioritization": { ru: "AI-приоритизация задач", az: "Tapşırıqların AI ilə prioritetləşdirilməsi" },

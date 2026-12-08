@@ -56,6 +56,12 @@ export async function testHistory(userId: string) {
     where a.user_id = ${userId} order by a.finished_at desc limit 200`;
 }
 
+/** Practice tests the user made in the last 7 days (the weekly plan allowance counts these). */
+export async function testsThisWeek(userId: string) {
+  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from practice_tests where user_id = ${userId} and created_at > now() - interval '7 days'`;
+  return n;
+}
+
 /** Weak topics from the user's last 20 attempts (same rule as the tutor and "my weak topics" tests). */
 export async function weakTopicsFor(userId: string) {
   const rows = await sql<{ results: StoredResult[] }[]>`select results from practice_attempts where user_id = ${userId} order by finished_at desc limit 20`;
