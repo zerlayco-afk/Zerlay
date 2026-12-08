@@ -1,14 +1,25 @@
 // Study helpers that work without AI. Pure functions, unit tested. Everything built here is labelled
 // "made without AI" in the UI, so students know it comes from simple rules, not a model.
 
+// Question types. `topic` is optional and groups results ("Fractions"). For "written" answers `answer` holds the
+// model answer / rubric; they are never auto-scored without AI (the student checks them against the model answer).
+type QBase = { prompt: string; explanation: string; topic?: string };
 export type Question =
-  | { type: "mcq"; prompt: string; options: string[]; answer: number; explanation: string }
-  | { type: "short"; prompt: string; answer: string; explanation: string };
+  | (QBase & { type: "mcq"; options: string[]; answer: number })
+  | (QBase & { type: "short"; answer: string })
+  | (QBase & { type: "tf"; answer: boolean })
+  | (QBase & { type: "written"; answer: string });
+export type QType = Question["type"];
 
 /** What the browser may see: no answers, no explanations. */
-export type PublicQuestion = { type: "mcq"; prompt: string; options: string[] } | { type: "short"; prompt: string };
+export type PublicQuestion =
+  | { type: "mcq"; prompt: string; options: string[]; topic?: string }
+  | { type: "short" | "tf" | "written"; prompt: string; topic?: string };
 export const publicQuestions = (qs: Question[]): PublicQuestion[] =>
-  qs.map((q) => (q.type === "mcq" ? { type: "mcq", prompt: q.prompt, options: q.options } : { type: "short", prompt: q.prompt }));
+  qs.map((q) => {
+    const topic = q.topic ? { topic: q.topic } : {};
+    return q.type === "mcq" ? { type: "mcq", prompt: q.prompt, options: q.options, ...topic } : { type: q.type, prompt: q.prompt, ...topic };
+  });
 
 /** Seeded shuffle so the same test is stable and tests are reproducible. */
 export function shuffle<T>(items: T[], seed: number): T[] {
@@ -56,14 +67,28 @@ export function matchShort(expected: string, given: string): boolean {
   return words.filter((w) => have.has(w)).length / words.length >= 0.6;
 }
 
-/** Scores MCQ answers exactly and short answers with the given checker. */
-export function grade(qs: Question[], answers: (number | string | null)[], short: (q: Extract<Question, { type: "short" }>, a: string) => boolean = (q, a) => matchShort(q.answer, a)) {
-  const results = qs.map((q, i) => {
+export type GradeResult = { correct: boolean; pending: boolean; answer: string; explanation: string; topic: string; feedback: string };
+type WrittenCheck = (q: Extract<Question, { type: "written" }>, a: string, i: number) => { correct: boolean; feedback: string } | null;
+
+/**
+ * Scores objective answers exactly (multiple choice; true/false sent as 0 = true, 1 = false), short answers with
+ * the given checker, and written answers with `written` (AI). Without a written grader they stay "pending":
+ * left out of the score and total, so the score never pretends to judge an essay it did not read.
+ */
+export function grade(qs: Question[], answers: (number | string | null)[], short: (q: Extract<Question, { type: "short" }>, a: string) => boolean = (q, a) => matchShort(q.answer, a), written?: WrittenCheck) {
+  const results: GradeResult[] = qs.map((q, i) => {
     const a = answers[i];
-    const correct = q.type === "mcq" ? typeof a === "number" && a === q.answer : typeof a === "string" && short(q, a);
-    return { correct, answer: q.type === "mcq" ? q.options[q.answer] : q.answer, explanation: q.explanation };
+    const base = { explanation: q.explanation, topic: q.topic?.trim() || "", feedback: "" };
+    if (q.type === "mcq") return { ...base, correct: typeof a === "number" && a === q.answer, pending: false, answer: q.options[q.answer] };
+    if (q.type === "tf") return { ...base, correct: typeof a === "number" && (a === 0) === q.answer, pending: false, answer: q.answer ? "True" : "False" };
+    if (q.type === "short") return { ...base, correct: typeof a === "string" && short(q, a), pending: false, answer: q.answer };
+    const text = typeof a === "string" ? a.trim() : "";
+    if (!text) return { ...base, correct: false, pending: false, answer: q.answer };
+    const w = written ? written(q, text, i) : null;
+    return w ? { ...base, correct: w.correct, pending: false, answer: q.answer, feedback: w.feedback } : { ...base, correct: false, pending: true, answer: q.answer };
   });
-  return { results, score: results.filter((r) => r.correct).length, total: qs.length };
+  const scored = results.filter((r) => !r.pending);
+  return { results, score: scored.filter((r) => r.correct).length, total: scored.length, pending: results.length - scored.length };
 }
 
 export function sentences(text: string): string[] {
