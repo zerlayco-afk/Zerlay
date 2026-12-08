@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CalendarDays, CheckCircle2, ChartNoAxesColumn, Circle, Flame, LayoutDashboard, ListTodo,
-  Sparkles, Timer, Clock3, ArrowUpRight, Plus, X, PartyPopper,
+  Sparkles, Timer, Clock3, ArrowUpRight, Plus, X, PartyPopper, RotateCcw
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LogoMark } from "@/components/ui/Logo";
@@ -148,6 +148,11 @@ export function DashboardPreview() {
     setFocusMin((f) => f + m);
   }, []);
 
+  // Everything here lives in this browser tab only; reset brings back the starting example.
+  function resetDemo() {
+    setTasks(initialTasks(t)); setDraft(""); setSessions(2); setFocusMin(55); setArea(null); setActiveNav("nToday"); setAiState("ask");
+  }
+
   const ring = (a: Area) =>
     area === a ? "ring-2 ring-violet/60 shadow-[0_0_40px_-8px_rgba(238,143,74,0.6)]" : "ring-0";
 
@@ -166,7 +171,11 @@ export function DashboardPreview() {
               <i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" />
             </span>
             <span className="flex-1 truncate text-center text-xs text-muted">{t("chrome")}</span>
-            <span className="rounded-full border border-line-strong px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted">{t("badge")}</span>
+            <span className="hidden rounded-full border border-line-strong px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted sm:inline">{t("badge")}</span>
+            <button type="button" onClick={resetDemo} data-testid="dash-reset" aria-label={t("resetLabel")}
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-line-strong px-2.5 text-[11px] text-fg-2 transition hover:border-violet/50 hover:text-fg">
+              <RotateCcw className="size-3" aria-hidden="true" /> {t("reset")}
+            </button>
           </div>
 
           <div className="flex">

@@ -1751,7 +1751,9 @@
       "d3": "Biology lab",
       "w1": "Tomorrow",
       "w2": "In 3 days",
-      "w3": "Next week"
+      "w3": "Next week",
+      "reset": "Reset",
+      "resetLabel": "Reset the preview to the starting example"
     },
     "timer": {
       "aria": "{action} focus timer, {mm} minutes {ss} seconds remaining",

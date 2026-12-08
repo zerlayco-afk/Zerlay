@@ -1751,7 +1751,9 @@
       "d3": "Biologiya lab.",
       "w1": "Sabah",
       "w2": "3 gün sonra",
-      "w3": "Gələn həftə"
+      "w3": "Gələn həftə",
+      "reset": "Sıfırla",
+      "resetLabel": "Önizləməni ilkin nümunəyə qaytar"
     },
     "timer": {
       "aria": "Fokus taymerini {action}, {mm} dəqiqə {ss} saniyə qalıb",
