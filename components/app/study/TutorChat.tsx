@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { PlanLock } from "@/components/app/PlanLock";
 import { Send, Trash2 } from "lucide-react";
 import { Alert, Button, Card, Input, PageHeader, Select, Textarea } from "@/components/app/ui";
 import { clearTutor, sendTutorMessage } from "@/lib/actions/study";
@@ -12,7 +13,7 @@ type Msg = { id: string; role: "user" | "assistant"; content: string };
 const MODES = ["explain", "hint", "check", "practice", "next"] as const;
 const LEVELS = ["beginner", "standard", "advanced"] as const;
 
-export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: string })[]; ai: boolean; demo: boolean }) {
+export function TutorChat({ history, ai, demo, advanced = true }: { history: (Msg & { subject: string })[]; ai: boolean; demo: boolean; advanced?: boolean }) {
   const t = useTranslations("study.tutor");
   const router = useRouter();
   const [msgs, setMsgs] = useState<Msg[]>(history);
@@ -20,7 +21,7 @@ export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: st
   const [mode, setMode] = useState<(typeof MODES)[number]>("explain");
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("standard");
   // The level is a per-device preference (not sent anywhere except with each tutor message).
-  useEffect(() => { try { const v = localStorage.getItem("zerlay-tutor-level"); if (v && (LEVELS as readonly string[]).includes(v)) setLevel(v as typeof level); } catch { /* storage blocked */ } }, []);
+  useEffect(() => { try { const v = localStorage.getItem("zerlay-tutor-level"); if (v && (LEVELS as readonly string[]).includes(v) && (advanced || v !== "advanced")) setLevel(v as typeof level); } catch { /* storage blocked */ } }, []);
   const pickLevel = (v: typeof level) => { setLevel(v); try { localStorage.setItem("zerlay-tutor-level", v); } catch { /* storage blocked */ } };
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -75,10 +76,10 @@ export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: st
           <div className="flex flex-wrap gap-2">
             <Input aria-label={t("subject")} placeholder={t("subjectPh")} maxLength={60} value={subject} onChange={(e) => setSubject(e.target.value)} className="!w-auto min-w-0 flex-1 sm:max-w-[220px]" disabled={off} />
             <Select aria-label={t("mode")} value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="!w-auto" disabled={off}>
-              {MODES.map((m) => <option key={m} value={m}>{t(`modes.${m}`)}</option>)}
+              {MODES.map((m) => { const lock = !advanced && (m === "practice" || m === "next"); return <option key={m} value={m} disabled={lock}>{t(`modes.${m}`)}{lock ? " · Gold" : ""}</option>; })}
             </Select>
             <Select aria-label={t("level")} value={level} onChange={(e) => pickLevel(e.target.value as typeof level)} className="!w-auto" disabled={off}>
-              {LEVELS.map((l) => <option key={l} value={l}>{t(`levels.${l}`)}</option>)}
+              {LEVELS.map((l) => { const lock = !advanced && l === "advanced"; return <option key={l} value={l} disabled={lock}>{t(`levels.${l}`)}{lock ? " · Gold" : ""}</option>; })}
             </Select>
           </div>
           <div className="flex items-end gap-2">
@@ -88,6 +89,7 @@ export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: st
             <Button type="submit" aria-label={t("send")} loading={pending} disabled={off || !text.trim()}><Send className="size-4" aria-hidden="true" /></Button>
           </div>
           <p className="text-[12px] text-muted">{t(`modeHint.${mode}`)} {t("privacy")}</p>
+          {!advanced && !off ? <PlanLock plan="Gold" className="!text-[12px]" /> : null}
         </form>
       </Card>
     </>

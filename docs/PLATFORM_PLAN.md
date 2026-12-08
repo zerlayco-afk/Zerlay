@@ -46,12 +46,33 @@ All features below are covered by passing tests (unit + e2e `s12`, `s13`). The A
 - **Language switch AZ / RU / ENG** in the app header, the mobile menu, the landing page and the auth pages. It is saved to the profile and a cookie, and `<html lang>` follows it.
 - **Migrations** `016_study_tools.sql` and `017_classroom.sql` only add tables or nullable columns. Rollbacks are in `supabase/rollback/`. Checked on a fresh test database: apply → roll back → apply.
 
+## 3b. Phases A–D (roles, classroom plus, study v2, plans)
+
+Covered by unit tests and e2e `s15`–`s18`, run against the local test database only. The AI path is tested only against the local fake API.
+
+- **Roles (A):** Student, Teacher or Personal, chosen at signup and changeable in Settings. Navigation follows the role. Only teachers can create classes (checked on the server).
+- **Classroom plus (C):** code expiry, announcements, homework with submissions and teacher feedback, class stats (completion, average, overdue, hardest topic, weekly trend), filters and CSV export for the owner only.
+- **Study v2 (B):** true/false and written questions, results by topic, test timer, tests from text, PDF or notes, test history and weak topics, tutor levels and modes, exam topics, level and minutes per day, readiness from real data, rebalancing missed days, reminders 7/3/1 days ahead. Without AI, written answers are never scored automatically (self-check with the model answer). PDFs: 10 MB / 50 pages, read in memory and never stored.
+- **Plans (D):** the features and limits are in `lib/server/config.ts` and are checked inside the server actions, not only in the UI:
+
+| | Free | Silver | Gold | Diamond |
+|---|---|---|---|---|
+| Practice tests in 7 days | 3 | 15 | 50 | 200 (fair use) |
+| Exam plan length | 30 days | 30 days | 60 days | 120 days |
+| Flashcards, tutor (beginner/standard), joining classes, basic exam prep | ✓ | ✓ | ✓ | ✓ |
+| Personalised exam plan (level, minutes per day) | | ✓ | ✓ | ✓ |
+| Tests from PDF, notes, pasted text; PDF reader | | | ✓ | ✓ |
+| Advanced tutor (advanced level, practice, what next), weak-topic tests and tutor context | | | ✓ | ✓ |
+| Adaptive revision (rebalance) | | | ✓ | ✓ |
+
+  Prices and checkout are unchanged. The pricing page comparison table is built from the same config. **ZERLAY EDU** is shown as "coming soon" with tiers by student count, with no price and no checkout. Until it launches, teachers get free limits: 3 active classes and 40 active students per class (existing larger classes are kept; only new classes, joins and approvals are refused). The weekly test count uses tests made in the last 7 days, so deleting a test frees a slot; this is a fair-use limit, not a billing meter.
+
 ## 4. Waiting for a decision
 
 | Item | Why it waits |
 |---|---|
 | Real AI on the live site | Needs `ANTHROPIC_API_KEY` set on the Render service by the owner (or an adult representative for the Anthropic account). Until then the tools run in offline mode. |
-| Plan redesign and ZERLAY EDU | Changing plans, prices or permissions needs the owner's approval. New AI tools use the existing `aiDaily` quota. Checkout stays in "coming soon" until payments are verified. |
+| ZERLAY EDU sales | Feature split approved and built (section 3b). EDU has no price yet. Checkout stays "coming soon" until merchant onboarding is done by an adult business representative and payments are verified. |
 | Classroom in real schools | Students under 16 may need school or guardian consent under local law. A school representative and a legal review should confirm this before rollout. Teachers never see private data. |
 | Translations | The new az/ru strings are drafts and need a native-speaker review. |
 
@@ -61,5 +82,5 @@ All features below are covered by passing tests (unit + e2e `s12`, `s13`). The A
 2. ✅ Exam prep mode and study calendar.
 3. ✅ AI study tools (offline mode until a key is set).
 4. ✅ Classroom with teacher control, task assignments, AZ / RU / ENG switch.
-5. Plan redesign / EDU (after approval of prices and features).
+5. ✅ Roles, classroom plus, study v2, plan limits and EDU "coming soon" (phases A–D).
 6. Merge order of open branches: `feature/study` already contains `feature/polish`, which contains `feature/i18n`. `feature/google-auth` is based on `main` and conflicts only in three pages (resolved in a trial merge). Merging needs an explicit "yes".

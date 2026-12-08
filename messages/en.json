@@ -2119,7 +2119,8 @@
         "text": "Text or PDF",
         "note": "My notes",
         "weak": "My weak topics"
-      }
+      },
+      "weekUsed": "{used} of {max} practice tests used this week ({plan} plan)."
     },
     "notes": {
       "title": "Notes",
@@ -2583,5 +2584,9 @@
     "classLine": "{s, plural, one {# student} other {# students}}{p, plural, =0 {} one { · # request} other { · # requests}}",
     "noClasses": "You have no classes yet.",
     "createClass": "Create a class"
+  },
+  "plans": {
+    "lock": "Part of the {plan} plan.",
+    "see": "See plans"
   }
 }

@@ -8,12 +8,13 @@ import { CalendarClock, Trash2 } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, CardHeader, EmptyState, Field, Input, PageHeader, Pill, Select } from "@/components/app/ui";
 
 type Level = "new" | "some" | "confident";
+import { PlanLock } from "@/components/app/PlanLock";
 import { addExamTasks, createExam, deleteExam, rebalanceExam } from "@/lib/actions/exams";
 import type { ExamPhase } from "@/lib/study/exam";
 
 type Exam = { id: string; title: string; subject: string; date: string; deckId: string | null; deckTitle: string | null; total: number; newCards: number; due: number; plan: { daysLeft: number; phase: ExamPhase; newPerDay: number; target: number; testEvery: number } ; topics: string[]; level: Level; minutes: number; planPending: number; planMissed: number; tests: number; readiness: number | null };
 
-export function ExamsView({ exams, decks, today }: { exams: Exam[]; decks: { id: string; title: string }[]; today: string }) {
+export function ExamsView({ exams, decks, today, personal = true, adaptive = true }: { exams: Exam[]; decks: { id: string; title: string }[]; today: string; personal?: boolean; adaptive?: boolean }) {
   const t = useTranslations("study.exams");
   const locale = useLocale();
   const router = useRouter();
@@ -40,8 +41,9 @@ export function ExamsView({ exams, decks, today }: { exams: Exam[]; decks: { id:
           <Field label={t("date")} htmlFor="ex-date"><Input id="ex-date" type="date" required min={today} value={f.examDate} onChange={(e) => setF({ ...f, examDate: e.target.value })} /></Field>
           <Field label={t("deck")} htmlFor="ex-deck"><Select id="ex-deck" value={f.deckId} onChange={(e) => setF({ ...f, deckId: e.target.value })}><option value="">{t("noDeck")}</option>{decks.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</Select></Field>
           <Field label={t("topics")} htmlFor="ex-topics" hint={t("topicsHint")} className="sm:col-span-2 lg:col-span-2"><Input id="ex-topics" maxLength={1200} placeholder={t("topicsPh")} value={f.topics} onChange={(e) => setF({ ...f, topics: e.target.value })} /></Field>
-          <Field label={t("level")} htmlFor="ex-level"><Select id="ex-level" value={f.level} onChange={(e) => setF({ ...f, level: e.target.value as Level })}>{(["new", "some", "confident"] as const).map((l) => <option key={l} value={l}>{t(`levels.${l}`)}</option>)}</Select></Field>
-          <Field label={t("minutes")} htmlFor="ex-min"><Select id="ex-min" value={f.minutesPerDay} onChange={(e) => setF({ ...f, minutesPerDay: Number(e.target.value) })}>{[15, 30, 45, 60, 90, 120].map((n) => <option key={n} value={n}>{t("minPerDay", { n })}</option>)}</Select></Field>
+          <Field label={t("level")} htmlFor="ex-level"><Select id="ex-level" value={f.level} disabled={!personal} onChange={(e) => setF({ ...f, level: e.target.value as Level })}>{(["new", "some", "confident"] as const).map((l) => <option key={l} value={l}>{t(`levels.${l}`)}</option>)}</Select></Field>
+          <Field label={t("minutes")} htmlFor="ex-min"><Select id="ex-min" value={f.minutesPerDay} disabled={!personal} onChange={(e) => setF({ ...f, minutesPerDay: Number(e.target.value) })}>{[15, 30, 45, 60, 90, 120].map((n) => <option key={n} value={n}>{t("minPerDay", { n })}</option>)}</Select></Field>
+          {!personal ? <PlanLock plan="Silver" className="sm:col-span-2 lg:col-span-3" /> : null}
           <Button type="submit" loading={pending}>{t("save")}</Button>
         </form>
       </Card>
@@ -71,7 +73,7 @@ export function ExamsView({ exams, decks, today }: { exams: Exam[]; decks: { id:
                 {e.plan.phase !== "past" && e.planMissed ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-z-orange/10 px-3 py-2 text-[13px] text-fg" data-testid="missed">
                     <span className="flex-1">{t("missed", { n: e.planMissed })}</span>
-                    <Button size="sm" variant="secondary" loading={pending} onClick={() => run(() => rebalanceExam(e.id), (d) => t("moved", { n: (d as { moved: number }).moved }))}>{t("rebalance")}</Button>
+                    {adaptive ? <Button size="sm" variant="secondary" loading={pending} onClick={() => run(() => rebalanceExam(e.id), (d) => t("moved", { n: (d as { moved: number }).moved }))}>{t("rebalance")}</Button> : <PlanLock plan="Gold" />}
                   </div>
                 ) : null}
                 {e.plan.phase !== "past" ? (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
+import { getEntitlements } from "@/lib/server/entitlements";
 import { deckOptions, examTestData, listExams } from "@/lib/server/study";
 import { readiness } from "@/lib/study/readiness";
 import { localDay } from "@/lib/server/time";
@@ -15,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ExamsPage() {
   const user = await requireUser();
   const today = localDay(user.timezone);
-  const [exams, decks] = await Promise.all([listExams(user.id, today), deckOptions(user.id)]);
+  const [exams, decks, ent] = await Promise.all([listExams(user.id, today), deckOptions(user.id), getEntitlements(user.id)]);
   const tests = await examTestData(user.id, exams.map((e) => ({ id: e.id, subject: e.subject, title: e.title, topics: Array.isArray(e.topics) ? e.topics : [] })));
-  return <ExamsView today={today} decks={decks.map((d) => ({ id: d.id, title: d.title }))}
+  return <ExamsView today={today} personal={ent.has("study_plans")} adaptive={ent.has("adaptive_revision")} decks={decks.map((d) => ({ id: d.id, title: d.title }))}
     exams={exams.map((e) => ({ id: e.id, title: e.title, subject: e.subject, date: e.exam_date, deckId: e.deck_id, deckTitle: e.deck_title, total: e.total_cards, newCards: e.new_cards, due: e.due_cards, plan: examPlan({ today, examDate: e.exam_date, newCards: e.new_cards, dueToday: e.due_cards }),
       topics: Array.isArray(e.topics) ? e.topics : [], level: e.level, minutes: e.minutes_per_day, planPending: e.plan_pending, planMissed: e.plan_missed,
       tests: tests.get(e.id)?.pcts.length ?? 0,

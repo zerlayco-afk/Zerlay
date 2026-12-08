@@ -2119,7 +2119,8 @@
         "text": "Mətn və ya PDF",
         "note": "Konspektlərim",
         "weak": "Zəif mövzularım"
-      }
+      },
+      "weekUsed": "Bu həftə {max} testdən {used} istifadə olunub ({plan} planı)."
     },
     "notes": {
       "title": "Konspektlər",
@@ -2583,5 +2584,9 @@
     "classLine": "{s, plural, other {# şagird}}{p, plural, =0 {} other { · # sorğu}}",
     "noClasses": "Hələ sinfin yoxdur.",
     "createClass": "Sinif yarat"
+  },
+  "plans": {
+    "lock": "{plan} planına daxildir.",
+    "see": "Planlara bax"
   }
 }

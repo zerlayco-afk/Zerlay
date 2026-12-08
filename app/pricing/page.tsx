@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 import { getUser } from "@/lib/server/auth";
-import { getConfig, TIERS } from "@/lib/server/config";
+import { getConfig, TIERS, COMPARE_ROWS, EDU_TIERS, TEACHER_FREE } from "@/lib/server/config";
 import { getTier } from "@/lib/server/entitlements";
 import { paymentMode } from "@/lib/server/payments";
 import { hasDatabase } from "@/lib/server/db";
@@ -20,22 +20,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-const ROWS: [string, (string | boolean)[]][] = [
-  ["AI requests per day", ["5", "20", "60", "150"]],
-  ["Task management, XP, levels, streaks", [true, true, true, true]],
-  ["AI task breakdown", [true, true, true, true]],
-  ["Personalised daily planning", [false, true, true, true]],
-  ["AI task prioritisation", [false, true, true, true]],
-  ["Weekly productivity reports", [false, true, true, true]],
-  ["Active projects", ["3", "10", "Unlimited", "Unlimited"]],
-  ["Analytics history", ["7 days", "30 days", "1 year", "Full history"]],
-  ["Adaptive Execution Mode", [false, false, true, true]],
-  ["AI weekly & monthly plans", [false, false, true, true]],
-  ["Custom recurring workflows", [false, false, true, true]],
-  ["Multi-goal & long-term AI planning", [false, false, false, true]],
-  ["Exclusive themes", [false, "Silver", "Gold", "Diamond"]],
-  ["Premium challenges", ["Selected", "More", "More", "All"]],
-];
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const sp = await searchParams;
@@ -73,15 +57,33 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             <table className="w-full min-w-[640px] table-fixed text-[13.5px]">
               <thead><tr className="border-b border-line bg-ink-900 text-left"><th className="sticky left-0 z-10 w-[150px] bg-ink-900 px-4 py-3 font-medium sm:w-[36%] lg:w-[30%]">Feature</th>{plans.map((p) => <th key={p.tier} className={`px-4 py-3 text-center font-medium ${p.tier === "gold" ? "text-yellow-500" : ""}`}>{p.name}</th>)}</tr></thead>
               <tbody>
-                {ROWS.map(([label, vals]) => (
+                {COMPARE_ROWS.map(({ label, value }) => (
                   <tr key={label} className="border-b border-line last:border-0">
                     <td className="sticky left-0 z-10 bg-ink-950 px-4 py-3 text-fg-2 shadow-[1px_0_0_var(--color-line)]">{label}</td>
-                    {vals.map((v, i) => <td key={i} className="px-4 py-3 text-center">{v === true ? <Check className="mx-auto size-4 text-z-green" aria-label="Included" /> : v === false ? <Minus className="mx-auto size-4 text-subtle" aria-label="Not included" /> : v}</td>)}
+                    {plans.map((p) => value(p)).map((v, i) => <td key={i} className="px-4 py-3 text-center">{v === true ? <Check className="mx-auto size-4 text-z-green" aria-label="Included" /> : v === false ? <Minus className="mx-auto size-4 text-subtle" aria-label="Not included" /> : v}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="mt-20" aria-labelledby="edu" data-testid="edu">
+          <div className="text-center">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-violet-3">ZERLAY EDU</p>
+            <h2 id="edu" className="mt-2 text-2xl font-semibold">For teachers and schools <span className="ml-1 align-middle rounded-full bg-z-orange/15 px-2.5 py-0.5 text-[12px] font-medium text-z-orange">Coming soon</span></h2>
+            <p className="mx-auto mt-2 max-w-xl text-[14px] text-muted">EDU is not on sale yet and has no price. Until it launches, any teacher account can run up to {TEACHER_FREE.maxClasses} classes with up to {TEACHER_FREE.maxStudents} students each for free. Students keep their own plan.</p>
+          </div>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {EDU_TIERS.map((e) => (
+              <li key={e.id} className="rounded-2xl border border-line bg-ink-900 p-5">
+                <h3 className="font-semibold">{e.name}</h3>
+                <p className="mt-0.5 text-[13px] text-muted">{e.students}</p>
+                <p className="mt-3 text-[13px] font-medium text-z-orange">Coming soon</p>
+                <ul className="mt-3 space-y-2 text-[13.5px]">{e.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-z-green" aria-hidden="true" /><span className="text-fg-2">{x}</span></li>)}</ul>
+              </li>
+            ))}
+          </ul>
         </section>
       </Container>
       <div className="mt-24"><Footer homePage={false} /></div>
