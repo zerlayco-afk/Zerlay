@@ -27,4 +27,11 @@ export async function ensureReminders(userId: string, timezone: string) {
   if (overdue > 0) {
     await notify(sql, userId, { type: "task_reminder", title: `${overdue} overdue ${overdue === 1 ? "task" : "tasks"}`, body: "Pick one small step, or reschedule what no longer fits.", link: "/app/tasks?view=overdue", dedupeKey: `overdue:${today}` });
   }
+  // Exam countdown: one reminder 7, 3 and 1 day(s) before each exam (at most once each, thanks to the dedupe key).
+  const exams = await sql<{ id: string; title: string; days: number }[]>`
+    select id, title, (exam_date - ${today}::date)::int as days from exams
+    where user_id = ${userId} and exam_date - ${today}::date in (1, 3, 7)`;
+  for (const e of exams) {
+    await notify(sql, userId, { type: "deadline", title: e.days === 1 ? `Exam tomorrow: ${e.title}` : `Exam in ${e.days} days: ${e.title}`, body: "Check your readiness and take a practice test.", link: "/app/study/exams", dedupeKey: `exam:${e.id}:${e.days}` });
+  }
 }

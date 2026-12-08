@@ -45,7 +45,7 @@ export async function wrappedData(userId: string, tz: string, today: string, per
       group by 1 order by 2 desc, 1 limit 3`,
     sql<{ n: number; score: number; total: number; best: number | null }[]>`
       select count(*)::int as n, coalesce(sum(score), 0)::int as score, coalesce(sum(total), 0)::int as total,
-        max(round(100.0 * score / total))::int as best
+        max(round(100.0 * score / nullif(total, 0)))::int as best
       from practice_attempts where user_id = ${userId} and (finished_at at time zone ${tz})::date between ${r.from} and ${r.to}`,
     sql<{ xp: number }[]>`
       select coalesce(sum(amount), 0)::int as xp from xp_transactions

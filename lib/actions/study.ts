@@ -8,9 +8,10 @@ import { ActionError, actionUser } from "@/lib/server/auth";
 import { getEntitlements } from "@/lib/server/entitlements";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { aiConfigured, logAi, refundQuota, takeQuota } from "@/lib/server/ai";
-import { generateCards, generateNotes, generateTest, gradeShortAnswers, runTutor, type TutorMode } from "@/lib/server/study-ai";
+import { generateCards, generateNotes, generateTest, gradeShortAnswers, gradeWritten, runTutor, type TutorLevel, type TutorMode } from "@/lib/server/study-ai";
 import { localDay } from "@/lib/server/time";
-import { extractTerms, grade, offlineNotes, testFromCards, type Question } from "@/lib/study/offline";
+import { extractTerms, grade, offlineNotes, testFromCards, type QType, type Question } from "@/lib/study/offline";
+import { weakTopics, type StoredResult } from "@/lib/study/progress";
 import { parseBulk } from "@/lib/study/srs";
 import { act } from "./result";
 
@@ -44,22 +45,30 @@ async function withAi<T>(u: U, kind: string, fn: () => Promise<{ refused: boolea
   }
 }
 
+/** The student's weak topics from their last 20 test attempts (own data only), weakest first. */
+async function recentWeakTopics(userId: string) {
+  const rows = await sql<{ results: StoredResult[] }[]>`select results from practice_attempts where user_id = ${userId} order by finished_at desc limit 20`;
+  return weakTopics(rows.map((r) => ({ results: Array.isArray(r.results) ? r.results : [] })));
+}
+
 /* ------------------------------------------------------------------ tutor */
 const TutorInput = z.object({
   subject: z.string().trim().max(60).default(""),
-  mode: z.enum(["explain", "hint", "check"]),
+  mode: z.enum(["explain", "hint", "check", "practice", "next"]),
+  level: z.enum(["beginner", "standard", "advanced"]).default("standard"),
   message: z.string().trim().min(1, "Write a message first.").max(4000, "Keep messages under 4,000 characters."),
 });
 
-export async function sendTutorMessage(input: { subject?: string; mode: TutorMode; message: string }) {
+export async function sendTutorMessage(input: { subject?: string; mode: TutorMode; level?: TutorLevel; message: string }) {
   return act(async () => {
     const u = await actionUser();
-    const { subject, mode, message } = TutorInput.parse(input);
+    const { subject, mode, level, message } = TutorInput.parse(input);
     if (!canUseAi(u)) throw new ActionError(u.is_demo ? "The AI tutor is turned off for demo accounts. Create a free account to use it." : "The AI tutor isn’t available on this server yet: the AI service hasn’t been set up.");
     const history = await sql<{ role: "user" | "assistant"; content: string }[]>`
       select role, content from (select role, content, id from tutor_messages where user_id = ${u.id} and created_at > now() - interval '3 days' order by id desc limit 12) h order by id`;
+    const weak = (await recentWeakTopics(u.id)).map((t) => `${t.topic} (${t.pct}%)`);
     const out = await withAi(u, `tutor_${mode}`, async () => {
-      const r = await runTutor({ userId: u.id, subject, mode, history, message, locale: u.locale });
+      const r = await runTutor({ userId: u.id, subject, mode, level, weakTopics: weak, history, message, locale: u.locale });
       return { refused: r.refused, value: r.data };
     });
     const reply = out.check_question ? `${out.reply.trim()}\n\n${out.check_question.trim()}` : out.reply.trim();
@@ -87,29 +96,63 @@ async function testRoom(userId: string) {
   if (n >= MAX_TESTS) throw new ActionError("You can keep up to 200 tests. Delete some old ones first.");
 }
 
+const QTYPES = ["mcq", "tf", "short", "written"] as const;
 const AiTestInput = z.object({
   topic: z.string().trim().max(200, "Keep the topic under 200 characters.").default(""),
-  material: z.string().trim().max(15000, "Paste up to 15,000 characters of material.").default(""),
+  material: z.string().trim().max(30000, "Use up to 30,000 characters of material.").default(""),
+  noteId: z.uuid().nullable().default(null),
+  weakTopics: z.boolean().default(false),
   subject: z.string().trim().max(60).default(""),
-  count: z.number().int().min(3).max(20),
+  count: z.number().int().min(3).max(30),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  shortAnswers: z.boolean().default(false),
-}).refine((v) => v.topic.length >= 2 || v.material.length >= 50, { message: "Give a topic or paste at least a few sentences of material." });
+  types: z.array(z.enum(QTYPES)).max(4).default([]),
+  shortAnswers: z.boolean().default(false), // older clients
+  timeLimit: z.number().int().min(1).max(180).nullable().default(null),
+});
 
+/**
+ * Makes a practice test. Sources: a topic, pasted text (or text read from a PDF), one of the student's notes, or their
+ * weak topics. With AI: any mix of question types. Without AI: a multiple-choice test from the terms found in the
+ * text (labelled "made without AI"), or a clear error if there is no text to work from.
+ */
 export async function createAiTest(input: z.input<typeof AiTestInput>) {
   return act(async () => {
     const u = await actionUser();
     const v = AiTestInput.parse(input);
-    if (!canUseAi(u)) throw new ActionError(u.is_demo ? "AI tests are turned off for demo accounts. You can still make a test from a flashcard deck." : "AI tests aren’t available on this server yet. You can still make a test from a flashcard deck.");
+    let material = v.material, topic = v.topic, focus: string[] = [];
+    if (v.noteId) {
+      const [n] = await sql<{ title: string; source_text: string }[]>`select title, source_text from study_notes where id = ${v.noteId} and user_id = ${u.id}`;
+      if (!n) throw new ActionError("Note not found.");
+      material = n.source_text.slice(0, 30000); topic ||= n.title;
+    }
+    if (v.weakTopics) {
+      focus = (await recentWeakTopics(u.id)).map((t) => t.topic);
+      if (!focus.length) throw new ActionError("No weak topics yet. Take a few tests with topics first.");
+      topic ||= focus.join(", ").slice(0, 200);
+    }
+    if (topic.length < 2 && material.length < 50) throw new ActionError("Give a topic or paste at least a few sentences of material.");
+    const types: QType[] = v.types.length ? [...new Set(v.types)] : v.shortAnswers ? ["mcq", "short"] : ["mcq"];
     await testRoom(u.id);
+
+    if (!canUseAi(u)) {
+      if (material.length < 50) throw new ActionError(u.is_demo ? "AI tests are turned off for demo accounts. Paste some material or use a flashcard deck to make a test without AI." : "AI tests aren’t available on this server yet. Paste some material or use a flashcard deck to make a test without AI.");
+      const terms = extractTerms(material, 60);
+      const qs = testFromCards(terms.map((t) => ({ front: t.term, back: t.definition })), v.count, Date.now() % 100000).map((q) => ({ ...q, topic: topic.slice(0, 60) || undefined }));
+      if (qs.length < 3) throw new ActionError("Couldn’t find enough terms in this text to make a test without AI. Use lines like “Term - definition”.");
+      await logAi({ userId: u.id, kind: "practice_test", source: "planner", status: "ok" });
+      const [row] = await sql<{ id: string }[]>`insert into practice_tests (user_id, title, subject, source, questions, time_limit_min) values (${u.id}, ${(topic || "Practice test").slice(0, 120)}, ${v.subject}, 'text', ${sql.json(qs as never)}, ${v.timeLimit}) returning id`;
+      revalidatePath("/app/study/tests");
+      return { id: row.id, source: "text" as const };
+    }
+
     const t = await withAi(u, "practice_test", async () => {
-      const r = await generateTest({ userId: u.id, topic: v.topic, material: v.material, count: v.count, difficulty: v.difficulty, shortAnswers: v.shortAnswers, locale: u.locale });
+      const r = await generateTest({ userId: u.id, topic, material, count: v.count, difficulty: v.difficulty, types, focusTopics: focus, locale: u.locale });
       return { refused: r.refused, value: r.questions.length >= Math.min(3, v.count) ? r : null };
     });
-    const title = (t.title || v.topic || "Practice test").slice(0, 120);
-    const [row] = await sql<{ id: string }[]>`insert into practice_tests (user_id, title, subject, source, questions) values (${u.id}, ${title}, ${v.subject}, 'ai', ${sql.json(t.questions as never)}) returning id`;
+    const title = (t.title || topic || "Practice test").slice(0, 120);
+    const [row] = await sql<{ id: string }[]>`insert into practice_tests (user_id, title, subject, source, questions, time_limit_min) values (${u.id}, ${title}, ${v.subject}, 'ai', ${sql.json(t.questions as never)}, ${v.timeLimit}) returning id`;
     revalidatePath("/app/study/tests");
-    return { id: row.id };
+    return { id: row.id, source: "ai" as const };
   });
 }
 
@@ -161,7 +204,7 @@ export async function submitAttempt(input: { testId: string; answers: (number | 
     const assignmentId = input.assignmentId ? uuid.parse(input.assignmentId) : null;
     const t = await loadTest(u.id, testId, assignmentId);
     if (!t) throw new ActionError("Test not found.");
-    const answers = z.array(z.union([z.number().int().min(0).max(3), z.string().max(1000), z.null()])).length(t.questions.length, "Answer format doesn’t match the test.").parse(input.answers);
+    const answers = z.array(z.union([z.number().int().min(0).max(3), z.string().max(4000, "Keep each answer under 4,000 characters."), z.null()])).length(t.questions.length, "Answer format doesn’t match the test.").parse(input.answers);
     if (!(await rateLimit(`attempt:${u.id}`, 20, 60))) throw new ActionError("You’re submitting very quickly. Wait a moment and try again.");
 
     // Short answers: graded by meaning with AI when available, otherwise by word matching (the result says which).
@@ -175,14 +218,26 @@ export async function submitAttempt(input: { testId: string; answers: (number | 
         aiGrades = null; // fall back to word matching rather than losing the attempt
       }
     }
-    const gradedBy: "ai" | "match" = aiGrades ? "ai" : "match";
-    const g = grade(t.questions, answers, aiGrades ? (q, a) => a.trim().length > 0 && Boolean(aiGrades!.get(t.questions.indexOf(q))?.correct) : undefined);
-    const final = { score: g.score, results: g.results.map((r, i) => ({ ...r, feedback: aiGrades?.get(i)?.feedback ?? "" })) };
+    // Written answers: graded with the rubric by AI when available; otherwise left "pending" for self-check.
+    const writtenItems = t.questions.flatMap((q, i) => (q.type === "written" && typeof answers[i] === "string" && (answers[i] as string).trim() ? [{ index: i, prompt: q.prompt, rubric: q.answer, given: (answers[i] as string).trim() }] : []));
+    let written: Map<number, { correct: boolean; feedback: string }> | null = null;
+    if (writtenItems.length && canUseAi(u)) {
+      try {
+        written = await withAi(u, "grade_written", async () => ({ refused: false, value: await gradeWritten(u.id, writtenItems, u.locale) }));
+      } catch (e) {
+        if (!(e instanceof ActionError)) throw e;
+        written = null; // keep the attempt; written answers stay pending
+      }
+    }
+    const gradedBy: "ai" | "match" = aiGrades || written ? "ai" : "match";
+    const g = grade(t.questions, answers, aiGrades ? (q, a) => a.trim().length > 0 && Boolean(aiGrades!.get(t.questions.indexOf(q))?.correct) : undefined,
+      written ? (_q, _a, i) => written!.get(i) ?? null : undefined);
+    const final = { score: g.score, results: g.results.map((r, i) => ({ ...r, feedback: r.feedback || aiGrades?.get(i)?.feedback || "" })) };
     const [row] = await sql<{ id: string }[]>`
       insert into practice_attempts (test_id, user_id, answers, results, score, total, graded_by, assignment_id)
       values (${testId}, ${u.id}, ${sql.json(answers as never)}, ${sql.json(final.results as never)}, ${final.score}, ${g.total}, ${gradedBy}, ${assignmentId}) returning id`;
     revalidatePath("/app/study/tests");
-    return { attemptId: row.id, score: final.score, total: g.total, results: final.results, gradedBy };
+    return { attemptId: row.id, score: final.score, total: g.total, pending: g.pending, results: final.results, gradedBy };
   });
 }
 

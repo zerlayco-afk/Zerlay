@@ -56,10 +56,10 @@ export async function teacherClass(userId: string, classId: string) {
       from flashcard_decks d join class_assignments a on a.id = d.assignment_id left join flashcards f on f.deck_id = d.id
       where a.class_id = ${classId} group by d.assignment_id, d.user_id`,
     sql<{ assignment_id: string; user_id: string; best: number; tries: number }[]>`
-      select p.assignment_id, p.user_id, max(round(100.0 * p.score / p.total))::int as best, count(*)::int as tries
+      select p.assignment_id, p.user_id, max(round(100.0 * p.score / nullif(p.total, 0)))::int as best, count(*)::int as tries
       from practice_attempts p join class_assignments a on a.id = p.assignment_id where a.class_id = ${classId} group by p.assignment_id, p.user_id`,
     sql<{ assignment_id: string; user_id: string; pct: number; day: string }[]>`
-      select p.assignment_id, p.user_id, round(100.0 * p.score / p.total)::int as pct, p.finished_at::date::text as day
+      select p.assignment_id, p.user_id, round(100.0 * p.score / nullif(p.total, 0))::int as pct, p.finished_at::date::text as day
       from practice_attempts p join class_assignments a on a.id = p.assignment_id where a.class_id = ${classId} order by p.finished_at`,
     sql<{ assignment_id: string; user_id: string; body: string | null; submitted_at: Date | null; feedback: string | null; score: number | null; feedback_at: Date | null }[]>`
       select s.assignment_id, s.user_id, s.body, s.submitted_at, s.feedback, s.score, s.feedback_at
@@ -86,7 +86,7 @@ export async function studentClass(userId: string, classId: string) {
         k.id as task_id, k.status = 'completed' as task_done, d.id as deck_id,
         (select count(*)::int from flashcards f where f.deck_id = d.id) as deck_total,
         (select count(*)::int from flashcards f where f.deck_id = d.id and (f.repetitions > 0 or f.lapses > 0)) as deck_studied,
-        (select max(round(100.0 * p.score / p.total))::int from practice_attempts p where p.assignment_id = a.id and p.user_id = ${userId}) as best,
+        (select max(round(100.0 * p.score / nullif(p.total, 0)))::int from practice_attempts p where p.assignment_id = a.id and p.user_id = ${userId}) as best,
         s.body as sub_body, s.submitted_at, s.feedback, s.score, s.feedback_at
       from class_assignments a
       left join tasks k on k.assignment_id = a.id and k.user_id = ${userId}
