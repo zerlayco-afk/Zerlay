@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -51,8 +52,8 @@ export function StudentClass({ data }: { data: Data }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const fmt = (d: string) => d.length === 10
-    ? new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })
-    : new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
+    ? fmtDay(d, locale, {})
+    : fmtDay(d, locale, {});
   const leave = () => { if (confirm(data.status === "pending" ? t("cancelConfirm") : t("leaveConfirm"))) start(async () => { const r = await leaveClass(data.id); if (r.ok) router.push("/app/classes"); }); };
   const today = new Date().toISOString().slice(0, 10);
   const done = data.assignments.filter(isDone).length;

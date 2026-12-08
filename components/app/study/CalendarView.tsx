@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay, fmtMonthYear, weekdaysShort } from "@/lib/i18n/locale";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,11 +31,11 @@ export function CalendarView({ month, today, data }: { month: string; today: str
     setMsg(null);
     const r = await moveTask(id, day);
     if (!r.ok) { setMsg({ tone: "error", text: r.error }); return; }
-    setMsg({ tone: "success", text: t("moved", { date: new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" }) }) });
+    setMsg({ tone: "success", text: t("moved", { date: fmtDay(day, locale, { long: true }) }) });
     setSel(day); router.refresh();
   });
-  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }));
-  const title = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  const weekdays = weekdaysShort(locale);
+  const title = fmtMonthYear(y, m, locale);
   const s = by(sel);
 
   return (
@@ -51,7 +52,7 @@ export function CalendarView({ month, today, data }: { month: string; today: str
           {Array.from({ length: lead }, (_, i) => <div key={`l${i}`} />)}
           {Array.from({ length: days }, (_, i) => {
             const d = key(i + 1); const x = by(d);
-            const label = [t("dayLabel", { date: new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" }) }), x.exams.length ? t("nExams", { n: x.exams.length }) : "", x.tasks.length ? t("nTasks", { n: x.tasks.length }) : "", x.cards ? t("nCards", { n: x.cards }) : ""].filter(Boolean).join(", ");
+            const label = [t("dayLabel", { date: fmtDay(d, locale, { long: true }) }), x.exams.length ? t("nExams", { n: x.exams.length }) : "", x.tasks.length ? t("nTasks", { n: x.tasks.length }) : "", x.cards ? t("nCards", { n: x.cards }) : ""].filter(Boolean).join(", ");
             return (
               <button key={d} type="button" onClick={() => setSel(d)} aria-label={label} aria-pressed={sel === d} data-day={d}
                 onDragOver={(e) => { if (e.dataTransfer.types.includes("text/zerlay-task")) { e.preventDefault(); setOver(d); } }}
@@ -78,7 +79,7 @@ export function CalendarView({ month, today, data }: { month: string; today: str
         <p className="mt-1.5 text-[12px] text-subtle">{t("dragHint")}</p>
       </Card>
       <Card className="mt-4 p-5" aria-live="polite">
-        <h2 className="mb-2 text-[15px] font-semibold text-fg">{new Date(`${sel}T12:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</h2>
+        <h2 className="mb-2 text-[15px] font-semibold text-fg">{fmtDay(sel, locale, { weekday: true, long: true })}</h2>
         {msg ? <div className="mb-3"><Alert tone={msg.tone}>{msg.text}</Alert></div> : null}
         {!s.exams.length && !s.tasks.length && !s.cards && !s.focus ? <p className="text-[14px] text-muted">{t("nothing")}</p> : (
           <ul className="space-y-1.5 text-[14px]">

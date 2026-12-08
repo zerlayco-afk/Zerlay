@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, Bot, ClipboardCheck, GraduationCap, Layers, School, UserPlus, AlertTriangle } from "lucide-react";
-import { intlLocale } from "@/lib/i18n/locale";
+import { fmtDay } from "@/lib/i18n/locale";
 import { studentHome, teacherHome } from "@/lib/server/home";
 import { Card, CardHeader } from "@/components/app/ui";
 
@@ -11,8 +11,7 @@ const tile = "flex items-center gap-3 rounded-xl border border-line p-3 transiti
 export async function RoleHome({ type, userId, today }: { type: string; userId: string; today: string }) {
   if (type !== "student" && type !== "teacher") return null;
   const [t, locale] = await Promise.all([getTranslations("home"), getLocale()]);
-  const loc = intlLocale(locale);
-  const date = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" });
+  const date = (d: string) => fmtDay(d, locale);
 
   if (type === "student") {
     const h = await studentHome(userId, today);

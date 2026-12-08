@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -78,8 +79,8 @@ export function TeacherClass({ data, options }: { data: Data; options: Options }
   }), [data]);
   const st = useMemo(() => classStats(data.assignments, students, rows, today, { assignment: flt.assignment || null, student: flt.student || null, from: flt.from || null, to: flt.to || null }), [data.assignments, students, rows, today, flt]);
   const fmt = (d: string) => d.length === 10
-    ? new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })
-    : new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
+    ? fmtDay(d, locale, {})
+    : fmtDay(d, locale, {});
   const pct = (n: number | null) => (n === null ? "–" : `${n}%`);
   const cellText = (a: A, uid: string) => {
     const c = st.cell(a.id, uid);

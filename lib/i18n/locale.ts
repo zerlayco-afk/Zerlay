@@ -39,8 +39,9 @@ const AZ_MON = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "
 const AZ_MONTH = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
 const AZ_WD = ["bazar", "bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə"];
 const EN_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const AZ_WD_SHORT = ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."];
 
-export type DayStyle = { weekday?: boolean; year?: boolean; time?: boolean; long?: boolean };
+export type DayStyle = { weekday?: boolean; shortWeekday?: boolean; year?: boolean; time?: boolean; long?: boolean };
 
 /** "6 Dec", "Sunday 6 Dec", "6 Dec 2026, 14:05" in the given language. Date-only strings ("2026-12-06") are read as that calendar day. */
 export function fmtDay(v: string | Date, locale: string, o: DayStyle = {}, timeZone?: string): string {
@@ -48,7 +49,7 @@ export function fmtDay(v: string | Date, locale: string, o: DayStyle = {}, timeZ
   const tz = typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? "UTC" : timeZone;
   if (locale !== "az") {
     return d.toLocaleString(intlLocale(locale), {
-      weekday: o.weekday ? "long" : undefined, day: "numeric", month: o.long ? "long" : "short", year: o.year ? "numeric" : undefined,
+      weekday: o.weekday ? "long" : o.shortWeekday ? "short" : undefined, day: "numeric", month: o.long ? "long" : "short", year: o.year ? "numeric" : undefined,
       hour: o.time ? "2-digit" : undefined, minute: o.time ? "2-digit" : undefined, timeZone: tz,
     });
   }
@@ -57,7 +58,20 @@ export function fmtDay(v: string | Date, locale: string, o: DayStyle = {}, timeZ
       .formatToParts(d).map((p) => [p.type, p.value]),
   );
   const mon = (o.long ? AZ_MONTH : AZ_MON)[Number(parts.month) - 1];
-  return `${o.weekday ? `${AZ_WD[EN_WD.indexOf(parts.weekday)]}, ` : ""}${Number(parts.day)} ${mon}${o.year ? ` ${parts.year}` : ""}${o.time ? `, ${parts.hour}:${parts.minute}` : ""}`;
+  const wd = EN_WD.indexOf(parts.weekday);
+  return `${o.weekday ? `${AZ_WD[wd]}, ` : o.shortWeekday ? `${AZ_WD_SHORT[wd]}, ` : ""}${Number(parts.day)} ${mon}${o.year ? ` ${parts.year}` : ""}${o.time ? `, ${parts.hour}:${parts.minute}` : ""}`;
+}
+
+/** Short weekday names, Monday first ("Mon", "Пн", "B.e."). */
+export function weekdaysShort(locale: string): string[] {
+  if (locale === "az") return [1, 2, 3, 4, 5, 6, 0].map((i) => AZ_WD_SHORT[i]);
+  return Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(intlLocale(locale), { weekday: "short", timeZone: "UTC" }));
+}
+
+/** "December 2026", "декабрь 2026 г.", "dekabr 2026". */
+export function fmtMonthYear(y: number, m: number, locale: string): string {
+  if (locale === "az") return `${AZ_MONTH[m - 1]} ${y}`;
+  return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(intlLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /** Number with the language's separators (az: "12.345,6", ru: "12 345,6", en: "12,345.6"). */

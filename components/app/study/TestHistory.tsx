@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, History, TrendingDown, TrendingUp } from "lucide-react";
@@ -15,7 +16,7 @@ export function TestHistory({ attempts, chart, trend, topics, weak, average }: {
 }) {
   const t = useTranslations("study.history");
   const locale = useLocale();
-  const fmtDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const day = (d: string) => fmtDay(d, locale);
 
   return (
     <>
@@ -39,7 +40,7 @@ export function TestHistory({ attempts, chart, trend, topics, weak, average }: {
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
             <Card className="p-5 sm:p-6">
               <CardHeader title={t("chartT")} subtitle={t("chartB")} />
-              {chart.length >= 2 ? <LineChart label={t("chartT")} data={chart.map((c) => ({ label: fmtDay(c.day), value: c.pct }))} format={(n) => `${n}%`} /> : <p className="text-[14px] text-muted">{t("chartNone")}</p>}
+              {chart.length >= 2 ? <LineChart label={t("chartT")} data={chart.map((c) => ({ label: day(c.day), value: c.pct }))} format={(n) => `${n}%`} /> : <p className="text-[14px] text-muted">{t("chartNone")}</p>}
             </Card>
             <Card className="p-5 sm:p-6" aria-labelledby="h-weak">
               <CardHeader id="h-weak" title={t("weakT")} subtitle={t("weakB")} />
@@ -76,7 +77,7 @@ export function TestHistory({ attempts, chart, trend, topics, weak, average }: {
               {attempts.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 py-2.5 text-[14px]">
                   <Link href={`/app/study/tests/${a.testId}`} className="min-w-0 flex-1 truncate text-fg hover:underline">{a.title}</Link>
-                  <span className="shrink-0 text-[12.5px] text-muted">{fmtDay(a.day)}</span>
+                  <span className="shrink-0 text-[12.5px] text-muted">{day(a.day)}</span>
                   <span className="w-20 shrink-0 text-right font-medium text-fg">{a.total ? `${Math.round((100 * a.score) / a.total)}%` : t("selfChecked")}</span>
                 </li>
               ))}

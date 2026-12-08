@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +33,7 @@ export function DeckView({ deck, cards }: { deck: { id: string; title: string; s
       router.refresh();
     });
 
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  const fmt = (iso: string) => fmtDay(iso, locale, {});
 
   return (
     <>

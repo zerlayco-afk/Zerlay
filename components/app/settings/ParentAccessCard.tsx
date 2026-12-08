@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -34,7 +35,7 @@ export function ParentAccessCard({ links }: { links: Link[] }) {
               {l.status === "invited" ? (
                 <>
                   <span className="min-w-0 flex-1"><span className="font-mono text-[15px] font-semibold tracking-[0.2em] text-fg" data-testid="parent-code">{l.code}</span>
-                    <span className="block text-[12px] text-muted">{t("expires", { date: new Date(l.expires_at).toLocaleDateString(locale, { day: "numeric", month: "short" }) })}</span></span>
+                    <span className="block text-[12px] text-muted">{t("expires", { date: fmtDay(l.expires_at, locale, {}) })}</span></span>
                   <Button size="sm" variant="ghost" loading={pending} onClick={() => run(() => revokeParentLink(l.id))}>{t("cancel")}</Button>
                 </>
               ) : l.status === "pending" ? (

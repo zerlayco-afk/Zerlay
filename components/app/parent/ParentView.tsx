@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -23,7 +24,7 @@ export function ParentView({ students, waiting, demo }: { students: Student[]; w
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [pending, start] = useTransition();
-  const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const date = (d: string) => fmtDay(d, locale, { shortWeekday: true });
   const submit = () => start(async () => {
     setMsg(null);
     const r = await acceptParentCode(code);

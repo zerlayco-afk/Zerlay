@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,7 +28,7 @@ export function ExamsView({ exams, decks, today, personal = true, adaptive = tru
     setMsg(ok ? { tone: "success", text: ok(r.data) } : null);
     router.refresh();
   });
-  const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+  const fmt = (d: string) => fmtDay(d, locale, { shortWeekday: true, long: true });
 
   return (
     <>

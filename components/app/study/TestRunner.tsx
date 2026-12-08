@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDay } from "@/lib/i18n/locale";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -148,7 +149,7 @@ export function TestRunner({ test, attempts, assignmentId }: { test: Test; attem
         <Card className="mt-6 p-5">
           <h2 className="mb-2 text-[14px] font-medium text-fg">{t("history")}</h2>
           <ul className="space-y-1 text-[13.5px] text-fg-2">
-            {attempts.map((x) => <li key={x.id}>{new Date(x.at).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}: {x.total ? `${x.score}/${x.total}` : "–"}</li>)}
+            {attempts.map((x) => <li key={x.id}>{fmtDay(x.at, locale, { time: true })}: {x.total ? `${x.score}/${x.total}` : "–"}</li>)}
           </ul>
         </Card>
       ) : null}
