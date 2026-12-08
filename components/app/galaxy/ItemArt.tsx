@@ -4,7 +4,7 @@ import type { ItemKind, ItemVisual } from "@/lib/game/galaxy-items";
  * Procedural art for a shop object, drawn from its `visual` parameters (no images). Animations are CSS and
  * only run with motion allowed (motion-safe). `px` is the box size.
  */
-export function ItemArt({ kind, visual: v, px = 64, id, still = false }: { kind: ItemKind; visual: ItemVisual; px?: number; id: string; still?: boolean }) {
+export function ItemArt({ kind, visual: v, px = 64, id, still = false, fill = false }: { kind: ItemKind; visual: ItemVisual; px?: number; id: string; still?: boolean; fill?: boolean }) {
   const g = `ia-${id}`;
   const r = 14 + v.size * 7; // body radius in a 100x100 box
   const glow = v.glow ?? 0;
@@ -15,7 +15,7 @@ export function ItemArt({ kind, visual: v, px = 64, id, still = false }: { kind:
     v.anim === "orbit" ? "motion-safe:animate-[spin_14s_linear_infinite]" :
     v.anim === "drift" ? "motion-safe:animate-[bounce_6s_ease-in-out_infinite]" : "";
   return (
-    <svg viewBox="0 0 100 100" width={px} height={px} aria-hidden="true" className="overflow-visible">
+    <svg viewBox="0 0 100 100" width={fill ? "100%" : px} height={fill ? "100%" : px} aria-hidden="true" className="block overflow-visible">
       <defs>
         <radialGradient id={`${g}-b`} cx="35%" cy="32%" r="75%">
           <stop offset="0%" stopColor="#fff" stopOpacity={kind === "star" ? 0.95 : 0.35} />

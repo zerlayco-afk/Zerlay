@@ -75,10 +75,10 @@ export default async function GalaxyVisit({ params }: { params: Promise<{ userna
             const inst = inventory.find((x) => x.id === p.id);
             const item = inst ? findItem(inst.item_id) : undefined;
             if (!item) return null;
-            const px = Math.round(56 * p.scale * (0.7 + item.visual.size * 0.3));
+            const pct = 15 * p.scale * (0.7 + item.visual.size * 0.3);
             return (
-              <span key={p.id} data-placed={item.id} className="absolute" style={{ left: `${((p.x + 1) / 2) * 100}%`, top: `${((p.y + 1) / 2) * 100}%`, transform: `translate(-50%, -50%) rotate(${p.rot}deg)` }}>
-                <ItemArt id={`v-${p.id}`} kind={item.kind} visual={item.visual} px={px} />
+              <span key={p.id} data-placed={item.id} className="absolute" style={{ left: `${((p.x + 1) / 2) * 100}%`, top: `${((p.y + 1) / 2) * 100}%`, width: `${pct}%`, aspectRatio: "1", transform: `translate(-50%, -50%) rotate(${p.rot}deg)` }}>
+                <ItemArt id={`v-${p.id}`} kind={item.kind} visual={item.visual} fill />
               </span>
             );
           })}

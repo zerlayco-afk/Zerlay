@@ -354,17 +354,18 @@ function Arrange({ t, owned, inventory, layouts, showGalaxy, isPublic, username 
             const inst = inventory.find((x) => x.id === p.id);
             const item = inst ? findItem(inst.item_id) : undefined;
             if (!item) return null;
-            const px = Math.round(56 * p.scale * (0.7 + item.visual.size * 0.3));
+            // Size as a share of the map, so the layout looks the same on a phone, in the editor and for visitors.
+            const pct = 15 * p.scale * (0.7 + item.visual.size * 0.3);
             return (
               <button key={p.id} type="button" data-placed={inst!.item_id}
                 aria-label={instName(p.id)} aria-pressed={selected === p.id}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#ee8f4a] ${selected === p.id ? "ring-2 ring-[#ee8f4a]/80" : ""}`}
-                style={{ left: `${((p.x + 1) / 2) * 100}%`, top: `${((p.y + 1) / 2) * 100}%`, transform: `translate(-50%, -50%) rotate(${p.rot}deg)`, cursor: "grab" }}
+                style={{ left: `${((p.x + 1) / 2) * 100}%`, top: `${((p.y + 1) / 2) * 100}%`, width: `${pct}%`, aspectRatio: "1", transform: `translate(-50%, -50%) rotate(${p.rot}deg)`, cursor: "grab" }}
                 onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { id: p.id, pointer: e.pointerId }; setSelected(p.id); }}
                 onPointerMove={(e) => { if (drag.current?.id !== p.id) return; const m = toMap(e); pRef.current = pRef.current.map((q) => (q.id === p.id ? { ...q, ...m } : q)); setPlacements(pRef.current); }}
                 onPointerUp={(e) => { if (drag.current?.id !== p.id) return; drag.current = null; const m = toMap(e); update((ps) => ps.map((q) => (q.id === p.id ? { ...q, ...m } : q))); }}
                 onKeyDown={(e) => onKey(e, p.id)} onFocus={() => setSelected(p.id)}>
-                <ItemArt id={`m-${p.id}`} kind={item.kind} visual={item.visual} px={px} />
+                <ItemArt id={`m-${p.id}`} kind={item.kind} visual={item.visual} fill />
               </button>
             );
           })}
