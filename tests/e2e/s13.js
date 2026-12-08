@@ -164,6 +164,15 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   ok('No horizontal scroll at 390px', w <= 390, w);
   await m.close();
 
+  // The landing language follows the URL, never the browser or cookie (no mixed-language page).
+  const land = async (path, headers) => { const h = await (await fetch(B + path, { headers })).text(); return h.slice(h.indexOf('<body')).replace(/<script[\s\S]*?<\/script>/g, ''); };
+  const cyr = (s) => /Хватит откладывать|Добрый вечер/.test(s), lat = (s) => /Stop procrastinating|Good evening/.test(s);
+  const enRu = await land('/', { 'accept-language': 'ru-RU,ru;q=0.9' }), enAz = await land('/', { cookie: 'NEXT_LOCALE=az' });
+  ok('Landing /: English only for a Russian browser', lat(enRu) && !cyr(enRu));
+  ok('Landing /: English only with an Azerbaijani cookie', lat(enAz) && !/Təxirə salmağı/.test(enAz));
+  const ruEn = await land('/ru', { 'accept-language': 'en' });
+  ok('Landing /ru: Russian only for an English browser', cyr(ruEn) && !lat(ruEn));
+
   q(`delete from users where id in ('${T.uid}', '${S.uid}', '${U.uid}')`);
   ok('Deleting users cascades classes cleanly', q(`select count(*) from classes where id='${classId}'`) === '0');
   ok('No page errors', errs.length === 0, errs.slice(0, 3).join(' | '));

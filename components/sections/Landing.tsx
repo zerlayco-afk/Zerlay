@@ -33,6 +33,7 @@ export function landingMetadata(locale: LandingLocale): Metadata {
     description: locale === "en" ? undefined : m.desc,
     alternates: { canonical: path, languages: { ...LANDING_ALTERNATES } },
     openGraph: locale === "en" ? undefined : { type: "website", url: path, siteName: site.name, title: m.title, description: m.desc, locale },
+    twitter: locale === "en" ? undefined : { card: "summary_large_image", title: m.title, description: m.desc },
   };
 }
 
