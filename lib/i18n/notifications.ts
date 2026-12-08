@@ -9,6 +9,9 @@ type Rule = [RegExp, Tr];
 
 // $1, $2 are the captured parts. "$c1" means: the captured part, translated as a catalog name.
 const RULES: Rule[] = [
+  [/^Exam tomorrow: (.+)$/, { ru: "Экзамен завтра: $1", az: "İmtahan sabahdır: $1" }],
+  [/^Exam in (\d+) days: (.+)$/, { ru: "Экзамен через $1 дн.: $2", az: "$1 gündən sonra imtahan: $2" }],
+  [/^Check your readiness and take a practice test\.$/, { ru: "Проверьте готовность и пройдите пробный тест.", az: "Hazırlığını yoxla və sınaq testi keç." }],
   [/^Announcement: (.+)$/, { ru: "Объявление: $1", az: "Elan: $1" }],
   [/^Homework submitted: (.+)$/, { ru: "Домашнее задание сдано: $1", az: "Ev tapşırığı təhvil verildi: $1" }],
   [/^Feedback on (.+)$/, { ru: "Отзыв на «$1»", az: "“$1” üzrə rəy" }],

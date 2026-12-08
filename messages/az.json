@@ -2014,17 +2014,27 @@
       "modes": {
         "explain": "İzah et",
         "hint": "Yalnız ipucu",
-        "check": "Cavabımı yoxla"
+        "check": "Cavabımı yoxla",
+        "practice": "Məşq tapşırığı",
+        "next": "Növbəti nəyi öyrənim?"
       },
       "modeHint": {
         "explain": "Fikri izah edir və həlli göstərir.",
         "hint": "Cavab yox, ipucu və ya yönləndirici sual verir.",
-        "check": "Cavabın düzgün olub-olmadığını deyir və ilk səhvi tapır."
+        "check": "Cavabın düzgün olub-olmadığını deyir və ilk səhvi tapır.",
+        "practice": "Bir tapşırıq verir, sonra cavabını yoxlayır.",
+        "next": "Zəif mövzulardan başlayaraq növbəti addımları təklif edir."
       },
       "message": "Sualın",
       "messagePh": "Sualını yaz… (Enter göndərir, Shift+Enter yeni sətir)",
       "send": "Göndər",
-      "privacy": "Söhbətlərin şəxsidir: müəllimlər onları görmür."
+      "privacy": "Söhbətlərin şəxsidir: müəllimlər onları görmür.",
+      "level": "Səviyyə",
+      "levels": {
+        "beginner": "Başlanğıc",
+        "standard": "Orta",
+        "advanced": "İrəli"
+      }
     },
     "tests": {
       "title": "Testlər",
@@ -2072,7 +2082,44 @@
       "wrong": "Tam yox. Düzgün cavab: {answer}",
       "submit": "Yoxla",
       "answered": "{total} sualdan {n} cavablanıb",
-      "history": "Əvvəlki cəhdlər"
+      "history": "Əvvəlki cəhdlər",
+      "byTopic": "Mövzular üzrə",
+      "true": "Doğru",
+      "false": "Yanlış",
+      "general": "Ümumi",
+      "historyLink": "Tarixçə",
+      "minutes": "{n} dəq",
+      "modelAnswer": "Nümunə cavab: {answer}",
+      "nothingScored": "Avtomatik heç nə qiymətləndirilmədi",
+      "pendingNote": "Özünü yoxlamalı yazılı cavablar: {n}. Aşağıdakı nümunə ilə müqayisə et. Bala daxil deyil.",
+      "selfCheck": "Özün yoxla",
+      "timeLeft": "Qalan vaxt",
+      "timeUp": "Vaxt bitdi. Cavabların göndərildi.",
+      "writeAnswer": "Cavabını bir neçə cümlə ilə yaz",
+      "aiBOff": "Bu serverdə AI yoxdur: mətnindəki və ya PDF-dəki terminlərdən variantlı test.",
+      "generateOffline": "AI-siz test yarat",
+      "noNotes": "Hələ konspektin yoxdur.",
+      "toNotes": "Konspekt yarat",
+      "noTimer": "Taymersiz",
+      "timer": "Taymer",
+      "noWeak": "Hələ zəif mövzu yoxdur. Əvvəlcə mövzulu bir neçə test keç.",
+      "weakList": "Test bu mövzulara fokuslanacaq: {topics}",
+      "note": "Konspekt",
+      "offlineHint": "AI-siz test variantlı olur, mətndəki “termin - izah” sətirlərindən və təriflərdən.",
+      "source": "Mənbə",
+      "types": "Sual növləri",
+      "qt": {
+        "mcq": "Variantlı",
+        "tf": "Doğru / yanlış",
+        "short": "Qısa cavab",
+        "written": "Yazılı"
+      },
+      "src": {
+        "topic": "Mövzu",
+        "text": "Mətn və ya PDF",
+        "note": "Konspektlərim",
+        "weak": "Zəif mövzularım"
+      }
     },
     "notes": {
       "title": "Konspektlər",
@@ -2146,7 +2193,25 @@
       "addTasks": "Planı tapşırıqlarıma əlavə et",
       "tasksAdded": "Tapşırıq siyahına {n} təhsil tapşırığı əlavə olundu.",
       "makeTest": "Test hazırla",
-      "delete": "İmtahanı sil"
+      "delete": "İmtahanı sil",
+      "daysToGo": "gün qalıb",
+      "level": "Səviyyən",
+      "levels": {
+        "new": "Sıfırdan",
+        "some": "Bir az bilirəm",
+        "confident": "Əminəm"
+      },
+      "minPerDay": "gündə {n} dəq",
+      "minutes": "Gündəlik vaxt",
+      "missed": "Keçmiş günlərdən icra olunmamış plan tapşırıqları: {n}.",
+      "moved": "Növbəti günlərə köçürüldü: {n}.",
+      "readiness": "hazırlıq",
+      "readinessFrom": "Öyrənilmiş kartlara ({cards} dəstdə) və bu mövzular üzrə son testlərə ({tests}) görə.",
+      "readinessNone": "Hazırlığını görmək üçün dəst bağla və ya bu mövzular üzrə test keç.",
+      "rebalance": "Yenidən böl",
+      "topics": "Mövzular",
+      "topicsHint": "Vergüllə ayır. Plan onları günlərə bölür.",
+      "topicsPh": "məs. Hüceyrə, Genetika, Ekologiya"
     },
     "calendar": {
       "title": "Təqvim",
@@ -2163,6 +2228,40 @@
       "nothing": "Bu gün üçün heç nə planlanmayıb.",
       "exam": "İmtahan: {title}",
       "cardsDue": "{n} kart təkrar üçün"
+    },
+    "pdf": {
+      "use": "PDF yüklə",
+      "reading": "Oxunur…",
+      "limits": "10 MB və 50 səhifəyədək. Fayl saxlanmır.",
+      "read": "{name}: {pages} səhifə oxundu.",
+      "truncated": "Yalnız ilk 30 000 simvol istifadə olunur.",
+      "tooBig": "PDF 10 MB-a qədər ola bilər.",
+      "failed": "PDF oxunmadı. Yenidən cəhd et və ya mətni yapışdır."
+    },
+    "history": {
+      "title": "Test tarixçəsi",
+      "subtitle": "Zamanla nəticələrin və üzərində işləməli mövzular. Yalnız sən görürsən.",
+      "back": "Testlər",
+      "emptyT": "Hələ cəhd yoxdur",
+      "emptyB": "Test keç, irəliləyişin burada görünəcək.",
+      "toTests": "Testlərə keç",
+      "attempts": "Cəhdlər",
+      "average": "Orta bal",
+      "improvement": "İrəliləyiş",
+      "trendB": "{first}% → {last}% (ilk və son cəhdlər)",
+      "trendNone": "Ən azı 2 qiymətləndirilmiş cəhd lazımdır.",
+      "chartT": "Zamanla nəticələr",
+      "chartB": "Son 20 qiymətləndirilmiş cəhd.",
+      "chartNone": "Qrafik üçün ən azı 2 test keç.",
+      "weakT": "Zəif mövzular",
+      "weakB": "Son testlərdə 70%-dən aşağı.",
+      "noWeak": "Hazırda zəif mövzu yoxdur. Mövzulu testlər onları göstərir.",
+      "practiseWeak": "Zəif mövzuları məşq et",
+      "askTutor": "Müəllimdən soruş",
+      "topicsT": "Mövzular üzrə nəticələr",
+      "topicsB": "Son 20 cəhd, əvvəlcə ən zəiflər.",
+      "listT": "Bütün cəhdlər",
+      "selfChecked": "Özünü yoxla"
     }
   },
   "classes": {

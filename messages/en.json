@@ -2014,17 +2014,27 @@
       "modes": {
         "explain": "Explain",
         "hint": "Hint only",
-        "check": "Check my answer"
+        "check": "Check my answer",
+        "practice": "Practice exercise",
+        "next": "What should I study next?"
       },
       "modeHint": {
         "explain": "Explains the idea and shows a worked solution.",
         "hint": "Gives a hint or a guiding question, not the answer.",
-        "check": "Says if your answer is right and finds the first mistake."
+        "check": "Says if your answer is right and finds the first mistake.",
+        "practice": "Gives you one exercise to solve, then checks your answer.",
+        "next": "Suggests next steps, starting with your weak topics."
       },
       "message": "Your question",
       "messagePh": "Type your question… (Enter to send, Shift+Enter for a new line)",
       "send": "Send",
-      "privacy": "Your chats are private: teachers never see them."
+      "privacy": "Your chats are private: teachers never see them.",
+      "level": "Level",
+      "levels": {
+        "beginner": "Beginner",
+        "standard": "Standard",
+        "advanced": "Advanced"
+      }
     },
     "tests": {
       "title": "Practice tests",
@@ -2072,7 +2082,44 @@
       "wrong": "Not quite. Correct answer: {answer}",
       "submit": "Check answers",
       "answered": "{n} of {total} answered",
-      "history": "Earlier attempts"
+      "history": "Earlier attempts",
+      "byTopic": "By topic",
+      "true": "True",
+      "false": "False",
+      "general": "General",
+      "historyLink": "History",
+      "minutes": "{n} min",
+      "modelAnswer": "Model answer: {answer}",
+      "nothingScored": "Nothing auto-scored",
+      "pendingNote": "{n, plural, one {# written answer needs} other {# written answers need}} a self-check: compare with the model answer below. They aren’t counted in the score.",
+      "selfCheck": "Check it yourself",
+      "timeLeft": "Time left",
+      "timeUp": "Time’s up. Your answers so far were submitted.",
+      "writeAnswer": "Write your answer in a few sentences",
+      "aiBOff": "Without AI on this server: a multiple-choice test from the terms in your text or PDF.",
+      "generateOffline": "Make test without AI",
+      "noNotes": "You have no notes yet.",
+      "toNotes": "Make notes",
+      "noTimer": "No timer",
+      "timer": "Timer",
+      "noWeak": "No weak topics yet. Take a few tests with topics first.",
+      "weakList": "The test will focus on: {topics}",
+      "note": "Note",
+      "offlineHint": "Without AI the test is multiple choice, made from “term - definition” lines and definitions in your text.",
+      "source": "Source",
+      "types": "Question types",
+      "qt": {
+        "mcq": "Multiple choice",
+        "tf": "True / false",
+        "short": "Short answer",
+        "written": "Written"
+      },
+      "src": {
+        "topic": "Topic",
+        "text": "Text or PDF",
+        "note": "My notes",
+        "weak": "My weak topics"
+      }
     },
     "notes": {
       "title": "Notes",
@@ -2146,7 +2193,25 @@
       "addTasks": "Add plan to my tasks",
       "tasksAdded": "{n} study tasks added to your task list.",
       "makeTest": "Make a practice test",
-      "delete": "Delete exam"
+      "delete": "Delete exam",
+      "daysToGo": "days to go",
+      "level": "Your level",
+      "levels": {
+        "new": "New to it",
+        "some": "Know some",
+        "confident": "Confident"
+      },
+      "minPerDay": "{n} min a day",
+      "minutes": "Time per day",
+      "missed": "{n, plural, one {# plan task} other {# plan tasks}} from past days not done.",
+      "moved": "Moved {n, plural, one {# task} other {# tasks}} to the next days.",
+      "readiness": "readiness",
+      "readinessFrom": "From learned cards ({cards} in the deck) and {tests, plural, one {# recent test} other {# recent tests}} on these topics.",
+      "readinessNone": "Link a deck or take a test on these topics to see your readiness.",
+      "rebalance": "Rebalance",
+      "topics": "Topics",
+      "topicsHint": "Separate with commas. The plan spreads them over the days.",
+      "topicsPh": "e.g. Cells, Genetics, Ecology"
     },
     "calendar": {
       "title": "Calendar",
@@ -2163,6 +2228,40 @@
       "nothing": "Nothing planned for this day.",
       "exam": "Exam: {title}",
       "cardsDue": "{n} flashcards to review"
+    },
+    "pdf": {
+      "use": "Use a PDF",
+      "reading": "Reading…",
+      "limits": "Up to 10 MB, 50 pages. The file isn’t stored.",
+      "read": "Read {pages, plural, one {# page} other {# pages}} from {name}.",
+      "truncated": "Only the first 30,000 characters are used.",
+      "tooBig": "PDFs can be up to 10 MB.",
+      "failed": "Couldn’t read this PDF. Try again or paste the text."
+    },
+    "history": {
+      "title": "Test history",
+      "subtitle": "Your scores over time and the topics to work on. Only you see this.",
+      "back": "Practice tests",
+      "emptyT": "No attempts yet",
+      "emptyB": "Take a practice test and your progress shows up here.",
+      "toTests": "Go to tests",
+      "attempts": "Attempts",
+      "average": "Average score",
+      "improvement": "Improvement",
+      "trendB": "{first}% → {last}% (first vs latest attempts)",
+      "trendNone": "Needs at least 2 scored attempts.",
+      "chartT": "Scores over time",
+      "chartB": "Your last 20 scored attempts.",
+      "chartNone": "Take at least 2 tests to see a chart.",
+      "weakT": "Weak topics",
+      "weakB": "Under 70% in your recent tests.",
+      "noWeak": "No weak topics right now. Tests with topics show them here.",
+      "practiseWeak": "Practise weak topics",
+      "askTutor": "Ask the tutor",
+      "topicsT": "Results by topic",
+      "topicsB": "Your last 20 attempts, weakest first.",
+      "listT": "All attempts",
+      "selfChecked": "Self-check"
     }
   },
   "classes": {
