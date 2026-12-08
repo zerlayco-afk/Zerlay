@@ -1,4 +1,5 @@
 import "server-only";
+import { detectPatterns, patternText } from "@/lib/coach/patterns";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { sql } from "./db";
@@ -146,9 +147,9 @@ export type Insights = { bestHours: number[]; avgSessionMin: number; focus7: num
 export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {}) {
   const today = localDay(user.timezone);
   const ws = weekStart(today);
-  const [tasks, [focus], [week], lastWeek, steps, hours, [f7], [me], bet] = await Promise.all([
-    sql<{ id: string; title: string; status: string; due_date: string | null; priority: "high" | "medium" | "low"; difficulty: string; estimate_min: number | null; completed_day: string | null; project: string | null; spent: number; age: number }[]>`
-      select t.id, t.title, t.status, t.due_date::text as due_date, t.priority, t.difficulty, t.estimate_min, t.completed_day::text as completed_day, p.name as project, t.time_spent_sec / 60 as spent,
+  const [tasks, [focus], [week], lastWeek, steps, hours, [f7], [me], bet, starts] = await Promise.all([
+    sql<{ id: string; title: string; status: string; due_date: string | null; priority: "high" | "medium" | "low"; difficulty: string; estimate_min: number | null; completed_day: string | null; project: string | null; spent: number; age: number; postponed: number }[]>`
+      select t.id, t.title, t.status, t.postponed_count as postponed, t.due_date::text as due_date, t.priority, t.difficulty, t.estimate_min, t.completed_day::text as completed_day, p.name as project, t.time_spent_sec / 60 as spent,
         (${today}::date - (t.created_at at time zone ${user.timezone})::date)::int as age
       from tasks t left join projects p on p.id = t.project_id
       where t.user_id = ${user.id} and t.parent_id is null and (t.status = 'pending' or t.completed_day = ${today})
@@ -174,6 +175,10 @@ export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {
       from focus_sessions where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day >= ${addDays(today, -6)}`,
     sql<{ xp_balance: number; streak_freezes: number }[]>`select xp_balance, streak_freezes from users where id = ${user.id}`,
     currentBet(user.id, user.timezone),
+    // Minute of the day of the first finished focus session, per active day in the last 14 days.
+    sql<{ m: number }[]>`
+      select min(extract(hour from started_at at time zone ${user.timezone}) * 60 + extract(minute from started_at at time zone ${user.timezone}))::int as m
+      from focus_sessions where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day >= ${addDays(today, -13)} group by local_day`,
   ]);
   const stepMap = new Map<string, { title: string; done: boolean }[]>();
   for (const s of steps) { const l = stepMap.get(s.parent_id) ?? []; l.push({ title: s.title, done: s.status === "completed" }); stepMap.set(s.parent_id, l); }
@@ -202,6 +207,11 @@ export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {
   };
   const open: OpenTask[] = pending.map((t) => ({ id: t.id, title: t.title, priority: t.priority, difficulty: t.difficulty, due: t.due_date, est: t.estimate_min, spent: t.spent, project: t.project, ageDays: t.age, steps: stepMap.get(t.id) ?? [] }));
   const hourName = (h: number) => `${String(h).padStart(2, "0")}:00`;
+  const [dh, dm] = (user.onboarding?.dayStart ?? "08:00").split(":").map(Number);
+  const patterns = detectPatterns({
+    today, firstStarts: starts.map((s) => s.m), dayStart: (dh || 0) * 60 + (dm || 0),
+    tasks: pending.map((t) => ({ title: t.title, due: t.due_date, est: t.estimate_min, spent: t.spent, postponed: t.postponed, steps: stepMap.get(t.id)?.length ?? 0 })),
+  });
 
   let weeklyText = "";
   if (opts.weekly) {
@@ -214,7 +224,7 @@ export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {
   }
 
   return {
-    today, localTime, open, insights,
+    today, localTime, open, insights, patterns,
     prefs: { dayStart: user.onboarding?.dayStart ?? "08:00", dayEnd: user.onboarding?.dayEnd ?? "22:00", light: user.onboarding?.planStyle === "light" },
     done: done.map((t) => t.title),
     stats: { doneToday: done.length, pending: pending.length, overdue: overdue.length, focusMin: focus.min, weekDone: week.done, minsLeft, plannedMin },
@@ -227,6 +237,7 @@ export async function buildContext(user: CtxUser, opts: { weekly?: boolean } = {
       `Focus pattern: ${f7.n} finished focus sessions in the last 7 days (${f7.min} min, average ${f7.avg} min each), active on ${insights.activeDays7} of 7 days.${insights.bestHours.length ? ` Most focused hours (last 30 days): ${insights.bestHours.map(hourName).join(", ")}. Put the hardest work there when possible.` : " Not enough sessions yet to know their best hours."}`,
       insights.bet ? `Focus Bet this week: ${insights.bet.done} of ${insights.bet.target} sessions (${insights.bet.stake} XP staked, ${insights.bet.status}).${insights.bet.status === "active" ? " Each finished 10+ minute session counts toward it." : ""}` : "",
       stuck.length ? `Possibly stuck (open 7+ days or over estimate): ${stuck.join("; ")}. Suggest shrinking, splitting or dropping these.` : "",
+      patterns.length ? `Patterns noticed in their data (mention the relevant one kindly, never shame):\n${patternText(patterns)}` : "",
       `XP comes only from finished focus sessions (10+ minutes); ticking tasks off pays no XP. XP balance: ${insights.xpBalance}.`,
       `Last 7 days (day: tasks done, focus minutes, XP):\n${lastWeek.map((d) => `- ${d.day}: ${d.done} tasks, ${d.focus_min} min focus, ${d.xp} XP`).join("\n")}`,
       `Completed today (${done.length}):\n${done.map(line).join("\n") || "- none"}`,

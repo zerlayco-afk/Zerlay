@@ -7,6 +7,7 @@ import { ActionError, actionUser } from "@/lib/server/auth";
 import { completeTask, completeProject, uncompleteTask, emptyReward, type Reward } from "@/lib/server/engine";
 import { getEntitlements } from "@/lib/server/entitlements";
 import { listSubtasks } from "@/lib/server/tasks";
+import { localDay } from "@/lib/server/time";
 import { act } from "./result";
 
 const uuid = z.uuid("Invalid id.");
@@ -80,9 +81,29 @@ export async function updateTask(id: string, input: TaskInputT) {
     await ownsRefs(u.id, d.projectId, d.categoryId);
     const res = await sql`
       update tasks set title = ${d.title}, description = ${d.description}, priority = ${d.priority}, difficulty = ${d.difficulty},
+        postponed_count = postponed_count + ${postponeSql(d.dueDate ?? null, localDay(u.timezone))},
         due_date = ${d.dueDate ?? null}, estimate_min = ${d.estimateMin ?? null}, recurrence = ${d.recurrence},
         project_id = ${d.projectId ?? null}, category_id = ${d.categoryId ?? null}, updated_at = now()
       where id = ${id} and user_id = ${u.id} and parent_id is null`;
+    if (!res.count) throw new ActionError("Task not found.");
+    refresh();
+    return null;
+  });
+}
+
+/** 1 when the new due date postpones the task (a later date, or clearing a date that is today or past), else 0. Same rule as isPostpone(). */
+const postponeSql = (to: string | null, today: string) =>
+  sql`(case when due_date is null then 0 when ${to}::date is null then (case when due_date <= ${today}::date then 1 else 0 end) when ${to}::date > due_date then 1 else 0 end)`;
+
+/** Moves a task to another day (calendar drag and drop or "Move to date"). Counts as postponing when the day is later. */
+export async function moveTask(id: string, day: string) {
+  return act(async () => {
+    const u = await actionUser();
+    uuid.parse(id);
+    const to = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.").parse(day);
+    const res = await sql`
+      update tasks set postponed_count = postponed_count + ${postponeSql(to, localDay(u.timezone))}, due_date = ${to}, updated_at = now()
+      where id = ${id} and user_id = ${u.id} and parent_id is null and status = 'pending'`;
     if (!res.count) throw new ActionError("Task not found.");
     refresh();
     return null;
