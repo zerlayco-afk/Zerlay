@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, Layers } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, EmptyState, PageHeader, ProgressBar } from "@/components/app/ui";
 import { reviewCard } from "@/lib/actions/flashcards";
+import { useFeedback } from "@/components/app/RewardProvider";
 import { preview, type Grade } from "@/lib/study/srs";
 
 type StudyCard = { id: string; front: string; back: string; ease: number; intervalDays: number; repetitions: number; lapses: number };
@@ -17,6 +18,7 @@ const GRADES: { g: Grade; key: "again" | "hard" | "good" | "easy"; variant: "dan
 
 export function StudySession({ cards, deckTitle }: { cards: StudyCard[]; deckTitle: string | null }) {
   const t = useTranslations("cards");
+  const { reward: feedback } = useFeedback();
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,10 +34,11 @@ export function StudySession({ cards, deckTitle }: { cards: StudyCard[]; deckTit
     const r = await reviewCard(card.id, g);
     setBusy(false);
     if (!r.ok) { setError(r.error || t("session.error")); return; } // the card stays so the answer can be retried
+    if (r.data?.reward) feedback(r.data.reward); // study points for every 20 reviews
     if (g === 0) setAgain((n) => n + 1);
     setShown(false);
     setI((n) => n + 1);
-  }, [card, shown, busy, t]);
+  }, [card, shown, busy, t, feedback]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

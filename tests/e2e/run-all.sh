@@ -15,11 +15,11 @@ run() {
   node "./$1.js" > "$OUT/$1.out" 2>&1
   echo "$1: $(grep -c '^PASS' "$OUT/$1.out") pass, $(grep -c '^FAIL' "$OUT/$1.out") fail"
 }
-for s in ${@:-e2e2 s2 s3 s4 s5 s6 s7 s8 s9 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21}; do
+for s in ${@:-e2e2 s2 s3 s4 s5 s6 s7 s8 s9 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 s22}; do
   case $s in
     e2e2) $P "delete from admin_audit; delete from users; delete from webhook_events; delete from waitlist; update store_items set min_level = 1 where id = 'title-early-bird'" >/dev/null; xpcfg '{"taskFocusPercent":0}' ;;
     s3) xpcfg '{"taskFocusPercent":0,"focusTier1Min":1,"focusTier1Xp":15,"focusXpPerDay":1}' ;;
-    s7|s8|s9|s11|s12|s13|s14|s15|s16|s17|s18|s19|s20|s21) xpcfg '' ;;
+    s7|s8|s9|s11|s12|s13|s14|s15|s16|s17|s18|s19|s20|s21|s22) xpcfg '' ;;
     *) xpcfg '{"taskFocusPercent":0}' ;;
   esac
   run "$s"

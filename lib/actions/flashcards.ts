@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql } from "@/lib/server/db";
+import { awardFlashReview } from "@/lib/server/engine";
 import { ActionError, actionUser } from "@/lib/server/auth";
 import { parseBulk, schedule, type Grade } from "@/lib/study/srs";
 import { act } from "./result";
@@ -126,8 +127,9 @@ export async function reviewCard(cardId: string, grade: number) {
       const next = schedule({ ease: c.ease, intervalDays: c.interval_days, repetitions: c.repetitions, lapses: c.lapses }, g, new Date());
       await tx`update flashcards set ease = ${next.ease}, interval_days = ${next.intervalDays}, repetitions = ${next.repetitions}, lapses = ${next.lapses},
                due_at = ${next.dueAt}, last_reviewed_at = now() where id = ${id}`;
-      await tx`insert into flashcard_reviews (card_id, user_id, grade, interval_days) values (${id}, ${u.id}, ${g}, ${next.intervalDays})`;
-      return { dueAt: next.dueAt.toISOString(), intervalDays: next.intervalDays };
+      const [rev] = await tx<{ id: number }[]>`insert into flashcard_reviews (card_id, user_id, grade, interval_days) values (${id}, ${u.id}, ${g}, ${next.intervalDays}) returning id`;
+      const reward = await awardFlashReview(tx, u.id, Number(rev.id));
+      return { dueAt: next.dueAt.toISOString(), intervalDays: next.intervalDays, reward };
     });
   });
 }

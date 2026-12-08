@@ -4,6 +4,7 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql, type Db } from "@/lib/server/db";
+import { awardHomeworkFeedback, awardHomeworkSubmit } from "@/lib/server/engine";
 import { ActionError, actionUser } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { notify } from "@/lib/server/notify";
@@ -335,8 +336,9 @@ export async function submitHomework(assignmentId: string, body: string) {
       await notify(tx, a.teacher_id, { type: "class", title: `Homework submitted: ${a.title}`, body: `Submitted by ${u.display_name} in ${a.class_name}.`, link: `/app/classes/${a.class_id}`, dedupeKey: `sub:${id}:${u.id}:${new Date().toISOString().slice(0, 13)}` });
       return a.class_id;
     });
+    const reward = await awardHomeworkSubmit(u.id, id, text.length);
     refresh(classId);
-    return null;
+    return reward ? { reward } : null;
   });
 }
 
@@ -364,6 +366,7 @@ export async function giveFeedback(assignmentId: string, studentId: string, inpu
       await notify(tx, sid, { type: "class", title: `Feedback on ${a.title}`, body: `From ${a.class_name}.`, link: `/app/classes/${a.class_id}`, dedupeKey: `fb:${id}:${sid}:${new Date().toISOString().slice(0, 13)}` });
       return a.class_id;
     });
+    await awardHomeworkFeedback(sid, id, v.score);
     refresh(classId);
     return null;
   });

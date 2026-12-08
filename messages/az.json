@@ -1318,7 +1318,10 @@
     "toNext": "“{name}” səviyyəsinə {xp} XP",
     "top": "Ən yüksək səviyyə",
     "progress": "Növbəti səviyyəyə irəliləyiş",
-    "cont": "Davam et"
+    "cont": "Davam et",
+    "idleNone": "Tab {n} dəq gizli idi, ona görə sessiya mükafat həddinə çatmadı. Fokus zamanı ZERLAY-i açıq saxla.",
+    "idlePart": "Tab {n} dəq gizli idi, ona görə mükafat yalnız aktiv dəqiqələri sayır.",
+    "bonusPart": "+{n} XP qalaktika və plan bonusu daxildir (xərclənə bilər, reytinqdə sayılmır)."
   },
   "onb": {
     "role": {

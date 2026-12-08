@@ -20,6 +20,7 @@ export type RewardPayload = {
 
 export type FocusDone = {
   minutes: number; plannedMinutes: number; finished: boolean; xp: number; capped: boolean; task: string | null;
+  bonus?: number; idleMinutes?: number;
   level: number; levelName: string; nextName: string | null; toNext: number; progressBefore: number; progressAfter: number;
 };
 
@@ -170,8 +171,10 @@ function FocusCelebration({ d, confetti, onClose, lvName }: { d: FocusDone & { l
         {d.xp > 0 ? (
           <p className="mt-4 text-4xl font-semibold tabular-nums text-violet-3" aria-live="polite">+{shown} XP <span className="text-[15px] font-medium text-muted">{t("earned")}</span></p>
         ) : (
-          <p className="mt-4 text-[13.5px] text-muted">{d.capped ? t("capped") : t("short")}</p>
+          <p className="mt-4 text-[13.5px] text-muted">{d.capped ? t("capped") : d.idleMinutes ? t("idleNone", { n: d.idleMinutes }) : t("short")}</p>
         )}
+        {d.xp > 0 && d.bonus ? <p className="mt-1 text-[12.5px] text-muted">{t("bonusPart", { n: d.bonus })}</p> : null}
+        {d.xp > 0 && d.idleMinutes ? <p className="mt-1 text-[12.5px] text-muted">{t("idlePart", { n: d.idleMinutes })}</p> : null}
         {d.levelUp ? <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-[12.5px] font-medium text-violet-3"><Trophy className="size-3.5" aria-hidden="true" />{t("lvlUp", { level: d.levelUp.level, name: lvName(d.levelUp.level, d.levelUp.name) })}</p> : null}
         <div className="mt-5 text-left">
           <div className="flex justify-between text-[12px] text-muted"><span>{t("lvl", { level: d.level, name: lvName(d.level, d.levelName) })}</span><span>{d.nextName ? t("toNext", { xp: fmtNum(d.toNext, lc), name: lvName(d.level + 1, d.nextName) }) : t("top")}</span></div>

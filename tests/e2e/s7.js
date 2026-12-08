@@ -18,6 +18,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   const uid = q(`select id from users where username='${uname}'`);
   const xp = () => Number(q(`select xp_balance from users where id='${uid}'`));
   const focusXp = () => q(`select coalesce(sum(amount),0) from xp_transactions where user_id='${uid}' and reason='focus_session'`);
+  // Sessions are fast-forwarded in the database, so the test also sets the "tab active" signals a real open tab would have sent.
   const running = () => q(`select id from focus_sessions where user_id='${uid}' and status in ('running','paused') order by started_at desc limit 1`);
 
   // 1. Ticking a task pays nothing
@@ -42,7 +43,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   await p.click('button:has-text("Start focus")'); await sleep(1500);
   const s1 = running();
   ok('Session started on the server', !!s1);
-  q(`update focus_sessions set started_at = now() - interval '12 minutes' where id='${s1}'`);
+  q(`update focus_sessions set active_pings = 240, started_at = now() - interval '12 minutes' where id='${s1}'`);
   await p.click('button:has-text("End early")'); await sleep(1800);
   ok('End early: no XP', focusXp() === '0' && q(`select verified||'/'||xp from focus_sessions where id='${s1}'`) === 'false/0');
   ok('End early: time still logged on the task', Number(q(`select time_spent_sec from tasks where id='${tid}'`)) >= 700);
@@ -53,7 +54,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   const spentBefore = q(`select time_spent_sec from tasks where id='${tid}'`);
   await p.click('button:has-text("Start focus")'); await sleep(1200);
   const s2 = running();
-  q(`update focus_sessions set started_at = now() - interval '5 minutes' where id='${s2}'`);
+  q(`update focus_sessions set active_pings = 240, started_at = now() - interval '5 minutes' where id='${s2}'`);
   await p.click('button:has-text("Cancel")'); await sleep(1500);
   ok('Cancel: no XP, no time', q(`select status from focus_sessions where id='${s2}'`) === 'abandoned' && q(`select time_spent_sec from tasks where id='${tid}'`) === spentBefore && focusXp() === '0');
 
@@ -66,7 +67,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   await p.reload(); await sleep(800);
 
   // 6. Timer reaches zero (server time): completes automatically with the celebration
-  q(`update focus_sessions set started_at = now() - interval '25 minutes 1 second' where id='${s3}'`);
+  q(`update focus_sessions set active_pings = 240, started_at = now() - interval '25 minutes 1 second' where id='${s3}'`);
   const p2 = await ctx.newPage();
   await p2.goto(`${B}/app/execute/${tid}`); await sleep(2500);
   ok('Auto-completes at zero, after a refresh', q(`select status||'/'||verified||'/'||xp from focus_sessions where id='${s3}'`) === 'completed/true/15');
@@ -82,7 +83,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   await p2.goto(`${B}/app/execute/${tid}`); await sleep(500);
   await p2.click('button:has-text("Start focus")'); await sleep(1200);
   const s4 = running();
-  q(`update focus_sessions set started_at = now() - interval '26 minutes' where id='${s4}'`);
+  q(`update focus_sessions set active_pings = 240, started_at = now() - interval '26 minutes' where id='${s4}'`);
   const [ta, tb] = [await ctx.newPage(), await ctx.newPage()];
   await Promise.all([ta.goto(`${B}/app/execute/${tid}`), tb.goto(`${B}/app/focus`)]); await sleep(3000);
   ok('Two tabs: one reward', q(`select count(*) from xp_transactions where ref_key='focus:${s4}'`) === '1' && focusXp() === '30', focusXp());
@@ -93,7 +94,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   await p2.getByLabel('Custom minutes').fill('10'); await p2.click('button:has-text("Start focus")'); await sleep(1200);
   await p2.click('button:has-text("Pause")'); await sleep(1200);
   const s5 = running();
-  q(`update focus_sessions set started_at = started_at - interval '20 minutes', paused_at = paused_at - interval '19 minutes' where id='${s5}'`);
+  q(`update focus_sessions set active_pings = 240, started_at = started_at - interval '20 minutes', paused_at = paused_at - interval '19 minutes' where id='${s5}'`);
   await p2.reload(); await sleep(800);
   await p2.click('button:has-text("Resume")'); await sleep(1500);
   ok('Paused time does not count', q(`select status from focus_sessions where id='${s5}'`) === 'running' && focusXp() === '30');
@@ -101,7 +102,7 @@ const closeLevel = async (p) => { for (let i = 0; i < 3; i++) { if (await p.loca
   ok('Timer resumes with the right time left', /^0?[89]:\d\d$/.test(clock.trim()), clock);
 
   // 9. Leaving the timer page: the session still completes and rewards on another page
-  q(`update focus_sessions set started_at = now() - interval '11 minutes', paused_sec = 0 where id='${s5}'`);
+  q(`update focus_sessions set active_pings = 240, started_at = now() - interval '11 minutes', paused_sec = 0 where id='${s5}'`);
   await p2.goto(B + '/app/tasks'); await sleep(3000);
   ok('Completes on another page (10 min = +10 XP)', q(`select xp from focus_sessions where id='${s5}'`) === '10' && (await p2.locator('#focus-done-title').count()) === 1);
   await closeCelebration(p2); await closeLevel(p2);

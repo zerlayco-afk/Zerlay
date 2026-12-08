@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, Clock, HelpCircle, XCircle } from "lucide-react";
 import { Alert, Button, Card, Input, PageHeader, Textarea } from "@/components/app/ui";
 import { submitAttempt } from "@/lib/actions/study";
+import { useFeedback } from "@/components/app/RewardProvider";
 import type { PublicQuestion } from "@/lib/study/offline";
 import { topicBreakdown } from "@/lib/study/progress";
 import { SourceBadge } from "./AiBadge";
@@ -16,6 +17,7 @@ type Test = { id: string; title: string; source: "ai" | "deck" | "text"; questio
 
 export function TestRunner({ test, attempts, assignmentId }: { test: Test; attempts: { id: string; score: number; total: number; gradedBy: "ai" | "match"; at: string }[]; assignmentId: string | null }) {
   const t = useTranslations("study.tests");
+  const { reward: feedback } = useFeedback();
   const locale = useLocale();
   const [answers, setAnswers] = useState<(number | string | null)[]>(() => test.questions.map(() => null));
   const [result, setResult] = useState<{ score: number; total: number; pending?: number; results: Result[]; gradedBy: "ai" | "match" } | null>(null);
@@ -33,8 +35,9 @@ export function TestRunner({ test, attempts, assignmentId }: { test: Test; attem
     const r = await submitAttempt({ testId: test.id, answers: answersRef.current, assignmentId });
     if (!r.ok) { setError(r.error); return; }
     setResult(r.data);
+    if (r.data.reward) feedback(r.data.reward);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }), [test.id, assignmentId]);
+  }), [test.id, assignmentId, feedback]);
 
   // Optional timer (a practice aid in the browser): when it reaches zero the answers so far are submitted.
   useEffect(() => {

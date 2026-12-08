@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap } from "lucide-react";
 import { Button, Select } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
-import { abandonFocus, completeFocus, pauseFocus, resumeFocus, startFocus, type FocusSession } from "@/lib/actions/focus";
+import { abandonFocus, completeFocus, focusPing, pauseFocus, resumeFocus, startFocus, type FocusSession } from "@/lib/actions/focus";
 
 export type FocusTier = { min: number; xp: number };
 /** XP a finished session of this length pays (the longest tier it reaches). Display only: the server decides. */
@@ -83,6 +83,18 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
     if (!over) document.title = session ? `${fmtClock(remaining)} · ${session.kind === "break" ? t("s.break") : t("s.focus")} · ZERLAY` : `${t("title")} | ZERLAY`;
   }, [over, remaining, session]);
   useEffect(() => () => { document.title = "ZERLAY"; }, []);
+  // Anti-idle: tell the server once a minute that this tab is open and visible. A hidden tab sends
+  // nothing, so a session left running in the background pays only for the active minutes.
+  useEffect(() => {
+    if (!session || session.kind !== "focus" || session.status !== "running") return;
+    const id = session.id;
+    const ping = () => { if (document.visibilityState === "visible") void focusPing(id).catch(() => {}); };
+    ping();
+    const h = window.setInterval(ping, 60_000);
+    const onVis = () => { if (document.visibilityState === "visible") ping(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.clearInterval(h); document.removeEventListener("visibilitychange", onVis); };
+  }, [session?.id, session?.status, session?.kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const call = useCallback((fn: () => Promise<{ ok: true; data: FocusSession | null } | { ok: false; error: string }>) => start(async () => {
     const r = await fn();

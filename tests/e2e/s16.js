@@ -90,12 +90,14 @@ const replay = async (box, cookie) => box.req ? (await fetch(box.req.url, { meth
   await s1.fill(`#hw-${hwId}`, `My first answer ${id}`); await s1.click(`li[data-assignment="Essay ${id}"] button:has-text("Submit")`);
   await s1.waitForSelector(`li[data-assignment="Essay ${id}"] >> text=Submitted`);
   ok('Homework submitted', q(`select body from class_submissions where assignment_id='${hwId}' and user_id='${S1.uid}'`) === `My first answer ${id}`);
+  ok('Homework pays 20 base points once', q(`select string_agg(amount || '/' || competitive, ',') from xp_transactions where user_id='${S1.uid}' and ref_key='hw:${hwId}'`) === '20/true');
   ok('Teacher notified of the submission', q(`select count(*) from notifications where user_id='${T.uid}' and title = 'Homework submitted: Essay ${id}'`) === '1');
   const subBox = capture(s1, 'Second answer');
   await s1.click(`li[data-assignment="Essay ${id}"] button:has-text("Edit answer")`);
   await s1.fill(`#hw-${hwId}`, `Second answer ${id}`); await s1.click(`li[data-assignment="Essay ${id}"] button:has-text("Submit again")`);
   await s1.waitForSelector(`text=Second answer ${id}`);
   ok('Resubmitting replaces the answer (one row)', q(`select count(*) || ' ' || max(body) from class_submissions where assignment_id='${hwId}' and user_id='${S1.uid}'`) === `1 Second answer ${id}`);
+  ok('Resubmitting does not pay again', q(`select count(*) from xp_transactions where user_id='${S1.uid}' and reason='homework'`) === '1');
   const uText = await replay(subBox, await cookiesOf(U.ctx));
   ok('Server refuses a submission from a non-member', q(`select count(*) from class_submissions where user_id='${U.uid}'`) === '0' && !uText.includes('"ok":true'));
 
@@ -116,6 +118,7 @@ const replay = async (box, cookie) => box.req ? (await fetch(box.req.url, { meth
   await t.locator(`li[data-student="Name cpa${id}"] button:has-text("Send feedback")`).click();
   await t.waitForSelector(`text=Feedback sent to Name cpa${id}`);
   ok('Feedback and score saved', q(`select feedback || ' ' || score from class_submissions where assignment_id='${hwId}' and user_id='${S1.uid}'`) === `Good structure ${id} 85`);
+  ok('Score 85 pays the +10 homework bonus once', q(`select string_agg(amount || '/' || reason, ',') from xp_transactions where user_id='${S1.uid}' and ref_key='hw-good:${hwId}'`) === '10/homework_feedback');
   ok('Student notified of feedback', q(`select count(*) from notifications where user_id='${S1.uid}' and title = 'Feedback on Essay ${id}'`) === '1');
   ok('Average score updates', (await t.locator('[data-testid=st-avg]').innerText()) === '85%');
   ok('Hardest topic from scores', (await t.locator('[data-testid=st-hardest]').innerText()) === 'Essays');

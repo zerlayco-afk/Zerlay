@@ -63,7 +63,8 @@ const signup = async (ctx, uname) => {
   ok('History shows the purchase', (await p.locator('li', { hasText: 'Streak Freeze' }).count()) >= 1);
 
   // A missed day is covered by a freeze when the next focus session finishes.
-  q(`update users set current_streak = 5, best_streak = 5, last_active_day = (now() at time zone timezone)::date - 2 where id='${uid}'`);
+  // The free monthly restores are used up, so the bought freeze has to cover the missed day.
+  q(`update users set current_streak = 5, best_streak = 5, last_active_day = (now() at time zone timezone)::date - 2, streak_restore_month = to_char((now() at time zone timezone)::date, 'YYYY-MM'), streak_restores_used = 4 where id='${uid}'`);
   const runSession = async (min) => {
     q(`insert into focus_sessions (user_id, kind, planned_sec, local_day, started_at) values ('${uid}', 'focus', ${min * 60}, (now() at time zone (select timezone from users where id='${uid}'))::date, now() - interval '${min} minutes 2 seconds')`);
     const pg = await ctx.newPage(); await pg.goto(B + '/app/focus'); await sleep(2500); await dismiss(pg); await pg.close();

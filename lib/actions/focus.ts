@@ -40,9 +40,25 @@ export async function startFocus(input: z.input<typeof StartInput>) {
     // one still running is discarded without counting.
     await settleExpiredFocus(u.id);
     await sql`update focus_sessions set status = 'abandoned', ended_at = now() where user_id = ${u.id} and status in ('running','paused')`;
-    await sql`insert into focus_sessions (user_id, task_id, kind, planned_sec, local_day) values (${u.id}, ${d.taskId ?? null}, ${d.kind}, ${Math.max(60, d.minutes * 60)}, ${localDay(u.timezone)})`;
+    // active_pings = 0 turns on the anti-idle check for this session (see focusPing).
+    await sql`insert into focus_sessions (user_id, task_id, kind, planned_sec, local_day, active_pings) values (${u.id}, ${d.taskId ?? null}, ${d.kind}, ${Math.max(60, d.minutes * 60)}, ${localDay(u.timezone)}, 0)`;
     revalidatePath("/app", "layout");
     return current(u.id);
+  });
+}
+
+/**
+ * "Tab active" signal, sent by the timer about once a minute while the page is visible. The server
+ * counts at most one signal per 50 seconds and only while the session is running, so sending more
+ * often (or from several tabs) never adds more.
+ */
+export async function focusPing(id: string) {
+  return act(async () => {
+    const u = await actionUser();
+    const rows = await sql`update focus_sessions set active_pings = coalesce(active_pings, 0) + 1, last_ping_at = now()
+      where id = ${z.uuid().parse(id)} and user_id = ${u.id} and status = 'running' and active_pings is not null
+        and (last_ping_at is null or last_ping_at < now() - interval '50 seconds') returning active_pings`;
+    return { counted: rows.length > 0 };
   });
 }
 

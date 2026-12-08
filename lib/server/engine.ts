@@ -5,6 +5,7 @@ import { focusXpFor, getConfig, levelInfo, taskFocusTarget, tierRank, type Tier 
 import { getTier } from "./entitlements";
 import { notify } from "./notify";
 import { addDays, diffDays, localDay, weekStart } from "./time";
+import { applyMultipliers, capRoom, coverMissedDays, highestStep, payableFocusMinutes, restoresLeft, testBasePoints, flashPointsFor, PLAN_BONUS, REWARD_RULES, type PlanTier } from "@/lib/game/rewards";
 
 /** What the user earned from an action; returned to the client for feedback animations. */
 export type Reward = {
@@ -19,6 +20,10 @@ export type Reward = {
   /** Set when a focus session ended. XP is only paid when the full timer ran. */
   focusComplete?: {
     minutes: number; plannedMinutes: number; finished: boolean; xp: number; capped: boolean; task: string | null;
+    /** Part of xp that came from the galaxy multiplier and plan bonus (spendable only). */
+    bonus: number;
+    /** Minutes the tab was hidden when that reduced the payout (0 = paid in full). */
+    idleMinutes: number;
     level: number; levelName: string; nextName: string | null; toNext: number; progressBefore: number; progressAfter: number;
   };
 };
@@ -28,12 +33,14 @@ export const emptyReward = (): Reward => ({ xp: 0, items: [], levelUp: null, ach
 type LockedUser = {
   id: string; timezone: string; xp_balance: number; xp_lifetime: number; current_streak: number; best_streak: number;
   last_active_day: string | null; daily_goal: number; weekly_goal: number; streak_freezes: number;
+  streak_restore_month: string | null; streak_restores_used: number;
 };
 
 /** Locks the user's row for the rest of the transaction so XP updates are serialized. */
 export async function lockUser(tx: Tx, userId: string): Promise<LockedUser> {
   const [u] = await tx<LockedUser[]>`
-    select id, timezone, xp_balance, xp_lifetime, current_streak, best_streak, last_active_day::text as last_active_day, daily_goal, weekly_goal, streak_freezes
+    select id, timezone, xp_balance, xp_lifetime, current_streak, best_streak, last_active_day::text as last_active_day, daily_goal, weekly_goal, streak_freezes,
+      streak_restore_month, streak_restores_used
     from users where id = ${userId} for update`;
   if (!u) throw new ActionError("Account not found.");
   return u;
@@ -45,7 +52,7 @@ export async function lockUser(tx: Tx, userId: string): Promise<LockedUser> {
  */
 export async function awardXp(
   tx: Tx, userId: string, amount: number, reason: string, refKey: string,
-  opts: { competitive?: boolean; meta?: Record<string, unknown>; day?: string; label?: string; reward?: Reward } = {},
+  opts: { competitive?: boolean; meta?: Record<string, unknown>; day?: string; label?: string; reward?: Reward; lifetime?: boolean } = {},
 ): Promise<boolean> {
   if (amount <= 0) return false;
   const rows = await tx`
@@ -53,8 +60,10 @@ export async function awardXp(
     values (${userId}, ${amount}, ${reason}, ${refKey}, ${opts.competitive ?? true}, ${tx.json((opts.meta ?? {}) as never)})
     on conflict (user_id, ref_key) do nothing returning id`;
   if (!rows.length) return false;
-  await tx`update users set xp_balance = xp_balance + ${amount}, xp_lifetime = xp_lifetime + ${amount} where id = ${userId}`;
-  if (opts.day) {
+  // Galaxy/plan bonuses are spendable only: they never raise xp_lifetime (levels) or daily activity XP.
+  if (opts.lifetime === false) await tx`update users set xp_balance = xp_balance + ${amount} where id = ${userId}`;
+  else await tx`update users set xp_balance = xp_balance + ${amount}, xp_lifetime = xp_lifetime + ${amount} where id = ${userId}`;
+  if (opts.day && opts.lifetime !== false) {
     await tx`insert into activity_days (user_id, day, xp_earned) values (${userId}, ${opts.day}, ${amount})
              on conflict (user_id, day) do update set xp_earned = activity_days.xp_earned + ${amount}`;
   }
@@ -63,6 +72,121 @@ export async function awardXp(
     opts.reward.items.push({ label: opts.label ?? reason, xp: amount });
   }
   return true;
+}
+
+/** Ledger reasons that count as study points (they share the daily base cap and get galaxy/plan bonuses). */
+export const STUDY_REASONS = ["focus_session", "practice_test", "flashcards", "homework", "homework_feedback"] as const;
+export type StudyReason = (typeof STUDY_REASONS)[number];
+
+/** The user's highest galaxy multiplier (Starter Planet = 1). */
+export async function galaxyMultiplier(db: Db | Tx, userId: string): Promise<{ id: string; multiplier: number }> {
+  const rows = await db<{ galaxy_id: string }[]>`select galaxy_id from user_galaxies where user_id = ${userId}`;
+  const top = highestStep(rows.map((r) => r.galaxy_id));
+  return { id: top.id, multiplier: top.multiplier };
+}
+
+/**
+ * Pays study points: the base (competitive, counts for levels and leaderboards, capped per day) and,
+ * on top, the galaxy + plan bonus as a separate non-competitive row that only adds to the balance.
+ * Idempotent by refKey (the bonus uses "<refKey>:bonus"). Returns what was actually paid.
+ */
+export async function awardStudyPoints(
+  tx: Tx, userId: string, reason: StudyReason, base: number, refKey: string,
+  opts: { day: string; label: string; meta?: Record<string, unknown>; reward?: Reward },
+): Promise<{ base: number; bonus: number; capped: boolean } | null> {
+  if (base <= 0) return null;
+  const [{ earned }] = await tx<{ earned: number }[]>`
+    select coalesce(sum(amount), 0)::int as earned from xp_transactions
+    where user_id = ${userId} and competitive and amount > 0 and reason in ${tx([...STUDY_REASONS])} and meta->>'day' = ${opts.day}`;
+  const room = capRoom(earned);
+  const paidBase = Math.min(base, room);
+  if (paidBase <= 0) { if (opts.reward) opts.reward.capped = true; return { base: 0, bonus: 0, capped: true }; }
+  const g = await galaxyMultiplier(tx, userId);
+  const tier = (await getTier(userId, tx)) as PlanTier;
+  const m = applyMultipliers(paidBase, g.multiplier, tier);
+  const meta = { ...(opts.meta ?? {}), day: opts.day, galaxy: g.id, multiplier: g.multiplier, tier, planBonus: PLAN_BONUS[tier] ?? 0 };
+  const ok = await awardXp(tx, userId, m.base, reason, refKey, { day: opts.day, meta: { ...meta, bonus: m.bonus }, label: opts.label, reward: opts.reward });
+  if (!ok) return null;
+  if (m.bonus > 0) {
+    await awardXp(tx, userId, m.bonus, "study_bonus", `${refKey}:bonus`, {
+      competitive: false, lifetime: false, meta: { ...meta, base: m.base, of: refKey, source: reason },
+      label: `Galaxy ×${g.multiplier}${PLAN_BONUS[tier] ? ` · plan +${Math.round(PLAN_BONUS[tier] * 100)}%` : ""}`, reward: opts.reward,
+    });
+  }
+  if (paidBase < base && opts.reward) opts.reward.capped = true;
+  return { base: m.base, bonus: m.bonus, capped: paidBase < base };
+}
+
+/**
+ * Runs a study-points award in its own locked transaction (tests, flashcards, homework) and returns
+ * the reward for the client. The callback gets the user's local day.
+ */
+export async function withStudyReward(userId: string, cb: (tx: Tx, today: string, reward: Reward) => Promise<void>): Promise<Reward> {
+  return sql.begin(async (tx) => {
+    const user = await lockUser(tx, userId);
+    const cfg = await getConfig();
+    const before = levelInfo(user.xp_lifetime, cfg.levels).level;
+    const reward = emptyReward();
+    await cb(tx, localDay(user.timezone), reward);
+    await finalizeReward(tx, userId, before, reward);
+    return reward;
+  });
+}
+
+/** Practice test: first attempt at each test per day, at most REWARD_RULES.testsPerDay a day. */
+export async function awardPracticeTest(userId: string, testId: string, score: number, total: number) {
+  const base = testBasePoints(score, total);
+  if (base <= 0) return null;
+  return withStudyReward(userId, async (tx, today, reward) => {
+    const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from xp_transactions where user_id = ${userId} and reason = 'practice_test' and meta->>'day' = ${today}`;
+    if (n >= REWARD_RULES.testsPerDay) { reward.capped = true; return; }
+    await awardStudyPoints(tx, userId, "practice_test", base, `test:${testId}:${today}`, { day: today, label: "Practice test", meta: { test: testId, score, total }, reward });
+  });
+}
+
+/**
+ * Flashcards: called inside reviewCard's transaction right after the review row is written. A review
+ * counts only if it came at least REWARD_RULES.flashMinGapSec after the previous one; every 20th counted
+ * review of the day pays 5 base points, up to 60 a day.
+ */
+export async function awardFlashReview(tx: Tx, userId: string, reviewId: number): Promise<Reward | null> {
+  const user = await lockUser(tx, userId);
+  const today = localDay(user.timezone);
+  const [prev] = await tx<{ gap: number | null }[]>`
+    select extract(epoch from (select reviewed_at from flashcard_reviews where id = ${reviewId}) - max(reviewed_at))::float as gap
+    from flashcard_reviews where user_id = ${userId} and id <> ${reviewId}`;
+  const counted = prev?.gap == null || prev.gap >= REWARD_RULES.flashMinGapSec;
+  if (!counted) return null;
+  await tx`update flashcard_reviews set counted = true where id = ${reviewId}`;
+  const [{ n }] = await tx<{ n: number }[]>`
+    select count(*)::int as n from flashcard_reviews
+    where user_id = ${userId} and counted and (reviewed_at at time zone ${user.timezone})::date = ${today}::date`;
+  const pts = flashPointsFor(n);
+  if (pts <= 0) return null;
+  const cfg = await getConfig();
+  const before = levelInfo(user.xp_lifetime, cfg.levels).level;
+  const reward = emptyReward();
+  await awardStudyPoints(tx, userId, "flashcards", pts, `flash:${today}:${n / REWARD_RULES.flashBlock}`, { day: today, label: `${n} flashcards reviewed`, meta: { reviews: n }, reward });
+  await finalizeReward(tx, userId, before, reward);
+  return reward;
+}
+
+/** Homework: 20 base points once per assignment when submitted (answers shorter than 20 characters don't count). */
+export async function awardHomeworkSubmit(userId: string, assignmentId: string, length: number) {
+  if (length < 20) return null;
+  return withStudyReward(userId, async (tx, today, reward) => {
+    await awardStudyPoints(tx, userId, "homework", REWARD_RULES.homeworkSubmit, `hw:${assignmentId}`, { day: today, label: "Homework submitted", meta: { assignment: assignmentId }, reward });
+  });
+}
+
+/** Homework: +10 base points once per assignment when the teacher scores it 70 or more (only if it was submitted). */
+export async function awardHomeworkFeedback(studentId: string, assignmentId: string, score: number | null) {
+  if (score == null || score < REWARD_RULES.homeworkGoodScore) return null;
+  return withStudyReward(studentId, async (tx, today, reward) => {
+    const [sub] = await tx`select 1 from class_submissions where assignment_id = ${assignmentId} and user_id = ${studentId} and submitted_at is not null`;
+    if (!sub) return;
+    await awardStudyPoints(tx, studentId, "homework_feedback", REWARD_RULES.homeworkGood, `hw-good:${assignmentId}`, { day: today, label: "Homework well done", meta: { assignment: assignmentId, score }, reward });
+  });
 }
 
 /** Deducts XP atomically. Throws if the balance is too low or the refKey was already used. */
@@ -204,8 +328,8 @@ const FINISH_GRACE_SEC = 2;
 export async function finishFocusSession(tx: Tx, userId: string, sessionId: string, opts: { notifyUser?: boolean; onlyIfFinished?: boolean } = {}) {
   const user = await lockUser(tx, userId);
   const cfg = await getConfig();
-  const [s] = await tx<{ kind: string; planned_sec: number; elapsed: number; task_id: string | null; task_title: string | null }[]>`
-    select f.kind, f.planned_sec, f.task_id, t.title as task_title,
+  const [s] = await tx<{ kind: string; planned_sec: number; elapsed: number; task_id: string | null; task_title: string | null; active_pings: number | null }[]>`
+    select f.kind, f.planned_sec, f.task_id, t.title as task_title, f.active_pings,
       greatest(0, extract(epoch from now() - f.started_at)::int - f.paused_sec - coalesce(extract(epoch from now() - f.paused_at)::int, 0)) as elapsed
     from focus_sessions f left join tasks t on t.id = f.task_id
     where f.id = ${sessionId} and f.user_id = ${userId} and f.status in ('running','paused') for update of f`;
@@ -217,22 +341,28 @@ export async function finishFocusSession(tx: Tx, userId: string, sessionId: stri
   const reward = emptyReward();
   const before = levelInfo(user.xp_lifetime, cfg.levels);
   const today = localDay(user.timezone);
-  let xp = 0;
+  let xp = 0, bonus = 0, idleMin = 0;
   if (s.kind === "focus" && actual >= 60) {
     if (s.task_id) await tx`update tasks set time_spent_sec = time_spent_sec + ${actual} where id = ${s.task_id} and user_id = ${userId}`;
     await tx`insert into activity_days (user_id, day, focus_seconds) values (${userId}, ${today}, ${actual})
              on conflict (user_id, day) do update set focus_seconds = activity_days.focus_seconds + ${actual}`;
     if (finished) {
-      const tierXp = focusXpFor(cfg.xp, Math.floor(s.planned_sec / 60));
+      // Anti-idle: sessions started with tracking (active_pings not null) pay only for the minutes the tab
+      // was active when too few "tab active" signals arrived. Older sessions keep the old rule.
+      const plannedMin = Math.floor(s.planned_sec / 60);
+      const pay = s.active_pings == null ? { minutes: plannedMin, full: true, idleMin: 0 } : payableFocusMinutes(plannedMin, s.active_pings);
+      if (!pay.full) idleMin = pay.idleMin;
+      const tierXp = focusXpFor(cfg.xp, pay.minutes);
       if (tierXp > 0) {
         const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from xp_transactions where user_id = ${userId} and reason = 'focus_session' and meta->>'day' = ${today}`;
         if (n >= cfg.xp.focusXpPerDay) reward.capped = true;
         else {
           const minutes = Math.round(s.planned_sec / 60);
-          const ok = await awardXp(tx, userId, tierXp, "focus_session", `focus:${sessionId}`, {
-            day: today, meta: { day: today, session: sessionId, minutes, task: s.task_id }, label: `Focus session · ${minutes} min`, reward,
+          const paid = await awardStudyPoints(tx, userId, "focus_session", tierXp, `focus:${sessionId}`, {
+            day: today, meta: { session: sessionId, minutes, task: s.task_id, ...(pay.full ? {} : { activeMinutes: pay.minutes, idleMinutes: pay.idleMin }) },
+            label: `Focus session · ${minutes} min`, reward,
           });
-          if (ok) xp = tierXp;
+          if (paid) { xp = paid.base + paid.bonus; bonus = paid.bonus; }
         }
       }
     }
@@ -246,7 +376,7 @@ export async function finishFocusSession(tx: Tx, userId: string, sessionId: stri
     const [u] = await tx<{ xp_lifetime: number }[]>`select xp_lifetime from users where id = ${userId}`;
     const after = levelInfo(u.xp_lifetime, cfg.levels);
     reward.focusComplete = {
-      minutes: Math.round(actual / 60), plannedMinutes: Math.round(s.planned_sec / 60), finished, xp, capped: reward.capped, task: s.task_title,
+      minutes: Math.round(actual / 60), plannedMinutes: Math.round(s.planned_sec / 60), finished, xp, bonus, idleMinutes: idleMin, capped: reward.capped, task: s.task_title,
       level: after.level, levelName: after.name, nextName: after.nextName, toNext: after.next ? after.next - u.xp_lifetime : 0,
       progressBefore: after.level === before.level ? before.progress : 0, progressAfter: after.progress,
     };
@@ -288,12 +418,22 @@ export async function afterActivity(tx: Tx, user: LockedUser, today: string, rew
     // gap < 0 can happen after moving to an earlier timezone: never break a streak for that.
     // Missed days are covered by Streak Freezes when the user holds enough of them.
     const missed = gap !== null && gap > 1 ? gap - 1 : 0;
-    const frozen = missed > 0 && user.current_streak > 0 && missed <= user.streak_freezes;
+    // Missed days are covered first by the free monthly restores, then by bought Streak Freezes.
+    const freeLeft = restoresLeft(today, user.streak_restore_month, user.streak_restores_used);
+    const cover = missed > 0 && user.current_streak > 0 ? coverMissedDays(missed, freeLeft, user.streak_freezes) : null;
+    const frozen = cover !== null;
     const current = gap === 1 || frozen ? user.current_streak + 1 : gap !== null && gap <= 0 ? user.current_streak : 1;
-    if (frozen) {
-      await tx`update users set streak_freezes = streak_freezes - ${missed} where id = ${user.id}`;
-      user.streak_freezes -= missed;
-      await notify(tx, user.id, { type: "xp", title: `Streak Freeze used: your ${current}-day streak is safe`, body: `${missed === 1 ? "One freeze covered the day" : `${missed} freezes covered the ${missed} days`} you missed. ${user.streak_freezes} left.`, link: "/app/xp", dedupeKey: `freeze:${today}` });
+    if (cover && cover.free > 0) {
+      const month = today.slice(0, 7);
+      const usedNow = (user.streak_restore_month === month ? user.streak_restores_used : 0) + cover.free;
+      await tx`update users set streak_restore_month = ${month}, streak_restores_used = ${usedNow} where id = ${user.id}`;
+      user.streak_restore_month = month; user.streak_restores_used = usedNow;
+      await notify(tx, user.id, { type: "xp", title: `Streak restored: your ${current}-day streak is safe`, body: `${cover.free === 1 ? "A free restore covered the day" : `${cover.free} free restores covered the days`} you missed. ${restoresLeft(today, month, usedNow)} free restores left this month.`, link: "/app/xp", dedupeKey: `restore:${today}` });
+    }
+    if (cover && cover.freezes > 0) {
+      await tx`update users set streak_freezes = streak_freezes - ${cover.freezes} where id = ${user.id}`;
+      user.streak_freezes -= cover.freezes;
+      await notify(tx, user.id, { type: "xp", title: `Streak Freeze used: your ${current}-day streak is safe`, body: `${cover.freezes === 1 ? "One freeze covered the day" : `${cover.freezes} freezes covered the ${cover.freezes} days`} you missed. ${user.streak_freezes} left.`, link: "/app/xp", dedupeKey: `freeze:${today}` });
     }
     const best = Math.max(user.best_streak, current);
     await tx`update users set current_streak = ${current}, best_streak = ${best}, last_active_day = greatest(coalesce(last_active_day, ${today}::date), ${today}::date) where id = ${user.id}`;
@@ -390,7 +530,9 @@ export async function evaluateAchievements(tx: Tx, userId: string, today: string
     const ins = await tx`insert into user_achievements (user_id, achievement_id) values (${userId}, ${a.id}) on conflict do nothing returning achievement_id`;
     if (!ins.length) continue;
     reward.achievements.push({ id: a.id, name: a.name, icon: a.icon, xp: a.xp_reward });
-    await awardXp(tx, userId, a.xp_reward, "achievement", `ach:${a.id}`, { day: today, label: `Achievement: ${a.name}`, reward });
+    // Achievements that need a paid plan pay spendable XP only: no leaderboard or level advantage from money.
+    const paid = tierRank(a.tier_required) > tierRank("free");
+    await awardXp(tx, userId, a.xp_reward, "achievement", `ach:${a.id}`, { day: today, label: `Achievement: ${a.name}`, reward, ...(paid ? { competitive: false, lifetime: false } : {}) });
     await notify(tx, userId, { type: "achievement", title: `Achievement unlocked: ${a.name}`, body: a.xp_reward ? `+${a.xp_reward} XP` : "", link: "/app/profile#achievements", dedupeKey: `ach:${a.id}` });
   }
 }

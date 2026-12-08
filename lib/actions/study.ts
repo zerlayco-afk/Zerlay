@@ -10,6 +10,7 @@ import { rateLimit } from "@/lib/server/rate-limit";
 import { aiConfigured, logAi, refundQuota, takeQuota } from "@/lib/server/ai";
 import { generateCards, generateNotes, generateTest, gradeShortAnswers, gradeWritten, runTutor, type TutorLevel, type TutorMode } from "@/lib/server/study-ai";
 import { localDay } from "@/lib/server/time";
+import { awardPracticeTest } from "@/lib/server/engine";
 import { extractTerms, grade, offlineNotes, testFromCards, type QType, type Question } from "@/lib/study/offline";
 import { weakTopics, type StoredResult } from "@/lib/study/progress";
 import { parseBulk } from "@/lib/study/srs";
@@ -251,8 +252,10 @@ export async function submitAttempt(input: { testId: string; answers: (number | 
     const [row] = await sql<{ id: string }[]>`
       insert into practice_attempts (test_id, user_id, answers, results, score, total, graded_by, assignment_id)
       values (${testId}, ${u.id}, ${sql.json(answers as never)}, ${sql.json(final.results as never)}, ${final.score}, ${g.total}, ${gradedBy}, ${assignmentId}) returning id`;
+    // Study points: server-side, once per test per day (see awardPracticeTest).
+    const reward = await awardPracticeTest(u.id, testId, final.score, g.total);
     revalidatePath("/app/study/tests");
-    return { attemptId: row.id, score: final.score, total: g.total, pending: g.pending, results: final.results, gradedBy };
+    return { attemptId: row.id, score: final.score, total: g.total, pending: g.pending, results: final.results, gradedBy, reward };
   });
 }
 

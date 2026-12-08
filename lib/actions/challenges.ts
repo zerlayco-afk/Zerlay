@@ -61,14 +61,16 @@ export async function claimChallenge(participationId: string) {
       const lvl = levelInfo(user.xp_lifetime, cfg.levels).level;
       const today = localDay(user.timezone);
       await updateChallenges(tx, u.id, today); // re-verify progress server-side
-      const [p] = await tx<{ status: string; xp_reward: number; name: string }[]>`
-        select cp.status, c.xp_reward, c.name from challenge_participants cp join challenges c on c.id = cp.challenge_id
+      const [p] = await tx<{ status: string; xp_reward: number; name: string; tier_required: string | null }[]>`
+        select cp.status, c.xp_reward, c.name, c.tier_required from challenge_participants cp join challenges c on c.id = cp.challenge_id
         where cp.id = ${pid} and cp.user_id = ${u.id} for update of cp`;
       if (!p) throw new ActionError("Challenge not found.");
       if (p.status === "claimed") throw new ActionError("You’ve already claimed this reward.");
       if (p.status !== "completed") throw new ActionError("Finish the challenge first.");
       const r = emptyReward();
-      await awardXp(tx, u.id, p.xp_reward, "challenge", `challenge:${pid}`, { day: today, label: `Challenge: ${p.name}`, reward: r });
+      // Challenges that need a paid plan pay spendable XP only: no leaderboard or level advantage from money.
+      const paid = Boolean(p.tier_required) && p.tier_required !== "free";
+      await awardXp(tx, u.id, p.xp_reward, "challenge", `challenge:${pid}`, { day: today, label: `Challenge: ${p.name}`, reward: r, ...(paid ? { competitive: false, lifetime: false } : {}) });
       await tx`update challenge_participants set status = 'claimed', claimed_at = now() where id = ${pid}`;
       await finalizeReward(tx, u.id, lvl, r);
       return r;

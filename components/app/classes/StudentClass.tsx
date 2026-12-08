@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, Megaphone, MessageSquareText } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, CardHeader, PageHeader, Pill, Textarea, Toggle } from "@/components/app/ui";
 import { leaveClass, setLeagueOptIn, submitHomework } from "@/lib/actions/classes";
+import { useFeedback } from "@/components/app/RewardProvider";
 
 type Kind = "task" | "deck" | "test" | "homework";
 type A = {
@@ -28,13 +29,14 @@ function isDone(a: A) {
 function Homework({ a, disabled }: { a: A; disabled: boolean }) {
   const t = useTranslations("classes");
   const router = useRouter();
+  const { reward: feedback } = useFeedback();
   const [open, setOpen] = useState(!a.submitted_at);
   const [text, setText] = useState(a.sub_body ?? "");
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
   if (!open) return <Button size="sm" variant="secondary" className="mt-2" onClick={() => setOpen(true)}>{t("hw.edit")}</Button>;
   return (
-    <form className="mt-2 w-full space-y-2" onSubmit={(e) => { e.preventDefault(); setErr(null); start(async () => { const r = await submitHomework(a.id, text); if (!r.ok) { setErr(r.error); return; } setOpen(false); router.refresh(); }); }}>
+    <form className="mt-2 w-full space-y-2" onSubmit={(e) => { e.preventDefault(); setErr(null); start(async () => { const r = await submitHomework(a.id, text); if (!r.ok) { setErr(r.error); return; } if (r.data?.reward) feedback(r.data.reward); setOpen(false); router.refresh(); }); }}>
       {err ? <Alert tone="error">{err}</Alert> : null}
       <label htmlFor={`hw-${a.id}`} className="sr-only">{t("hw.answer")}</label>
       <Textarea id={`hw-${a.id}`} rows={4} maxLength={10000} placeholder={t("hw.placeholder")} value={text} onChange={(e) => setText(e.target.value)} disabled={disabled} />

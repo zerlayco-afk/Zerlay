@@ -1318,7 +1318,10 @@
     "toNext": "{xp} XP to {name}",
     "top": "Top level",
     "progress": "Progress to the next level",
-    "cont": "Continue"
+    "cont": "Continue",
+    "idleNone": "The tab was hidden for {n} min, so this session didn’t reach a reward tier. Keep ZERLAY open while you focus.",
+    "idlePart": "The tab was hidden for {n} min, so the reward counts only the active minutes.",
+    "bonusPart": "Includes +{n} XP galaxy and plan bonus (spendable, not counted on leaderboards)."
   },
   "onb": {
     "role": {
