@@ -9,7 +9,8 @@ import { clearTutor, sendTutorMessage } from "@/lib/actions/study";
 import { AiStatus } from "./AiBadge";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string };
-const MODES = ["explain", "hint", "check"] as const;
+const MODES = ["explain", "hint", "check", "practice", "next"] as const;
+const LEVELS = ["beginner", "standard", "advanced"] as const;
 
 export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: string })[]; ai: boolean; demo: boolean }) {
   const t = useTranslations("study.tutor");
@@ -17,6 +18,10 @@ export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: st
   const [msgs, setMsgs] = useState<Msg[]>(history);
   const [subject, setSubject] = useState(history.at(-1)?.subject ?? "");
   const [mode, setMode] = useState<(typeof MODES)[number]>("explain");
+  const [level, setLevel] = useState<(typeof LEVELS)[number]>("standard");
+  // The level is a per-device preference (not sent anywhere except with each tutor message).
+  useEffect(() => { try { const v = localStorage.getItem("zerlay-tutor-level"); if (v && (LEVELS as readonly string[]).includes(v)) setLevel(v as typeof level); } catch { /* storage blocked */ } }, []);
+  const pickLevel = (v: typeof level) => { setLevel(v); try { localStorage.setItem("zerlay-tutor-level", v); } catch { /* storage blocked */ } };
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -32,7 +37,7 @@ export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: st
     setMsgs((m) => [...m, { id: `local-${Date.now()}`, role: "user", content: message }]);
     setText("");
     start(async () => {
-      const r = await sendTutorMessage({ subject, mode, message });
+      const r = await sendTutorMessage({ subject, mode, level, message });
       if (!r.ok) { setError(r.error); setMsgs((m) => m.slice(0, -1)); setText(message); return; }
       setMsgs((m) => [...m, { id: `local-a-${Date.now()}`, role: "assistant", content: r.data.reply }]);
     });
@@ -71,6 +76,9 @@ export function TutorChat({ history, ai, demo }: { history: (Msg & { subject: st
             <Input aria-label={t("subject")} placeholder={t("subjectPh")} maxLength={60} value={subject} onChange={(e) => setSubject(e.target.value)} className="!w-auto min-w-0 flex-1 sm:max-w-[220px]" disabled={off} />
             <Select aria-label={t("mode")} value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="!w-auto" disabled={off}>
               {MODES.map((m) => <option key={m} value={m}>{t(`modes.${m}`)}</option>)}
+            </Select>
+            <Select aria-label={t("level")} value={level} onChange={(e) => pickLevel(e.target.value as typeof level)} className="!w-auto" disabled={off}>
+              {LEVELS.map((l) => <option key={l} value={l}>{t(`levels.${l}`)}</option>)}
             </Select>
           </div>
           <div className="flex items-end gap-2">

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { NotebookPen } from "lucide-react";
 import { Alert, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Textarea } from "@/components/app/ui";
+import { PdfPicker } from "./PdfPicker";
 import { createNotes } from "@/lib/actions/study";
 import { AiStatus, SourceBadge } from "./AiBadge";
 
@@ -25,6 +26,7 @@ export function NotesView({ notes, ai, demo }: { notes: { id: string; title: str
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); start(async () => { setError(null); const r = await createNotes({ title, text }); if (!r.ok) { setError(r.error); return; } router.push(`/app/study/notes/${r.data.id}`); }); }}>
           <Field label={t("name")} htmlFor="n-title"><Input id="n-title" maxLength={120} placeholder={t("namePh")} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label={t("text")} htmlFor="n-text" hint={t("textHint", { n: text.length })}><Textarea id="n-text" rows={8} maxLength={20000} value={text} onChange={(e) => setText(e.target.value)} /></Field>
+          <PdfPicker id="n-pdf" onText={(x) => setText(x.slice(0, 20000))} />
           {error ? <Alert tone="error">{error}</Alert> : null}
           <Button type="submit" loading={pending} disabled={text.trim().length < 80}>{pending ? t("making") : t("make")}</Button>
         </form>

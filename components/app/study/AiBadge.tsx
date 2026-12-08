@@ -4,9 +4,9 @@ import { useTranslations } from "next-intl";
 import { Pill } from "@/components/app/ui";
 
 /** Says honestly where a result came from: the AI model, or simple rules without AI. */
-export function SourceBadge({ source }: { source: "ai" | "offline" | "deck" | "match" }) {
+export function SourceBadge({ source }: { source: "ai" | "offline" | "deck" | "match" | "text" }) {
   const t = useTranslations("study.source");
-  return <Pill tone={source === "ai" ? "violet" : "neutral"}>{t(source)}</Pill>;
+  return <Pill tone={source === "ai" ? "violet" : "neutral"}>{t(source === "text" ? "offline" : source)}</Pill>;
 }
 
 /** Banner shown when the AI service is not set up on this server (or the account is a demo). */

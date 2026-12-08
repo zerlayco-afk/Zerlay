@@ -21,7 +21,7 @@ export default async function StudyHub() {
   const t = await getTranslations("study");
   const today = localDay(user.timezone);
   const [decks, stats, exams, tests, league] = await Promise.all([
-    listDecks(user.id), reviewStats(user.id), listExams(user.id), listTests(user.id), studyLeague(user.id, user.timezone, weekStart(today)),
+    listDecks(user.id), reviewStats(user.id), listExams(user.id, today), listTests(user.id), studyLeague(user.id, user.timezone, weekStart(today)),
   ]);
   const due = decks.reduce((a, d) => a + d.due, 0);
   const upcoming = exams.filter((e) => e.exam_date >= today).slice(0, 3);
