@@ -172,6 +172,11 @@ const auto = (p) => p.on('dialog', (d) => d.accept());
   ok('Landing /: English only with an Azerbaijani cookie', lat(enAz) && !/Təxirə salmağı/.test(enAz));
   const ruEn = await land('/ru', { 'accept-language': 'en' });
   ok('Landing /ru: Russian only for an English browser', cyr(ruEn) && !lat(ruEn));
+  for (const path of ['/', '/ru', '/az']) {
+    const h = await (await fetch(B + path)).text();
+    const has = (re) => re.test(h);
+    ok(`Landing ${path}: title, description and social tags`, has(/<title>[^<]+<\/title>/) && has(/<meta name="description" content="[^"]+"/) && has(/<meta property="og:title" content="[^"]+"/) && has(/<meta name="twitter:title" content="[^"]+"/) && has(/<meta property="og:image"/));
+  }
 
   q(`delete from users where id in ('${T.uid}', '${S.uid}', '${U.uid}')`);
   ok('Deleting users cascades classes cleanly', q(`select count(*) from classes where id='${classId}'`) === '0');

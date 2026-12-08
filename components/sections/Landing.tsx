@@ -27,13 +27,16 @@ const LAND = { en: en.land, ru: ru.land, az: az.land } as const;
 export function landingMetadata(locale: LandingLocale): Metadata {
   const m = LAND[locale].meta;
   const path = homePath(locale);
+  // English uses the site-wide title and texts. They are set here too, because a page-level key set to
+  // undefined would blank out the layout's value (that left / with no <title> or description).
+  const en = locale === "en";
+  const title = en ? site.title : m.title, desc = en ? site.description : m.desc;
   return {
-    // The English page keeps the site-wide default title; the others use their own, without the "| ZERLAY" suffix.
-    title: locale === "en" ? undefined : { absolute: m.title },
-    description: locale === "en" ? undefined : m.desc,
+    title: { absolute: title },
+    description: desc,
     alternates: { canonical: path, languages: { ...LANDING_ALTERNATES } },
-    openGraph: locale === "en" ? undefined : { type: "website", url: path, siteName: site.name, title: m.title, description: m.desc, locale },
-    twitter: locale === "en" ? undefined : { card: "summary_large_image", title: m.title, description: m.desc },
+    openGraph: { type: "website", url: path, siteName: site.name, title, description: desc, locale },
+    twitter: { card: "summary_large_image", title, description: desc },
   };
 }
 
