@@ -15,11 +15,12 @@
   try { new Function("var a = 0; a ||= 1; var b = a?.c ?? 1; return `${b}`;"); } catch (e) { d.className += " legacy"; return; }
   // Russian and Azerbaijani load their translation layer; English needs nothing extra.
   // Same order as i18n.js: ?lang=, then the site's NEXT_LOCALE cookie, then the browser language.
-  var pick = function (v) { return v === "ru" || v === "az" ? v : null; };
+  // "en" counts as a choice too: an English link or cookie must win over a Russian browser.
+  var pick = function (v) { return v === "ru" || v === "az" || v === "en" ? v : null; };
   var q = (location.search.match(/[?&]lang=([a-z]+)/) || [])[1];
   var c = (document.cookie.match(/(?:^|; )NEXT_LOCALE=([a-z]+)/) || [])[1];
   var lang = pick(q) || pick(c) || pick((navigator.language || "").slice(0, 2));
-  if (!lang) return;
+  if (!lang || lang === "en") return;
   window.ZERLAY_LANG = lang;
   var done = function () { d.className = d.className.replace(/(^| )i18n-wait/g, ""); };
   d.className += " i18n-wait";

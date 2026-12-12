@@ -8,12 +8,27 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const LANDING: Record<string, string> = { "/": "en", "/ru": "ru", "/az": "az" };
 
+const LANGS = new Set(["en", "ru", "az"]);
+
 export function middleware(req: NextRequest) {
-  const locale = LANDING[req.nextUrl.pathname];
+  const path = req.nextUrl.pathname;
+  // The landing links to /demo?lang=<page language>. The demo follows the page the visitor came from,
+  // not an older cookie or the browser language, and the cookie is updated so the demo account and the
+  // tour (/demo/tour reads it too) stay in that language.
+  if (path === "/demo" || path === "/demo/tour") {
+    const lang = req.nextUrl.searchParams.get("lang");
+    if (!lang || !LANGS.has(lang)) return NextResponse.next();
+    const headers = new Headers(req.headers);
+    headers.set("X-NEXT-INTL-LOCALE", lang);
+    const res = NextResponse.next({ request: { headers } });
+    res.cookies.set("NEXT_LOCALE", lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    return res;
+  }
+  const locale = LANDING[path];
   if (!locale) return NextResponse.next();
   const headers = new Headers(req.headers);
   headers.set("X-NEXT-INTL-LOCALE", locale);
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: ["/", "/ru", "/az"] };
+export const config = { matcher: ["/", "/ru", "/az", "/demo", "/demo/tour"] };

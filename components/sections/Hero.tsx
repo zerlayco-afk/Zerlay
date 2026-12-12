@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { ScrollLink } from "@/components/ui/ScrollLink";
@@ -8,6 +8,7 @@ import { DashboardPreview } from "./DashboardPreview";
 
 export function Hero() {
   const t = useTranslations("land.hero");
+  const locale = useLocale();
   return (
     <section id="home" aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-32">
       {/* atmosphere */}
@@ -43,7 +44,7 @@ export function Hero() {
             </div>
 
             <p data-reveal style={{ ["--d" as string]: 4 }} className="mt-6 text-[13px] text-subtle">
-              {t("note")} <a href="/demo" className="text-fg-2 underline underline-offset-2 hover:text-fg">{t("demo")}</a>
+              {t("note")} <a href={`/demo?lang=${locale}`} className="text-fg-2 underline underline-offset-2 hover:text-fg">{t("demo")}</a>
             </p>
           </div>
 

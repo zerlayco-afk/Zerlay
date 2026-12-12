@@ -7,7 +7,7 @@
  * Drafts: need a native-speaker review.
  */
 (() => {
-  const pick = (v) => (v === "ru" || v === "az" ? v : null);
+  const pick = (v) => (v === "ru" || v === "az" || v === "en" ? v : null);
   const cookie = (document.cookie.match(/(?:^|; )NEXT_LOCALE=([a-z]+)/) || [])[1];
   const LANG = pick(new URLSearchParams(location.search).get("lang")) || pick(cookie) || pick((navigator.language || "").slice(0, 2)) || "en";
   window.ZERLAY_LANG = LANG;

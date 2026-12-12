@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { LogoMark } from "@/components/ui/Logo";
 import { buttonClass } from "@/components/ui/Button";
@@ -8,6 +8,7 @@ import { site } from "@/lib/site";
 /** Final call to action. Replaces the pre-launch waitlist now that the app is available. */
 export function GetStarted() {
   const t = useTranslations("land.start");
+  const locale = useLocale();
   const points = [t("p1"), t("p2"), t("p3")];
   return (
     <section id="early-access" aria-labelledby="start-title" className="relative py-24 sm:py-32">
@@ -24,7 +25,7 @@ export function GetStarted() {
             </ul>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href="/signup" className={buttonClass("primary", "md", "w-full sm:w-auto")}>{t("create")} <ArrowRight className="size-4" /></a>
-              <a href="/demo" className={buttonClass("ghost", "md", "w-full sm:w-auto")}>{t("demo")}</a>
+              <a href={`/demo?lang=${locale}`} className={buttonClass("ghost", "md", "w-full sm:w-auto")}>{t("demo")}</a>
               <a href="/pricing" className={buttonClass("ghost", "md", "w-full sm:w-auto")}>{t("compare")}</a>
             </div>
             <p className="mt-6 text-[13px] text-subtle">{t.rich("questions", { email: site.email, a: (c) => <a href={`mailto:${site.email}`} className="underline hover:text-fg">{c}</a> })}</p>

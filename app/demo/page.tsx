@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { DemoStart } from "@/components/demo/DemoStart";
 import { Alert } from "@/components/app/ui";
@@ -19,7 +19,8 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   // No database configured at all (e.g. a fresh deploy): the browser-only tour is the demo.
   if (!hasDatabase()) redirect("/demo/tour");
   const { error } = await searchParams;
-  const t = await getTranslations("auth");
+  const [t, locale] = await Promise.all([getTranslations("auth"), getLocale()]);
+  const tour = `/demo/tour?lang=${locale}`;
   const POINTS = [t("p1"), t("p2"), t("p3"), t("p4")];
   const live = await demoAvailable();
   return (
@@ -32,11 +33,11 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       {live ? <DemoStart /> : (
         <>
           <div className="mb-4"><Alert tone="info">{t("unavailable")}</Alert></div>
-          <a href="/demo/tour" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-violet-2 to-violet text-[15px] font-medium text-on-accent shadow-[0_8px_24px_-10px_var(--color-violet)] transition hover:brightness-110">{t("openTour")}</a>
+          <a href={tour} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-violet-2 to-violet text-[15px] font-medium text-on-accent shadow-[0_8px_24px_-10px_var(--color-violet)] transition hover:brightness-110">{t("openTour")}</a>
         </>
       )}
       {live ? <p className="mt-4 text-center text-[12.5px] text-muted">{t("deleted")}</p> : null}
-      {live ? <p className="mt-1.5 text-center text-[12.5px]"><Link href="/demo/tour" className="whitespace-nowrap text-fg-2 underline underline-offset-2 hover:text-fg">{t("tour")}</Link></p> : null}
+      {live ? <p className="mt-1.5 text-center text-[12.5px]"><Link href={tour} className="whitespace-nowrap text-fg-2 underline underline-offset-2 hover:text-fg">{t("tour")}</Link></p> : null}
     </AuthCard>
   );
 }
