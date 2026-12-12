@@ -258,3 +258,6 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   .planet-acquired, .planet-acquired canvas, .planet-acquired-globe { animation: none; }
   .planet-card { transition: none; }
 }
+
+/* Gold text (achievements, gold pills, tier badges) needs a deeper shade on the light theme to stay readable (WCAG AA). */
+.zapp[data-theme="light"] .text-yellow-500 { color: #946200; }

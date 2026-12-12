@@ -22,7 +22,7 @@ export default async function NotificationsPage() {
     select id::text as id, type, title, body, link, read_at::text as read_at, created_at::text as created_at from notifications where user_id = ${user.id} order by created_at desc limit 100`;
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t.rich("subtitle", { a: (c) => <Link href="/app/settings#notifications" className="text-violet-3 hover:underline">{c}</Link> })} actions={rows.length ? <NotificationActions /> : null} />
+      <PageHeader title={t("title")} subtitle={t.rich("subtitle", { a: (c) => <Link href="/app/settings#notifications" className="text-violet-3 underline underline-offset-2">{c}</Link> })} actions={rows.length ? <NotificationActions /> : null} />
       {rows.length === 0 ? <EmptyState icon={<Bell className="size-5" />} title={t("empty")} body={t("emptyBody")} /> : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-ink-900">
           {rows.map((n) => (

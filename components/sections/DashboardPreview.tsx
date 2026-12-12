@@ -224,7 +224,7 @@ export function DashboardPreview() {
                 {/* Today's tasks */}
                 <section aria-labelledby="dash-tasks" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-7 ${ring("tasks")}`}>
                   <header className="mb-3 flex items-center justify-between">
-                    <h3 id="dash-tasks" className="text-sm font-semibold">{t("tasksH")}</h3>
+                    <h2 id="dash-tasks" className="text-sm font-semibold">{t("tasksH")}</h2>
                     <span className="text-xs tabular-nums text-muted" aria-live="polite">{t("count", { done: doneCount, total: today.length })}</span>
                   </header>
                   <ul className="space-y-1">
@@ -262,7 +262,7 @@ export function DashboardPreview() {
                 {/* Daily progress */}
                 <section aria-labelledby="dash-progress" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-5 ${ring("progress")}`}>
                   <header className="mb-3 flex items-center justify-between">
-                    <h3 id="dash-progress" className="text-sm font-semibold">{t("progressH")}</h3>
+                    <h2 id="dash-progress" className="text-sm font-semibold">{t("progressH")}</h2>
                     <span className="inline-flex items-center gap-0.5 text-xs text-z-green">{t("doneN", { n: doneCount })} <ArrowUpRight className="size-3" aria-hidden="true" /></span>
                   </header>
                   <div className="flex items-center gap-4">
@@ -301,7 +301,7 @@ export function DashboardPreview() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/z-logo.svg" alt="" className="size-3" />
                     </span>
-                    <h3 id="dash-ai" className="text-sm font-semibold">ZERLAY AI</h3>
+                    <h2 id="dash-ai" className="text-sm font-semibold">ZERLAY AI</h2>
                     <span className="ml-auto text-[10px] uppercase tracking-wider text-subtle">{t("aiDemo")}</span>
                   </header>
                   <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-violet px-3 py-2 text-[12.5px] text-on-accent">{t("aiAsk")}</p>
@@ -327,7 +327,7 @@ export function DashboardPreview() {
                 {/* Focus */}
                 <section aria-labelledby="dash-focus" id="dashboard-focus" className={`rounded-2xl border border-line bg-ink-850 p-4 transition md:col-span-3 ${ring("focus")}`}>
                   <header className="mb-2 flex items-center justify-between">
-                    <h3 id="dash-focus" className="text-sm font-semibold">{t("focusH")}</h3>
+                    <h2 id="dash-focus" className="text-sm font-semibold">{t("focusH")}</h2>
                     <Timer className="size-3.5 text-muted" aria-hidden="true" />
                   </header>
                   <FocusTimer label={nextTask ? `${nextTask.tag} · ${nextTask.title}` : t("pick")} onComplete={onFocusComplete} />
@@ -336,7 +336,7 @@ export function DashboardPreview() {
                 {/* Deadlines */}
                 <section aria-labelledby="dash-deadlines" className={`hidden rounded-2xl border border-line bg-ink-850 p-4 transition sm:block md:col-span-4 ${ring("deadlines")}`}>
                   <header className="mb-3 flex items-center justify-between">
-                    <h3 id="dash-deadlines" className="text-sm font-semibold">{t("deadlinesH")}</h3>
+                    <h2 id="dash-deadlines" className="text-sm font-semibold">{t("deadlinesH")}</h2>
                     <Clock3 className="size-3.5 text-muted" aria-hidden="true" />
                   </header>
                   <ul className="space-y-2">

@@ -326,7 +326,7 @@ export function AssistantDemo() {
             </div>
 
             {/* Plan panel */}
-            <aside aria-label={t("panel")} className="border-t border-line bg-ink-950/50 p-4 sm:p-6 lg:border-l lg:border-t-0">
+            <div role="region" aria-label={t("panel")} className="border-t border-line bg-ink-950/50 p-4 sm:p-6 lg:border-l lg:border-t-0">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[15px] font-semibold">{t("tonight")}</p>
@@ -379,7 +379,7 @@ export function AssistantDemo() {
                 </div>
               )}
               {plan ? <p className="mt-4 text-[12.5px] text-muted">{t("breaks")}</p> : null}
-            </aside>
+            </div>
           </div>
         </div>
         <p className="mt-4 text-center text-[12.5px] text-subtle">{t("footnote")}</p>

@@ -87,6 +87,7 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
       ) : shown.length === 0 ? (
         <EmptyState icon={tab === "inventory" ? <Package className="size-5" /> : <ShoppingBag className="size-5" />} title={tab === "inventory" ? t("invEmpty") : t("nothing")} body={tab === "inventory" ? t("invEmptyBody") : undefined} action={tab === "inventory" ? <Button onClick={() => setTab("all")}>{t("browse")}</Button> : undefined} />
       ) : (
+        <><h2 className="sr-only">{t("sections")}</h2>
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((i) => {
             const exclusive = i.tier_required !== "free";
@@ -118,7 +119,7 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
               </li>
             );
           })}
-        </ul>
+        </ul></>
       )}
       <Modal open={!!confirm} onClose={() => setConfirm(null)} title={t("confirm")}>
         {confirm ? (
