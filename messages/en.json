@@ -258,7 +258,12 @@
       "visitLink": "Open my public galaxy page",
       "visitPrivate": "Your profile is private, so only friends can visit.",
       "planetStore": "Real Solar System planets — from Mercury to Eris — are in the Planet Store.",
-      "planetStoreCta": "Open the Planet Store"
+      "planetStoreCta": "Open the Planet Store",
+      "viewGroup": "Map view",
+      "viewFlat": "Flat",
+      "view3d": "3D",
+      "view3dHint": "3D preview. Switch to Flat to move objects.",
+      "view3dHintVisit": "3D preview of this galaxy."
     },
     "items": {
       "star-ember": {

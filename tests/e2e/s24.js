@@ -90,13 +90,19 @@ const replay = (p, a, body = a.body) => p.evaluate(async ({ url, headers, body }
   ok('Arrow key moves the selected object', q(`select version from galaxy_layouts where user_id='${uid}' and galaxy_id='starter'`) === '4');
   await p.reload(); await p.waitForLoadState('networkidle'); await tab(p, 'Arrange');
   ok('Layout survives a reload', (await p.locator('[data-placed="star-ember"]').count()) === 1 && (await p.locator('[data-tray]').count()) === 1);
+  // 3D preview: same objects, read-only; Flat brings the editor back and editing still saves.
+  await p.click('button[data-view="3d"]'); await sleep(400);
+  ok('3D preview shows the placed objects', (await p.locator('[data-testid=galaxy-3d] [data-tilt="star-ember"]').count()) === 1 && (await p.locator('[data-testid=galaxy-map]').count()) === 0);
+  await p.click('button[data-view="flat"]'); await sleep(300);
+  await p.locator('[data-placed="star-ember"]').focus(); await p.keyboard.press('ArrowUp'); await sleep(1800);
+  ok('Back to Flat: editing still saves', q(`select version from galaxy_layouts where user_id='${uid}' and galaxy_id='starter'`) === '5');
 
   // Stale second tab: its edit must not overwrite newer changes
   const p2 = await A.ctx.newPage(); await p2.goto(B + '/app/galaxy?view=2d'); await p2.waitForLoadState('networkidle'); await tab(p2, 'Arrange');
   await p.click('[data-tray="planet-moss"]'); await sleep(1800);
   await p2.click('[data-placed="star-ember"]'); await p2.click('button:has-text("Smaller")'); await sleep(1800);
   ok('Stale tab is refused with a clear message', (await p2.locator('[role=alert]:has-text("changed in another tab")').count()) === 1);
-  ok('Newer layout kept', q(`select jsonb_array_length(placements) || '/' || version from galaxy_layouts where user_id='${uid}' and galaxy_id='starter'`) === '2/5');
+  ok('Newer layout kept', q(`select jsonb_array_length(placements) || '/' || version from galaxy_layouts where user_id='${uid}' and galaxy_id='starter'`) === '2/6');
   await p2.close();
 
   // Forged request: someone else's object in my layout
@@ -121,6 +127,8 @@ const replay = (p, a, body = a.body) => p.evaluate(async ({ url, headers, body }
   await p.check('[data-testid=show-galaxy]'); await sleep(1200);
   ok('Toggle saved', q(`select show_galaxy::text from users where id='${uid}'`) === 'true');
   ok('Public profile + toggle on: visitor sees the layout', await visit(O.p) && (await O.p.locator('[data-placed="star-ember"]').count()) === 1);
+  await O.p.click('button[data-view="3d"]'); await sleep(300);
+  ok('Visitor can switch to the 3D preview', (await O.p.locator('[data-testid=galaxy-3d] [data-tilt="star-ember"]').count()) === 1);
   const anon = await b.newContext(); const ap = await anon.newPage();
   ok('Logged-out visitor sees it too (public profile)', await visit(ap));
   ok('Visit page is noindex', (await ap.locator('meta[name=robots]').getAttribute('content')).includes('noindex'));

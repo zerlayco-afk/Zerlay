@@ -258,7 +258,12 @@
       "visitLink": "Açıq qalaktika səhifəmi aç",
       "visitPrivate": "Profilin bağlıdır, ona görə yalnız dostlar gələ bilər.",
       "planetStore": "Günəş sisteminin real planetləri — Merkuridən Eridaya qədər — Planet mağazasındadır.",
-      "planetStoreCta": "Planet mağazasını aç"
+      "planetStoreCta": "Planet mağazasını aç",
+      "viewGroup": "Xəritə görünüşü",
+      "viewFlat": "Düz",
+      "view3d": "3D",
+      "view3dHint": "3D baxış. Obyektləri yerindən tərpətmək üçün «Düz» rejiminə keç.",
+      "view3dHintVisit": "Bu qalaktikanın 3D baxışı."
     },
     "items": {
       "star-ember": {

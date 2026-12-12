@@ -261,3 +261,14 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 
 /* Gold text (achievements, gold pills, tier badges) needs a deeper shade on the light theme to stay readable (WCAG AA). */
 .zapp[data-theme="light"] .text-yellow-500 { color: #946200; }
+
+/* ---- Galaxy 3D preview (CSS only) ---- */
+.gt-scene { perspective: 1100px; perspective-origin: 50% 30%; }
+.gt-disc { transform-style: preserve-3d; transform: rotateX(60deg) rotateZ(0deg); animation: gt-spin 90s linear infinite; }
+.gt-pos { transform-style: preserve-3d; transform: translate(-50%, -50%); }
+.gt-lift { transform-style: preserve-3d; transform: translateZ(var(--lift)); }
+.gt-counter { transform-style: preserve-3d; animation: gt-counter 90s linear infinite; }
+.gt-face { transform-origin: 50% 100%; transform: translateY(-50%) rotateX(-60deg); }
+@keyframes gt-spin { to { transform: rotateX(60deg) rotateZ(360deg); } }
+@keyframes gt-counter { from { transform: rotateZ(0deg); } to { transform: rotateZ(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .gt-disc, .gt-counter { animation: none; } }

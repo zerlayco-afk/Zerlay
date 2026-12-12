@@ -14,6 +14,7 @@ import { LogoMark } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Container } from "@/components/ui/Container";
 import { ItemArt } from "@/components/app/galaxy/ItemArt";
+import { FlatOr3DData } from "@/components/app/galaxy/GalaxyTilt";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,10 @@ export default async function GalaxyVisit({ params }: { params: Promise<{ userna
           </div>
           <Link href={`/u/${u.username}`} className="text-[13.5px] text-violet-3 hover:underline">{t("visit.back")}</Link>
         </div>
+        <FlatOr3DData
+          labels={{ group: t("shop.viewGroup"), flat: t("shop.viewFlat"), d3: t("shop.view3d"), hint: t("shop.view3dHintVisit") }}
+          tilt={{ placements: layout?.placements ?? [], inventory: inventory.map((x) => ({ id: x.id, item_id: x.item_id })), nebula, tint, accent, prefix: "vt", label: t("shop.map", { galaxy: t(`ladder.steps.${step.id}`) }) }}
+          flat={<>
         <div data-testid="visit-map" role="img" aria-label={t("shop.map", { galaxy: t(`ladder.steps.${step.id}`) })}
           className="relative mx-auto aspect-square w-full max-w-[640px] overflow-hidden rounded-2xl border border-line"
           style={{ background: `radial-gradient(60% 60% at 50% 50%, ${nebula}, #07060a 75%), #07060a` }}>
@@ -84,6 +89,7 @@ export default async function GalaxyVisit({ params }: { params: Promise<{ userna
           })}
           {!layout?.placements.length ? <p className="absolute inset-x-0 bottom-6 text-center text-[13.5px] text-[#d9cdbf]">{t("visit.empty")}</p> : null}
         </div>
+          </>} />
       </>
     );
   }
