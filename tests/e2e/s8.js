@@ -21,7 +21,7 @@ const signup = async (ctx, uname) => {
   const dctx = await b.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'Asia/Baku' }); watch(dctx);
   const d = await dctx.newPage();
   await d.goto(B + '/login');
-  ok('Login page links to the demo', (await d.locator('a[href="/demo"]:has-text("Try the demo")').count()) === 1);
+  ok('Login page links to the demo', (await d.locator('a[href^="/demo"]:has-text("Try the demo")').count()) === 1);
   await d.goto(B + '/demo');
   await d.click('button:has-text("Open the live demo")'); await d.waitForURL(/\/app/, { timeout: 20000 }); await sleep(800);
   const demo = q(`select id||'|'||username||'|'||timezone from users where is_demo order by created_at desc limit 1`).split('|');
@@ -121,8 +121,11 @@ const signup = async (ctx, uname) => {
   q('delete from rate_limits');
   // The day plan depends on how much of the working day is left, so the result changed with the time the suite ran.
   // Pin the demo user's clock to mid-morning of the same calendar date (due dates stay the same).
-  const bakuHour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Baku', hour: '2-digit', hour12: false })) % 24;
-  const off = 4 + (10 - bakuHour);
+  // Keep the calendar date the demo data was seeded with (the user's own timezone), only move the hour.
+  // (the overdue history task was seeded as due "yesterday"; midnight may pass while the suite runs)
+  const seedDay = q(`select (due_date + 1)::text from tasks where user_id='${did}' and title = 'Finish the history reading'`);
+  const utcNow = new Date(); const dayDiff = Math.round((Date.parse(seedDay) - Date.parse(utcNow.toISOString().slice(0, 10))) / 86400000);
+  const off = Math.max(-12, Math.min(14, 10 - utcNow.getUTCHours() + 24 * dayDiff));
   q(`update users set timezone='${off === 0 ? 'UTC' : `Etc/GMT${off > 0 ? '-' : '+'}${Math.abs(off)}`}' where id='${did}'`);
   await d.goto(B + '/app/coach'); await sleep(700);
   const last = async () => { const all = await d.locator('div.rounded-\\[20px\\] p.whitespace-pre-wrap').allTextContents(); return all[all.length - 1] || ''; };
