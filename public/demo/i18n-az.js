@@ -1,5 +1,6 @@
 /* Azerbaijani phrases for the demo tour, read by i18n.js. Loaded only when the page is in Azerbaijani. Draft: needs a native-speaker review. */
 window.ZERLAY_I18N = {
+    "Galaxy ladder": "Qalaktika pilləkəni", "A better galaxy pays more for every study session.": "Qalaktika nə qədər yaxşıdırsa, hər dərs sessiyası bir o qədər çox XP gətirir.", "Intermediate": "Orta", "Free": "Pulsuz",
 
     "Easy task": "Asan tapşırıq", "Medium task": "Orta tapşırıq", "Difficult task": "Çətin tapşırıq", "Pays at the end": "Sonda veriləcək",
     "Demo bonus (shortened sprint)": "Demo bonusu (qısaldılmış sprint)", "Focused Mind": "Fokuslanmış ağıl", "Finish 10 focus sessions.": "10 fokus sessiyasını bitir.",

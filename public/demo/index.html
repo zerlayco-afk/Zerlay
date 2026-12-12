@@ -20,6 +20,7 @@
   var c = (document.cookie.match(/(?:^|; )NEXT_LOCALE=([a-z]+)/) || [])[1];
   var lang = pick(q) || pick(c) || pick((navigator.language || "").slice(0, 2));
   if (!lang) return;
+  window.ZERLAY_LANG = lang;
   var done = function () { d.className = d.className.replace(/(^| )i18n-wait/g, ""); };
   d.className += " i18n-wait";
   // The language's phrases and the translation layer download in parallel and run in this order.
@@ -151,6 +152,12 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .gxcard.gx-fallback.awake { background-image: url("/demo/gx-awake.webp"); }
 .gxcard.gx-fallback canvas { visibility: hidden; }
 @media (max-width: 640px) { .gxcard, .gxcard canvas { min-height: 220px; } .gxsub { display: none; } }
+.gl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.gl li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgb(248 184 110 / calc(var(--o) * .22)); border: 1px solid rgb(248 184 110 / calc(var(--o) * .45)); min-width: 0; }
+.gl-n { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.gl-x { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gl small { color: var(--muted); font-size: 12px; }
+@media (max-width: 640px) { .gl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gl li:first-child { grid-column: span 2; } }
 .item .sw { height: 92px; border-radius: 12px; display: grid; place-items: center; font-size: 30px; font-weight: 700; margin-bottom: 12px; }
 .price { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 2px; }
 .plancard.rec { border-color: rgba(250,204,21,.45); background: linear-gradient(180deg, rgba(250,204,21,.07), var(--panel)); }
@@ -232,12 +239,19 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 <div id="modal"></div>
 <script type="application/json" id="tour-config">
 {
-  "_source": "Every number the tour shows. Mirrors the app defaults: lib/server/config.ts (DEFAULT_XP), supabase/migrations (achievements, store_items), lib/game/galaxy.ts. tests/unit/tour-config.test.ts keeps them in sync.",
+  "_source": "Every number the tour shows. Mirrors the app defaults: lib/server/config.ts (DEFAULT_XP), supabase/migrations (achievements, store_items), lib/game/galaxy.ts, lib/game/rewards.ts (GALAXY_LADDER). tests/unit/tour-config.test.ts keeps them in sync.",
   "focusTiers": [[10, 10], [25, 15], [60, 25], [90, 35], [120, 45]],
   "timerPresets": [10, 25, 60],
   "timerSpeed": 30,
   "demoSprint": { "seconds": 15, "bonusXp": 40 },
-  "galaxy": { "firstWorld": "beacon-dawn", "firstWorldCost": 40, "worlds": 14 },
+  "galaxy": { "firstWorld": "beacon-dawn", "firstWorldCost": 40, "worlds": 14,
+    "ladder": [
+      { "id": "starter", "name": "Starter", "multiplier": 1, "cost": 0 },
+      { "id": "beginner", "name": "Beginner", "multiplier": 1.2, "cost": 1000 },
+      { "id": "intermediate", "name": "Intermediate", "multiplier": 1.5, "cost": 2000 },
+      { "id": "advanced", "name": "Advanced", "multiplier": 2, "cost": 4000 },
+      { "id": "expert", "name": "Expert", "multiplier": 2.5, "cost": 8000 }
+    ] },
   "achievements": [
     { "id": "first-step", "name": "First Task", "d": "Complete your first task.", "xp": 10, "metric": "done", "n": 1 },
     { "id": "getting-started", "name": "10 Tasks", "d": "Complete 10 tasks.", "xp": 30, "metric": "done", "n": 10 },
@@ -589,8 +603,16 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
     return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub gxsub">Every finished focus session brings XP. Spend it to wake a sleeping star system.</p></div></div>
       <div class="grid g2"><div class="card gxcard ${G.beacon ? "awake" : ""}"><canvas id="gx" aria-hidden="true"></canvas>
-      <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>`;
+      <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>
+      ${ladder()}`;
   };
+  // The galaxy ladder of the app (lib/game/rewards.ts): each galaxy multiplies the points of every study session.
+  function ladder() {
+    const L = CONFIG.galaxy.ladder, dec = (window.ZERLAY_LANG || "en") === "en" ? "." : ",";
+    return `<section class="card gxladder" aria-labelledby="gl-h" style="margin-top:14px"><h2 id="gl-h">Galaxy ladder</h2>
+      <p class="sub" style="margin:4px 0 12px">A better galaxy pays more for every study session.</p>
+      <ol class="gl">${L.map((g, i) => `<li style="--o:${0.35 + i * 0.16}"><span class="gl-n">${esc(g.name)}</span><span class="gl-x">×${String(g.multiplier).replace(".", dec)}</span><small>${g.cost ? `${g.cost} XP` : "Free"}</small></li>`).join("")}</ol></section>`;
+  }
   function gtick() {
     GT.left = Math.max(0, GT.left - 1);
     const c = $("#gclock"), a = $("#garc");

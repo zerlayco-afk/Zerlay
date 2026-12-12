@@ -1,5 +1,6 @@
 /* Russian phrases for the demo tour, read by i18n.js. Loaded only when the page is in Russian. Draft: needs a native-speaker review. */
 window.ZERLAY_I18N = {
+    "Galaxy ladder": "Лестница галактик", "A better galaxy pays more for every study session.": "Чем лучше галактика, тем больше XP приносит каждая учебная сессия.", "Intermediate": "Средний", "Free": "Бесплатно",
 
     "Easy task": "Лёгкая задача", "Medium task": "Средняя задача", "Difficult task": "Сложная задача", "Pays at the end": "Начислится в конце",
     "Demo bonus (shortened sprint)": "Демо-бонус (укороченный спринт)", "Focused Mind": "Сосредоточенность", "Finish 10 focus sessions.": "Завершите 10 фокус-сессий.",

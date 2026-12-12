@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { GALAXY_CATALOG } from "../../lib/game/galaxy.ts";
+import { GALAXY_LADDER } from "../../lib/game/rewards.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, root), "utf8");
@@ -52,6 +53,13 @@ test("galaxy numbers match the galaxy catalog", () => {
   assert.ok(first);
   assert.equal(cfg.galaxy.firstWorldCost, first.cost);
   assert.equal(cfg.galaxy.worlds, GALAXY_CATALOG.length);
+});
+
+test("galaxy ladder matches the app ladder (GALAXY_LADDER)", () => {
+  assert.deepEqual(
+    cfg.galaxy.ladder.map((g: { id: string; multiplier: number; cost: number }) => [g.id, g.multiplier, g.cost]),
+    GALAXY_LADDER.map((g) => [g.id, g.multiplier, g.cost]),
+  );
 });
 
 test("tour script has no hand-written XP numbers in its texts", () => {
