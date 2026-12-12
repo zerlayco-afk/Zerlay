@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Coins, Lock, Orbit, Sparkles } from "lucide-react";
-import { PLANETS, type PlanetBody } from "@/lib/game/planets";
+import { Check, Coins, Lock, Orbit, Sparkles, Zap } from "lucide-react";
+import { PLANETS, planetBonus, planetBonusPct, type PlanetBody } from "@/lib/game/planets";
 import { RARITIES, RARITY_COLOR, RARITY_ORDER, type Rarity } from "@/lib/game/galaxy-items";
 import { Alert } from "@/components/app/ui";
 import { PlanetSprite } from "./PlanetSprite";
@@ -68,7 +68,10 @@ export function PlanetStore({ balance: startBalance, owned: startOwned, prices, 
             </div>
           </div>
         </div>
-        <p className="relative z-10 mt-4 max-w-2xl text-[12.5px] text-[#b8ab9c]">{t("pointsNote")}</p>
+        <p className="relative z-10 mt-4 flex items-center gap-1.5 text-[13px] font-medium text-[#ffc985]" data-testid="planet-bonus-total">
+          <Zap className="size-3.5" aria-hidden="true" />{t("bonusTotal", { pct: fmt.format(Math.round(planetBonus([...owned]) * 1000) / 10) })}
+        </p>
+        <p className="relative z-10 mt-1.5 max-w-2xl text-[12.5px] text-[#b8ab9c]">{t("pointsNote")}</p>
       </section>
 
       <div role="tablist" aria-label={t("title")} className="mt-5 flex gap-1 rounded-full border border-line bg-surface p-1 sm:inline-flex">
@@ -131,6 +134,9 @@ function StoreCard({ body, price, balance, owned, busy, error, celebrate, onBuy,
         <PlanetSprite body={body} size={148} spinning={hover} className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:scale-[1.04]" />
         <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] font-medium backdrop-blur" style={{ color }}>
           <span className="size-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />{t(`rarity.${body.rarity}`)}
+        </span>
+        <span className="absolute bottom-2 right-3 flex items-center gap-1 rounded-full border border-[#ffb35c]/30 bg-black/50 px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-[#ffc985] backdrop-blur" data-bonus>
+          <Zap className="size-3" aria-hidden="true" />{t("bonus", { pct: fmt.format(planetBonusPct(body)) })}
         </span>
         {owned ? (
           <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-z-green/90 px-2.5 py-1 text-[11px] font-semibold text-[#06140c]"><Check className="size-3" aria-hidden="true" />{t("ownedShort")}</span>

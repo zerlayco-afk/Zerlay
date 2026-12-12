@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ChevronLeft, ChevronRight, Coins, Lock, Orbit, Sparkles } from "lucide-react";
-import { PLANETS, type PlanetBody } from "@/lib/game/planets";
+import { ArrowLeft, ChevronLeft, ChevronRight, Coins, Lock, Orbit, Sparkles, Zap } from "lucide-react";
+import { PLANETS, planetBonusPct, type PlanetBody } from "@/lib/game/planets";
 import { RARITY_COLOR } from "@/lib/game/galaxy-items";
 import { Alert } from "@/components/app/ui";
 import { PlanetGlobe } from "./PlanetGlobe";
@@ -58,6 +58,13 @@ export function PlanetDetail({ id, balance: startBalance, owned: startOwned, pri
           </div>
 
           <div className="rounded-2xl border border-line bg-surface p-4" data-testid="planet-buy">
+            <div className="mb-3.5 flex items-start gap-2.5 border-b border-line pb-3.5" data-testid="planet-bonus">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ee8f4a]/12 text-[#c8641f]"><Zap className="size-4" aria-hidden="true" /></span>
+              <p className="min-w-0 text-[13px] leading-snug text-fg-2">
+                <span className="block text-[14px] font-semibold text-fg">{t("bonusTitle")}: +{n.format(planetBonusPct(body))}%</span>
+                {t("bonusLong", { pct: n.format(planetBonusPct(body)) })}
+              </p>
+            </div>
             {have ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="flex items-center gap-2 text-[14px] font-medium"><Sparkles className="size-4 text-[#d9a22f]" aria-hidden="true" />{t("owned")}</p>

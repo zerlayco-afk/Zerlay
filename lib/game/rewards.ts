@@ -111,10 +111,10 @@ export function nextStep(owned: readonly string[]): GalaxyStep | null {
 
 export const PLAN_BONUS: Record<PlanTier, number> = { free: 0, silver: 0.1, gold: 0.2, diamond: 0.3 };
 
-/** base × galaxy × (1 + plan bonus), rounded. The extra part is never negative. */
-export function applyMultipliers(base: number, galaxyMultiplier: number, tier: PlanTier) {
+/** base × galaxy × (1 + plan bonus + planet bonus), rounded. The extra part is never negative. */
+export function applyMultipliers(base: number, galaxyMultiplier: number, tier: PlanTier, planetBonus = 0) {
   const b = Math.max(0, Math.floor(base));
-  const total = Math.round(b * galaxyMultiplier * (1 + (PLAN_BONUS[tier] ?? 0)));
+  const total = Math.round(b * galaxyMultiplier * (1 + (PLAN_BONUS[tier] ?? 0) + Math.max(0, planetBonus)));
   return { base: b, bonus: Math.max(0, total - b), total: Math.max(b, total) };
 }
 

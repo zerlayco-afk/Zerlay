@@ -115,3 +115,19 @@ export const PLANET_IDS = PLANETS.map((p) => p.id);
 export function findPlanet(id: string): PlanetBody | undefined {
   return PLANETS.find((p) => p.id === id);
 }
+
+/**
+ * Study bonus of an owned body, in percent: the closer to the Sun, the more it adds to every study
+ * session (Mercury +7 %, then 0.5 % less per step outwards, Eris +1 %). All 13 together: +52 %.
+ * Like the galaxy bonus it is spendable only (it never raises levels or leaderboards).
+ */
+export function planetBonusPct(body: Pick<PlanetBody, "order">): number {
+  return 7.5 - body.order * 0.5;
+}
+
+/** Total planet bonus as a fraction (0.52 = +52 %) for the planet ids a user owns. Unknown ids and repeats are ignored. */
+export function planetBonus(ownedIds: readonly string[]): number {
+  let pct = 0;
+  for (const id of new Set(ownedIds)) { const b = findPlanet(id); if (b) pct += planetBonusPct(b); }
+  return Math.round(pct * 10) / 1000;
+}

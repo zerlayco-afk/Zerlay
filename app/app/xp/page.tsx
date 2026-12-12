@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { intlLocale, levelKey } from "@/lib/i18n/locale";
+import { fmtNum, intlLocale, levelKey } from "@/lib/i18n/locale";
 import { catalogText } from "@/lib/i18n/catalog";
 import Link from "next/link";
 import { ArrowDownRight, Clock3, Timer, Zap, CalendarDays, CalendarRange, Trophy, Wallet } from "lucide-react";
@@ -108,7 +108,8 @@ export default async function XpPage({ searchParams }: { searchParams: Promise<{
             const focusRow = r.reason === "focus_session";
             const bonusRow = r.reason === "study_bonus";
             const plan = Number(r.meta?.planBonus) > 0 ? " × " + t("planPart", { plan: String(r.meta.tier).replace(/^./, (c) => c.toUpperCase()), pct: Math.round(Number(r.meta.planBonus) * 100) }) : "";
-            const detail = bonusRow ? t("bonusOf", { base: String(r.meta?.base ?? "?"), mult: String(r.meta?.multiplier ?? 1), plan })
+            const planets = Number(r.meta?.planetBonus) > 0 ? t("planetsPart", { pct: fmtNum(Math.round(Number(r.meta.planetBonus) * 1000) / 10, locale) }) : "";
+            const detail = bonusRow ? t("bonusOf", { base: String(r.meta?.base ?? "?"), mult: String(r.meta?.multiplier ?? 1), plan: plan + planets })
               : focusRow ? (r.minutes ? t("min", { n: r.minutes }) : "") : (r.title ? catalogText(r.title, locale) : null) ?? r.task ?? (r.meta?.name ? catalogText(String(r.meta.name), locale) : "");
             return (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3">

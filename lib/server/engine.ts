@@ -7,6 +7,7 @@ import { notify } from "./notify";
 import { addDays, diffDays, localDay, weekStart } from "./time";
 import { DAILY_NAME_EN, dailyPicks, dailyProgress, type DailyCounts } from "@/lib/game/daily";
 import { LEGENDARY_IDS } from "@/lib/game/galaxy-items";
+import { PLANET_IDS, planetBonus } from "@/lib/game/planets";
 import { applyMultipliers, capRoom, longestDayRun, coverMissedDays, highestStep, payableFocusMinutes, restoresLeft, testBasePoints, flashPointsFor, PLAN_BONUS, REWARD_RULES, type PlanTier } from "@/lib/game/rewards";
 
 /** What the user earned from an action; returned to the client for feedback animations. */
@@ -87,6 +88,12 @@ export async function galaxyMultiplier(db: Db | Tx, userId: string): Promise<{ i
   return { id: top.id, multiplier: top.multiplier };
 }
 
+/** Bonus from the Solar System bodies the user owns (fraction, 0.07 = +7 %). */
+export async function ownedPlanetBonus(db: Db | Tx, userId: string): Promise<number> {
+  const rows = await db<{ item_id: string }[]>`select distinct item_id from galaxy_inventory where user_id = ${userId} and item_id = any(${PLANET_IDS as string[]})`;
+  return planetBonus(rows.map((r) => r.item_id));
+}
+
 /**
  * Pays study points: the base (competitive, counts for levels and leaderboards, capped per day) and,
  * on top, the galaxy + plan bonus as a separate non-competitive row that only adds to the balance.
@@ -105,14 +112,15 @@ export async function awardStudyPoints(
   if (paidBase <= 0) { if (opts.reward) opts.reward.capped = true; return { base: 0, bonus: 0, capped: true }; }
   const g = await galaxyMultiplier(tx, userId);
   const tier = (await getTier(userId, tx)) as PlanTier;
-  const m = applyMultipliers(paidBase, g.multiplier, tier);
-  const meta = { ...(opts.meta ?? {}), day: opts.day, galaxy: g.id, multiplier: g.multiplier, tier, planBonus: PLAN_BONUS[tier] ?? 0 };
+  const pb = await ownedPlanetBonus(tx, userId);
+  const m = applyMultipliers(paidBase, g.multiplier, tier, pb);
+  const meta = { ...(opts.meta ?? {}), day: opts.day, galaxy: g.id, multiplier: g.multiplier, tier, planBonus: PLAN_BONUS[tier] ?? 0, planetBonus: pb };
   const ok = await awardXp(tx, userId, m.base, reason, refKey, { day: opts.day, meta: { ...meta, bonus: m.bonus }, label: opts.label, reward: opts.reward });
   if (!ok) return null;
   if (m.bonus > 0) {
     await awardXp(tx, userId, m.bonus, "study_bonus", `${refKey}:bonus`, {
       competitive: false, lifetime: false, meta: { ...meta, base: m.base, of: refKey, source: reason },
-      label: `Galaxy ×${g.multiplier}${PLAN_BONUS[tier] ? ` · plan +${Math.round(PLAN_BONUS[tier] * 100)}%` : ""}`, reward: opts.reward,
+      label: `Galaxy ×${g.multiplier}${PLAN_BONUS[tier] ? ` · plan +${Math.round(PLAN_BONUS[tier] * 100)}%` : ""}${pb ? ` · planets +${Math.round(pb * 1000) / 10}%` : ""}`, reward: opts.reward,
     });
   }
   if (paidBase < base && opts.reward) opts.reward.capped = true;

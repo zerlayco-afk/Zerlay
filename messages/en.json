@@ -505,6 +505,18 @@
         "test80": "Score 80%+ on a practice test",
         "flash40": "Review 40 flashcards"
       }
+    },
+    "solar": {
+      "title": "Your solar system",
+      "sub": "Every planet you own adds XP to each study session. The closer it is to the Sun, the bigger the bonus.",
+      "total": "+{pct}% for every study session",
+      "none": "No planets yet",
+      "store": "Planet Store",
+      "linkOwned": "{name}: yours, +{pct}% for every study session. Open the planet page.",
+      "linkMissing": "{name}: not discovered yet, would add +{pct}% for every study session. Costs {price} points.",
+      "near": "Near the Sun +{pct}%",
+      "far": "Far away +{pct}%",
+      "scale": "Mercury, closest to the Sun, adds +{near}%; each step outward adds a little less, down to +{far}% for Eris."
     }
   },
   "shell": {
@@ -1140,7 +1152,8 @@
     "betBtn": "Bet {xp} XP",
     "placed": "Bet placed: {target} focus sessions this week for {win} XP back.",
     "bonusOf": "{base} base × {mult} galaxy{plan}",
-    "planPart": "{plan} +{pct}%"
+    "planPart": "{plan} +{pct}%",
+    "planetsPart": " + planets +{pct}%"
   },
   "ch": {
     "title": "Challenges",
@@ -1688,7 +1701,7 @@
     "cont": "Continue",
     "idleNone": "The tab was hidden for {n} min, so this session didn’t reach a reward tier. Keep ZERLAY open while you focus.",
     "idlePart": "The tab was hidden for {n} min, so the reward counts only the active minutes.",
-    "bonusPart": "Includes +{n} XP galaxy and plan bonus (spendable, not counted on leaderboards)."
+    "bonusPart": "Includes +{n} XP galaxy, plan and planet bonus (spendable, not counted on leaderboards)."
   },
   "onb": {
     "role": {
@@ -3296,6 +3309,10 @@
     },
     "hero": "Space exploration",
     "ownedShort": "Owned",
-    "failed": "Something went wrong. Check your connection and try again."
+    "failed": "Something went wrong. Check your connection and try again.",
+    "bonus": "+{pct}% XP",
+    "bonusLong": "Adds +{pct}% to every study session while you own it. The closer to the Sun, the bigger the bonus.",
+    "bonusTotal": "Your planets: +{pct}% for every study session",
+    "bonusTitle": "Study bonus"
   }
 }

@@ -272,3 +272,10 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 @keyframes gt-spin { to { transform: rotateX(60deg) rotateZ(360deg); } }
 @keyframes gt-counter { from { transform: rotateZ(0deg); } to { transform: rotateZ(-360deg); } }
 @media (prefers-reduced-motion: reduce) { .gt-disc, .gt-counter { animation: none; } }
+
+/* Solar system on the galaxy page */
+.solar-map { background: radial-gradient(60% 55% at 50% 50%, rgba(255, 170, 80, 0.10), transparent 70%), radial-gradient(1px 1px at 12% 18%, #fff8, transparent), radial-gradient(1px 1px at 82% 26%, #fff6, transparent), radial-gradient(1px 1px at 64% 84%, #fff5, transparent), radial-gradient(1px 1px at 28% 72%, #fff5, transparent), radial-gradient(1.5px 1.5px at 92% 70%, #fff7, transparent); }
+.solar-sun { background: radial-gradient(circle at 42% 38%, #fff6d8 0%, #ffd36b 28%, #ff9a2e 62%, #e0561c 100%); box-shadow: 0 0 24px 6px rgba(255, 160, 60, 0.55), 0 0 70px 24px rgba(255, 120, 40, 0.22); animation: solar-pulse 6s ease-in-out infinite; }
+.solar-owned::before { content: ""; position: absolute; inset: 10%; border-radius: 9999px; box-shadow: 0 0 18px 4px rgba(255, 201, 133, 0.28); pointer-events: none; }
+@keyframes solar-pulse { 50% { box-shadow: 0 0 30px 9px rgba(255, 160, 60, 0.6), 0 0 90px 30px rgba(255, 120, 40, 0.25); } }
+@media (prefers-reduced-motion: reduce) { .solar-sun { animation: none; } }

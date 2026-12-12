@@ -78,3 +78,21 @@ test("every locale has the full text for every body (name, short, position, over
 test("no stray Cyrillic letters in the Azerbaijani planet texts", () => {
   assert.doesNotMatch(JSON.stringify(msgs.az.planets), /[Ѐ-ӿ]/);
 });
+
+test("planet bonus: closer to the Sun pays more, every step strictly", async () => {
+  const { PLANETS, planetBonusPct, planetBonus } = await import("../../lib/game/planets.ts");
+  const pct = PLANETS.map((p) => planetBonusPct(p));
+  assert.equal(pct[0], 7);
+  assert.equal(pct[pct.length - 1], 1);
+  for (let i = 1; i < pct.length; i++) assert.ok(pct[i] < pct[i - 1], `${PLANETS[i].id} must pay less than ${PLANETS[i - 1].id}`);
+  assert.equal(planetBonus(PLANETS.map((p) => p.id)), 0.52);
+  assert.equal(planetBonus(["sol-mercury", "sol-mercury", "nope", "star-ember"]), 0.07);
+  assert.equal(planetBonus([]), 0);
+});
+
+test("planet bonus adds to the study multiplier and never touches the base", async () => {
+  const { applyMultipliers } = await import("../../lib/game/rewards.ts");
+  assert.deepEqual(applyMultipliers(25, 1, "free", 0.07), { base: 25, bonus: 2, total: 27 });
+  assert.deepEqual(applyMultipliers(100, 1.5, "gold", 0.52), { base: 100, bonus: 158, total: 258 });
+  assert.deepEqual(applyMultipliers(25, 1, "free", -1), { base: 25, bonus: 0, total: 25 });
+});

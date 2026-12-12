@@ -505,6 +505,18 @@
         "test80": "Sınaq testində 80%+",
         "flash40": "40 kartı təkrarla"
       }
+    },
+    "solar": {
+      "title": "Sənin Günəş sistemin",
+      "sub": "Sahib olduğun hər planet hər dərs sessiyasına XP əlavə edir. Günəşə nə qədər yaxındırsa, bonus bir o qədər böyükdür.",
+      "total": "Hər dərs sessiyası üçün +{pct}%",
+      "none": "Hələ planet yoxdur",
+      "store": "Planet mağazası",
+      "linkOwned": "{name}: sənindir, hər dərs sessiyası üçün +{pct}%. Planetin səhifəsini aç.",
+      "linkMissing": "{name}: hələ kəşf edilməyib, hər dərs sessiyası üçün +{pct}% verərdi. Qiyməti {price} xal.",
+      "near": "Günəşə yaxın +{pct}%",
+      "far": "Uzaqda +{pct}%",
+      "scale": "Günəşə ən yaxın Merkuri +{near}% verir; hər növbəti orbit bir az az verir, Eridada +{far}%-ə qədər."
     }
   },
   "shell": {
@@ -1140,7 +1152,8 @@
     "betBtn": "{xp} XP qoy",
     "placed": "Mərc qoyuldu: bu həftə {target} fokus sessiyası, qazanc {win} XP.",
     "bonusOf": "əsas {base} × {mult} qalaktika{plan}",
-    "planPart": "{plan} +{pct}%"
+    "planPart": "{plan} +{pct}%",
+    "planetsPart": " + planetlər +{pct}%"
   },
   "ch": {
     "title": "Çağırışlar",
@@ -1688,7 +1701,7 @@
     "cont": "Davam et",
     "idleNone": "Tab {n} dəq gizli idi, ona görə sessiya mükafat həddinə çatmadı. Fokus zamanı ZERLAY-i açıq saxla.",
     "idlePart": "Tab {n} dəq gizli idi, ona görə mükafat yalnız aktiv dəqiqələri sayır.",
-    "bonusPart": "+{n} XP qalaktika və plan bonusu daxildir (xərclənə bilər, reytinqdə sayılmır)."
+    "bonusPart": "+{n} XP qalaktika, plan və planet bonusu daxildir (xərclənə bilər, reytinqdə sayılmır)."
   },
   "onb": {
     "role": {
@@ -3296,6 +3309,10 @@
     },
     "hero": "Kosmosun kəşfi",
     "ownedShort": "Səndədir",
-    "failed": "Nəsə alınmadı. Bağlantını yoxla və yenidən cəhd et."
+    "failed": "Nəsə alınmadı. Bağlantını yoxla və yenidən cəhd et.",
+    "bonus": "+{pct}% XP",
+    "bonusLong": "Planet səninkən hər dərs sessiyasına +{pct}% əlavə edir. Günəşə nə qədər yaxındırsa, bonus bir o qədər böyükdür.",
+    "bonusTotal": "Planetlərin: hər dərs sessiyası üçün +{pct}%",
+    "bonusTitle": "Dərs bonusu"
   }
 }
