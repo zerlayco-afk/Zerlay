@@ -125,9 +125,11 @@ export async function buyGalaxyItem(itemId: string, purchaseId: string) {
       if (!c.ok) {
         if (c.reason === "galaxy") throw new ActionError("Unlock a higher galaxy to buy this object.");
         if (c.reason === "plan") throw new ActionError("This decoration comes with a higher plan.");
-        if (c.reason === "limit") throw new ActionError("You already have the most copies of this object.");
+        if (c.reason === "limit") throw new ActionError(findItem(iid)?.solar ? "You already own this planet." : "You already have the most copies of this object.");
         if (c.reason === "collectible") throw new ActionError("Collectibles can’t be bought. They are earned for milestones.");
-        if (c.reason === "not-enough-xp") throw new ActionError(`You need ${c.short} more XP for this. Every finished focus session brings XP.`);
+        if (c.reason === "not-enough-xp") throw new ActionError(findItem(iid)?.solar
+          ? `You need ${c.short} more points for this planet. Every study session brings points.`
+          : `You need ${c.short} more XP for this. Every finished focus session brings XP.`);
         throw new ActionError("Unknown object.");
       }
       const txId = await spendXp(tx, u.id, c.cost, "galaxy_item", ref, { item: iid });
@@ -139,6 +141,7 @@ export async function buyGalaxyItem(itemId: string, purchaseId: string) {
       return { instanceId: row.id, item: iid, cost: c.cost, balance: xp_balance, repeated: false, reward };
     });
     revalidatePath("/app/galaxy");
+    if (findItem(iid)?.solar) revalidatePath("/app/planets", "layout");
     return result;
   });
 }

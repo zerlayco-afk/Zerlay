@@ -5,9 +5,10 @@
  * galaxy.items.<id>. The art is procedural (SVG / three.js) from `visual`, no external images.
  */
 import type { GalaxyStepId, PlanTier } from "./rewards";
+import { PLANETS } from "./planets.ts";
 
 export type ItemKind = "star" | "planet" | "moon" | "nebula" | "comet" | "ring" | "effect" | "decoration";
-export type Rarity = "common" | "rare" | "epic" | "legendary";
+export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 export type ItemAnim = "none" | "spin" | "pulse" | "twinkle" | "orbit" | "drift";
 
 export type ItemVisual = {
@@ -34,6 +35,8 @@ export type GalaxyItem = {
   limit: number;
   /** Collectibles are never sold: they are earned for milestones. */
   collectible?: boolean;
+  /** Real Solar System body sold in the Planet Store (lib/game/planets.ts), not in the galaxy shop. */
+  solar?: boolean;
   visual: ItemVisual;
 };
 
@@ -87,16 +90,23 @@ export const GALAXY_ITEMS: readonly GalaxyItem[] = [
   I("collect-first-galaxy", "star", "rare", 0, "starter", { c1: "#8ab4e8", c2: "#cfe0f5", size: 0.8, glow: 0.8, anim: "twinkle" }, { collectible: true, limit: 1 }),
   I("collect-scholar-owl", "decoration", "epic", 0, "starter", { c1: "#c9b48f", c2: "#5a4a35", size: 0.7, glow: 0.4, anim: "none" }, { collectible: true, limit: 1 }),
   I("collect-challenge-comet", "comet", "epic", 0, "starter", { c1: "#c58bf2", c2: "#ecd8ff", size: 0.9, glow: 0.9, anim: "drift" }, { collectible: true, limit: 1 }),
+  // ---- Planet Store: real Solar System bodies, one copy each
+  ...PLANETS.map((p) => I(p.id, "planet", p.rarity, p.price, "starter", {
+    c1: p.look.palette[Math.min(2, p.look.palette.length - 1)], c2: p.look.palette[0],
+    size: p.type === "dwarf" ? 0.8 : 1.1, rings: !!p.look.ring, glow: p.look.halo ? 0.3 : 0, anim: "spin",
+  }, { solar: true, limit: 1 })),
 ];
 
-export const RARITY_ORDER: Record<Rarity, number> = { common: 0, rare: 1, epic: 2, legendary: 3 };
-export const RARITY_COLOR: Record<Rarity, string> = { common: "#b8ab9c", rare: "#6fb1ff", epic: "#c58bf2", legendary: "#f5c451" };
+export const RARITY_ORDER: Record<Rarity, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
+export const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"] as const satisfies readonly Rarity[];
+export const RARITY_COLOR: Record<Rarity, string> = { common: "#b8ab9c", uncommon: "#6fd39a", rare: "#6fb1ff", epic: "#c58bf2", legendary: "#f5c451" };
 
 export function findItem(id: string): GalaxyItem | undefined {
   return GALAXY_ITEMS.find((i) => i.id === id);
 }
 
-export const LEGENDARY_IDS = GALAXY_ITEMS.filter((i) => i.rarity === "legendary" && !i.collectible).map((i) => i.id);
+/** Legendary galaxy objects (they count for the ladder and the legendary achievement); Solar System bodies don't. */
+export const LEGENDARY_IDS = GALAXY_ITEMS.filter((i) => i.rarity === "legendary" && !i.collectible && !i.solar).map((i) => i.id);
 
 export type ItemPrices = Record<string, number>;
 

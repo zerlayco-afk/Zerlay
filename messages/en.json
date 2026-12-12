@@ -205,7 +205,8 @@
         "common": "Common",
         "rare": "Rare",
         "epic": "Epic",
-        "legendary": "Legendary"
+        "legendary": "Legendary",
+        "uncommon": "Uncommon"
       },
       "kinds": {
         "star": "Star",
@@ -255,7 +256,9 @@
       "visitToggle": "Show my galaxy to visitors",
       "visitNote": "Friends can always visit if this is on. Everyone else can visit only while your profile is public.",
       "visitLink": "Open my public galaxy page",
-      "visitPrivate": "Your profile is private, so only friends can visit."
+      "visitPrivate": "Your profile is private, so only friends can visit.",
+      "planetStore": "Real Solar System planets — from Mercury to Eris — are in the Planet Store.",
+      "planetStoreCta": "Open the Planet Store"
     },
     "items": {
       "star-ember": {
@@ -421,6 +424,58 @@
       "collect-challenge-comet": {
         "name": "Challenge Comet",
         "desc": "Earned for 30 daily challenges. Can’t be bought."
+      },
+      "sol-mercury": {
+        "name": "Mercury",
+        "desc": "The smallest planet and the closest to the Sun."
+      },
+      "sol-venus": {
+        "name": "Venus",
+        "desc": "The hottest planet, wrapped in thick clouds of sulphuric acid."
+      },
+      "sol-earth": {
+        "name": "Earth",
+        "desc": "Our home — the only world known to have life."
+      },
+      "sol-mars": {
+        "name": "Mars",
+        "desc": "The red planet, home of the tallest volcano in the Solar System."
+      },
+      "sol-ceres": {
+        "name": "Ceres",
+        "desc": "The largest object in the asteroid belt, and a dwarf planet."
+      },
+      "sol-jupiter": {
+        "name": "Jupiter",
+        "desc": "The giant of the Solar System, with a storm bigger than Earth."
+      },
+      "sol-saturn": {
+        "name": "Saturn",
+        "desc": "The ringed jewel of the Solar System."
+      },
+      "sol-uranus": {
+        "name": "Uranus",
+        "desc": "The ice giant that rolls around the Sun on its side."
+      },
+      "sol-neptune": {
+        "name": "Neptune",
+        "desc": "The windy blue ice giant at the edge of the planets."
+      },
+      "sol-pluto": {
+        "name": "Pluto",
+        "desc": "The famous dwarf planet with a heart of nitrogen ice."
+      },
+      "sol-haumea": {
+        "name": "Haumea",
+        "desc": "A spinning, egg-shaped dwarf planet with its own ring."
+      },
+      "sol-makemake": {
+        "name": "Makemake",
+        "desc": "A reddish dwarf planet covered in frozen methane."
+      },
+      "sol-eris": {
+        "name": "Eris",
+        "desc": "The distant dwarf planet that changed the definition of a planet."
       }
     },
     "visit": {
@@ -482,7 +537,8 @@
       "groupStudy": "Study",
       "groupTeach": "Teaching",
       "groupFamily": "Family",
-      "parent": "Parent view"
+      "parent": "Parent view",
+      "planets": "Planet Store"
     },
     "level": "Level {level} · {name}",
     "streakTitle": "Current streak",
@@ -2981,5 +3037,260 @@
       "create": "Create a parent code",
       "how": "The parent enters the code on their own ZERLAY account (Parent view). You approve, and you can remove access at any time."
     }
+  },
+  "planets": {
+    "title": "Planet Store",
+    "subtitle": "Spend the points you earn by studying on real worlds of the Solar System.",
+    "balance": "Your points",
+    "pts": "{n} pts",
+    "tabs": {
+      "store": "Store",
+      "collection": "My planets"
+    },
+    "filter": "Filter by rarity",
+    "all": "All",
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "type": {
+      "planet": "Planet",
+      "dwarf": "Dwarf planet"
+    },
+    "buy": "Buy for {n} pts",
+    "buying": "Buying…",
+    "owned": "In your collection",
+    "need": "You need {n} more points",
+    "bought": "{name} joined your collection!",
+    "details": "Explore {name}",
+    "available": "Still to discover",
+    "ownedHeading": "Discovered",
+    "discovered": "{owned} of {total} worlds discovered",
+    "notDiscovered": "Not discovered yet",
+    "emptyCollection": "No planets yet. Every study session earns points — your first world costs {n}.",
+    "goStore": "Open the store",
+    "allOwned": "You have every world in the Solar System. Amazing work!",
+    "back": "All planets",
+    "overview": "Overview",
+    "position": "Position",
+    "facts": "Facts",
+    "unique": "What makes it special",
+    "place": "Place it in my galaxy",
+    "drag": "Drag to turn the planet",
+    "loading3d": "Loading 3D view…",
+    "orderOf": "#{n} of 13 from the Sun",
+    "f": {
+      "diameter": "Diameter",
+      "mass": "Mass",
+      "distance": "Distance from the Sun",
+      "day": "One rotation",
+      "year": "One orbit",
+      "temp": "Average temperature",
+      "atmosphere": "Atmosphere",
+      "moons": "Confirmed moons",
+      "gravity": "Gravity"
+    },
+    "u": {
+      "km": "{n} km",
+      "earth": "{n} × Earth",
+      "au": "{n} AU",
+      "hours": "{n} hours",
+      "days": "{n} Earth days",
+      "years": "{n} Earth years",
+      "retro": "{v} (spins backwards)",
+      "celsius": "{n} °C",
+      "gravity": "{n} m/s²"
+    },
+    "pointsNote": "Points are the XP you earn from focus sessions, tests and flashcards. Each world can be owned once.",
+    "bodies": {
+      "sol-mercury": {
+        "name": "Mercury",
+        "short": "The smallest planet and the closest to the Sun.",
+        "position": "1st planet from the Sun",
+        "overview": "Mercury is the smallest planet in the Solar System and the closest to the Sun, only a little larger than Earth's Moon. It races around the Sun faster than any other planet, completing an orbit in just 88 days, which is why it was named after the swift messenger of the Roman gods.",
+        "atmosphere": "Almost none: a thin exosphere of oxygen, sodium, hydrogen, helium and potassium",
+        "facts": [
+          "Its surface swings from about 430 °C in the day to about −180 °C at night — the biggest temperature range of any planet.",
+          "One solar day (sunrise to sunrise) lasts 176 Earth days, twice as long as its year.",
+          "Despite being closest to the Sun, there is water ice hidden in permanently shadowed craters near its poles.",
+          "Its iron core takes up about 85% of the planet's radius, so Mercury is surprisingly dense.",
+          "The Caloris Basin, about 1,550 km wide, was made by an impact so strong it disturbed the ground on the opposite side of the planet."
+        ]
+      },
+      "sol-venus": {
+        "name": "Venus",
+        "short": "The hottest planet, wrapped in thick clouds of sulphuric acid.",
+        "position": "2nd planet from the Sun",
+        "overview": "Venus is the second planet from the Sun and almost Earth's twin in size, but a very different world. Its thick carbon dioxide atmosphere traps heat in a runaway greenhouse effect, making it the hottest planet in the Solar System — hotter than Mercury, even though Mercury is closer to the Sun.",
+        "atmosphere": "Very thick: 96.5% carbon dioxide, 3.5% nitrogen, with clouds of sulphuric acid",
+        "facts": [
+          "Venus spins backwards compared to most planets, so the Sun rises in the west and sets in the east.",
+          "One rotation takes 243 Earth days, longer than its year of 225 days.",
+          "The air pressure at the surface is about 92 times Earth's — like being 900 m deep in the ocean.",
+          "It is the brightest natural object in the night sky after the Moon, often called the Morning Star or Evening Star.",
+          "The Soviet Venera 13 lander survived 127 minutes on the surface in 1982 and sent back colour photos."
+        ]
+      },
+      "sol-earth": {
+        "name": "Earth",
+        "short": "Our home — the only world known to have life.",
+        "position": "3rd planet from the Sun",
+        "overview": "Earth is the third planet from the Sun and the only place in the universe known to support life. It is the largest of the four rocky planets, and about 71% of its surface is covered by liquid water oceans. Its magnetic field and atmosphere shield life from harmful solar radiation.",
+        "atmosphere": "78% nitrogen, 21% oxygen, with argon, carbon dioxide and water vapour",
+        "facts": [
+          "Earth is the only planet known to have stable bodies of liquid water on its surface.",
+          "It is the densest planet in the Solar System, at about 5.5 grams per cubic centimetre.",
+          "Earth's rotation is slowly getting slower: about 1.8 milliseconds longer per day each century, mostly because of the Moon's tides.",
+          "The Moon is unusually large compared to its planet: about a quarter of Earth's diameter.",
+          "Earth is not a perfect sphere: it bulges at the equator, which is about 43 km wider than the pole-to-pole diameter."
+        ]
+      },
+      "sol-mars": {
+        "name": "Mars",
+        "short": "The red planet, home of the tallest volcano in the Solar System.",
+        "position": "4th planet from the Sun",
+        "overview": "Mars is the fourth planet from the Sun, a cold desert world coloured red by iron oxide — rust — in its dust. It has seasons, polar ice caps, canyons and extinct volcanoes, and evidence shows that liquid water once flowed on its surface, which makes it a key place to search for signs of past life.",
+        "atmosphere": "Thin: about 95% carbon dioxide, with nitrogen and argon",
+        "facts": [
+          "Olympus Mons is about 22 km high — roughly two and a half times the height of Mount Everest.",
+          "Valles Marineris is a canyon system about 4,000 km long, as wide as the United States.",
+          "A day on Mars (a sol) lasts 24 hours 37 minutes, very close to an Earth day.",
+          "Its two small moons, Phobos and Deimos, may be captured asteroids; Phobos is slowly spiralling towards Mars.",
+          "Dust storms can grow until they cover the whole planet for weeks."
+        ]
+      },
+      "sol-ceres": {
+        "name": "Ceres",
+        "short": "The largest object in the asteroid belt, and a dwarf planet.",
+        "position": "Dwarf planet in the asteroid belt, between Mars and Jupiter",
+        "overview": "Ceres is the largest object in the asteroid belt between Mars and Jupiter and the only dwarf planet in the inner Solar System. Discovered in 1801, it was first called a planet, then an asteroid, and since 2006 a dwarf planet. NASA's Dawn spacecraft orbited it from 2015 to 2018.",
+        "atmosphere": "Essentially none; brief traces of water vapour have been detected",
+        "facts": [
+          "Ceres alone holds about a quarter of the total mass of the asteroid belt.",
+          "Its famous bright spots in Occator Crater are deposits of salts left behind by briny water from below.",
+          "Scientists think Ceres may still have a layer of salty liquid under its crust.",
+          "Ahuna Mons is a lonely 4 km-high ice volcano made of salty mud.",
+          "It was the first object ever discovered in the asteroid belt, by Giuseppe Piazzi on 1 January 1801."
+        ]
+      },
+      "sol-jupiter": {
+        "name": "Jupiter",
+        "short": "The giant of the Solar System, with a storm bigger than Earth.",
+        "position": "5th planet from the Sun",
+        "overview": "Jupiter is the fifth planet from the Sun and by far the largest: more than twice as massive as all the other planets combined. It is a gas giant made mostly of hydrogen and helium, striped by bands of clouds and powerful jet streams, and it has the strongest magnetic field of any planet.",
+        "atmosphere": "About 90% hydrogen and 10% helium, with clouds of ammonia and water",
+        "facts": [
+          "The Great Red Spot is a storm wider than Earth that has been raging for at least 190 years.",
+          "Jupiter spins faster than any other planet: one day lasts less than 10 hours.",
+          "Its moon Ganymede is the largest moon in the Solar System — bigger than the planet Mercury.",
+          "Europa, another moon, hides a salty ocean under its ice that may hold twice as much water as Earth's oceans.",
+          "Jupiter has faint rings, discovered by Voyager 1 in 1979."
+        ]
+      },
+      "sol-saturn": {
+        "name": "Saturn",
+        "short": "The ringed jewel of the Solar System.",
+        "position": "6th planet from the Sun",
+        "overview": "Saturn is the sixth planet from the Sun and the second-largest planet in our Solar System. It is famous for its spectacular ring system, made mainly of ice and rocky particles. Saturn is a gas giant, and with 274 officially recognised moons, it has more known moons than any other planet.",
+        "atmosphere": "About 96% hydrogen and 3% helium",
+        "facts": [
+          "Saturn is the least dense planet: on average it is less dense than water.",
+          "Its main rings are about 280,000 km across but mostly only about 10 metres thick.",
+          "A six-sided jet stream, the hexagon, circles its north pole; each side is wider than Earth.",
+          "Its moon Titan has a thick atmosphere and lakes of liquid methane and ethane.",
+          "The moon Enceladus sprays geysers of water ice into space from an ocean under its crust."
+        ]
+      },
+      "sol-uranus": {
+        "name": "Uranus",
+        "short": "The ice giant that rolls around the Sun on its side.",
+        "position": "7th planet from the Sun",
+        "overview": "Uranus is the seventh planet from the Sun and an ice giant: most of its mass is a hot, dense fluid of water, methane and ammonia over a small rocky core. Methane in its atmosphere absorbs red light, giving it a pale blue-green colour. It was the first planet discovered with a telescope, by William Herschel in 1781.",
+        "atmosphere": "Hydrogen, helium and about 2% methane",
+        "facts": [
+          "Uranus is tilted by about 98°, so it rolls around the Sun on its side — probably after a giant collision long ago.",
+          "Because of the tilt, each pole gets about 42 years of continuous sunlight followed by 42 years of darkness.",
+          "It has the coldest measured atmosphere of any planet, down to about −224 °C.",
+          "Uranus has 13 known faint rings.",
+          "Its moons are named after characters from the works of Shakespeare and Alexander Pope."
+        ]
+      },
+      "sol-neptune": {
+        "name": "Neptune",
+        "short": "The windy blue ice giant at the edge of the planets.",
+        "position": "8th planet from the Sun",
+        "overview": "Neptune is the eighth and farthest known planet from the Sun, a dark, cold ice giant. It was the first planet found by mathematics rather than by looking: in 1846 astronomers predicted where it should be from the way it tugged on Uranus, and found it within one degree of the prediction.",
+        "atmosphere": "Hydrogen, helium and methane",
+        "facts": [
+          "Neptune has the fastest winds in the Solar System, measured at more than 2,000 km/h.",
+          "It takes 165 Earth years to orbit the Sun; it completed its first orbit since discovery in 2011.",
+          "Its largest moon, Triton, orbits backwards and is probably a captured object from the Kuiper belt.",
+          "Triton has geysers that shoot nitrogen gas about 8 km high.",
+          "Voyager 2 is the only spacecraft to have visited Neptune, flying past in 1989."
+        ]
+      },
+      "sol-pluto": {
+        "name": "Pluto",
+        "short": "The famous dwarf planet with a heart of nitrogen ice.",
+        "position": "Dwarf planet in the Kuiper belt, beyond Neptune",
+        "overview": "Pluto is a dwarf planet in the Kuiper belt, a ring of icy bodies beyond Neptune. Discovered in 1930 by Clyde Tombaugh, it was called the ninth planet until 2006. In 2015 NASA's New Horizons flew past and revealed mountains of water ice, glaciers of nitrogen ice and a thin blue haze.",
+        "atmosphere": "Thin: nitrogen, methane and carbon monoxide, which partly freeze as Pluto moves away from the Sun",
+        "facts": [
+          "Its bright heart-shaped region, Tombaugh Regio, contains Sputnik Planitia, a vast glacier of nitrogen ice.",
+          "Its moon Charon is about half Pluto's size; the two orbit a point in space between them.",
+          "Pluto and Charon always show each other the same face.",
+          "Its orbit is so oval that from 1979 to 1999 Pluto was closer to the Sun than Neptune.",
+          "Pluto is smaller than Earth's Moon — about 2,377 km across."
+        ]
+      },
+      "sol-haumea": {
+        "name": "Haumea",
+        "short": "A spinning, egg-shaped dwarf planet with its own ring.",
+        "position": "Dwarf planet in the Kuiper belt, beyond Neptune",
+        "overview": "Haumea is a dwarf planet in the Kuiper belt and one of the fastest-spinning large objects in the Solar System. Its rapid spin has stretched it into an elongated egg shape, about twice as long as it is wide. It is named after the Hawaiian goddess of childbirth, and its two moons after her daughters.",
+        "atmosphere": "None detected",
+        "facts": [
+          "A day on Haumea lasts only about 3 hours 55 minutes.",
+          "In 2017 astronomers discovered a ring around it — the first ring found around a Kuiper belt object.",
+          "Its surface is covered in crystalline water ice, which makes it very bright.",
+          "A family of icy objects shares its orbit — probably fragments from an ancient collision.",
+          "It has two moons, Hiʻiaka and Namaka."
+        ]
+      },
+      "sol-makemake": {
+        "name": "Makemake",
+        "short": "A reddish dwarf planet covered in frozen methane.",
+        "position": "Dwarf planet in the Kuiper belt, beyond Neptune",
+        "overview": "Makemake is one of the largest dwarf planets in the Kuiper belt, slightly smaller than Pluto. It was discovered around Easter in 2005 and is named after the creator god of the Rapa Nui people of Easter Island. Its reddish-brown surface is covered with frozen methane and ethane.",
+        "atmosphere": "No lasting atmosphere detected; at most an extremely thin one",
+        "facts": [
+          "It takes about 305 Earth years to go around the Sun once.",
+          "Its small, dark moon was discovered by the Hubble Space Telescope in 2016.",
+          "Its surface is among the coldest in the Solar System, around −240 °C.",
+          "The James Webb Space Telescope has detected methane gas above its surface.",
+          "Makemake is one of the brightest objects in the Kuiper belt after Pluto."
+        ]
+      },
+      "sol-eris": {
+        "name": "Eris",
+        "short": "The distant dwarf planet that changed the definition of a planet.",
+        "position": "Dwarf planet in the scattered disc, far beyond Neptune",
+        "overview": "Eris is one of the largest known dwarf planets, about the same size as Pluto but more massive. Its discovery in 2005 started the debate that led astronomers to define the word planet in 2006 — and to reclassify Pluto. It is named after the Greek goddess of strife and discord.",
+        "atmosphere": "Frozen onto the surface for most of its orbit",
+        "facts": [
+          "Eris is about 27% more massive than Pluto.",
+          "On average about 68 times farther from the Sun than Earth, it is one of the most distant known objects in the Solar System.",
+          "One orbit around the Sun takes about 559 Earth years.",
+          "Its surface is one of the most reflective in the Solar System, possibly a fresh layer of frozen gases.",
+          "Its moon Dysnomia is named after the daughter of Eris, the spirit of lawlessness."
+        ]
+      }
+    },
+    "hero": "Space exploration",
+    "ownedShort": "Owned",
+    "failed": "Something went wrong. Check your connection and try again."
   }
 }

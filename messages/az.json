@@ -205,7 +205,8 @@
         "common": "Adi",
         "rare": "Nadir",
         "epic": "Epik",
-        "legendary": "Əfsanəvi"
+        "legendary": "Əfsanəvi",
+        "uncommon": "Qeyri-adi"
       },
       "kinds": {
         "star": "Ulduz",
@@ -255,7 +256,9 @@
       "visitToggle": "Qalaktikamı qonaqlara göstər",
       "visitNote": "Açıq olduqda dostlar həmişə gələ bilər. Digərləri yalnız profilin açıq olduqda.",
       "visitLink": "Açıq qalaktika səhifəmi aç",
-      "visitPrivate": "Profilin bağlıdır, ona görə yalnız dostlar gələ bilər."
+      "visitPrivate": "Profilin bağlıdır, ona görə yalnız dostlar gələ bilər.",
+      "planetStore": "Günəş sisteminin real planetləri — Merkuridən Eridaya qədər — Planet mağazasındadır.",
+      "planetStoreCta": "Planet mağazasını aç"
     },
     "items": {
       "star-ember": {
@@ -421,6 +424,58 @@
       "collect-challenge-comet": {
         "name": "Sınaq kometi",
         "desc": "30 gündəlik tapşırıq üçün. Satılmır."
+      },
+      "sol-mercury": {
+        "name": "Merkuri",
+        "desc": "Ən kiçik planet və Günəşə ən yaxın olanı."
+      },
+      "sol-venus": {
+        "name": "Venera",
+        "desc": "Sulfat turşusu buludlarına bürünmüş ən isti planet."
+      },
+      "sol-earth": {
+        "name": "Yer",
+        "desc": "Evimiz — həyatın məlum olduğu yeganə dünya."
+      },
+      "sol-mars": {
+        "name": "Mars",
+        "desc": "Günəş sisteminin ən hündür vulkanı olan qırmızı planet."
+      },
+      "sol-ceres": {
+        "name": "Sereriya",
+        "desc": "Asteroid qurşağının ən böyük obyekti və cırtdan planet."
+      },
+      "sol-jupiter": {
+        "name": "Yupiter",
+        "desc": "Yerdən böyük fırtınası olan Günəş sisteminin nəhəngi."
+      },
+      "sol-saturn": {
+        "name": "Saturn",
+        "desc": "Günəş sisteminin halqalı incisi."
+      },
+      "sol-uranus": {
+        "name": "Uran",
+        "desc": "Günəş ətrafında böyrü üstə yuvarlanan buz nəhəngi."
+      },
+      "sol-neptune": {
+        "name": "Neptun",
+        "desc": "Planetlərin kənarındakı küləkli mavi buz nəhəngi."
+      },
+      "sol-pluto": {
+        "name": "Pluton",
+        "desc": "Azot buzundan ürəyi olan məşhur cırtdan planet."
+      },
+      "sol-haumea": {
+        "name": "Haumea",
+        "desc": "Öz halqası olan, sürətlə fırlanan yumurtavari cırtdan planet."
+      },
+      "sol-makemake": {
+        "name": "Makemake",
+        "desc": "Donmuş metanla örtülü qırmızımtıl cırtdan planet."
+      },
+      "sol-eris": {
+        "name": "Erida",
+        "desc": "Planet anlayışını dəyişdirən uzaq cırtdan planet."
       }
     },
     "visit": {
@@ -482,7 +537,8 @@
       "groupStudy": "Təhsil",
       "groupTeach": "Tədris",
       "groupFamily": "Ailə",
-      "parent": "Valideyn görünüşü"
+      "parent": "Valideyn görünüşü",
+      "planets": "Planet mağazası"
     },
     "level": "Səviyyə {level} · {name}",
     "streakTitle": "Cari seriya",
@@ -2981,5 +3037,260 @@
       "create": "Valideyn kodu yarat",
       "how": "Valideyn kodu öz ZERLAY hesabında (Valideyn görünüşü) daxil edir. Sən təsdiqləyirsən və istənilən vaxt girişi bağlaya bilərsən."
     }
+  },
+  "planets": {
+    "title": "Planet mağazası",
+    "subtitle": "Oxuyaraq qazandığın xalları Günəş sisteminin real dünyalarına xərclə.",
+    "balance": "Xalların",
+    "pts": "{n} xal",
+    "tabs": {
+      "store": "Mağaza",
+      "collection": "Planetlərim"
+    },
+    "filter": "Nadirliyə görə süzgəc",
+    "all": "Hamısı",
+    "rarity": {
+      "common": "Adi",
+      "uncommon": "Qeyri-adi",
+      "rare": "Nadir",
+      "epic": "Epik",
+      "legendary": "Əfsanəvi"
+    },
+    "type": {
+      "planet": "Planet",
+      "dwarf": "Cırtdan planet"
+    },
+    "buy": "{n} xala al",
+    "buying": "Alınır…",
+    "owned": "Kolleksiyandadır",
+    "need": "Daha {n} xal lazımdır",
+    "bought": "{name} kolleksiyana əlavə olundu!",
+    "details": "{name} haqqında",
+    "available": "Hələ kəşf edilməyib",
+    "ownedHeading": "Kəşf edilənlər",
+    "discovered": "{total} dünyadan {owned} kəşf edilib",
+    "notDiscovered": "Hələ kəşf edilməyib",
+    "emptyCollection": "Hələ planet yoxdur. Hər dərs sessiyası xal gətirir — ilk dünya {n} xaldır.",
+    "goStore": "Mağazanı aç",
+    "allOwned": "Günəş sisteminin bütün dünyaları səndədir. Möhtəşəm iş!",
+    "back": "Bütün planetlər",
+    "overview": "Ümumi məlumat",
+    "position": "Yeri",
+    "facts": "Göstəricilər",
+    "unique": "Onu nə xüsusi edir",
+    "place": "Qalaktikamda yerləşdir",
+    "drag": "Planeti fırlatmaq üçün sürüşdür",
+    "loading3d": "3D yüklənir…",
+    "orderOf": "Günəşdən uzaqlığa görə 13-dən №{n}",
+    "f": {
+      "diameter": "Diametr",
+      "mass": "Kütlə",
+      "distance": "Günəşdən məsafə",
+      "day": "Öz oxu ətrafında bir dövr",
+      "year": "Günəş ətrafında bir dövr",
+      "temp": "Orta temperatur",
+      "atmosphere": "Atmosfer",
+      "moons": "Təsdiqlənmiş peyklər",
+      "gravity": "Cazibə qüvvəsi"
+    },
+    "u": {
+      "km": "{n} km",
+      "earth": "{n} × Yer",
+      "au": "{n} a. v.",
+      "hours": "{n} saat",
+      "days": "{n} Yer günü",
+      "years": "{n} Yer ili",
+      "retro": "{v} (əks istiqamətdə fırlanır)",
+      "celsius": "{n} °C",
+      "gravity": "{n} m/s²"
+    },
+    "pointsNote": "Xallar fokus sessiyaları, testlər və kartlar üçün qazandığın XP-dir. Hər dünya bir dəfə alına bilər.",
+    "bodies": {
+      "sol-mercury": {
+        "name": "Merkuri",
+        "short": "Ən kiçik planet və Günəşə ən yaxın olanı.",
+        "position": "Günəşdən 1-ci planet",
+        "overview": "Merkuri Günəş sisteminin ən kiçik və Günəşə ən yaxın planetidir; Aydan bir az böyükdür. O, Günəşin ətrafını bütün planetlərdən daha sürətli — cəmi 88 günə dolanır, buna görə də adını Roma tanrılarının cəld elçisindən alıb.",
+        "atmosphere": "Demək olar ki, yoxdur: oksigen, natrium, hidrogen, helium və kaliumdan nazik ekzosfer",
+        "facts": [
+          "Səthi gündüz təxminən 430 °C-yə qədər qızır, gecə isə təxminən −180 °C-yə qədər soyuyur — planetlər arasında ən böyük fərq.",
+          "Bir Günəş sutkası (gündoğandan gündoğana) 176 Yer günü çəkir — ilindən iki dəfə uzun.",
+          "Günəşə ən yaxın olsa da, qütblərinə yaxın həmişə kölgədə qalan kraterlərdə su buzu var.",
+          "Dəmir nüvəsi planet radiusunun təxminən 85%-ni tutur, buna görə Merkuri təəccüblü dərəcədə sıxdır.",
+          "Təxminən 1550 km enində olan Kaloris hövzəsi elə güclü zərbədən yaranıb ki, planetin əks tərəfindəki səth də sarsılıb."
+        ]
+      },
+      "sol-venus": {
+        "name": "Venera",
+        "short": "Sulfat turşusu buludlarına bürünmüş ən isti planet.",
+        "position": "Günəşdən 2-ci planet",
+        "overview": "Venera Günəşdən ikinci planetdir və ölçüsünə görə Yerin demək olar ki, əkizidir, amma tamamilə fərqli dünyadır. Qalın karbon qazı atmosferi idarəolunmaz istixana effekti ilə istiliyi saxlayır, buna görə Venera Günəş sisteminin ən isti planetidir — Günəşə daha yaxın olan Merkuridən də isti.",
+        "atmosphere": "Çox qalın: 96,5% karbon qazı, 3,5% azot, sulfat turşusu buludları",
+        "facts": [
+          "Venera əksər planetlərə nisbətən əks istiqamətdə fırlanır, buna görə orada Günəş qərbdən doğur, şərqdə batır.",
+          "Öz oxu ətrafında bir dövr 243 Yer günü çəkir — 225 günlük ilindən uzun.",
+          "Səthdə təzyiq Yerdəkindən təxminən 92 dəfə çoxdur — okeanda 900 m dərinlikdəki kimi.",
+          "Aydan sonra gecə səmasının ən parlaq təbii obyektidir; onu Dan ulduzu və ya Axşam ulduzu adlandırırlar.",
+          "Sovet «Venera-13» aparatı 1982-ci ildə səthdə 127 dəqiqə işləyib rəngli şəkillər göndərib."
+        ]
+      },
+      "sol-earth": {
+        "name": "Yer",
+        "short": "Evimiz — həyatın məlum olduğu yeganə dünya.",
+        "position": "Günəşdən 3-cü planet",
+        "overview": "Yer Günəşdən üçüncü planetdir və Kainatda həyatın olduğu bilinən yeganə yerdir. O, dörd qayalı planetin ən böyüyüdür və səthinin təxminən 71%-i maye sulu okeanlarla örtülüdür. Maqnit sahəsi və atmosfer həyatı təhlükəli Günəş şüalarından qoruyur.",
+        "atmosphere": "78% azot, 21% oksigen, həmçinin arqon, karbon qazı və su buxarı",
+        "facts": [
+          "Yer səthində sabit maye su hövzələri olan yeganə məlum planetdir.",
+          "Günəş sisteminin ən sıx planetidir: hər kub santimetrdə təxminən 5,5 qram.",
+          "Yerin fırlanması yavaş-yavaş zəifləyir: sutka hər əsrdə təxminən 1,8 millisaniyə uzanır, əsasən Ayın yaratdığı qabarmalara görə.",
+          "Ay öz planetinə görə qeyri-adi böyükdür: Yer diametrinin təxminən dörddə biri.",
+          "Yer ideal kürə deyil: ekvatorda qütbdən qütbə olan diametrdən təxminən 43 km genişdir."
+        ]
+      },
+      "sol-mars": {
+        "name": "Mars",
+        "short": "Günəş sisteminin ən hündür vulkanı olan qırmızı planet.",
+        "position": "Günəşdən 4-cü planet",
+        "overview": "Mars Günəşdən dördüncü planetdir — tozundakı dəmir oksidi, yəni pas onu qırmızıya boyayan soyuq səhra dünyası. Orada fəsillər, qütb buz papaqları, kanyonlar və sönmüş vulkanlar var, izlər isə bir vaxtlar səthində maye su axdığını göstərir. Buna görə Mars qədim həyat izlərinin axtarışı üçün əsas yerdir.",
+        "atmosphere": "Seyrək: təxminən 95% karbon qazı, həmçinin azot və arqon",
+        "facts": [
+          "Olimp dağı təxminən 22 km hündürlükdədir — Everestdən təxminən iki yarım dəfə hündür.",
+          "Mariner vadiləri təxminən 4000 km uzunluğunda kanyon sistemidir — ABŞ-ın eni qədər.",
+          "Marsda bir sutka (sol) 24 saat 37 dəqiqədir — Yer sutkasına çox yaxın.",
+          "İki kiçik peyki — Fobos və Deymos, ola bilsin, tutulmuş asteroidlərdir; Fobos yavaş-yavaş Marsa yaxınlaşır.",
+          "Toz fırtınaları bəzən böyüyüb həftələrlə bütün planeti örtür."
+        ]
+      },
+      "sol-ceres": {
+        "name": "Sereriya",
+        "short": "Asteroid qurşağının ən böyük obyekti və cırtdan planet.",
+        "position": "Mars və Yupiter arasında, asteroid qurşağında cırtdan planet",
+        "overview": "Sereriya Mars ilə Yupiter arasındakı asteroid qurşağının ən böyük obyekti və Günəş sisteminin daxili hissəsindəki yeganə cırtdan planetdir. 1801-ci ildə kəşf edilən Sereriya əvvəl planet, sonra asteroid, 2006-cı ildən isə cırtdan planet sayılır. 2015–2018-ci illərdə onu NASA-nın Dawn aparatı öyrənib.",
+        "atmosphere": "Praktik olaraq yoxdur; bəzən su buxarı izləri qeydə alınıb",
+        "facts": [
+          "Asteroid qurşağının ümumi kütləsinin təxminən dörddə biri Sereriyanın payına düşür.",
+          "Okkator kraterindəki məşhur parlaq ləkələr dərinlikdən gələn duzlu suyun qoyduğu duz çöküntüləridir.",
+          "Alimlər hesab edir ki, Sereriyanın qabığı altında hələ də duzlu maye təbəqə ola bilər.",
+          "Ahuna dağı duzlu palçıqdan ibarət, təxminən 4 km hündürlükdə tək buz vulkanıdır.",
+          "Bu, asteroid qurşağında kəşf edilən ilk obyektdir: onu Cüzeppe Piatsi 1 yanvar 1801-ci ildə tapıb."
+        ]
+      },
+      "sol-jupiter": {
+        "name": "Yupiter",
+        "short": "Yerdən böyük fırtınası olan Günəş sisteminin nəhəngi.",
+        "position": "Günəşdən 5-ci planet",
+        "overview": "Yupiter Günəşdən beşinci və ən böyük planetdir: qalan bütün planetlərin birlikdə kütləsindən iki dəfədən çox ağırdır. O, əsasən hidrogen və heliumdan ibarət qaz nəhəngidir, bulud zolaqları və güclü axınlarla örtülüdür. Planetlər arasında ən güclü maqnit sahəsi ondadır.",
+        "atmosphere": "Təxminən 90% hidrogen və 10% helium, ammonyak və su buludları",
+        "facts": [
+          "Böyük Qırmızı Ləkə Yerdən geniş fırtınadır və ən azı 190 ildir davam edir.",
+          "Yupiter bütün planetlərdən sürətli fırlanır: sutka 10 saatdan qısadır.",
+          "Peyki Qanimed Günəş sisteminin ən böyük peykidir — Merkuri planetindən də böyük.",
+          "Avropa peykinin buz qabığı altında duzlu okean var və orada Yerin okeanlarından iki dəfə çox su ola bilər.",
+          "Yupiterin 1979-cu ildə «Voyacer-1» tərəfindən kəşf edilmiş zəif halqaları var."
+        ]
+      },
+      "sol-saturn": {
+        "name": "Saturn",
+        "short": "Günəş sisteminin halqalı incisi.",
+        "position": "Günəşdən 6-cı planet",
+        "overview": "Saturn Günəşdən altıncı planet və Günəş sistemimizin ikinci ən böyük planetidir. O, əsasən buz və qaya hissəciklərindən ibarət möhtəşəm halqa sistemi ilə məşhurdur. Saturn qaz nəhəngidir və 274 rəsmi tanınmış peyki ilə ən çox məlum peyki olan planetdir.",
+        "atmosphere": "Təxminən 96% hidrogen və 3% helium",
+        "facts": [
+          "Saturn ən az sıxlığa malik planetdir: orta sıxlığı sudan azdır.",
+          "Əsas halqaların eni təxminən 280 000 km-dir, amma qalınlığı əksər yerdə cəmi təxminən 10 metrdir.",
+          "Şimal qütbünün üzərində altıbucaqlı axın — heksaqon dolanır; hər tərəfi Yerdən genişdir.",
+          "Peyki Titanın qalın atmosferi və maye metan və etan gölləri var.",
+          "Enselad peyki qabığı altındakı okeandan kosmosa su buzu geyzerləri püskürür."
+        ]
+      },
+      "sol-uranus": {
+        "name": "Uran",
+        "short": "Günəş ətrafında böyrü üstə yuvarlanan buz nəhəngi.",
+        "position": "Günəşdən 7-ci planet",
+        "overview": "Uran Günəşdən yeddinci planet və buz nəhəngidir: kütləsinin çoxu kiçik qaya nüvəsi üzərindəki su, metan və ammonyakdan ibarət isti, sıx mayedir. Atmosferdəki metan qırmızı işığı udur, buna görə Uran solğun mavi-yaşıl rəngdədir. Bu, teleskopla kəşf edilən ilk planetdir: onu 1781-ci ildə Uilyam Herşel tapıb.",
+        "atmosphere": "Hidrogen, helium və təxminən 2% metan",
+        "facts": [
+          "Uranın oxu təxminən 98° əyilib və o, Günəş ətrafında böyrü üstə yuvarlanır — ehtimal ki, qədim nəhəng toqquşmadan sonra.",
+          "Əyilməyə görə hər qütb təxminən 42 il fasiləsiz gündüz, sonra isə 42 il qaranlıq yaşayır.",
+          "Planetlər arasında ölçülmüş ən soyuq atmosfer ondadır — −224 °C-yə qədər.",
+          "Uranın 13 məlum zəif halqası var.",
+          "Peyklərinə Şekspir və Aleksandr Poupun əsərlərindəki qəhrəmanların adları verilib."
+        ]
+      },
+      "sol-neptune": {
+        "name": "Neptun",
+        "short": "Planetlərin kənarındakı küləkli mavi buz nəhəngi.",
+        "position": "Günəşdən 8-ci planet",
+        "overview": "Neptun Günəşdən səkkizinci və ən uzaq məlum planetdir — qaranlıq, soyuq buz nəhəngi. Bu, müşahidə ilə deyil, riyaziyyatla tapılan ilk planetdir: 1846-cı ildə astronomlar onun Urana təsirinə görə yerini hesablayıb və proqnozdan bir dərəcədən az fərqlə tapıblar.",
+        "atmosphere": "Hidrogen, helium və metan",
+        "facts": [
+          "Neptunda Günəş sisteminin ən sürətli küləkləri əsir — saatda 2000 km-dən çox.",
+          "Günəş ətrafında bir dövr 165 Yer ili çəkir; kəşfindən sonrakı ilk dövrü 2011-ci ildə tamamlanıb.",
+          "Ən böyük peyki Triton əks istiqamətdə hərəkət edir və ehtimal ki, Koyper qurşağından tutulub.",
+          "Tritonun geyzerləri azotu təxminən 8 km hündürlüyə atır.",
+          "Neptunu ziyarət edən yeganə aparat «Voyacer-2»-dir: 1989-cu ildə onun yanından keçib."
+        ]
+      },
+      "sol-pluto": {
+        "name": "Pluton",
+        "short": "Azot buzundan ürəyi olan məşhur cırtdan planet.",
+        "position": "Neptundan o tərəfdə, Koyper qurşağında cırtdan planet",
+        "overview": "Pluton Neptundan o tərəfdəki buzlu cisimlər halqası olan Koyper qurşağında cırtdan planetdir. 1930-cu ildə Klayd Tombo tərəfindən kəşf edilib və 2006-cı ilə qədər doqquzuncu planet sayılıb. 2015-ci ildə NASA-nın New Horizons aparatı yanından keçərək su buzundan dağları, azot buzundan buzlaqları və nazik mavi dumanı göstərib.",
+        "atmosphere": "Nazik: azot, metan və dəm qazı; Günəşdən uzaqlaşdıqca qismən donur",
+        "facts": [
+          "Ürək formalı parlaq bölgədə — Tombo bölgəsində azot buzundan nəhəng buzlaq olan Sputnik düzənliyi yerləşir.",
+          "Peyki Xaron Plutonun təxminən yarısı boydadır; hər ikisi aralarındakı nöqtə ətrafında dolanır.",
+          "Pluton və Xaron həmişə bir-birinə eyni tərəfi ilə baxır.",
+          "Orbiti o qədər uzunsovdur ki, 1979–1999-cu illərdə Pluton Günəşə Neptundan daha yaxın olub.",
+          "Pluton Aydan kiçikdir — eni təxminən 2377 km."
+        ]
+      },
+      "sol-haumea": {
+        "name": "Haumea",
+        "short": "Öz halqası olan, sürətlə fırlanan yumurtavari cırtdan planet.",
+        "position": "Neptundan o tərəfdə, Koyper qurşağında cırtdan planet",
+        "overview": "Haumea Koyper qurşağında cırtdan planet və Günəş sisteminin ən sürətlə fırlanan böyük cisimlərindən biridir. Sürətli fırlanma onu yumurta formasına salıb: uzunluğu qalınlığından təxminən iki dəfə çoxdur. Adını Havay doğuş ilahəsindən, iki peyki isə ilahənin qızlarından alıb.",
+        "atmosphere": "Aşkar edilməyib",
+        "facts": [
+          "Haumeada sutka cəmi təxminən 3 saat 55 dəqiqədir.",
+          "2017-ci ildə onun ətrafında halqa tapılıb — Koyper qurşağı obyektində aşkar edilən ilk halqa.",
+          "Səthi kristal su buzu ilə örtülüdür, buna görə çox parlaqdır.",
+          "Oxşar orbitlə buzlu cisimlər ailəsi hərəkət edir — ehtimal ki, qədim toqquşmanın qəlpələri.",
+          "İki peyki var: Hiiaka və Namaka."
+        ]
+      },
+      "sol-makemake": {
+        "name": "Makemake",
+        "short": "Donmuş metanla örtülü qırmızımtıl cırtdan planet.",
+        "position": "Neptundan o tərəfdə, Koyper qurşağında cırtdan planet",
+        "overview": "Makemake Koyper qurşağının ən böyük cırtdan planetlərindən biridir, Plutondan bir az kiçikdir. 2005-ci ildə Pasxa bayramı ərəfəsində kəşf edilib və Pasxa adasının rapanui xalqının yaradıcı tanrısının adını daşıyır. Qırmızımtıl-qəhvəyi səthi donmuş metan və etanla örtülüdür.",
+        "atmosphere": "Daimi atmosfer aşkar edilməyib; ən çoxu son dərəcə nazik",
+        "facts": [
+          "Günəş ətrafında bir dövr təxminən 305 Yer ili çəkir.",
+          "Kiçik, tünd peykini 2016-cı ildə «Habbl» teleskopu kəşf edib.",
+          "Səthi Günəş sisteminin ən soyuq səthlərindən biridir — təxminən −240 °C.",
+          "«Ceyms Uebb» teleskopu onun səthi üzərində qaz halında metan aşkar edib.",
+          "Plutondan sonra Makemake Koyper qurşağının ən parlaq obyektlərindən biridir."
+        ]
+      },
+      "sol-eris": {
+        "name": "Erida",
+        "short": "Planet anlayışını dəyişdirən uzaq cırtdan planet.",
+        "position": "Neptundan çox uzaqda, səpələnmiş diskdə cırtdan planet",
+        "overview": "Erida ən böyük məlum cırtdan planetlərdən biridir: ölçüsü Plutona yaxındır, amma kütləsi daha çoxdur. 2005-ci ildə kəşfi elə mübahisəyə səbəb olub ki, 2006-cı ildə astronomlar «planet» sözünə tərif verib və Plutonu cırtdan planetlərə keçiriblər. Adını yunan nifaq ilahəsindən alıb.",
+        "atmosphere": "Orbitin çox hissəsində səthə donub",
+        "facts": [
+          "Erida Plutondan təxminən 27% ağırdır.",
+          "Orta hesabla Günəşdən Yerdən 68 dəfə uzaqdır — Günəş sisteminin ən uzaq məlum obyektlərindən biri.",
+          "Günəş ətrafında bir dövr təxminən 559 Yer ili çəkir.",
+          "Səthi Günəş sisteminin ən çox əks etdirən səthlərindən biridir — ola bilsin, donmuş qazların təzə təbəqəsi.",
+          "Peyki Disnomiya Eridanın qızının — qanunsuzluq ruhunun adını daşıyır."
+        ]
+      }
+    },
+    "hero": "Kosmosun kəşfi",
+    "ownedShort": "Səndədir",
+    "failed": "Nəsə alınmadı. Bağlantını yoxla və yenidən cəhd et."
   }
 }

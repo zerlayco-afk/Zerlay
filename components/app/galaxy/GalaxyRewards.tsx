@@ -123,7 +123,7 @@ function Shop({ t, owned, tier, inventory, balance, prices, fmt, onBought }: {
   const [done, setDone] = useState<string | null>(null);
   const { reward: feedback } = useFeedback();
   const top = highestStep(owned).id;
-  const items = GALAXY_ITEMS.filter((i) => !i.collectible && (filter === "all" || i.rarity === filter));
+  const items = GALAXY_ITEMS.filter((i) => !i.collectible && !i.solar && (filter === "all" || i.rarity === filter));
   const count = (id: string) => inventory.filter((x) => x.item_id === id).length;
 
   async function buy(item: GalaxyItem) {
@@ -150,6 +150,10 @@ function Shop({ t, owned, tier, inventory, balance, prices, fmt, onBought }: {
           ))}
         </div>
       </div>
+      <Link href="/app/planets" data-testid="planet-store-link" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-fg/[0.03] px-3.5 py-2.5 text-[13px] hover:bg-fg/[0.06]">
+        <span className="text-fg-2">{t("shop.planetStore")}</span>
+        <span className="font-medium text-fg">{t("shop.planetStoreCta")} →</span>
+      </Link>
       {error ? <div className="mb-3"><Alert tone="error">{error}</Alert></div> : null}
       {done ? <div className="mb-3"><Alert tone="success">{done}</Alert></div> : null}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -196,7 +200,7 @@ function Collection({ t, inventory }: { t: T; inventory: Instance[] }) {
     for (const x of inventory) m.set(x.item_id, (m.get(x.item_id) ?? 0) + 1);
     return m;
   }, [inventory]);
-  const all = [...GALAXY_ITEMS].sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
+  const all = GALAXY_ITEMS.filter((i) => !i.solar).sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
   const have = all.filter((i) => counts.has(i.id)).length;
   return (
     <Card className="p-4 sm:p-5">

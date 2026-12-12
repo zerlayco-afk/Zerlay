@@ -17,8 +17,9 @@ test("catalog: unique ids, about 40 items, every rarity, art values in range", (
 });
 
 test("catalog: rarer items cost more (cheapest of each rarity above the priciest of the one below)", () => {
-  const sold = GALAXY_ITEMS.filter((i) => !i.collectible);
-  const byR = (r: number) => sold.filter((i) => RARITY_ORDER[i.rarity] === r).map((i) => i.price);
+  const sold = GALAXY_ITEMS.filter((i) => !i.collectible && !i.solar);
+  const order = [RARITY_ORDER.common, RARITY_ORDER.rare, RARITY_ORDER.epic, RARITY_ORDER.legendary];
+  const byR = (k: number) => sold.filter((i) => RARITY_ORDER[i.rarity] === order[k]).map((i) => i.price);
   for (let r = 1; r <= 3; r++) assert.ok(Math.min(...byR(r)) > Math.max(...byR(r - 1)) * 0.9, `rarity ${r}`);
 });
 

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   LayoutDashboard, ListTodo, FolderKanban, Sparkles, Timer, Trophy, Store, Medal, ChartColumn, User, Settings, CreditCard,
-  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit, GraduationCap, School, Users,
+  Bell, Flame, Menu, X, LogOut, ShieldCheck, CheckCheck, Zap, Orbit, GraduationCap, School, Users, Globe2,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
@@ -35,6 +35,7 @@ const I = {
   xp: { href: "/app/xp", label: "xp", icon: Zap },
   challenges: { href: "/app/challenges", label: "challenges", icon: Trophy },
   galaxy: { href: "/app/galaxy", label: "galaxy", icon: Orbit },
+  planets: { href: "/app/planets", label: "planets", icon: Globe2 },
   store: { href: "/app/store", label: "store", icon: Store },
   leaderboard: { href: "/app/leaderboard", label: "leaderboard", icon: Medal },
   analytics: { href: "/app/analytics", label: "analytics", icon: ChartColumn },
@@ -44,7 +45,7 @@ const I = {
 } satisfies Record<string, NavItem>;
 
 export type AccountType = "student" | "teacher" | "personal" | "parent";
-const PROGRESS = { group: "groupProgress", items: [I.xp, I.challenges, I.galaxy, I.store, I.leaderboard, I.analytics] };
+const PROGRESS = { group: "groupProgress", items: [I.xp, I.challenges, I.galaxy, I.planets, I.store, I.leaderboard, I.analytics] };
 const ACCOUNT = { group: "groupAccount", items: [I.profile, I.settings, I.billing] };
 
 /** Menu per account type. Every page stays reachable for everyone; only the order and grouping change. */
