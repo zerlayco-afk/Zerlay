@@ -46,7 +46,7 @@ const todayMin = (t: PlanTask) => t.steps.filter((s) => !s.later).reduce((a, s) 
 function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   const s = size === "lg" ? "size-10 rounded-[13px]" : "size-7 rounded-[9px]";
   return (
-    <span className={`grid shrink-0 place-items-center bg-gradient-to-br from-violet-2 to-violet-deep shadow-[0_6px_18px_-6px_rgba(238,143,74,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] ${s}`}>
+    <span className={`grid shrink-0 place-items-center bg-gradient-to-br from-violet-2 to-violet-deep shadow-[0_6px_18px_-6px_rgba(139,92,246,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] ${s}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/z-logo.svg" alt="" className={size === "lg" ? "size-[18px]" : "size-3.5"} />
     </span>
@@ -214,7 +214,7 @@ export function AssistantDemo() {
 
   return (
     <section id="demo" aria-labelledby="demo-title" className="relative py-24 sm:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 h-[600px] w-[1100px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(238,143,74,0.16),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 h-[600px] w-[1100px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(139,92,246,0.16),transparent)]" />
       <Container className="relative">
         <SectionHeading
           id="demo-title"
@@ -229,7 +229,7 @@ export function AssistantDemo() {
         </p>
 
         <div ref={rootRef} data-reveal
-          className="mt-10 overflow-hidden rounded-[22px] border border-line-strong bg-ink-900 shadow-[0_40px_120px_-30px_rgba(238,143,74,0.35),0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+          className="mt-10 overflow-hidden rounded-[22px] border border-line-strong bg-ink-900 shadow-[0_40px_120px_-30px_rgba(139,92,246,0.35),0_30px_60px_-30px_rgba(0,0,0,0.8)]">
           <div className="flex h-11 items-center gap-3 border-b border-line bg-ink-950/80 px-4">
             <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" /><i className="size-2.5 rounded-full bg-fg/12" /></span>
             <span className="flex-1 truncate text-center text-xs text-muted">{t("chrome")}</span>
@@ -259,7 +259,7 @@ export function AssistantDemo() {
                 {msgs.map((m) =>
                   m.from === "user" ? (
                     <div key={m.id} className="flex animate-bubble flex-col items-end gap-1.5">
-                      <p className="max-w-[88%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet px-4 py-3 text-[15px] leading-relaxed text-on-accent shadow-[0_12px_30px_-14px_rgba(238,143,74,0.9)] sm:max-w-[75%]">{m.text}</p>
+                      <p className="max-w-[88%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet px-4 py-3 text-[15px] leading-relaxed text-on-accent shadow-[0_12px_30px_-14px_rgba(139,92,246,0.9)] sm:max-w-[75%]">{m.text}</p>
                       <span className="px-1 text-[11px] text-subtle">{t("you", { time: m.time })}</span>
                     </div>
                   ) : (

@@ -453,7 +453,7 @@ export function createGalaxyEngine(host: HTMLElement, opts: EngineOptions): Gala
 
   /* nebula sprites far away */
   {
-    const colors = ["rgba(238,143,74,ALPHA)", "rgba(242,120,154,ALPHA)", "rgba(96,165,250,ALPHA)", "rgba(167,139,250,ALPHA)", "rgba(123,211,196,ALPHA)", "rgba(255,200,120,ALPHA)"];
+    const colors = ["rgba(139,92,246,ALPHA)", "rgba(242,120,154,ALPHA)", "rgba(96,165,250,ALPHA)", "rgba(167,139,250,ALPHA)", "rgba(123,211,196,ALPHA)", "rgba(255,200,120,ALPHA)"];
     for (let i = 0; i < q.nebula; i++) {
       const tex = track(nebulaTexture(colors[i % colors.length], 1000 + i * 77));
       const mat = track(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 }));

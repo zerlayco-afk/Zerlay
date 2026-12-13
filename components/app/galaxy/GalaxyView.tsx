@@ -259,7 +259,7 @@ export function GalaxyView({ initial, rewards, messages, locale }: { initial: Ga
             {!ready ? (
               <div className="absolute inset-0 grid place-items-center bg-[#07060a] text-center" role="status">
                 <div>
-                  <span className="mx-auto block size-10 animate-[spin-slow_2.4s_linear_infinite] rounded-full border-2 border-[#ee8f4a]/30 border-t-[#ee8f4a]" aria-hidden="true" />
+                  <span className="mx-auto block size-10 animate-[spin-slow_2.4s_linear_infinite] rounded-full border-2 border-violet/30 border-t-violet" aria-hidden="true" />
                   <p className="mt-4 text-[14px] text-[#f3e9dc]">{t("loading")}</p>
                   {slow ? <p className="mx-auto mt-1 max-w-xs text-[12.5px] text-[#b8ab9c]">{t("loadingSlow")}</p> : null}
                 </div>
@@ -272,7 +272,7 @@ export function GalaxyView({ initial, rewards, messages, locale }: { initial: Ga
               {GALAXY_CATALOG.map((o) => (
                 <li key={o.id}>
                   <button type="button" onClick={() => open(o.id)} aria-pressed={selected === o.id} className={chip(selected === o.id)}>
-                    <span className={`size-2 rounded-full ${(levels[o.id] ?? 0) >= 1 ? "bg-[#ee8f4a]" : "bg-fg/25"}`} aria-hidden="true" />
+                    <span className={`size-2 rounded-full ${(levels[o.id] ?? 0) >= 1 ? "bg-violet" : "bg-fg/25"}`} aria-hidden="true" />
                     {t(`objects.${o.id}.name`)}
                     <span className="sr-only">, {t(`state.${stateKey(levels[o.id] ?? 0)}`)}</span>
                   </button>
@@ -299,7 +299,7 @@ export function GalaxyView({ initial, rewards, messages, locale }: { initial: Ga
 
       {toast && typeof document !== "undefined" ? createPortal(
         <div key={toast.key} role="status" className="pointer-events-none fixed inset-x-0 top-20 z-[60] flex justify-center px-4">
-          <div className="animate-[pop-in_.35s_ease-out] rounded-2xl border border-[#ee8f4a]/40 bg-ink-900 px-5 py-3 text-center shadow-2xl">
+          <div className="animate-[pop-in_.35s_ease-out] rounded-2xl border border-violet/40 bg-ink-900 px-5 py-3 text-center shadow-2xl">
             <p className="font-display text-[17px] font-semibold">{toast.text}</p>
             <p className="text-[13px] tabular-nums text-muted">−{fmt(toast.cost)} XP</p>
           </div>
@@ -336,7 +336,7 @@ function CardsView({ t, levels, balance, tuning, phase, streak, flashId, fmt, on
           return (
             <li key={o.id}>
               <button type="button" onClick={() => onOpen(o.id)}
-                className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left hover:border-line-strong ${l >= 1 ? "border-[#ee8f4a]/25 bg-[#ee8f4a]/[0.04]" : "border-line bg-fg/[0.02]"} ${flashId === o.id ? "animate-[pop-in_.6s_ease-out]" : ""}`}>
+                className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left hover:border-line-strong ${l >= 1 ? "border-violet/25 bg-violet/[0.04]" : "border-line bg-fg/[0.02]"} ${flashId === o.id ? "animate-[pop-in_.6s_ease-out]" : ""}`}>
                 <GalaxyArt obj={o} level={l} size={64} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{t(`objects.${o.id}.name`)}</span>
@@ -391,7 +391,7 @@ function Panel({ id, t, levels, balance, tuning, phase, streak, dust, busy, erro
           <p className="text-fg-2">{t(`stateDesc.${stateKey(level)}`)}</p>
           <p className="text-muted">{t(`objects.${obj.id}.story`)}</p>
           {level >= 1 ? (
-            <figure className="rounded-xl border border-[#ee8f4a]/25 bg-[#ee8f4a]/[0.05] px-3 py-2">
+            <figure className="rounded-xl border border-violet/25 bg-violet/[0.05] px-3 py-2">
               <figcaption className="text-[11.5px] uppercase tracking-wide text-muted">{t("residentTitle")}</figcaption>
               <blockquote className="mt-0.5 text-fg-2"><q>{t(`residents.${obj.id}`)}</q></blockquote>
             </figure>

@@ -63,7 +63,7 @@ export function PlanetStore({ balance: startBalance, owned: startOwned, prices, 
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
               <p className="flex justify-between text-[12.5px] text-[#b8ab9c]"><span>{t("tabs.collection")}</span><span className="tabular-nums text-[#f3e9dc]" data-testid="planet-progress">{t("discovered", { owned: ownedCount, total: PLANETS.length })}</span></p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={PLANETS.length} aria-valuenow={ownedCount} aria-label={t("tabs.collection")}>
-                <div className="h-full rounded-full bg-gradient-to-r from-[#ee8f4a] to-[#f5c451] transition-[width] duration-700" style={{ width: `${(ownedCount / PLANETS.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-gradient-to-r from-violet to-z-cyan transition-[width] duration-700" style={{ width: `${(ownedCount / PLANETS.length) * 100}%` }} />
               </div>
             </div>
           </div>
@@ -157,8 +157,8 @@ function StoreCard({ body, price, balance, owned, busy, error, celebrate, onBuy,
           ) : (
             <>
               <button type="button" onClick={onBuy} disabled={busy !== null || short > 0} aria-describedby={short > 0 ? `need-${body.id}` : undefined}
-                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#ee8f4a] text-[13.5px] font-semibold text-[#14100c] transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/[0.07] disabled:text-[#c9bdb0] disabled:hover:brightness-100">
-                {busy === body.id ? <span className="size-3.5 animate-spin rounded-full border-2 border-[#14100c]/30 border-t-[#14100c]" aria-hidden="true" /> : short > 0 ? <Lock className="size-3.5" aria-hidden="true" /> : <Coins className="size-3.5" aria-hidden="true" />}
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-violet text-[13.5px] font-semibold text-on-accent transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:bg-white/[0.07] disabled:text-[#c9bdb0] disabled:hover:brightness-100">
+                {busy === body.id ? <span className="size-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current" aria-hidden="true" /> : short > 0 ? <Lock className="size-3.5" aria-hidden="true" /> : <Coins className="size-3.5" aria-hidden="true" />}
                 {busy === body.id ? t("buying") : t("buy", { n: fmt.format(price) })}
               </button>
               {short > 0 ? <p id={`need-${body.id}`} className="mt-1.5 text-center text-[12px] text-[#b8ab9c]">{t("need", { n: fmt.format(short) })}</p> : null}
@@ -182,7 +182,7 @@ function Collection({ owned, cheapest, fmt, onStore }: { owned: Set<string>; che
         {mine.length === 0 ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3" data-testid="collection-empty">
             <p className="text-[13.5px] text-[#d9cdbf]">{t("emptyCollection", { n: fmt.format(cheapest) })}</p>
-            <button type="button" onClick={onStore} className="h-9 rounded-xl bg-[#ee8f4a] px-4 text-[13.5px] font-semibold text-[#14100c] hover:brightness-110">{t("goStore")}</button>
+            <button type="button" onClick={onStore} className="h-9 rounded-xl bg-violet px-4 text-[13.5px] font-semibold text-on-accent hover:brightness-110">{t("goStore")}</button>
           </div>
         ) : (
           <>

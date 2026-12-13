@@ -59,7 +59,7 @@ export function PlanetDetail({ id, balance: startBalance, owned: startOwned, pri
 
           <div className="rounded-2xl border border-line bg-surface p-4" data-testid="planet-buy">
             <div className="mb-3.5 flex items-start gap-2.5 border-b border-line pb-3.5" data-testid="planet-bonus">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ee8f4a]/12 text-[#c8641f]"><Zap className="size-4" aria-hidden="true" /></span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet/12 text-violet-3"><Zap className="size-4" aria-hidden="true" /></span>
               <p className="min-w-0 text-[13px] leading-snug text-fg-2">
                 <span className="block text-[14px] font-semibold text-fg">{t("bonusTitle")}: +{n.format(planetBonusPct(body))}%</span>
                 {t("bonusLong", { pct: n.format(planetBonusPct(body)) })}
@@ -73,8 +73,8 @@ export function PlanetDetail({ id, balance: startBalance, owned: startOwned, pri
             ) : (
               <>
                 <button type="button" onClick={() => buy(id)} disabled={busy !== null || short > 0}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#ee8f4a] text-[14.5px] font-semibold text-[#14100c] transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:bg-fg/[0.07] disabled:text-fg-2 disabled:hover:brightness-100">
-                  {busy ? <span className="size-4 animate-spin rounded-full border-2 border-[#14100c]/30 border-t-[#14100c]" aria-hidden="true" /> : short > 0 ? <Lock className="size-4" aria-hidden="true" /> : <Coins className="size-4" aria-hidden="true" />}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet text-[14.5px] font-semibold text-on-accent transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:bg-fg/[0.07] disabled:text-fg-2 disabled:hover:brightness-100">
+                  {busy ? <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" aria-hidden="true" /> : short > 0 ? <Lock className="size-4" aria-hidden="true" /> : <Coins className="size-4" aria-hidden="true" />}
                   {busy ? t("buying") : t("buy", { n: n.format(price) })}
                 </button>
                 {short > 0 ? <p className="mt-2 text-center text-[12.5px] text-muted">{t("need", { n: n.format(short) })}</p> : null}
@@ -107,7 +107,7 @@ export function PlanetDetail({ id, balance: startBalance, owned: startOwned, pri
         <ul className="mt-4 grid gap-3 md:grid-cols-2" data-testid="planet-unique">
           {list.map((f, k) => (
             <li key={k} className="flex gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-[14px] leading-relaxed">
-              <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-[#14100c]" style={{ background: color }} aria-hidden="true">{k + 1}</span>
+              <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-on-accent" style={{ background: color }} aria-hidden="true">{k + 1}</span>
               <span>{f}</span>
             </li>
           ))}

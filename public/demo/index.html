@@ -44,9 +44,9 @@ html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom
 <style>
 /* Layout: the real app shell (sidebar on desktop, bottom tabs on phones) in ZERLAY's Warm Dawn look (dark or light); every screen runs on local demo state. */
 :root {
-  --bg: #0f0c0a; --panel: #15110e; --panel-2: #1d1814; --line: rgba(255,236,214,.08); --line-2: rgba(255,236,214,.14);
-  --fg: #f7f1ea; --fg-2: #d9cfc4; --muted: #9d9184; --subtle: #6d6359;
-  --violet: #ee8f4a; --violet-2: #f8b86e; --violet-3: #fcd3a5; --green: #7bd389; --orange: #f59e5b; --pink: #f2789a; --gold: #f5c451;
+  --bg: #05060b; --panel: #0d1019; --panel-2: #121522; --line: rgba(255,255,255,.07); --line-2: rgba(255,255,255,.12);
+  --fg: #f3f3f7; --fg-2: #c9cad6; --muted: #8a8ca0; --subtle: #868aa3;
+  --violet: #7c3aed; --violet-2: #8b5cf6; --violet-3: #c4b5fd; --green: #4ade80; --orange: #fb923c; --pink: #f472b6; --gold: #f5c451; --cyan: #22d3ee;
   --sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --tint: 255 255 255; color-scheme: dark;
@@ -54,8 +54,8 @@ html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom
   color-scheme: dark;
 }
 /* Light theme: the visitor's saved choice (shared with the main site), else the system setting. */
-:root[data-theme="light"] { --bg: #f8f3ec; --panel: #fffcf8; --panel-2: #f1e9de; --line: rgba(70,45,20,.10); --line-2: rgba(70,45,20,.17); --fg: #1e1813; --fg-2: #3f342a; --muted: #6f6355; --subtle: #988b7c; --violet-3: #a8481a; --green: #2f8f4e; --orange: #b8571a; --pink: #c43d63; --gold: #b98a12; --tint: 60 40 20; --pink-ink: #9e2a4b; --orange-ink: #8f3f0c; --green-ink: #226b3a; --proto-ink: #8f3f0c; color-scheme: light; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f8f3ec; --panel: #fffcf8; --panel-2: #f1e9de; --line: rgba(70,45,20,.10); --line-2: rgba(70,45,20,.17); --fg: #1e1813; --fg-2: #3f342a; --muted: #6f6355; --subtle: #988b7c; --violet-3: #a8481a; --green: #2f8f4e; --orange: #b8571a; --pink: #c43d63; --gold: #b98a12; --tint: 60 40 20; --pink-ink: #9e2a4b; --orange-ink: #8f3f0c; --green-ink: #226b3a; --proto-ink: #8f3f0c; color-scheme: light; } }
+:root[data-theme="light"] { --bg: #f5f6fb; --panel: #ffffff; --panel-2: #eceef6; --line: rgba(20,24,60,.10); --line-2: rgba(20,24,60,.17); --fg: #12131c; --fg-2: #2f3142; --muted: #555872; --subtle: #5f637e; --violet-3: #6d28d9; --green: #15803d; --orange: #c2410c; --pink: #be185d; --gold: #946200; --tint: 20 24 60; --pink-ink: #9d174d; --orange-ink: #9a3412; --green-ink: #166534; --proto-ink: #9a3412; color-scheme: light; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f5f6fb; --panel: #ffffff; --panel-2: #eceef6; --line: rgba(20,24,60,.10); --line-2: rgba(20,24,60,.17); --fg: #12131c; --fg-2: #2f3142; --muted: #555872; --subtle: #5f637e; --violet-3: #6d28d9; --green: #15803d; --orange: #c2410c; --pink: #be185d; --gold: #946200; --tint: 20 24 60; --pink-ink: #9d174d; --orange-ink: #9a3412; --green-ink: #166534; --proto-ink: #9a3412; color-scheme: light; } }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -72,10 +72,10 @@ aside { position: sticky; top: 0; height: 100vh; height: 100dvh; border-right: 1
 .navlabel { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 12px 10px 4px; }
 .nav { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--muted); text-decoration: none; border: 0; background: none; text-align: left; width: 100%; }
 .nav:hover { color: var(--fg); background: rgb(var(--tint) / .04); }
-.nav[aria-current="page"] { color: var(--fg); background: rgba(238,143,74,.14); }
+.nav[aria-current="page"] { color: var(--fg); background: rgba(139,92,246,.14); }
 .nav svg { width: 17px; height: 17px; flex: none; }
 .me { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 10px; border-top: 1px solid var(--line); }
-.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; background: linear-gradient(135deg, var(--violet), #c75a24); flex: none; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; background: linear-gradient(135deg, var(--violet), #5b21b6); flex: none; }
 .main { min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; gap: 14px; padding-block: 12px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); background: var(--bg); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); }
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
@@ -85,7 +85,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; inset: 0
 .bar.green > i { background: var(--green); }
 .chips { margin-left: auto; display: flex; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.chip.xp { border-color: rgba(238,143,74,.4); color: var(--violet-3); background: rgba(238,143,74,.1); }
+.chip.xp { border-color: rgba(139,92,246,.4); color: var(--violet-3); background: rgba(139,92,246,.1); }
 .proto { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: rgba(251,146,60,.09); border-bottom: 1px solid rgba(251,146,60,.25); font-size: 12.5px; color: var(--fg-2); text-align: center; }
 .proto b { color: var(--proto-ink); }
 .linkbtn { background: none; border: 0; color: var(--violet-3); text-decoration: underline; padding: 0; font-size: inherit; }
@@ -101,7 +101,7 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .kpi .l { font-size: 12px; color: var(--muted); }
 .kpi .v { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 11px; border: 1px solid transparent; font-weight: 500; font-size: 14px; background: linear-gradient(180deg, var(--violet-2), var(--violet)); color: #1b1008; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 11px; border: 1px solid transparent; font-weight: 500; font-size: 14px; background: linear-gradient(180deg, var(--violet-2), var(--violet)); color: #ffffff; text-decoration: none; }
 .btn:hover { filter: brightness(1.1); }
 .btn.sec { background: transparent; border-color: var(--line-2); color: var(--fg-2); }
 .btn.sec:hover { background: rgb(var(--tint) / .05); filter: none; }
@@ -113,7 +113,7 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .pill.high { background: rgba(244,114,182,.14); color: var(--pink-ink); }
 .pill.medium { background: rgba(251,146,60,.14); color: var(--orange-ink); }
 .pill.low { background: rgba(74,222,128,.12); color: var(--green-ink); }
-.pill.v { background: rgba(238,143,74,.16); color: var(--violet-3); }
+.pill.v { background: rgba(139,92,246,.16); color: var(--violet-3); }
 .pill.gold { background: rgba(250,204,21,.14); color: var(--gold); }
 .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .task { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); min-width: 0; }
@@ -127,17 +127,17 @@ h1 { font-size: 26px; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
 .empty { text-align: center; color: var(--muted); padding: 28px 10px; border: 1px dashed var(--line-2); border-radius: 14px; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .tab { height: 32px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--muted); font-size: 13px; }
-.tab[aria-pressed="true"] { border-color: rgba(238,143,74,.45); background: rgba(238,143,74,.12); color: var(--fg); }
+.tab[aria-pressed="true"] { border-color: rgba(139,92,246,.45); background: rgba(139,92,246,.12); color: var(--fg); }
 .ring { position: relative; width: min(260px, 70vw); aspect-ratio: 1; max-width: 100%; margin: 0 auto; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring .c { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-content: center; text-align: center; }
 .ring .time { font-family: var(--mono); font-size: clamp(40px, 11vw, 58px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .ring .state { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--violet-3); }
-.next { border: 1px solid rgba(238,143,74,.35); background: rgba(238,143,74,.07); border-radius: 16px; padding: 18px; }
+.next { border: 1px solid rgba(139,92,246,.35); background: rgba(139,92,246,.07); border-radius: 16px; padding: 18px; }
 .eyebrow { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--violet-3); font-weight: 500; margin: 0; }
 .msgs { display: grid; gap: 12px; }
 .msg { max-width: 88%; padding: 12px 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
-.msg.me { margin-left: auto; background: rgba(238,143,74,.16); border-color: rgba(238,143,74,.3); }
+.msg.me { margin-left: auto; background: rgba(139,92,246,.16); border-color: rgba(139,92,246,.3); }
 .plan { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 .plan li { padding: 9px 11px; border-radius: 10px; background: rgb(var(--tint) / .04); }
 .plan small { color: var(--muted); display: block; }
@@ -178,7 +178,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
 @supports not (aspect-ratio: 1) { .ring { height: min(260px, 70vw); } .heat i { height: 0; padding-top: 100%; } }
 .bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 10px; }
 .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; font-size: 11px; color: var(--muted); }
-.bars span { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--violet-2), #c75a24); min-height: 3px; }
+.bars span { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--violet-2), #5b21b6); min-height: 3px; }
 .tabbar, .sheet { display: none; }
 .intro .card { max-width: 400px; }
 .intro .dots { display: flex; gap: 6px; } .intro .dots i { width: 22px; height: 4px; border-radius: 4px; background: rgb(var(--tint) / .14); } .intro .dots i.on { background: var(--violet-2); }
@@ -303,10 +303,10 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
   const ACH = CONFIG.achievements.map((a) => ({ ...a, test: (st) => METRIC[a.metric](st) >= a.n }));
   // Store prices and levels come from the config; only the preview art lives here. ink = glyph colour on the swatch.
   const ART = {
-    "avatar-rocket": { sw: "linear-gradient(135deg,#ee8f4a,#c75a24)", g: "R", ink: "#1b1008" },
+    "avatar-rocket": { sw: "linear-gradient(135deg,#8b5cf6,#5b21b6)", g: "R", ink: "#ffffff" },
     "avatar-bolt": { sw: "linear-gradient(135deg,#fb923c,#f472b6)", g: "Z", ink: "#1b1008" },
     "title-zero-delay": { sw: "linear-gradient(135deg,#2c241d,#1a1511)", g: "Aa", ink: "#f7f1ea" },
-    "frame-aurora": { sw: "linear-gradient(135deg,#4ade80,#60a5fa,#ee8f4a)", g: "◯", ink: "#10233a" },
+    "frame-aurora": { sw: "linear-gradient(135deg,#4ade80,#60a5fa,#22d3ee)", g: "◯", ink: "#10233a" },
     "accent-emerald": { sw: "linear-gradient(135deg,#34d399,#059669)", g: "●", ink: "#f2fff8" },
     "widget-heatmap": { sw: "#14231a", g: "", ink: "#f2fff8", heat: true },
   };
@@ -446,7 +446,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
     T.task = task || ""; if (!T.run) T.taskId = taskId || null;
     const C = 2 * Math.PI * 46, pct = 1 - T.left / (T.mins * 60);
     const mm = String(Math.floor(T.left / 60)).padStart(2, "0"), ss = String(T.left % 60).padStart(2, "0");
-    return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#f8b86e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
+    return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
       <div class="c"><div class="time" id="clock" role="timer">${mm}:${ss}</div><div class="state" id="tstate">${T.run ? "Focus" : T.left === 0 ? "Time’s up" : "Ready"}</div></div></div>
       <div class="row" style="justify-content:center;margin-top:14px" role="group" aria-label="Session length">${CONFIG.timerPresets.map((m) => `<button class="tab" type="button" data-mins="${m}" aria-pressed="${T.mins === m}">${m} min</button>`).join("")}</div>
       <p class="sub" style="margin:10px 0 0;font-size:12px">Demo speed: 1 second counts as ${SPEED}. In the app the timer runs in real time on the server.</p>
@@ -591,7 +591,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
       const C = 2 * Math.PI * 46, pct = 1 - GT.left / SPRINT.seconds;
       panel = `<h2 id="gstep">2 · Demo sprint <span class="pill medium" style="margin-left:6px">shortened to ${SPRINT.seconds} s</span></h2><p class="sub" style="margin:6px 0 4px">Focusing on: <b>${esc(task ? task.title : "your task")}</b></p>
         <p class="sub" style="margin:0 0 10px;font-size:12.5px">Demo only: this ${SPRINT.seconds}-second sprint pays a +${SPRINT.bonusXp} XP demo bonus. In the app, XP comes from real focus sessions (${TIERS[0][0]} min = +${TIERS[0][1]} XP).</p>
-        <div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="garc" cx="50" cy="50" r="46" fill="none" stroke="#f8b86e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
+        <div class="ring" style="margin:0 auto"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgb(var(--tint) / .1)" stroke-width="5"/><circle id="garc" cx="50" cy="50" r="46" fill="none" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
         <div class="c"><div class="time" id="gclock" role="timer">00:${String(GT.left).padStart(2, "0")}</div><div class="state">${GT.run ? "Focus" : "Ready"}</div></div></div>
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" id="gstart">${GT.run ? "Pause" : GT.left < SPRINT.seconds ? "Resume" : "Start demo sprint"}</button></div>`;
     } else if (G.step === "spend") panel = `<h2 id="gstep">3 · Spend your XP</h2><div class="row" style="justify-content:space-between;margin-top:10px"><span><b>Dawn Beacon</b><br><small style="color:var(--muted)">Beacon · Dormant · ${WORLD_COST} XP</small></span>
@@ -601,7 +601,7 @@ ul.feat li::before { content: "✓"; color: var(--green); margin-right: 8px; }
         <p class="sub" style="margin:0 0 14px">In the demo one purchase wakes this mini system. In your account each of the ${CONFIG.galaxy.worlds} worlds wakes separately with XP from focus, and your streak lights the star.</p>
         <div class="row"><a class="btn" href="/signup">Create your free account</a><button class="btn sec" type="button" id="gagain">Do another sprint</button></div>`;
     const order = ["pick", "sprint", "spend", "done"], at = order.indexOf(G.step);
-    const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#f8b86e" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
+    const steps = `<ol aria-label="Progress: step ${at + 1} of 4" style="list-style:none;display:flex;gap:6px;margin:0;padding:0">${order.map((s, i) => `<li aria-hidden="true" style="flex:1;height:4px;border-radius:4px;background:${i <= at ? "#8b5cf6" : "rgb(var(--tint) / .12)"}"></li>`).join("")}</ol>`;
     return `<div class="ph"><div><h1>Your galaxy</h1><p class="sub gxsub">Every finished focus session brings XP. Spend it to wake a sleeping star system.</p></div></div>
       <div class="grid g2"><div class="card gxcard ${G.beacon ? "awake" : ""}"><canvas id="gx" aria-hidden="true"></canvas>
       <p class="sr-only" id="gx-desc">${G.beacon ? "The Dawn Beacon glows warm near the star." : "A grey, sleeping star system. The Dawn Beacon is dormant."}</p></div><div class="card" style="display:flex;flex-direction:column;gap:18px"><div style="margin:auto 0">${panel}</div>${steps}</div></div>

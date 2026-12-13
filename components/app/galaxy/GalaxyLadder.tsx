@@ -118,7 +118,7 @@ export function GalaxyLadder({ t, initial, balance, fmt, onUnlocked, onOwned }: 
                 ) : (
                   <>
                     <button type="button" onClick={() => unlock(s.id)} disabled={!c.ok || busy !== null}
-                      className="w-full rounded-xl bg-[#ee8f4a] px-3 py-2 text-[13px] font-medium text-[#14100c] disabled:cursor-not-allowed disabled:bg-fg/[0.08] disabled:text-muted">
+                      className="w-full rounded-xl bg-violet px-3 py-2 text-[13px] font-medium text-on-accent disabled:cursor-not-allowed disabled:bg-fg/[0.08] disabled:text-muted">
                       {busy === s.id ? t("ladder.unlocking") : t("ladder.unlock", { xp: fmt(cost) })}
                     </button>
                     {!c.ok ? (

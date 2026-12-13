@@ -101,7 +101,7 @@ function Daily({ t, items }: { t: T; items: RewardsInitial["daily"] }) {
           <li key={d.id} data-daily={d.id} data-done={d.done} className={`rounded-xl border p-3 ${d.done ? "border-z-green/40 bg-z-green/[0.06]" : "border-line"}`}>
             <p className="text-[13.5px] font-medium">{t(`daily.items.${d.id}`)}</p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-valuenow={d.value} aria-valuemin={0} aria-valuemax={d.target} aria-label={t(`daily.items.${d.id}`)}>
-              <div className={`h-full rounded-full ${d.done ? "bg-z-green" : "bg-[#ee8f4a]"}`} style={{ width: `${(d.value / d.target) * 100}%` }} />
+              <div className={`h-full rounded-full ${d.done ? "bg-z-green" : "bg-violet"}`} style={{ width: `${(d.value / d.target) * 100}%` }} />
             </div>
             <p className="mt-1.5 flex justify-between text-[12px] text-muted">
               <span className="tabular-nums">{d.value}/{d.target}</span>
@@ -181,7 +181,7 @@ function Shop({ t, owned, tier, inventory, balance, prices, fmt, onBought }: {
                 <p className="mt-1 text-[12.5px] leading-snug text-[#d9cdbf]">{t(`items.${item.id}.desc`)}</p>
                 <div className="mt-auto pt-2">
                   <button type="button" onClick={() => buy(item)} disabled={!c.ok || busy !== null}
-                    className="w-full rounded-lg bg-[#ee8f4a] px-3 py-1.5 text-[13px] font-medium text-[#14100c] disabled:cursor-not-allowed disabled:opacity-40">
+                    className="w-full rounded-lg bg-violet px-3 py-1.5 text-[13px] font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-40">
                     {busy === item.id ? t("shop.buying") : t("shop.buy", { xp: fmt(cost) })}
                   </button>
                   {why ? <p className="mt-1 text-[11.5px] text-[#b8ab9c]">{why}</p> : null}
@@ -371,7 +371,7 @@ function Arrange({ t, owned, inventory, layouts, showGalaxy, isPublic, username 
               return (
                 <button key={p.id} type="button" data-placed={inst!.item_id}
                   aria-label={instName(p.id)} aria-pressed={selected === p.id}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#ee8f4a] ${selected === p.id ? "ring-2 ring-[#ee8f4a]/80" : ""}`}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-violet-2 ${selected === p.id ? "ring-2 ring-violet-2/80" : ""}`}
                   style={{ left: `${((p.x + 1) / 2) * 100}%`, top: `${((p.y + 1) / 2) * 100}%`, width: `${pct}%`, aspectRatio: "1", transform: `translate(-50%, -50%) rotate(${p.rot}deg)`, cursor: "grab" }}
                   onPointerDown={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { id: p.id, pointer: e.pointerId }; setSelected(p.id); }}
                   onPointerMove={(e) => { if (drag.current?.id !== p.id) return; const m = toMap(e); pRef.current = pRef.current.map((q) => (q.id === p.id ? { ...q, ...m } : q)); setPlacements(pRef.current); }}
@@ -421,7 +421,7 @@ function Arrange({ t, owned, inventory, layouts, showGalaxy, isPublic, username 
         <Card className="p-4">
           <h3 className="text-[14px] font-semibold">{t("shop.visitTitle")}</h3>
           <label className="mt-2 flex cursor-pointer items-start gap-2 text-[13px]">
-            <input type="checkbox" className="mt-0.5 size-4 accent-[#ee8f4a]" checked={show} onChange={(e) => toggleShow(e.target.checked)} data-testid="show-galaxy" />
+            <input type="checkbox" className="mt-0.5 size-4 accent-violet" checked={show} onChange={(e) => toggleShow(e.target.checked)} data-testid="show-galaxy" />
             <span>{t("shop.visitToggle")}</span>
           </label>
           <p className="mt-1.5 text-[12px] text-muted">{t("shop.visitNote")}</p>

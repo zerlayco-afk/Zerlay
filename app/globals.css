@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
-/* ZERLAY design tokens: "Warm Dawn"
-   One warm charcoal canvas; ember (amber-coral) is the action and progress colour, gold is XP.
-   The token names --color-violet* are kept for compatibility: they hold the ACCENT colour
-   (ember by default, or the accent theme the user picked in the store). See docs/DESIGN.md. */
+/* ZERLAY design tokens: midnight navy canvas, electric violet for action and AI moments,
+   cyan for highlights (XP, progress, galaxy). The --color-violet* tokens hold the ACCENT colour
+   (violet by default, or the accent theme the user picked in the store). See docs/DESIGN.md. */
 @theme {
-  --color-ink-950: #0f0c0a;
-  --color-ink-900: #15110e;
-  --color-ink-850: #1a1511;
-  --color-ink-800: #211b16;
-  --color-ink-700: #2c241d;
-  --color-line: rgb(255 236 214 / 0.075);
-  --color-line-strong: rgb(255 236 214 / 0.13);
-  --color-fg: #f7f1ea;
-  --color-fg-2: #d9cfc4;
-  --color-muted: #9d9184;
-  --color-subtle: #8c8073;
+  --color-ink-950: #05060b;
+  --color-ink-900: #090b13;
+  --color-ink-850: #0d1019;
+  --color-ink-800: #121522;
+  --color-ink-700: #1a1e2e;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.12);
+  --color-fg: #f3f3f7;
+  --color-fg-2: #c9cad6;
+  --color-muted: #8a8ca0;
+  --color-subtle: #868aa3;
 
-  /* Accent (ember). violet-3 is the accent used for text and icons on the canvas. */
-  --color-violet: #ee8f4a;
-  --color-violet-2: #f8b86e;
-  --color-violet-3: #fcd3a5;
-  --color-violet-deep: #c75a24;
-  --color-on-accent: #1b1008;
+  /* Accent (electric violet). violet-3 is the accent used for text and icons on the canvas. */
+  --color-violet: #7c3aed;
+  --color-violet-2: #8b5cf6;
+  --color-violet-3: #c4b5fd;
+  --color-violet-deep: #5b21b6;
+  --color-on-accent: #ffffff;
+  --color-z-cyan: #22d3ee;
 
-  --color-z-green: #7bd389;
+  --color-z-green: #4ade80;
   --color-gold: #f0b100;
-  --color-z-pink: #f2789a;
-  --color-z-blue: #8ab4e8;
-  --color-z-orange: #f59e5b;
+  --color-z-pink: #f472b6;
+  --color-z-blue: #60a5fa;
+  --color-z-orange: #fb923c;
 
   --font-sans: var(--font-sans-text), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-heading), var(--font-sans-text), ui-sans-serif, system-ui, sans-serif;
@@ -47,7 +47,7 @@
   @keyframes blink { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4 } 30% { transform: translateY(-4px); opacity: 1 } }
 }
 
-:root { color-scheme: dark; --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01); --tg-1: #fff6ec; --tg-2: #fcd3a5; --tg-3: #ee8f4a; }
+:root { color-scheme: dark; --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01); --tg-1: #ffffff; --tg-2: #c4b5fd; --tg-3: #22d3ee; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 body {
@@ -59,7 +59,7 @@ body {
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
 }
-::selection { background: rgb(238 143 74 / 0.4); color: var(--color-fg); }
+::selection { background: rgb(139 92 246 / 0.45); color: var(--color-fg); }
 
 :focus-visible { outline: 2px solid var(--color-violet-2); outline-offset: 3px; border-radius: 6px; }
 
@@ -109,7 +109,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .tilt.is-tilting { transition: transform 0.08s linear, border-color 0.3s; }
 .tilt::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(238 143 74 / 0.14), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(139 92 246 / 0.16), transparent 45%);
   transition: opacity 0.3s;
 }
 .tilt:hover::before { opacity: 1; }
@@ -146,54 +146,54 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
    ========================================================================= */
 .zapp { background: var(--color-ink-950); color: var(--color-fg); }
 :root[data-theme="light"], .zapp[data-theme="light"] {
-  --color-ink-950: #f8f3ec; --color-ink-900: #fffcf8; --color-ink-850: #fffaf4; --color-ink-800: #f1e9de; --color-ink-700: #e6dccd;
-  --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
-  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #625649; --color-subtle: #776b5d;
-  --color-violet-3: #a8481a;
-  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16; --color-gold: #946200;
+  --color-ink-950: #f5f6fb; --color-ink-900: #ffffff; --color-ink-850: #fbfbfe; --color-ink-800: #eceef6; --color-ink-700: #dfe2ee;
+  --color-line: rgb(20 24 60 / 0.10); --color-line-strong: rgb(20 24 60 / 0.17);
+  --color-fg: #12131c; --color-fg-2: #2f3142; --color-muted: #555872; --color-subtle: #5f637e;
+  --color-violet-3: #6d28d9; --color-z-cyan: #0e7490;
+  --color-z-green: #15803d; --color-z-pink: #be185d; --color-z-blue: #1d4ed8; --color-z-orange: #c2410c; --color-gold: #946200;
   --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
-  --tg-1: #2a1a10; --tg-2: #a8481a; --tg-3: #d9682e;
+  --tg-1: #1e1048; --tg-2: #6d28d9; --tg-3: #0e7490;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]), .zapp[data-theme="system"] {
-  --color-ink-950: #f8f3ec; --color-ink-900: #fffcf8; --color-ink-850: #fffaf4; --color-ink-800: #f1e9de; --color-ink-700: #e6dccd;
-  --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
-  --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #625649; --color-subtle: #776b5d;
-  --color-violet-3: #a8481a;
-  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16; --color-gold: #946200;
+  --color-ink-950: #f5f6fb; --color-ink-900: #ffffff; --color-ink-850: #fbfbfe; --color-ink-800: #eceef6; --color-ink-700: #dfe2ee;
+  --color-line: rgb(20 24 60 / 0.10); --color-line-strong: rgb(20 24 60 / 0.17);
+  --color-fg: #12131c; --color-fg-2: #2f3142; --color-muted: #555872; --color-subtle: #5f637e;
+  --color-violet-3: #6d28d9; --color-z-cyan: #0e7490;
+  --color-z-green: #15803d; --color-z-pink: #be185d; --color-z-blue: #1d4ed8; --color-z-orange: #c2410c; --color-gold: #946200;
   --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
-  --tg-1: #2a1a10; --tg-2: #a8481a; --tg-3: #d9682e;
+  --tg-1: #1e1048; --tg-2: #6d28d9; --tg-3: #0e7490;
   color-scheme: light;
   }
 }
 .zapp[data-theme="dark"] {
-  --color-ink-950: #0f0c0a; --color-ink-900: #15110e; --color-ink-850: #1a1511; --color-ink-800: #211b16; --color-ink-700: #2c241d;
-  --color-line: rgb(255 236 214 / 0.075); --color-line-strong: rgb(255 236 214 / 0.13);
-  --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #8c8073;
-  --color-violet-3: #fcd3a5;
-  --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b; --color-gold: #f0b100;
+  --color-ink-950: #05060b; --color-ink-900: #090b13; --color-ink-850: #0d1019; --color-ink-800: #121522; --color-ink-700: #1a1e2e;
+  --color-line: rgb(255 255 255 / 0.07); --color-line-strong: rgb(255 255 255 / 0.12);
+  --color-fg: #f3f3f7; --color-fg-2: #c9cad6; --color-muted: #8a8ca0; --color-subtle: #868aa3;
+  --color-violet-3: #c4b5fd; --color-z-cyan: #22d3ee;
+  --color-z-green: #4ade80; --color-z-pink: #f472b6; --color-z-blue: #60a5fa; --color-z-orange: #fb923c; --color-gold: #f0b100;
   --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
-  --tg-1: #fff6ec; --tg-2: #fcd3a5; --tg-3: #ee8f4a;
+  --tg-1: #ffffff; --tg-2: #c4b5fd; --tg-3: #22d3ee;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   .zapp[data-theme="system"] {
-  --color-ink-950: #0f0c0a; --color-ink-900: #15110e; --color-ink-850: #1a1511; --color-ink-800: #211b16; --color-ink-700: #2c241d;
-  --color-line: rgb(255 236 214 / 0.075); --color-line-strong: rgb(255 236 214 / 0.13);
-  --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #8c8073;
-  --color-violet-3: #fcd3a5;
-  --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b; --color-gold: #f0b100;
+  --color-ink-950: #05060b; --color-ink-900: #090b13; --color-ink-850: #0d1019; --color-ink-800: #121522; --color-ink-700: #1a1e2e;
+  --color-line: rgb(255 255 255 / 0.07); --color-line-strong: rgb(255 255 255 / 0.12);
+  --color-fg: #f3f3f7; --color-fg-2: #c9cad6; --color-muted: #8a8ca0; --color-subtle: #868aa3;
+  --color-violet-3: #c4b5fd; --color-z-cyan: #22d3ee;
+  --color-z-green: #4ade80; --color-z-pink: #f472b6; --color-z-blue: #60a5fa; --color-z-orange: #fb923c; --color-gold: #f0b100;
   --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
-  --tg-1: #fff6ec; --tg-2: #fcd3a5; --tg-3: #ee8f4a;
+  --tg-1: #ffffff; --tg-2: #c4b5fd; --tg-3: #22d3ee;
   color-scheme: dark;
   }
 }
-.zapp[data-accent="emerald"] { --color-violet: #10b981; --color-violet-2: #34d399; --color-violet-deep: #047857; }
-.zapp[data-accent="ocean"]   { --color-violet: #3b82f6; --color-violet-2: #60a5fa; --color-violet-deep: #1d4ed8; }
-.zapp[data-accent="sunset"]  { --color-violet: #e8573f; --color-violet-2: #f6927a; --color-violet-deep: #b23a26; }
-.zapp[data-accent="rose"]    { --color-violet: #ec4899; --color-violet-2: #f472b6; --color-violet-deep: #be185d; }
-.zapp[data-accent="aurum"]   { --color-violet: #eab308; --color-violet-2: #facc15; --color-violet-deep: #a16207; }
+.zapp[data-accent="emerald"] { --color-on-accent: #0b0716; --color-violet: #10b981; --color-violet-2: #34d399; --color-violet-deep: #047857; }
+.zapp[data-accent="ocean"]   { --color-on-accent: #0b0716; --color-violet: #3b82f6; --color-violet-2: #60a5fa; --color-violet-deep: #1d4ed8; }
+.zapp[data-accent="sunset"]  { --color-on-accent: #0b0716; --color-violet: #e8573f; --color-violet-2: #f6927a; --color-violet-deep: #b23a26; }
+.zapp[data-accent="rose"]    { --color-on-accent: #0b0716; --color-violet: #ec4899; --color-violet-2: #f472b6; --color-violet-deep: #be185d; }
+.zapp[data-accent="aurum"]   { --color-on-accent: #0b0716; --color-violet: #eab308; --color-violet-2: #facc15; --color-violet-deep: #a16207; }
 .zapp[data-theme="dark"][data-accent="emerald"] { --color-violet-3: #a7f3d0; }
 .zapp[data-theme="dark"][data-accent="ocean"] { --color-violet-3: #bfdbfe; }
 .zapp[data-theme="dark"][data-accent="sunset"] { --color-violet-3: #fbc3b5; }
@@ -204,7 +204,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 .zapp[data-bg="nebula"] .zapp-bg { background: radial-gradient(60% 50% at 80% 0%, color-mix(in srgb, var(--color-violet) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 0% 100%, color-mix(in srgb, var(--color-z-pink) 12%, transparent), transparent 70%); }
 .zapp[data-bg="aurora"] .zapp-bg { background: radial-gradient(50% 40% at 0% 0%, color-mix(in srgb, var(--color-z-green) 16%, transparent), transparent 70%), radial-gradient(50% 40% at 100% 100%, color-mix(in srgb, var(--color-z-blue) 16%, transparent), transparent 70%); }
 .zapp[data-bg="grid"] .zapp-bg { background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px); background-size: 40px 40px; }
-.zapp[data-bg="prism"] .zapp-bg { background: conic-gradient(from 200deg at 70% 0%, color-mix(in srgb, #a5f3fc 14%, transparent), color-mix(in srgb, #fcd3a5 16%, transparent), color-mix(in srgb, #f9a8d4 12%, transparent), transparent 60%); }
+.zapp[data-bg="prism"] .zapp-bg { background: conic-gradient(from 200deg at 70% 0%, color-mix(in srgb, #a5f3fc 14%, transparent), color-mix(in srgb, #c4b5fd 16%, transparent), color-mix(in srgb, #f9a8d4 12%, transparent), transparent 60%); }
 
 @keyframes xp-float { 0% { opacity: 0; transform: translateY(8px) scale(.9) } 15% { opacity: 1; transform: none } 80% { opacity: 1 } 100% { opacity: 0; transform: translateY(-24px) } }
 @keyframes pop-in { 0% { opacity: 0; transform: scale(.85) } 60% { transform: scale(1.04) } 100% { opacity: 1; transform: none } }
@@ -213,14 +213,14 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 @keyframes check-pop { 0% { transform: scale(.6) } 60% { transform: scale(1.2) } 100% { transform: scale(1) } }
 @keyframes shimmer { 0% { background-position: -400px 0 } 100% { background-position: 400px 0 } }
 .skeleton { background: linear-gradient(90deg, var(--color-ink-800) 0, var(--color-ink-700) 50%, var(--color-ink-800) 100%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 10px; }
-.zapp[data-accent="platinum"] { --color-violet: #94a3b8; --color-violet-2: #cbd5e1; --color-violet-deep: #475569; }
+.zapp[data-accent="platinum"] { --color-on-accent: #0b0716; --color-violet: #94a3b8; --color-violet-2: #cbd5e1; --color-violet-deep: #475569; }
 .zapp[data-theme="dark"][data-accent="platinum"] { --color-violet-3: #e2e8f0; }
 
 /* Accent buttons and chips: text colour that stays readable on every accent theme. */
 @utility text-on-accent { color: var(--color-on-accent); }
 
 /* Calm mode for the focus timer and execution screens: muted accent, no decorative background. */
-.zapp .calm { --color-violet: #c99a72; --color-violet-2: #dcb48e; --color-violet-deep: #9a6a45; }
+.zapp .calm { --color-violet: #6d5bb5; --color-violet-2: #8577c4; --color-violet-deep: #4c3d8f; }
 .zapp:has(.calm) .zapp-bg { opacity: 0; transition: opacity .6s; }
 
 /* Accent text on a dark canvas when the app follows a dark system theme. */
@@ -247,7 +247,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 }
 .planet-hero::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 70% at 85% 0%, color-mix(in srgb, var(--rc, #ee8f4a) 22%, transparent), transparent 70%),
+  background: radial-gradient(60% 70% at 85% 0%, color-mix(in srgb, var(--rc, #8b5cf6) 22%, transparent), transparent 70%),
               radial-gradient(50% 60% at 0% 100%, #5a2fa833, transparent 70%);
 }
 .planet-card:hover, .planet-card:focus-within { box-shadow: 0 18px 50px -24px var(--rc), 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent); }
