@@ -14,7 +14,6 @@ import { Alert, Card } from "@/components/app/ui";
 import { GalaxyLadder, type LadderInitial } from "./GalaxyLadder";
 import { ItemArt } from "./ItemArt";
 import { FlatOr3D, GalaxyTilt } from "./GalaxyTilt";
-import { SolarSystem } from "@/components/app/planets/SolarSystem";
 import { useFeedback } from "@/components/app/RewardProvider";
 
 export type Instance = { id: string; item_id: string; source: "purchase" | "collectible" };
@@ -59,7 +58,6 @@ export function GalaxyRewards({ t, initial, balance, setBalance, fmt }: {
 
   return (
     <section aria-label={t("shop.tabsLabel")} className="space-y-3">
-      <SolarSystem t={t} ownedIds={inventory.map((i) => i.item_id)} prices={initial.itemPrices} fmt={fmt} />
       <div role="tablist" aria-label={t("shop.tabsLabel")} className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line-strong p-1 [scrollbar-width:none]">
         {TABS.map((k, i) => (
           <button key={k} ref={(el) => { tabRefs.current[i] = el; }} role="tab" type="button" id={`gtab-${k}`} aria-controls={`gpanel-${k}`} aria-selected={tab === k} tabIndex={tab === k ? 0 : -1}

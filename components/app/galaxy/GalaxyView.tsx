@@ -17,6 +17,7 @@ import { makeT, type MessageTree, type T } from "@/lib/i18n/t";
 import { Alert, Card, ProgressBar, Pill } from "@/components/app/ui";
 import { GalaxyArt, StarArt } from "./GalaxyArt";
 import { GalaxyRewards, type RewardsInitial } from "./GalaxyRewards";
+import { SolarSystem } from "@/components/app/planets/SolarSystem";
 import type { Quality } from "./engine";
 
 const GalaxyScene = dynamic(() => import("./GalaxyScene").then((m) => m.GalaxyScene), { ssr: false });
@@ -282,11 +283,20 @@ export function GalaxyView({ initial, rewards, messages, locale }: { initial: Ga
           </nav>
         </div>
       ) : (
-        <CardsView t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} flashId={flashId} fmt={fmt} onOpen={open} />
+        <div className="order-2 sm:order-none">
+          <CardsView t={t} levels={levels} balance={balance} tuning={initial.tuning} phase={phase} streak={initial.streak} flashId={flashId} fmt={fmt} onOpen={open} />
+        </div>
       )}
 
+      {/* On a phone the Solar System comes before the object list; on wider screens it follows the galaxy. */}
       {rewards ? (
-        <div className={view === "3d" ? "order-3 sm:order-none" : ""}>
+        <div className={view === "3d" ? "order-3 sm:order-none" : "order-1 sm:order-none"}>
+          <SolarSystem t={t} ownedIds={rewards.inventory.map((i) => i.item_id)} prices={rewards.itemPrices} fmt={fmt} />
+        </div>
+      ) : null}
+
+      {rewards ? (
+        <div className={view === "3d" ? "order-4 sm:order-none" : "order-3 sm:order-none"}>
           <GalaxyRewards t={t} initial={rewards} balance={balance} setBalance={setBalance} fmt={fmt} />
         </div>
       ) : null}
@@ -320,7 +330,7 @@ function CardsView({ t, levels, balance, tuning, phase, streak, flashId, fmt, on
   return (
     <section aria-label={t("list.title")} className="space-y-4">
       <p className="text-[12.5px] text-muted">{t("view2dNote")}</p>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="galaxy-objects">
         <li>
           <button type="button" onClick={() => onOpen("star")} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-fg/[0.02] p-3 text-left hover:border-line-strong">
             <StarArt phase={phase} size={64} />

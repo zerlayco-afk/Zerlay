@@ -99,7 +99,7 @@ export function StoreView({ items, balance, level, history, cat, initialFilter =
                   <p className="mt-1 flex-1 text-[12.5px] text-muted">{i.description}{!exclusive && i.min_level > level && !i.owned ? <span className="mt-1 block text-[11.5px] text-subtle">{t("reqLevel", { n: i.min_level })}</span> : null}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-4">
                     {exclusive ? <span className="text-[12px] text-muted">{i.available ? t("included") : t("planName", { tier: tierName(i.tier_required) })}</span>
-                      : <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" />{num(i.price_xp)}</span>}
+                      : <span className="inline-flex items-center gap-1 text-[14px] font-semibold"><Zap className="size-3.5 text-violet-3" aria-hidden="true" />{num(i.price_xp)} XP</span>}
                     {i.owned || (exclusive && i.available) ? (
                       i.category === "widget" ? <span className="text-[12px] text-muted">{t("enableHome")}</span>
                         : <Button size="sm" variant={i.equipped ? "secondary" : "primary"} onClick={() => equip(i)} loading={pending}>{i.equipped ? t("unequip") : t("equip")}</Button>

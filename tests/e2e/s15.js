@@ -33,9 +33,10 @@ const navHrefs = (p) => p.locator('aside nav a').evaluateAll((as) => as.map((a) 
 
   // ---------------------------------------------------------------- menus
   const sn = await navHrefs(S.p), tn = await navHrefs(T.p), pn = await navHrefs(P.p);
-  ok('Student menu puts Study and Classes first', sn[1] === '/app/study' && sn[2] === '/app/classes', sn.slice(0, 4).join(' '));
-  ok('Teacher menu puts Classes first', tn[1] === '/app/classes', tn.slice(0, 3).join(' '));
-  ok('Personal menu unchanged (Tasks, Projects first)', pn[1] === '/app/tasks' && pn[2] === '/app/projects');
+  const MAIN = ['/app', '/app/tasks', '/app/focus', '/app/coach', '/app/galaxy', '/app/store']; const head = (n, k) => n.slice(0, k).join(' ');
+  ok('Student menu: 6 main items, then Study; Classes under More', head(sn, 7) === [...MAIN, '/app/study'].join(' ') && sn.indexOf('/app/classes') > 7, sn.join(' '));
+  ok('Teacher menu: 6 main items, then Classes; Study under More', head(tn, 7) === [...MAIN, '/app/classes'].join(' ') && tn.indexOf('/app/study') > 7, tn.join(' '));
+  ok('Personal menu: 6 main items, Study and Classes under More', head(pn, 6) === MAIN.join(' ') && pn.indexOf('/app/study') > 6 && pn.indexOf('/app/classes') > 6, pn.join(' '));
   ok('Every page stays reachable for every type', ['/app/study', '/app/classes', '/app/tasks', '/app/focus', '/app/analytics'].every((h) => sn.includes(h) && tn.includes(h) && pn.includes(h)));
 
   // ---------------------------------------------------------------- home pages
@@ -77,7 +78,7 @@ const navHrefs = (p) => p.locator('aside nav a').evaluateAll((as) => as.map((a) 
   await P.p.waitForTimeout(1500);
   ok('Switch account type in Settings', q(`select account_type from users where id='${P.uid}'`) === 'teacher');
   await P.p.goto(B + '/app'); await P.p.waitForLoadState('networkidle');
-  ok('Menu follows the new type', (await navHrefs(P.p))[1] === '/app/classes');
+  ok('Menu follows the new type', (await navHrefs(P.p))[6] === '/app/classes');
 
   // ---------------------------------------------------------------- Russian + phone
   q(`update users set locale='ru' where id='${S.uid}'`);

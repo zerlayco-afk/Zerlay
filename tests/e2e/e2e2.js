@@ -64,7 +64,7 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   ok('No negative balances possible (DB constraint)', (() => { try { q(`update users set xp_balance = -1 where id='${uidA}'`); return false; } catch { return true; } })());
 
   // ---------------------------------------------------------------- store
-  await a.goto(B + '/app/store'); await W(a, 500);
+  await a.goto(B + '/app/store?cat=rewards'); await W(a, 500);
   const titleCard = a.locator('article', { hasText: 'Title: Early Bird' });
   await titleCard.locator('button:has-text("Unlock")').click(); await W(a, 300);
   // double click the confirm button quickly
@@ -75,7 +75,7 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   await titleCard.locator('button:has-text("Equip")').click(); await W(a, 1200);
   ok('Equip item', q(`select item_id from equipped_items where user_id='${uidA}' and slot='title'`) === 'title-early-bird');
   ok('Expensive item shows XP shortfall', (await a.locator('article', { hasText: 'Crown avatar' }).locator('text="Level 4"').count()) === 1);
-  ok('Plan exclusive not buyable (Upgrade link)', (await a.locator('button[role=tab]:has-text("Plan exclusives")').click().then(() => W(a, 300)).then(() => a.locator('article', { hasText: 'Aurum accent' }).locator('a:has-text("Upgrade")').count())) === 1);
+  ok('Plan exclusive not buyable (Upgrade link)', (await a.goto(B + '/app/store?cat=themes&tab=plan').then(() => W(a, 300)).then(() => a.locator('article', { hasText: 'Aurum accent' }).locator('a:has-text("Upgrade")').count())) === 1);
   ok('Leaderboard XP excludes purchase', q(`select coalesce(sum(amount),0) from xp_transactions where user_id='${uidA}' and competitive and amount>0`) === '130');
 
   // ---------------------------------------------------------------- challenges
@@ -170,7 +170,7 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   // Gold features now work for A
   await a.goto(`${B}/app/execute/${tid}`); await W(a, 500);
   ok('Adaptive replanning available on Gold', (await a.locator('text=Adjust my plan with the coach').count()) + (await a.locator('text=Behind schedule? Adjust my plan').count()) === 1);
-  await a.goto(B + '/app/store'); await a.click('button[role=tab]:has-text("Plan exclusives")'); await W(a, 300);
+  await a.goto(B + '/app/store?cat=themes'); await a.click('button[role=tab]:has-text("Plan exclusives")'); await W(a, 300);
   await a.locator('article', { hasText: 'Aurum accent' }).locator('button:has-text("Equip")').click(); await W(a, 1500);
   ok('Gold-exclusive theme equips and applies', (await a.locator('.zapp').getAttribute('data-accent')) === 'aurum');
   await a.goto(B + '/app/analytics?range=90'); ok('Gold unlocks longer analytics + breakdown', (await a.locator('text=Breakdown').count()) === 1);

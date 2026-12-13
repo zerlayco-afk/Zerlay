@@ -43,14 +43,14 @@ const W = async (p, ms) => { await p.waitForTimeout(ms); for (let i = 0; i < 3; 
   ok('Level history shows levels 2 and 3', (await p.locator('ol li', { hasText: 'Level 2 · Starter' }).locator('text=Reached').count()) === 1 && (await p.locator('ol li', { hasText: 'Level 3 · Builder' }).locator('text=Reached').count()) === 1);
 
   // store level requirement (UI + server)
-  await p.goto(B + '/app/store');
+  await p.goto(B + '/app/store?cat=rewards');
   const crown = p.locator('article', { hasText: 'Crown avatar' });
   ok('Level-locked item shows requirement', (await crown.locator('text="Level 4"').count()) === 1 && (await crown.locator('text=Requires level 4').count()) === 1);
   const aurora = p.locator('article', { hasText: 'Aurora frame' });
   await aurora.locator('button:has-text("Unlock")').click(); await p.click('dialog button:has-text("Unlock for")'); await W(p, 1500);
   ok('Level 3 item purchasable at level 3', q(`select count(*) from purchases where user_id='${uid}' and item_id='frame-aurora'`) === '1');
   // server enforcement: raise requirement after page load, then try to buy
-  await p.goto(B + '/app/store'); q(`update store_items set min_level = 9 where id='title-early-bird'`);
+  await p.goto(B + '/app/store?cat=rewards'); q(`update store_items set min_level = 9 where id='title-early-bird'`);
   await p.locator('article', { hasText: 'Title: Early Bird' }).locator('button:has-text("Unlock")').click(); await p.click('dialog button:has-text("Unlock for")'); await W(p, 1500);
   ok('Server rejects purchase below min level', q(`select count(*) from purchases where user_id='${uid}' and item_id='title-early-bird'`) === '0' && (await p.locator('text=unlocks at level 9').count()) >= 1);
   q(`update store_items set min_level = 1 where id='title-early-bird'`);

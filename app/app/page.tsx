@@ -106,7 +106,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {show("goals") && onboarding.goals?.length ? (
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted" data-testid="goals-line">
               <Target className="size-3.5 text-violet-3" aria-hidden="true" /><span>{t("goals")}:</span>
-              {onboarding.goals.map((g, i) => <span key={g} className="text-fg-2">{g}{i < onboarding.goals!.length - 1 ? " ·" : ""}</span>)}
+              {onboarding.goals.map((g, i) => (
+                <span key={g} className="text-fg-2">
+                  <Link href={`/app/coach?q=${encodeURIComponent(t("goalPrompt", { goal: g }))}`} title={t("planGoal")} className="underline decoration-line-strong underline-offset-2 hover:text-fg hover:decoration-violet-3">{g}</Link>{i < onboarding.goals!.length - 1 ? " ·" : ""}
+                </span>
+              ))}
               <Link href="/onboarding?edit=1" className="text-violet-3 hover:underline">{t("edit")}</Link>
             </p>
           ) : null}
