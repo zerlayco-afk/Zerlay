@@ -707,7 +707,12 @@
       "customiseText": "Ana səhifədə nəyin görünəcəyini seç. Əlavə vidcetləri Mükafat mağazasında açmaq olar.",
       "cancel": "Ləğv et",
       "save": "Yadda saxla"
-    }
+    },
+    "nextUp": "Növbəti",
+    "startFocus": "Fokusa başla",
+    "noNext": "Hazır olanda başla",
+    "noNextSub": "25 dəqiqəlik fokus sessiyasına başla və ya əvvəlcə tapşırıq əlavə et.",
+    "yourProgress": "İrəliləyişin"
   },
   "task": {
     "due": {

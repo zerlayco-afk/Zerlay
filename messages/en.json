@@ -707,7 +707,12 @@
       "customiseText": "Choose what appears on Home. Extra widgets can be unlocked in the Rewards Store.",
       "cancel": "Cancel",
       "save": "Save"
-    }
+    },
+    "nextUp": "Next up",
+    "startFocus": "Start focus",
+    "noNext": "Ready when you are",
+    "noNextSub": "Start a 25-minute focus session, or add a task first.",
+    "yourProgress": "Your progress"
   },
   "task": {
     "due": {
