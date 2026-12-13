@@ -107,7 +107,7 @@ export function PlanetDetail({ id, balance: startBalance, owned: startOwned, pri
         <ul className="mt-4 grid gap-3 md:grid-cols-2" data-testid="planet-unique">
           {list.map((f, k) => (
             <li key={k} className="flex gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-[14px] leading-relaxed">
-              <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-on-accent" style={{ background: color }} aria-hidden="true">{k + 1}</span>
+              <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-[#141019]" style={{ background: color }} aria-hidden="true">{k + 1}</span>
               <span>{f}</span>
             </li>
           ))}

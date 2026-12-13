@@ -12,8 +12,8 @@ Midnight navy canvas, electric violet for actions and AI moments, cyan for highl
 | `violet` (accent) | #7c3aed | same | primary actions |
 | `violet-2` / `violet-3` / `violet-deep` | #8b5cf6 / #c4b5fd / #5b21b6 | — / #6d28d9 / — | gradients, accent text |
 | `on-accent` | #ffffff (violet), #0b0716 on the lighter store accents | same | text on accent buttons |
-| `z-cyan` | #22d3ee | #0e7490 | highlights: XP, progress, galaxy |
-| `z-green` / `z-pink` / `z-blue` / `z-orange` | #4ade80 / #f472b6 / #60a5fa / #fb923c | #15803d / #be185d / #1d4ed8 / #c2410c | status, charts |
+| `z-cyan` | #22d3ee | #0b5f73 | highlights: XP, progress, galaxy |
+| `z-green` / `z-pink` / `z-blue` / `z-orange` | #4ade80 / #f472b6 / #60a5fa / #fb923c | #166534 / #9d174d / #1d4ed8 / #9a3412 | status, charts |
 
 ## Where each theme applies
 

@@ -2,7 +2,8 @@
 // stored in the database by the seed migrations. Pure module, unit tested. Text an admin writes or edits
 // isn't in the table, so it is shown exactly as written. ru/az are drafts for a native speaker to review.
 
-type Tr = { ru: string; az: string };
+/** `en` replaces seeded English text that no longer fits (e.g. it names an old default colour). */
+type Tr = { en?: string; ru: string; az: string };
 
 const TEXT: Record<string, Tr> = {
   // Galaxy Rewards (024): achievements and daily challenges
@@ -73,7 +74,7 @@ const TEXT: Record<string, Tr> = {
   "Aurum accent": { ru: "Акцент «Аурум»", az: "“Aurum” aksenti" },
   "Gold-exclusive accent theme.": { ru: "Акцентная тема только для Gold.", az: "Yalnız Gold üçün aksent mövzusu." },
   "Emerald accent": { ru: "Изумрудный акцент", az: "Zümrüd aksent" },
-  "Swap the ember accent for a fresh green.": { ru: "Замените янтарный акцент свежим зелёным.", az: "Kəhrəba aksenti təravətli yaşılla əvəz et." },
+  "Swap the ember accent for a fresh green.": { en: "Swap the violet accent for a fresh green.", ru: "Замените фиолетовый акцент свежим зелёным.", az: "Bənövşəyi aksenti təravətli yaşılla əvəz et." },
   "Ocean accent": { ru: "Океанский акцент", az: "Okean aksenti" },
   "A calm blue accent.": { ru: "Спокойный синий акцент.", az: "Sakit mavi aksent." },
   "Platinum accent": { ru: "Платиновый акцент", az: "Platin aksent" },
@@ -81,7 +82,7 @@ const TEXT: Record<string, Tr> = {
   "Rose accent": { ru: "Розовый акцент", az: "Çəhrayı aksent" },
   "Soft pink accent.": { ru: "Мягкий розовый акцент.", az: "Yumşaq çəhrayı aksent." },
   "Sunset accent": { ru: "Акцент «Закат»", az: "“Gün batımı” aksenti" },
-  "Deep coral-red accent, redder than the default ember.": { ru: "Глубокий кораллово-красный акцент, краснее стандартного янтарного.", az: "Dərin mərcan-qırmızı aksent, standart kəhrəbadan daha qırmızı." },
+  "Deep coral-red accent, redder than the default ember.": { en: "Deep coral-red accent for a warmer look.", ru: "Глубокий кораллово-красный акцент для тёплого вида.", az: "Daha isti görünüş üçün dərin mərcan-qırmızı aksent." },
   "Bolt avatar": { ru: "Аватар «Молния»", az: "“İldırım” avatarı" },
   "Zero delay, in avatar form.": { ru: "Без промедлений — в виде аватара.", az: "Gecikməsiz — avatar şəklində." },
   "Crown avatar": { ru: "Аватар «Корона»", az: "“Tac” avatarı" },
@@ -164,7 +165,7 @@ const TEXT: Record<string, Tr> = {
 
 /** Built-in catalog text in the user's language; anything else (or English) comes back unchanged. */
 export function catalogText(text: string, locale: string): string {
-  if (locale !== "ru" && locale !== "az") return text;
+  if (locale !== "ru" && locale !== "az") return TEXT[text]?.en ?? text;
   return TEXT[text]?.[locale] ?? text;
 }
 
