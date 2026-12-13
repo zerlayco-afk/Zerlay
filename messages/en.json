@@ -1764,10 +1764,12 @@
     },
     "steps": {
       "0": "Goals",
-      "1": "Challenges",
+      "1": "Blockers",
       "2": "Schedule",
       "3": "Priorities",
-      "4": "Preferences"
+      "4": "Preferences",
+      "plan": "First plan",
+      "focus": "First focus"
     },
     "editTitle": "Update your personalisation",
     "welcome": "Welcome, {name}. Let’s set ZERLAY up for you.",
@@ -1817,7 +1819,26 @@
       "light": "Prefers short, light plans.",
       "detailed": "Prefers detailed step-by-step plans."
     },
-    "metaTitle": "Set up ZERLAY"
+    "metaTitle": "Set up ZERLAY",
+    "sugg": {
+      "homework": "Do 25 minutes of homework",
+      "review": "Review today’s class notes",
+      "top3": "Pick my top 3 for today",
+      "inbox": "Clear one thing I keep putting off"
+    },
+    "fromGoal": "25 minutes on: {goal}",
+    "qPlan": "Plan today in one step",
+    "qPlanSub": "Pick up to 3 small tasks for today. You can change them later.",
+    "planOwn": "Or write your own",
+    "planPh": "e.g. Finish the history essay intro",
+    "planList": "Today’s plan",
+    "planNote": "{n, plural, =0 {No tasks yet. You can also skip this.} one {# task for today} other {# tasks for today}}",
+    "qFocus": "Start your first focus session",
+    "qFocusSub": "One task, one timer. Start with “{task}”. Finishing a session earns your first XP.",
+    "qFocusSubNone": "One timer, no distractions. Finishing a session earns your first XP.",
+    "startFocus": "Start {n} minutes",
+    "later2": "Later, take me to Home",
+    "createPlan": "Create my plan"
   },
   "pub": {
     "private": "This profile is private",

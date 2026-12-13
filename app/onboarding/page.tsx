@@ -20,10 +20,14 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const user = await requireUser();
   const sp = await searchParams;
   const edit = sp.edit === "1";
-  if (user.onboarded_at && !edit) redirect("/app");
+  // Saving the answers refreshes this page from the server. A user who finished setup in the last few minutes
+  // stays here so the wizard can show its last step (first focus session); anyone else goes home.
+  const justFinished = user.onboarded_at && Date.now() - new Date(user.onboarded_at).getTime() < 10 * 60_000 && !user.onboarding?.skipped;
+  if (user.onboarded_at && !edit && !justFinished) redirect("/app");
   const [{ focus_prefs }] = await sql<{ focus_prefs: { focus: number } }[]>`select focus_prefs from users where id = ${user.id}`;
   const initial = user.onboarding?.skipped ? {} : user.onboarding ?? {};
-  const eq = (await getShell(user)).equipped;
+  const shell = await getShell(user);
+  const eq = shell.equipped;
   const [t, locale] = await Promise.all([getTranslations("onb"), getLocale()]);
   return (
     <main id="main" lang={locale} className="zapp relative min-h-dvh px-4 py-10" data-theme={user.appearance} data-accent={eq.accent?.preview.accent as string | undefined}>
@@ -33,7 +37,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         <div className="relative">
           <div className="mx-auto mb-8 flex max-w-2xl items-center gap-2.5"><LogoMark size={32} /><span className="text-[14px] font-semibold tracking-[0.22em]">ZERLAY</span>{edit ? <Link href="/app/settings#personalization" className="-mr-3 ml-auto inline-flex h-9 items-center rounded-lg px-3 text-[13px] text-muted hover:bg-fg/[0.05] hover:text-fg">{t("cancel")}</Link> : null}</div>
           {sp.devVerify ? <div className="mx-auto mb-6 max-w-2xl"><Alert tone="warning">{t.rich("devVerify", { a: (c) => <a href={sp.devVerify} className="break-all underline">{c}</a> })}</Alert></div> : null}
-          <OnboardingWizard name={user.display_name} initial={initial} focusMinutes={focus_prefs?.focus ?? 25} dailyGoal={user.daily_goal} edit={edit} />
+          <OnboardingWizard name={user.display_name} initial={initial} focusMinutes={focus_prefs?.focus ?? 25} dailyGoal={user.daily_goal} edit={edit} today={shell.today} />
         </div>
       </RewardProvider>
       </NextIntlClientProvider>

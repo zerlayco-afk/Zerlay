@@ -1764,10 +1764,12 @@
     },
     "steps": {
       "0": "Hədəflər",
-      "1": "Çətinliklər",
+      "1": "Maneələr",
       "2": "Rejim",
       "3": "Prioritetlər",
-      "4": "Seçimlər"
+      "4": "Seçimlər",
+      "plan": "İlk plan",
+      "focus": "İlk fokus"
     },
     "editTitle": "Fərdiləşdirməni yenilə",
     "welcome": "Xoş gəldin, {name}. Gəl ZERLAY-ı sənə uyğunlaşdıraq.",
@@ -1817,7 +1819,26 @@
       "light": "Qısa, yüngül planlara üstünlük verir.",
       "detailed": "Ətraflı, addım-addım planlara üstünlük verir."
     },
-    "metaTitle": "ZERLAY-ı qur"
+    "metaTitle": "ZERLAY-ı qur",
+    "sugg": {
+      "homework": "25 dəqiqə ev tapşırığı",
+      "review": "Bugünkü dərs qeydlərini təkrarla",
+      "top3": "Bu gün üçün 3 əsas işi seç",
+      "inbox": "Təxirə saldığım bir işi bitir"
+    },
+    "fromGoal": "25 dəqiqə: {goal}",
+    "qPlan": "Bugünü bir addımda planla",
+    "qPlanSub": "Bu gün üçün 3-ə qədər kiçik tapşırıq seç. Sonra dəyişə bilərsən.",
+    "planOwn": "Və ya özün yaz",
+    "planPh": "Məs.: tarix essesinin girişini bitir",
+    "planList": "Bugünkü plan",
+    "planNote": "{n, plural, =0 {Hələ tapşırıq yoxdur. Bu addımı keçə bilərsən.} other {Bu gün üçün # tapşırıq}}",
+    "qFocus": "İlk fokus sessiyana başla",
+    "qFocusSub": "Bir tapşırıq, bir taymer. “{task}” ilə başla. Sessiyanı bitirəndə ilk XP-ni qazanırsan.",
+    "qFocusSubNone": "Bir taymer, diqqəti yayındıran heç nə. Sessiyanı bitirəndə ilk XP-ni qazanırsan.",
+    "startFocus": "{n} dəqiqəyə başla",
+    "later2": "Sonra, ana səhifəyə keç",
+    "createPlan": "Planımı yarat"
   },
   "pub": {
     "private": "Bu profil gizlidir",
