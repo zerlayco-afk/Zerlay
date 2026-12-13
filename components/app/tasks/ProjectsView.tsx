@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { SectionTabs } from "@/components/app/SectionTabs";
 import { FolderKanban, Plus, Archive, ArchiveRestore, Trash2, Tag, X, Pencil } from "lucide-react";
 import { Button, Card, CardHeader, EmptyState, Field, Input, Modal, PageHeader, ProgressBar, Select, Pill } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
@@ -20,6 +21,7 @@ export function ProjectsView({ projects, categories, maxProjects, planName }: { 
   const [catName, setCatName] = useState("");
   const [confirm, setConfirm] = useState<Project | null>(null);
   const { toast } = useFeedback();
+  const nv = useTranslations("shell.nav");
   const t = useTranslations("proj");
   const router = useRouter();
   const active = projects.filter((p) => !p.archived);
@@ -54,6 +56,7 @@ export function ProjectsView({ projects, categories, maxProjects, planName }: { 
 
   return (
     <>
+      <SectionTabs label={nv("tasksTabs")} current="/app/projects" items={[{ href: "/app/tasks", label: nv("tasks") }, { href: "/app/projects", label: nv("projects") }]} />
       <PageHeader title={t("title")} subtitle={maxProjects === null ? t("subUnlimited") : t("subLimited", { plan: planName, max: maxProjects, used: active.length })}
         actions={active.length || archived.length ? <Button onClick={() => setCreating(true)}><Plus className="size-4" />{t("new")}</Button> : null} />
 

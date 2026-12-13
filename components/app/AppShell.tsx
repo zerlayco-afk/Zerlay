@@ -45,23 +45,36 @@ const I = {
 } satisfies Record<string, NavItem>;
 
 export type AccountType = "student" | "teacher" | "personal" | "parent";
-const PROGRESS = { group: "groupProgress", items: [I.xp, I.challenges, I.galaxy, I.planets, I.store, I.leaderboard, I.analytics] };
-const ACCOUNT = { group: "groupAccount", items: [I.profile, I.settings, I.billing] };
-
-/** Menu per account type. Every page stays reachable for everyone; only the order and grouping change. */
-export function navFor(type: AccountType): { group: string; items: NavItem[] }[] {
-  if (type === "student") return [{ group: "groupStudy", items: [I.home, I.study, I.classes, I.tasks, I.focus, I.coach, I.projects] }, PROGRESS, ACCOUNT];
-  if (type === "teacher") return [{ group: "groupTeach", items: [I.home, I.classes, I.tasks, I.focus, I.study, I.coach, I.projects] }, PROGRESS, ACCOUNT];
-  if (type === "parent") return [{ group: "groupFamily", items: [I.home, I.parent, I.tasks, I.focus, I.coach, I.study] }, PROGRESS, ACCOUNT];
-  return [{ group: "groupWork", items: [I.home, I.tasks, I.projects, I.coach, I.focus, I.study, I.classes] }, PROGRESS, ACCOUNT];
+/** Main menu: the same six everywhere, plus one item for the account type. */
+function mainItems(type: AccountType): NavItem[] {
+  const role = type === "student" ? [I.study] : type === "teacher" ? [I.classes] : type === "parent" ? [I.parent] : [];
+  return [I.home, I.tasks, I.focus, I.coach, I.galaxy, I.store, ...role];
 }
+/** Secondary pages that a personal account rarely needs live under "More"; nothing is removed. */
+function moreItems(type: AccountType): NavItem[] {
+  if (type === "student") return [I.classes];
+  if (type === "teacher") return [I.study];
+  if (type === "parent") return [I.study, I.classes];
+  return [I.study, I.classes];
+}
+
+/** Menu per account type. Every page stays reachable for everyone; only the order and grouping change.
+ *  Profile, settings and subscription live in the account menu (avatar). Projects open from Tasks,
+ *  the Planet Store from Store. */
+export function navFor(type: AccountType): { group: string; items: NavItem[] }[] {
+  return [
+    { group: "", items: mainItems(type) },
+    { group: "groupProgress", items: [I.xp, I.analytics] },
+    { group: "groupCommunity", items: [I.challenges, I.leaderboard] },
+    { group: "groupMore", items: moreItems(type) },
+  ];
+}
+
 export const NAV = navFor("personal");
 
-function mobileTabs(type: AccountType): NavItem[] {
-  if (type === "student") return [I.home, I.study, I.tasks, { ...I.focus, label: "tabFocus" }];
-  if (type === "teacher") return [I.home, I.classes, I.tasks, { ...I.focus, label: "tabFocus" }];
-  if (type === "parent") return [I.home, I.parent, I.tasks, { ...I.focus, label: "tabFocus" }];
-  return [I.home, I.tasks, { ...I.coach, label: "tabCoach" }, { ...I.focus, label: "tabFocus" }];
+/** Phone tab bar: four tabs and "More". */
+function mobileTabs(): NavItem[] {
+  return [I.home, I.tasks, { ...I.focus, label: "tabFocus" }, I.galaxy];
 }
 
 type ShellProps = {
@@ -75,7 +88,10 @@ type ShellProps = {
   focus?: FocusSession | null;
 };
 
-const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/") || (href === "/app/study" && path.startsWith("/app/flashcards")));
+/** Pages grouped under one menu item light it up too. */
+const ALSO: Record<string, string[]> = { "/app/study": ["/app/flashcards"], "/app/store": ["/app/planets"], "/app/tasks": ["/app/projects"] };
+const under = (path: string, href: string) => path === href || path.startsWith(href + "/");
+const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : under(path, href) || (ALSO[href] ?? []).some((h) => under(path, h)));
 
 export function AppShell({ children, user, avatar, frame, theme, focus, locale = "en" }: ShellProps) {
   const path = usePathname();
@@ -84,7 +100,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
   const n = (k: string) => t(`nav.${k}`);
   useEffect(() => setMoreOpen(false), [path]);
   const nav = navFor(user.accountType ?? "personal");
-  const tabs = mobileTabs(user.accountType ?? "personal");
+  const tabs = mobileTabs();
 
   return (
     <div lang={locale} className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
@@ -100,15 +116,15 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
           </Link>
           <nav aria-label={n("appNav")} className="flex-1 overflow-y-auto px-3 pb-4">
             {nav.map((g) => (
-              <div key={g.group} className="mt-4 first:mt-1">
-                <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-subtle">{n(g.group)}</p>
+              <div key={g.group || "main"} className="mt-5 first:mt-1">
+                {g.group ? <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-subtle">{n(g.group)}</p> : null}
                 <ul className="space-y-0.5">
                   {g.items.map(({ href, label, icon: Icon }) => {
                     const active = isActive(path, href);
                     return (
                       <li key={href}>
                         <Link href={href} aria-current={active ? "page" : undefined}
-                          className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${active ? "bg-violet/12 font-medium text-fg" : "text-muted hover:bg-fg/[0.05] hover:text-fg"}`}>
+                          className={`flex items-center gap-3 rounded-lg px-3 transition-colors ${g.group ? "py-1.5 text-[13px]" : "py-2 text-[14px]"} ${active ? "bg-violet/12 font-medium text-fg" : "text-muted hover:bg-fg/[0.05] hover:text-fg"}`}>
                           <Icon className={`size-[18px] ${active ? "text-violet-3" : ""}`} strokeWidth={1.8} aria-hidden="true" />{n(label)}
                         </Link>
                       </li>
@@ -199,15 +215,25 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
                 <button type="button" onClick={() => setMoreOpen(false)} aria-label={n("close")} className="grid size-9 place-items-center rounded-full border border-line-strong"><X className="size-4" /></button>
               </div>
               <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"><span className="text-[13px] text-fg-2">{n("language")}</span><LanguageSwitch locale={locale} label={n("language")} /></div>
-              <ul className="grid grid-cols-3 gap-2">
-                {([...nav.flatMap((g) => g.items), ...(user.isAdmin ? [{ href: "/admin", label: "admin", icon: ShieldCheck }] : [])] as NavItem[]).map(({ href, label, icon: Icon }) => (
-                  <li key={href}>
-                    <Link href={href} className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-[12px] ${isActive(path, href) ? "border-violet/40 bg-violet/10 text-fg" : "border-line text-fg-2"}`}>
-                      <Icon className="size-5" aria-hidden="true" />{n(label)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {nav.map((g, gi) => {
+                const tabHrefs = new Set(tabs.map((x) => x.href));
+                const items = [...g.items.filter((x) => !tabHrefs.has(x.href)), ...(gi === nav.length - 1 && user.isAdmin ? [{ href: "/admin", label: "admin", icon: ShieldCheck }] : [])] as NavItem[];
+                if (!items.length) return null;
+                return (
+                  <section key={g.group || "main"} className="mt-3 first:mt-0" aria-label={g.group ? n(g.group) : n("menu")}>
+                    {g.group ? <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-subtle">{n(g.group)}</p> : null}
+                    <ul className="grid grid-cols-3 gap-2">
+                      {items.map(({ href, label, icon: Icon }) => (
+                        <li key={href}>
+                          <Link href={href} className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-[12px] ${isActive(path, href) ? "border-violet/40 bg-violet/10 text-fg" : "border-line text-fg-2"}`}>
+                            <Icon className="size-5" aria-hidden="true" />{n(label)}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
             </div>
           </div>
         ) : null}

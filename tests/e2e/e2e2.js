@@ -221,7 +221,7 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   for (const path of pages) { const r = await a.goto(B + path); ok(`GET ${path}`, r.status() === 200, r.status()); }
   const m = await newUser(b, 'Mia Mobile', 'mia', 'mia@zerlay.test', true);
   ok('Mobile: no horizontal scroll', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await m.click('button:has-text("More")'); await W(m, 300); await m.click('#more-sheet a:has-text("Rewards Store")'); await m.waitForURL(/store/);
+  await m.click('button:has-text("More")'); await W(m, 300); await m.click('#more-sheet a[href="/app/store"]'); await m.waitForURL(/store/);
   ok('Mobile More menu navigates', m.url().endsWith('/app/store'));
   await m.goto(B + '/app'); await m.screenshot({ path: 'shots/e2e-mobile.png', fullPage: true });
   await a.goto(B + '/app'); await a.screenshot({ path: 'shots/e2e-dash.png', fullPage: true });

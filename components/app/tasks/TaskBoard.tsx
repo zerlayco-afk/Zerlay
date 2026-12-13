@@ -8,6 +8,7 @@ import { Button, EmptyState, Input, PageHeader, Select } from "@/components/app/
 import { QuickAdd, TaskCard, TaskEditor, type Option, type TaskLite } from "./TaskParts";
 import { ScrollRow } from "@/components/app/ScrollRow";
 import { useLocale, useTranslations } from "next-intl";
+import { SectionTabs } from "@/components/app/SectionTabs";
 import { fmtDay } from "@/lib/i18n/locale";
 
 const VIEWS = [
@@ -24,6 +25,7 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
 }) {
   const router = useRouter();
   const params = useSearchParams();
+  const nv = useTranslations("shell.nav");
   const t = useTranslations("tasks");
   const tt = useTranslations("task");
   const tc = useTranslations("dash.c");
@@ -67,6 +69,7 @@ export function TaskBoard({ tasks, counts, view, q, projects, categories, today 
 
   return (
     <>
+      <SectionTabs label={nv("tasksTabs")} current="/app/tasks" items={[{ href: "/app/tasks", label: nv("tasks") }, { href: "/app/projects", label: nv("projects") }]} />
       <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />{tt("newTask")}</Button>} />
 
       <ScrollRow className="mb-4" role="tablist" label={t("views")}>
