@@ -6,13 +6,15 @@ import { sql } from "@/lib/server/db";
 import { getShell } from "@/lib/server/queries";
 import { tierRank, type Tier } from "@/lib/server/config";
 import { StoreView, type StoreItem } from "@/components/app/store/StoreView";
+import { storeRoute } from "@/lib/store-sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("store"))("title") };
 }
 
-export default async function StorePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab } = await searchParams;
+export default async function StorePage({ searchParams }: { searchParams: Promise<{ tab?: string; cat?: string }> }) {
+  const { tab, cat } = await searchParams;
+  const route = storeRoute(tab, cat);
   const user = await requireUser();
   const shell = await getShell(user);
   const rows = await sql<{ id: string; name: string; description: string; category: string; price_xp: number; tier_required: Tier; preview: Record<string, unknown>; min_level: number }[]>`
@@ -25,5 +27,5 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
   const items: StoreItem[] = rows.map((r) => ({
     ...r, name: catalogText(r.name, lc), description: catalogText(r.description, lc), owned: shell.owned.has(r.id), equipped: equippedIds.has(r.id), available: tierRank(shell.tier) >= tierRank(r.tier_required),
   }));
-  return <StoreView items={items} balance={user.xp_balance} level={shell.level.level} history={history.map((h) => ({ ...h, name: catalogText(h.name, lc) }))} initialTab={tab} />;
+  return <StoreView items={items} balance={user.xp_balance} level={shell.level.level} history={history.map((h) => ({ ...h, name: catalogText(h.name, lc) }))} cat={route.cat} initialFilter={route.filter} key={`${route.cat}-${route.filter}`} />;
 }

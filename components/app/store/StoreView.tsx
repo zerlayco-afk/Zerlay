@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { SectionTabs } from "@/components/app/SectionTabs";
+import { STORE_CATS, FILTERS, type StoreCat, type Filter } from "@/lib/store-sections";
 import { catalogText } from "@/lib/i18n/catalog";
 import { fmtNum } from "@/lib/i18n/locale";
 import { Zap, Check, Lock, ShoppingBag, Crown, Package } from "lucide-react";
@@ -15,21 +17,12 @@ import { fmtDateTime } from "@/lib/format";
 
 export type StoreItem = { id: string; name: string; description: string; category: string; price_xp: number; tier_required: string; preview: Record<string, unknown>; min_level: number; owned: boolean; equipped: boolean; available: boolean };
 
-const TABS = [
-  { id: "all", label: "All" },
-  { id: "profile", label: "Profile", cats: ["avatar", "frame", "title", "badge"] },
-  { id: "themes", label: "Themes", cats: ["accent", "background"] },
-  { id: "productivity", label: "Productivity", cats: ["widget", "layout", "effect"] },
-  { id: "plan", label: "Plan exclusives" },
-  { id: "inventory", label: "Inventory" },
-  { id: "history", label: "Purchase history" },
-] as const;
 const SLOT: Record<string, string> = { avatar: "avatar", frame: "frame", title: "title", badge: "badge", accent: "accent", background: "background", layout: "layout", effect: "effect" };
 
 export type PurchaseRow = { id: string; name: string; category: string; price_xp: number; created_at: string };
 
-export function StoreView({ items, balance, level, history, initialTab }: { items: StoreItem[]; balance: number; level: number; history: PurchaseRow[]; initialTab?: string }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(TABS.some((t) => t.id === initialTab) ? (initialTab as (typeof TABS)[number]["id"]) : "all");
+export function StoreView({ items, balance, level, history, cat, initialFilter = "all" }: { items: StoreItem[]; balance: number; level: number; history: PurchaseRow[]; cat: StoreCat; initialFilter?: Filter }) {
+  const [tab, setTab] = useState<Filter>(initialFilter);
   const [confirm, setConfirm] = useState<StoreItem | null>(null);
   const [pending, start] = useTransition();
   const { toast } = useFeedback();
@@ -39,14 +32,15 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
   const tierName = (x: string) => x[0].toUpperCase() + x.slice(1);
   const router = useRouter();
 
+  const inCat = (i: StoreItem) => (STORE_CATS[cat] as readonly string[]).includes(i.category);
   const shown = useMemo(() => items.filter((i) => {
-    const tb = TABS.find((x) => x.id === tab)!;
-    if (tab === "history") return false;
-    if (tab === "inventory") return i.owned || (i.tier_required !== "free" && i.available);
+    if (tab === "history" || !inCat(i)) return false;
+    if (tab === "owned") return i.owned || (i.tier_required !== "free" && i.available);
+    if (tab === "equipped") return i.equipped;
     if (tab === "plan") return i.tier_required !== "free";
-    if (tab === "all") return i.tier_required === "free";
-    return "cats" in tb && (tb.cats as readonly string[]).includes(i.category) && i.tier_required === "free";
-  }), [items, tab]);
+    return i.tier_required === "free";
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [items, tab, cat]);
 
   const buy = (i: StoreItem) => start(async () => {
     const r = await purchaseItem(i.id);
@@ -64,12 +58,13 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
 
   return (
     <>
+      <StoreSections current={cat} />
       <PageHeader title={t("title")} subtitle={t("subtitle")}
         actions={<span className="inline-flex h-10 items-center gap-2 rounded-xl border border-violet/30 bg-violet/10 px-4 text-[14px] font-semibold text-violet-3"><Zap className="size-4" />{num(balance)} XP</span>} />
-      <ScrollRow className="mb-5" role="tablist" label={t("sections")}>
-        {TABS.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
-            className={`h-9 shrink-0 rounded-full border px-4 text-[13px] transition ${tab === x.id ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>{t(`tab.${x.id}`)}</button>
+      <ScrollRow className="mb-5" role="tablist" label={t("filters")}>
+        {FILTERS.map((x) => (
+          <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
+            className={`h-9 shrink-0 rounded-full border px-4 text-[13px] transition ${tab === x ? "border-violet/40 bg-violet/12 text-fg" : "border-line text-muted hover:text-fg"}`}>{t(`filter.${x}`)}</button>
         ))}
       </ScrollRow>
       {tab === "plan" ? <p className="mb-4 text-[13px] text-muted">{t("planNote")}</p> : null}
@@ -85,7 +80,7 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
           </ul>
         )
       ) : shown.length === 0 ? (
-        <EmptyState icon={tab === "inventory" ? <Package className="size-5" /> : <ShoppingBag className="size-5" />} title={tab === "inventory" ? t("invEmpty") : t("nothing")} body={tab === "inventory" ? t("invEmptyBody") : undefined} action={tab === "inventory" ? <Button onClick={() => setTab("all")}>{t("browse")}</Button> : undefined} />
+        <EmptyState icon={tab === "owned" || tab === "equipped" ? <Package className="size-5" /> : <ShoppingBag className="size-5" />} title={tab === "owned" || tab === "equipped" ? t("invEmpty") : t("nothing")} body={tab === "owned" || tab === "equipped" ? t("invEmptyBody") : undefined} action={tab === "owned" ? <Button onClick={() => setTab("all")}>{t("browse")}</Button> : undefined} />
       ) : (
         <><h2 className="sr-only">{t("sections")}</h2>
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
@@ -133,4 +128,11 @@ export function StoreView({ items, balance, level, history, initialTab }: { item
       </Modal>
     </>
   );
+}
+
+/** Store · Themes / Planets / Rewards / Other. Real links, so each section has its own address. */
+export function StoreSections({ current }: { current: StoreCat | "planets" }) {
+  const t = useTranslations("store");
+  const items = (["themes", "planets", "rewards", "other"] as const).map((k) => ({ href: k === "planets" ? "/app/planets" : `/app/store?cat=${k}`, label: t(`sec.${k}`), k }));
+  return <SectionTabs label={t("sections")} current={items.find((x) => x.k === current)!.href} items={items} />;
 }

@@ -6,6 +6,7 @@ import { itemPrices } from "@/lib/server/galaxy";
 import { PLANETS, PLANET_IDS } from "@/lib/game/planets";
 import { findItem, itemPrice } from "@/lib/game/galaxy-items";
 import { PlanetStore } from "@/components/app/planets/PlanetStore";
+import { StoreSections } from "@/components/app/store/StoreView";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("planets"))("title") };
@@ -20,5 +21,5 @@ export default async function PlanetsPage({ searchParams }: { searchParams: Prom
   ]);
   // Same price function the purchase action charges with.
   const prices = Object.fromEntries(PLANETS.map((p) => [p.id, itemPrice(findItem(p.id)!, overrides)]));
-  return <PlanetStore balance={user.xp_balance} owned={rows.map((r) => r.item_id)} prices={prices} initialTab={tab} />;
+  return <><StoreSections current="planets" /><PlanetStore balance={user.xp_balance} owned={rows.map((r) => r.item_id)} prices={prices} initialTab={tab} /></>;
 }

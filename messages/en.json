@@ -1216,8 +1216,8 @@
     }
   },
   "store": {
-    "title": "Rewards Store",
-    "subtitle": "Spend XP you’ve earned on profile and workspace upgrades. XP has no cash value.",
+    "title": "Store",
+    "subtitle": "Spend the XP you earn on themes, planets and rewards. XP has no cash value.",
     "sections": "Store sections",
     "tab": {
       "all": "All",
@@ -1269,7 +1269,22 @@
     "confirmQ": "Unlock <b>{name}</b> for <b>{xp} XP</b>?",
     "after": "Balance after purchase: {xp} XP. Your level and leaderboard XP don’t change.",
     "cancel": "Cancel",
-    "unlockFor": "Unlock for {xp} XP"
+    "unlockFor": "Unlock for {xp} XP",
+    "sec": {
+      "themes": "Themes",
+      "planets": "Planets",
+      "rewards": "Rewards",
+      "other": "Other"
+    },
+    "filter": {
+      "all": "All",
+      "owned": "Owned",
+      "equipped": "Equipped",
+      "plan": "Plan exclusives",
+      "history": "Purchase history"
+    },
+    "filters": "Filter",
+    "locked": "Locked"
   },
   "lb": {
     "title": "ZERLAY League",

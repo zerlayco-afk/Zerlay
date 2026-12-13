@@ -1216,8 +1216,8 @@
     }
   },
   "store": {
-    "title": "Mükafat mağazası",
-    "subtitle": "Qazandığın XP-ni profil və iş sahəsi yeniliklərinə xərclə. XP-nin pul dəyəri yoxdur.",
+    "title": "Mağaza",
+    "subtitle": "Qazandığın XP-ni temalara, planetlərə və mükafatlara xərclə. XP-nin pul dəyəri yoxdur.",
     "sections": "Mağaza bölmələri",
     "tab": {
       "all": "Hamısı",
@@ -1269,7 +1269,22 @@
     "confirmQ": "<b>{name}</b> <b>{xp} XP</b> qarşılığında açılsın?",
     "after": "Alışdan sonra balans: {xp} XP. Səviyyən və reytinq XP-n dəyişmir.",
     "cancel": "Ləğv et",
-    "unlockFor": "{xp} XP-yə aç"
+    "unlockFor": "{xp} XP-yə aç",
+    "sec": {
+      "themes": "Temalar",
+      "planets": "Planetlər",
+      "rewards": "Mükafatlar",
+      "other": "Digər"
+    },
+    "filter": {
+      "all": "Hamısı",
+      "owned": "Mənimkilər",
+      "equipped": "Taxılıb",
+      "plan": "Plan eksklüzivləri",
+      "history": "Alış tarixçəsi"
+    },
+    "filters": "Filtr",
+    "locked": "Bağlıdır"
   },
   "lb": {
     "title": "ZERLAY Liqası",
