@@ -53,9 +53,9 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
         <section className="mt-20" aria-labelledby="compare">
           <h2 id="compare" className="mb-2 text-center text-2xl font-semibold">Compare plans</h2>
           <p className="mb-6 text-center text-[12.5px] text-subtle sm:hidden">Swipe the table sideways to see every plan.</p>
-          <div className="overflow-x-auto rounded-2xl border border-line">
+          <div className="overflow-x-auto rounded-2xl border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-3" tabIndex={0} role="region" aria-label="Plan comparison table, scrolls sideways">
             <table className="w-full min-w-[640px] table-fixed text-[13.5px]">
-              <thead><tr className="border-b border-line bg-ink-900 text-left"><th className="sticky left-0 z-10 w-[150px] bg-ink-900 px-4 py-3 font-medium after:pointer-events-none after:absolute after:inset-y-0 after:-right-3 after:w-3 after:bg-gradient-to-r after:from-black/[0.07] after:to-transparent after:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-line before:content-[''] sm:w-[36%] lg:w-[30%]">Feature</th>{plans.map((p) => <th key={p.tier} className={`px-4 py-3 text-center font-medium ${p.tier === "gold" ? "text-yellow-500" : ""}`}>{p.name}</th>)}</tr></thead>
+              <thead><tr className="border-b border-line bg-ink-900 text-left"><th className="sticky left-0 z-10 w-[150px] bg-ink-900 px-4 py-3 font-medium after:pointer-events-none after:absolute after:inset-y-0 after:-right-3 after:w-3 after:bg-gradient-to-r after:from-black/[0.07] after:to-transparent after:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-line before:content-[''] sm:w-[36%] lg:w-[30%]">Feature</th>{plans.map((p) => <th key={p.tier} className={`px-4 py-3 text-center font-medium ${p.tier === "gold" ? "text-gold" : ""}`}>{p.name}</th>)}</tr></thead>
               <tbody>
                 {COMPARE_ROWS.map(({ label, value }) => (
                   <tr key={label} className="border-b border-line last:border-0">
@@ -71,7 +71,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
         <section className="mt-20" aria-labelledby="edu" data-testid="edu">
           <div className="text-center">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-violet-3">ZERLAY EDU</p>
-            <h2 id="edu" className="mt-2 text-2xl font-semibold">For teachers and schools <span className="ml-1 align-middle rounded-full bg-z-orange/15 px-2.5 py-0.5 text-[12px] font-medium text-z-orange">Coming soon</span></h2>
+            <h2 id="edu" className="mt-2 text-2xl font-semibold">For teachers and schools <span className="ml-1 align-middle rounded-full bg-z-orange/10 px-2.5 py-0.5 text-[12px] font-semibold text-z-orange">Coming soon</span></h2>
             <p className="mx-auto mt-2 max-w-xl text-[14px] text-muted">EDU is not on sale yet and has no price. Until it launches, any teacher account can run up to {TEACHER_FREE.maxClasses} classes with up to {TEACHER_FREE.maxStudents} students each for free. Students keep their own plan.</p>
           </div>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">

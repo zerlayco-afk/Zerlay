@@ -38,7 +38,7 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
         <div className="inline-flex items-center rounded-full border border-line-strong bg-fg/[0.03] p-1" role="group" aria-label="Billing period">
           {(["month", "year"] as const).map((v) => (
             <button key={v} type="button" aria-pressed={interval === v} onClick={() => setInterval(v)} className={`rounded-full px-4 py-1.5 text-[13.5px] transition ${interval === v ? "bg-fg text-ink-950" : "text-muted hover:text-fg"}`}>
-              {v === "month" ? "Monthly" : "Annual"}{v === "year" ? <span className={`ml-1.5 text-[11px] font-semibold ${interval === v ? "text-z-green" : "text-z-green"}`}>Save up to 30%</span> : null}
+              {v === "month" ? "Monthly" : "Annual"}{v === "year" ? <span className={`ml-1.5 text-[11px] font-semibold ${interval === v ? "opacity-80" : "text-z-green"}`}>Save up to 30%</span> : null}
             </button>
           ))}
         </div>

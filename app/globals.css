@@ -25,6 +25,7 @@
   --color-on-accent: #1b1008;
 
   --color-z-green: #7bd389;
+  --color-gold: #f0b100;
   --color-z-pink: #f2789a;
   --color-z-blue: #8ab4e8;
   --color-z-orange: #f59e5b;
@@ -149,7 +150,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
   --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #625649; --color-subtle: #776b5d;
   --color-violet-3: #a8481a;
-  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16;
+  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16; --color-gold: #946200;
   --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
   --tg-1: #2a1a10; --tg-2: #a8481a; --tg-3: #d9682e;
   color-scheme: light;
@@ -160,7 +161,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   --color-line: rgb(70 45 20 / 0.10); --color-line-strong: rgb(70 45 20 / 0.17);
   --color-fg: #1e1813; --color-fg-2: #3f342a; --color-muted: #625649; --color-subtle: #776b5d;
   --color-violet-3: #a8481a;
-  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16;
+  --color-z-green: #22703a; --color-z-pink: #b03656; --color-z-blue: #33649f; --color-z-orange: #a34d16; --color-gold: #946200;
   --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
   --tg-1: #2a1a10; --tg-2: #a8481a; --tg-3: #d9682e;
   color-scheme: light;
@@ -171,7 +172,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   --color-line: rgb(255 236 214 / 0.075); --color-line-strong: rgb(255 236 214 / 0.13);
   --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #8c8073;
   --color-violet-3: #fcd3a5;
-  --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b;
+  --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b; --color-gold: #f0b100;
   --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
   --tg-1: #fff6ec; --tg-2: #fcd3a5; --tg-3: #ee8f4a;
   color-scheme: dark;
@@ -182,7 +183,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
   --color-line: rgb(255 236 214 / 0.075); --color-line-strong: rgb(255 236 214 / 0.13);
   --color-fg: #f7f1ea; --color-fg-2: #d9cfc4; --color-muted: #9d9184; --color-subtle: #8c8073;
   --color-violet-3: #fcd3a5;
-  --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b;
+  --color-z-green: #7bd389; --color-z-pink: #f2789a; --color-z-blue: #8ab4e8; --color-z-orange: #f59e5b; --color-gold: #f0b100;
   --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
   --tg-1: #fff6ec; --tg-2: #fcd3a5; --tg-3: #ee8f4a;
   color-scheme: dark;

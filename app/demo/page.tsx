@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   // No database configured at all (e.g. a fresh deploy): the browser-only tour is the demo.
-  if (!hasDatabase()) redirect("/demo/tour");
+  if (!hasDatabase()) redirect(`/demo/tour?lang=${await getLocale()}`);
   const { error } = await searchParams;
   const [t, locale] = await Promise.all([getTranslations("auth"), getLocale()]);
   const tour = `/demo/tour?lang=${locale}`;
