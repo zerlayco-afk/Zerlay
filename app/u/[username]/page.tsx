@@ -65,7 +65,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
           <>
             <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-ink-900 p-6">
               <UserAvatar name={u.display_name} avatar={eq.avatar?.preview} frame={eq.frame?.preview} size={88} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[12rem] flex-1">
                 <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">{u.display_name} <TierBadge tier={tier} /></h1>
                 <p className="text-[14px] text-muted">@{u.username}{eq.title ? <> · <span className="text-violet-3">{catalogText(String(eq.title.preview.text), locale)}</span></> : null}</p>
                 {u.bio ? <p className="mt-2 text-[14.5px] text-fg-2">{u.bio}</p> : null}
