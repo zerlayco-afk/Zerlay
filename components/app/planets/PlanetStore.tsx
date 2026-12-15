@@ -1,5 +1,6 @@
 "use client";
 
+import { numberFormat } from "@/lib/i18n/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,7 +18,7 @@ export type PlanetStoreProps = { balance: number; owned: string[]; prices: Recor
 export function PlanetStore({ balance: startBalance, owned: startOwned, prices, initialTab }: PlanetStoreProps) {
   const t = useTranslations("planets");
   const locale = useLocale();
-  const fmt = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const fmt = useMemo(() => numberFormat(locale), [locale]);
   const { balance, owned, busy, error, justBought, buy } = usePlanetBuy(startBalance, startOwned);
   const [tab, setTab] = useState<Tab>(initialTab === "collection" ? "collection" : "store");
   const [filter, setFilter] = useState<Rarity | "all">("all");
@@ -115,7 +116,7 @@ export function PlanetStore({ balance: startBalance, owned: startOwned, prices, 
 
 function StoreCard({ body, price, balance, owned, busy, error, celebrate, onBuy, fmt }: {
   body: PlanetBody; price: number; balance: number; owned: boolean; busy: string | null; error: string | null; celebrate: boolean;
-  onBuy: () => void; fmt: Intl.NumberFormat;
+  onBuy: () => void; fmt: { format: (n: number) => string };
 }) {
   const t = useTranslations("planets");
   const [hover, setHover] = useState(false);
@@ -171,7 +172,7 @@ function StoreCard({ body, price, balance, owned, busy, error, celebrate, onBuy,
   );
 }
 
-function Collection({ owned, cheapest, fmt, onStore }: { owned: Set<string>; cheapest: number; fmt: Intl.NumberFormat; onStore: () => void }) {
+function Collection({ owned, cheapest, fmt, onStore }: { owned: Set<string>; cheapest: number; fmt: { format: (n: number) => string }; onStore: () => void }) {
   const t = useTranslations("planets");
   const mine = PLANETS.filter((p) => owned.has(p.id)).sort((a, b) => RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity] || a.order - b.order);
   const rest = PLANETS.filter((p) => !owned.has(p.id));

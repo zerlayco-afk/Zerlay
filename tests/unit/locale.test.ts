@@ -35,3 +35,12 @@ test("fmtDay formats Azerbaijani by hand and the same for every runtime", async 
   assert.equal(fmtNum(12345.6, "az"), "12.345,6");
   assert.equal(fmtNum(1234, "en"), "1,234");
 });
+
+test("numberFormat prints Azerbaijani separators without relying on the runtime's az data (no hydration mismatch)", async () => {
+  const { numberFormat, fmtNum } = await import("../../lib/i18n/locale.ts");
+  assert.equal(numberFormat("az").format(5000.5), "5.000,5");
+  assert.equal(numberFormat("az", { maximumFractionDigits: 1 }).format(6.54), "6,5");
+  assert.equal(numberFormat("az").format(12345.6), fmtNum(12345.6, "az"));
+  assert.equal(numberFormat("en").format(5000.5), "5,000.5");
+  assert.equal(numberFormat("ru").format(6.5), "6,5");
+});

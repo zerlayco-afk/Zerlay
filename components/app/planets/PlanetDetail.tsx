@@ -1,5 +1,6 @@
 "use client";
 
+import { numberFormat } from "@/lib/i18n/locale";
 import { useMemo } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -23,7 +24,7 @@ export function PlanetDetail({ id, balance: startBalance, owned: startOwned, pri
   const i = PLANETS.findIndex((p) => p.id === id);
   const prev = PLANETS[i - 1], next = PLANETS[i + 1];
   const short = price - balance;
-  const n = new Intl.NumberFormat(locale);
+  const n = numberFormat(locale);
 
   return (
     <article className="mx-auto max-w-6xl" aria-labelledby="planet-name">
@@ -134,7 +135,7 @@ type TT = ReturnType<typeof useTranslations<"planets">>;
 
 export function formatFacts(body: PlanetBody, locale: string, t: TT): { k: string; v: string }[] {
   const f = body.facts;
-  const num = (v: number, o: Intl.NumberFormatOptions = {}) => new Intl.NumberFormat(locale, o).format(v);
+  const num = (v: number, o: Intl.NumberFormatOptions = {}) => numberFormat(locale, o).format(v);
   const hours = Math.abs(f.rotationHours);
   let day = hours < 48 ? t("u.hours", { n: num(hours, { maximumFractionDigits: 1 }) }) : t("u.days", { n: num(hours / 24, { maximumFractionDigits: hours / 24 < 10 ? 1 : 0 }) });
   if (f.rotationHours < 0) day = t("u.retro", { v: day });

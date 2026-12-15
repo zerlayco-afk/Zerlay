@@ -75,6 +75,15 @@ export function fmtMonthYear(y: number, m: number, locale: string): string {
 }
 
 /** Number with the language's separators (az: "12.345,6", ru: "12 345,6", en: "12,345.6"). */
+/** Number formatter that prints the same text on the server (Node) and in the browser. Browsers ship no
+ * Azerbaijani number data and fall back to "5,000.5", while Node prints "5.000,5"; so for az we format
+ * as en-US and swap the separators, which is the Azerbaijani convention on both sides. */
+export function numberFormat(locale: string, o: Intl.NumberFormatOptions = {}): { format: (n: number) => string } {
+  if (locale !== "az") { const f = new Intl.NumberFormat(intlLocale(locale), o); return { format: (n) => f.format(n) }; }
+  const f = new Intl.NumberFormat("en-US", o);
+  return { format: (n) => f.format(n).replace(/[,.]/g, (c) => (c === "," ? "." : ",")) };
+}
+
 export function fmtNum(n: number, locale: string): string {
   if (locale !== "az") return n.toLocaleString(intlLocale(locale));
   return n.toLocaleString("en-US").replace(/[,.]/g, (c) => (c === "," ? "." : ","));
