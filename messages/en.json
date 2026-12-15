@@ -704,7 +704,7 @@
       "oneThingPrompt": "The one thing I absolutely need to accomplish today: {v}",
       "customise": "Customise",
       "customiseTitle": "Customise your dashboard",
-      "customiseText": "Choose what appears on Home. Extra widgets can be unlocked in the Rewards Store.",
+      "customiseText": "Choose what appears on Home. Extra widgets can be unlocked in the Store (Other).",
       "cancel": "Cancel",
       "save": "Save"
     },
@@ -983,7 +983,7 @@
     "weekly": "Weekly goal (tasks)",
     "savePref": "Save preferences",
     "prefSaved": "Preferences saved",
-    "accent": "Accent colours and backgrounds are in the <a>Rewards Store</a>.",
+    "accent": "Accent colours and backgrounds are in the <a>Store</a> under Themes.",
     "pers": "Personalisation",
     "persSub": "Your goals, challenges, schedule and priorities. The dashboard and AI coach use them.",
     "editAnswers": "Edit answers",

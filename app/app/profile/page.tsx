@@ -74,7 +74,7 @@ export default async function ProfilePage() {
         </ol>
       </section>
       <section className="mt-8 flex flex-wrap gap-3 text-[13.5px]">
-        <Link href="/app/store?tab=inventory" className="text-violet-3 hover:underline">{t("inv")}</Link>
+        <Link href="/app/store?cat=rewards&tab=owned" className="text-violet-3 hover:underline">{t("inv")}</Link>
         <Link href="/app/xp" className="text-violet-3 hover:underline">{t("xpH")}</Link>
         <Link href="/app/focus" className="text-violet-3 hover:underline">{t("focusH")}</Link>
       </section>

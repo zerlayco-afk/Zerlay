@@ -704,7 +704,7 @@
       "oneThingPrompt": "Bu gün mütləq etməli olduğum bir iş: {v}",
       "customise": "Fərdiləşdir",
       "customiseTitle": "Ana səhifəni fərdiləşdir",
-      "customiseText": "Ana səhifədə nəyin görünəcəyini seç. Əlavə vidcetləri Mükafat mağazasında açmaq olar.",
+      "customiseText": "Ana səhifədə nəyin görünəcəyini seç. Əlavə vidcetləri Mağazada («Digər» bölməsi) açmaq olar.",
       "cancel": "Ləğv et",
       "save": "Yadda saxla"
     },
@@ -983,7 +983,7 @@
     "weekly": "Həftəlik hədəf (tapşırıq)",
     "savePref": "Tənzimləmələri saxla",
     "prefSaved": "Tənzimləmələr saxlanıldı",
-    "accent": "Vurğu rəngləri və fonlar <a>Mükafat mağazasındadır</a>.",
+    "accent": "Vurğu rəngləri və fonlar <a>Mağazada</a>, «Temalar» bölməsindədir.",
     "pers": "Fərdiləşdirmə",
     "persSub": "Məqsədlərin, çətinliklərin, cədvəlin və prioritetlərin. Ana səhifə və AI kouç onlardan istifadə edir.",
     "editAnswers": "Cavabları dəyiş",
