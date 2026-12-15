@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Timer } from "lucide-react";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { completeFocus, type FocusSession } from "@/lib/actions/focus";
-import { fmtClock, useClock } from "./FocusRunner";
+import { fmtClock, notifyDone, useClock } from "./FocusRunner";
 
 /**
  * Keeps a running focus session visible on every app page and completes it when the timer reaches
@@ -31,6 +31,7 @@ export function FocusWatcher({ initial }: { initial: FocusSession | null }) {
     if (ownTimer || !live || remaining > 0 || handled.current === session!.id) return;
     handled.current = session!.id;
     const s = session!;
+    notifyDone(t("notifyTitle"), t("notifyBody"));
     const attempt = () => void completeFocus(s.id, true).then((r) => {
       if (r.ok && "notYet" in r.data) { retry.current = window.setTimeout(attempt, (Math.max(1, r.data.notYet) + 0.5) * 1000); return; }
       setSession(null);

@@ -1,0 +1,110 @@
+{
+  "extName": {
+    "message": "ZERLAY Focus Shield"
+  },
+  "extDesc": {
+    "message": "Blocks the sites you choose while a ZERLAY focus session runs. Lifts itself when the timer ends."
+  },
+  "pairTitle": {
+    "message": "Connect to ZERLAY"
+  },
+  "pairBody": {
+    "message": "On ZERLAY open Focus → Focus Shield, press “Connect browser” and type the code here."
+  },
+  "codePh": {
+    "message": "ABCD-EFGH"
+  },
+  "codeLabel": {
+    "message": "Connection code"
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "advanced": {
+    "message": "Advanced"
+  },
+  "server": {
+    "message": "Server"
+  },
+  "statusOn": {
+    "message": "Shield on"
+  },
+  "synced": {
+    "message": "Synced $1"
+  },
+  "blocking": {
+    "message": "Blocked until the timer ends:"
+  },
+  "endHold": {
+    "message": "Hold to end session (no XP)"
+  },
+  "endNote": {
+    "message": "Ending early lifts all blocks at once. You keep your focus time but get no XP for this session."
+  },
+  "statusOff": {
+    "message": "No focus session"
+  },
+  "offBody": {
+    "message": "Start a focus session with Focus Shield on ZERLAY. Your chosen sites are blocked here automatically."
+  },
+  "openZerlay": {
+    "message": "Open ZERLAY"
+  },
+  "privacy": {
+    "message": "Only your chosen site list is used. No browsing history is read or sent."
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "disconnectConfirm": {
+    "message": "Disconnect this browser? Blocks stop at once."
+  },
+  "revoked": {
+    "message": "This browser was disconnected. Connect it again with a new code."
+  },
+  "offline": {
+    "message": "Can’t reach ZERLAY. Blocks still end on time."
+  },
+  "endedOffline": {
+    "message": "Ended. ZERLAY will be told when you’re back online."
+  },
+  "err_badCode": {
+    "message": "That code didn’t work. Codes work once and for 10 minutes."
+  },
+  "err_offline": {
+    "message": "Can’t reach ZERLAY. Check your internet connection."
+  },
+  "err_tooMany": {
+    "message": "Too many tries. Wait a few minutes."
+  },
+  "err_badServer": {
+    "message": "Unknown server address."
+  },
+  "err_server": {
+    "message": "Something went wrong. Try again."
+  },
+  "doneTitle": {
+    "message": "Focus session complete"
+  },
+  "doneBody": {
+    "message": "Blocks are lifted. Open ZERLAY to see your XP."
+  },
+  "blockedTitle": {
+    "message": "Focus Shield is on"
+  },
+  "blockedBody": {
+    "message": "is blocked until your focus session ends."
+  },
+  "backToFocus": {
+    "message": "Back to focus"
+  },
+  "liftedReturn": {
+    "message": "The session is over. Taking you back…"
+  },
+  "niceBody": {
+    "message": "Blocked sites now show the browser’s error page. Allow ZERLAY to show its own page with your timer on these sites only?"
+  },
+  "niceAllow": {
+    "message": "Show the ZERLAY page"
+  }
+}

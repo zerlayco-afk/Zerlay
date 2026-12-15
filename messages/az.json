@@ -949,7 +949,14 @@
     "soundDesc": "Fokus və ya fasilə vaxtı bitəndə yumşaq siqnal.",
     "save": "Yadda saxla",
     "saved": "İntervallar saxlanıldı",
-    "watcher": "Fokus sessiyası: {time} qaldı{paused, select, yes {, fasilədə} other {}}. Taymeri aç."
+    "watcher": "Fokus sessiyası: {time} qaldı{paused, select, yes {, fasilədə} other {}}. Taymeri aç.",
+    "shieldOn": "Focus Shield aktivdir · {n} sayt",
+    "shieldOff": "Focus Shield söndürülüb",
+    "shieldSetup": "Diqqəti yayındıran saytları bloklamaq üçün Focus Shield-i qurun",
+    "shieldRunning": "Focus Shield aktivdir",
+    "shieldPaused": "Fasilədə bloklama götürülüb",
+    "notifyTitle": "Fokus sessiyası bitdi",
+    "notifyBody": "Əla iş. XP-ni görmək üçün ZERLAY-i açın."
   },
   "settings": {
     "title": "Ayarlar",
@@ -3358,5 +3365,52 @@
     "bonusLong": "Planet səninkən hər dərs sessiyasına +{pct}% əlavə edir. Günəşə nə qədər yaxındırsa, bonus bir o qədər böyükdür.",
     "bonusTotal": "Planetlərin: hər dərs sessiyası üçün +{pct}%",
     "bonusTitle": "Dərs bonusu"
+  },
+  "shield": {
+    "title": "Focus Shield",
+    "subtitle": "Fokus sessiyası gedərkən diqqəti yayındıran saytları bloklayır. Taymer bitəndə bloklama özü götürülür.",
+    "statusOn": "Qoruma aktivdir",
+    "statusOnNoDevice": "Qoruma aktivdir · brauzer qoşulmayıb",
+    "statusOff": "Qoruma söndürülüb",
+    "auto": "Hər fokus sessiyasında aktivləşdir",
+    "autoDesc": "Bir sessiya üçün taymerin altında söndürə bilərsiniz.",
+    "sites": "Bloklanacaq saytlar ({n} / {max})",
+    "noSites": "Hələ sayt yoxdur. Öz saytınızı əlavə edin və ya tez-tez olanlardan seçin.",
+    "addLabel": "Bloklanacaq sayt",
+    "addPlaceholder": "məsələn, youtube.com",
+    "add": "Əlavə et",
+    "badDomain": "Bu, sayt ünvanına bənzəmir (məsələn, youtube.com).",
+    "presets": "Tez-tez yayındıranlar",
+    "remove": "{d} sil",
+    "tooMany": "Ən çox {n} sayt bloklaya bilərsiniz.",
+    "browserTitle": "Brauzer genişlənməsi",
+    "browserBody": "Sayt özü başqa saytları bloklaya bilməz. Bunu Chrome, Edge, Brave və Opera-da ZERLAY Focus Shield genişlənməsi edir.",
+    "connect": "Brauzeri qoş",
+    "download": "Genişlənməni yüklə",
+    "installNote": "Hələ Chrome Web Store-da yoxdur. Quraşdırma: arxivi açın, chrome://extensions açın, Developer mode-u yandırın və “Load unpacked” seçin.",
+    "codeHint": "Bu kodu genişlənmədə daxil edin:",
+    "copy": "Kodu kopyala",
+    "copied": "Kod kopyalandı",
+    "codeExpires": "Bir dəfə, {time} qədər işləyir.",
+    "connected": "Brauzer qoşuldu",
+    "online": "İndi qoşuludur",
+    "seen": "Son dəfə {when}",
+    "neverSeen": "Hələ istifadə olunmayıb",
+    "disconnect": "Ayır",
+    "kind": {
+      "extension": "Brauzer",
+      "ios": "iPhone",
+      "android": "Android"
+    },
+    "phoneTitle": "Telefondakı tətbiqlər",
+    "phoneBody": "Sayt telefonunuzdakı tətbiqləri bloklaya bilməz. Bunun üçün ZERLAY-in iPhone və ya Android tətbiqi lazımdır, o hələ yoxdur.",
+    "notify": {
+      "default": "Fokus bitəndə bildiriş göndər",
+      "granted": "Bildirişlər aktivdir",
+      "denied": "Bildirişlər brauzer ayarlarında bloklanıb",
+      "unsupported": "Bu brauzer bildiriş göstərə bilmir"
+    },
+    "notifyAllow": "İcazə ver",
+    "privacy": "ZERLAY yalnız seçdiyiniz saytların siyahısını saxlayır. Brauzer tarixçəniz və istifadə etdiyiniz tətbiqlər toplanmır. Sessiyanı istənilən vaxt erkən bitirmək olar, buna XP verilmir."
   }
 }

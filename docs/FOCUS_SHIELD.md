@@ -1,6 +1,27 @@
 # ZERLAY Focus Shield: technical feasibility report
 
-Status: **report only, nothing built yet.** Website first, native apps after.
+Status: **website + browser extension built** (branch `feature/focus-shield`, e2e `tests/e2e/s29.js`). iOS and Android: not started (see sections 2–3).
+Website first, native apps after.
+
+## Built so far (web)
+- **Migration** `supabase/migrations/025_focus_shield.sql` (additive) + `supabase/rollback/025_focus_shield.down.sql`.
+  It must run on production **before** this code is deployed: `DATABASE_URL=... node scripts/migrate.mjs`, done by an adult with database access.
+- **Server:** `lib/shield.ts` (domain cleaning, pairing codes, shield window), `lib/server/shield.ts`, `lib/actions/shield.ts`.
+  - The device API is `/api/shield/pair`, `/api/shield/state` and `/api/shield/end`. It uses Bearer device tokens. Only token hashes are stored, and tokens can be revoked.
+  - `startFocus` takes `shield: boolean`.
+- **UI:** a Focus Shield card on `/app/focus` with:
+  - the site list, presets and the "turn on with every session" toggle;
+  - "Connect browser" (one-time code) and the list of connected browsers with "Disconnect";
+  - a plain note that a website can't block phone apps, and a notification permission prompt.
+  - The timer has a per-session shield switch and a "Focus Shield is on" badge. A system notification is shown when focus ends (if allowed).
+- **Extension:** `extension/` (MV3, en/ru/az). The download zip `public/downloads/zerlay-focus-shield.zip` is built by `python3 scripts/pack-extension.py`.
+  - Blocks with `declarativeNetRequest` and needs no site access.
+  - For sites the user allows (optional, per site), it shows the ZERLAY page with the timer instead of the browser's error page.
+  - Rules have a local end alarm (fail-open). "Hold to end" works offline and syncs later.
+  - Revoking the browser or logging out clears everything.
+- **XP:** unchanged. A finished shielded session is paid once by the existing server check; ending it early pays nothing. Tested in s29.
+- **Pause** lifts restrictions until the session is resumed.
+
 Items marked *(verify)* must be re-checked against current Apple / Google documentation at build time.
 
 ---

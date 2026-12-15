@@ -949,7 +949,14 @@
     "soundDesc": "A soft chime when focus or break time is up.",
     "save": "Save",
     "saved": "Intervals saved",
-    "watcher": "Focus session: {time} left{paused, select, yes {, paused} other {}}. Open the timer."
+    "watcher": "Focus session: {time} left{paused, select, yes {, paused} other {}}. Open the timer.",
+    "shieldOn": "Focus Shield on · {n, plural, one {# site} other {# sites}}",
+    "shieldOff": "Focus Shield off",
+    "shieldSetup": "Set up Focus Shield to block distracting sites",
+    "shieldRunning": "Focus Shield is on",
+    "shieldPaused": "Shield lifted while paused",
+    "notifyTitle": "Focus session complete",
+    "notifyBody": "Nice work. Open ZERLAY to see your XP."
   },
   "settings": {
     "title": "Settings",
@@ -3358,5 +3365,52 @@
     "bonusLong": "Adds +{pct}% to every study session while you own it. The closer to the Sun, the bigger the bonus.",
     "bonusTotal": "Your planets: +{pct}% for every study session",
     "bonusTitle": "Study bonus"
+  },
+  "shield": {
+    "title": "Focus Shield",
+    "subtitle": "Block distracting websites while a focus session runs. Restrictions lift by themselves when the timer ends.",
+    "statusOn": "Shield on",
+    "statusOnNoDevice": "Shield on · no browser connected",
+    "statusOff": "Shield off",
+    "auto": "Turn on with every focus session",
+    "autoDesc": "You can still switch it off for one session under the timer.",
+    "sites": "Sites to block ({n} of {max})",
+    "noSites": "No sites yet. Add one below or pick a common one.",
+    "addLabel": "Website to block",
+    "addPlaceholder": "e.g. youtube.com",
+    "add": "Add",
+    "badDomain": "That doesn’t look like a website address, like youtube.com.",
+    "presets": "Common distractions",
+    "remove": "Remove {d}",
+    "tooMany": "You can block up to {n} sites.",
+    "browserTitle": "Browser extension",
+    "browserBody": "A website can’t block other websites by itself. The ZERLAY Focus Shield extension does it in Chrome, Edge, Brave and Opera.",
+    "connect": "Connect browser",
+    "download": "Download extension",
+    "installNote": "Not in the Chrome Web Store yet. To install: unzip, open chrome://extensions, turn on Developer mode, choose “Load unpacked”.",
+    "codeHint": "Enter this code in the extension:",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "codeExpires": "Works once, until {time}.",
+    "connected": "Browser connected",
+    "online": "Connected now",
+    "seen": "Last seen {when}",
+    "neverSeen": "Not used yet",
+    "disconnect": "Disconnect",
+    "kind": {
+      "extension": "Browser",
+      "ios": "iPhone",
+      "android": "Android"
+    },
+    "phoneTitle": "Apps on your phone",
+    "phoneBody": "A website can’t block apps installed on your phone. That needs the ZERLAY iPhone or Android app, which isn’t available yet.",
+    "notify": {
+      "default": "Get a notification when focus ends",
+      "granted": "Notifications on",
+      "denied": "Notifications are blocked in this browser’s settings",
+      "unsupported": "This browser can’t show notifications"
+    },
+    "notifyAllow": "Allow",
+    "privacy": "ZERLAY only stores the list of sites you chose. Your browsing history and the apps you use are never collected. Ending a session early is always possible and gives no XP."
   }
 }

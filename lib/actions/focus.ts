@@ -8,11 +8,11 @@ import { finishFocusSession, settleExpiredFocus, type Reward } from "@/lib/serve
 import { localDay } from "@/lib/server/time";
 import { act } from "./result";
 
-export type FocusSession = { id: string; task_id: string | null; task_title: string | null; kind: "focus" | "break"; planned_sec: number; started_at: string; paused_at: string | null; paused_sec: number; status: string; server_now: string };
+export type FocusSession = { id: string; task_id: string | null; task_title: string | null; kind: "focus" | "break"; planned_sec: number; started_at: string; paused_at: string | null; paused_sec: number; status: string; shield?: boolean; server_now: string };
 
 async function current(userId: string) {
   const [s] = await sql<FocusSession[]>`
-    select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, now()::text as server_now
+    select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, f.shield, now()::text as server_now
     from focus_sessions f left join tasks t on t.id = f.task_id
     where f.user_id = ${userId} and f.status in ('running','paused') order by f.started_at desc limit 1`;
   return s ?? null;
@@ -26,6 +26,7 @@ const StartInput = z.object({
   minutes: z.coerce.number().int().min(1, "Sessions are at least 1 minute.").max(240, "Sessions are at most 4 hours."),
   kind: z.enum(["focus", "break"]).default("focus"),
   taskId: z.uuid().nullable().optional(),
+  shield: z.boolean().default(false),
 });
 
 export async function startFocus(input: z.input<typeof StartInput>) {
@@ -41,7 +42,8 @@ export async function startFocus(input: z.input<typeof StartInput>) {
     await settleExpiredFocus(u.id);
     await sql`update focus_sessions set status = 'abandoned', ended_at = now() where user_id = ${u.id} and status in ('running','paused')`;
     // active_pings = 0 turns on the anti-idle check for this session (see focusPing).
-    await sql`insert into focus_sessions (user_id, task_id, kind, planned_sec, local_day, active_pings) values (${u.id}, ${d.taskId ?? null}, ${d.kind}, ${Math.max(60, d.minutes * 60)}, ${localDay(u.timezone)}, 0)`;
+    await sql`insert into focus_sessions (user_id, task_id, kind, planned_sec, local_day, active_pings, shield)
+      values (${u.id}, ${d.taskId ?? null}, ${d.kind}, ${Math.max(60, d.minutes * 60)}, ${localDay(u.timezone)}, 0, ${d.kind === "focus" && d.shield})`;
     revalidatePath("/app", "layout");
     return current(u.id);
   });

@@ -1,0 +1,110 @@
+{
+  "extName": {
+    "message": "ZERLAY Focus Shield"
+  },
+  "extDesc": {
+    "message": "ZERLAY fokus sessiyası gedərkən seçdiyiniz saytları bloklayır. Taymer bitəndə özü götürülür."
+  },
+  "pairTitle": {
+    "message": "ZERLAY-ə qoşulun"
+  },
+  "pairBody": {
+    "message": "ZERLAY-də Fokus → Focus Shield açın, “Brauzeri qoş” düyməsini basın və kodu burada yazın."
+  },
+  "codePh": {
+    "message": "ABCD-EFGH"
+  },
+  "codeLabel": {
+    "message": "Qoşulma kodu"
+  },
+  "connect": {
+    "message": "Qoş"
+  },
+  "advanced": {
+    "message": "Əlavə"
+  },
+  "server": {
+    "message": "Server"
+  },
+  "statusOn": {
+    "message": "Qoruma aktivdir"
+  },
+  "synced": {
+    "message": "$1 sinxronlaşdı"
+  },
+  "blocking": {
+    "message": "Taymer bitənə qədər bloklanıb:"
+  },
+  "endHold": {
+    "message": "Bitirmək üçün basılı saxlayın (XP-siz)"
+  },
+  "endNote": {
+    "message": "Erkən bitirsəniz, bütün bloklar dərhal götürülür. Fokus vaxtı saxlanılır, amma bu sessiya üçün XP verilmir."
+  },
+  "statusOff": {
+    "message": "Fokus sessiyası yoxdur"
+  },
+  "offBody": {
+    "message": "ZERLAY-də Focus Shield ilə fokus sessiyası başladın. Seçdiyiniz saytlar burada avtomatik bloklanacaq."
+  },
+  "openZerlay": {
+    "message": "ZERLAY-i aç"
+  },
+  "privacy": {
+    "message": "Yalnız seçdiyiniz sayt siyahısı istifadə olunur. Brauzer tarixçəsi oxunmur və göndərilmir."
+  },
+  "disconnect": {
+    "message": "Ayır"
+  },
+  "disconnectConfirm": {
+    "message": "Bu brauzer ayrılsın? Bloklar dərhal götürüləcək."
+  },
+  "revoked": {
+    "message": "Bu brauzer ayrılıb. Yeni kodla yenidən qoşun."
+  },
+  "offline": {
+    "message": "ZERLAY ilə əlaqə yoxdur. Bloklar yenə də vaxtında bitəcək."
+  },
+  "endedOffline": {
+    "message": "Bitirildi. İnternet olanda ZERLAY-ə xəbər veriləcək."
+  },
+  "err_badCode": {
+    "message": "Kod işləmədi. Kod bir dəfə və 10 dəqiqə işləyir."
+  },
+  "err_offline": {
+    "message": "ZERLAY ilə əlaqə yoxdur. İnterneti yoxlayın."
+  },
+  "err_tooMany": {
+    "message": "Çox cəhd oldu. Bir neçə dəqiqə gözləyin."
+  },
+  "err_badServer": {
+    "message": "Naməlum server ünvanı."
+  },
+  "err_server": {
+    "message": "Xəta baş verdi. Yenidən cəhd edin."
+  },
+  "doneTitle": {
+    "message": "Fokus sessiyası bitdi"
+  },
+  "doneBody": {
+    "message": "Bloklar götürüldü. XP-ni görmək üçün ZERLAY-i açın."
+  },
+  "blockedTitle": {
+    "message": "Focus Shield aktivdir"
+  },
+  "blockedBody": {
+    "message": "fokus sessiyası bitənə qədər bloklanıb."
+  },
+  "backToFocus": {
+    "message": "Fokusa qayıt"
+  },
+  "liftedReturn": {
+    "message": "Sessiya bitdi. Sizi geri qaytarırıq…"
+  },
+  "niceBody": {
+    "message": "İndi bloklanmış saytlarda brauzerin xəta səhifəsi görünür. ZERLAY yalnız bu saytlarda öz taymer səhifəsini göstərsin?"
+  },
+  "niceAllow": {
+    "message": "ZERLAY səhifəsini göstər"
+  }
+}

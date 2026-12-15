@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [shell, [focus]] = await Promise.all([
     getShell(user),
     sql<FocusSession[]>`
-      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, now()::text as server_now
+      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, f.shield, now()::text as server_now
       from focus_sessions f left join tasks t on t.id = f.task_id where f.user_id = ${user.id} and f.status in ('running','paused') order by f.started_at desc limit 1`,
   ]);
   const eq = shell.equipped;

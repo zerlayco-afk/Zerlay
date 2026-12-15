@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap } from "lucide-react";
+import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap, Shield, ShieldCheck } from "lucide-react";
 import { Button, Select } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { abandonFocus, completeFocus, focusPing, pauseFocus, resumeFocus, startFocus, type FocusSession } from "@/lib/actions/focus";
@@ -50,19 +50,29 @@ export function useClock(session: FocusSession | null) {
   return { elapsed, remaining: session.planned_sec - elapsed };
 }
 
+/** A system notification when a session ends while ZERLAY is in the background (only if the user allowed it). */
+export function notifyDone(title: string, body: string) {
+  try {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted" || document.visibilityState === "visible") return;
+    new Notification(title, { body, icon: "/z-logo.svg", tag: "zerlay-focus" });
+  } catch { /* some browsers only allow notifications from a service worker */ }
+}
+
 export const fmtClock = (s: number) => {
   const a = Math.max(0, Math.ceil(s));
   const h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), sec = a % 60;
   return `${h ? `${h}:` : ""}${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 };
 
-export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: {
+export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, shield }: {
   initial: FocusSession | null; prefs: Prefs; tasks?: { id: string; title: string }[]; fixedTask?: { id: string; title: string };
-  large?: boolean; tiers: FocusTier[];
+  large?: boolean; tiers: FocusTier[]; shield?: { enabled: boolean; count: number };
 }) {
   const [session, setSession] = useState<FocusSession | null>(initial);
   const [minutes, setMinutes] = useState(Math.min(240, prefs.focus));
   const [taskId, setTaskId] = useState<string>(fixedTask?.id ?? "");
+  const [useShield, setUseShield] = useState(!!shield?.enabled && (shield?.count ?? 0) > 0);
+  useEffect(() => setUseShield(!!shield?.enabled && (shield?.count ?? 0) > 0), [shield?.enabled, shield?.count]);
   const [pending, start] = useTransition();
   const { toast, reward } = useFeedback();
   const t = useTranslations("focus");
@@ -78,6 +88,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
       notified.current = true;
       document.title = `${session.kind === "break" ? t("docBreakOver") : t("docTimesUp")} · ZERLAY`;
       try { navigator.vibrate?.(200); } catch {}
+      notifyDone(session.kind === "break" ? t("docBreakOver") : t("notifyTitle"), session.kind === "break" ? "" : t("notifyBody"));
       if (prefs.sound) chime();
     }
     if (!over) document.title = session ? `${fmtClock(remaining)} · ${session.kind === "break" ? t("s.break") : t("s.focus")} · ZERLAY` : `${t("title")} | ZERLAY`;
@@ -102,7 +113,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
     setSession(r.data);
   }), [toast]);
 
-  const begin = (kind: "focus" | "break", mins: number) => { if (prefs.sound) unlockAudio(); return call(() => startFocus({ minutes: mins, kind, taskId: kind === "focus" ? (taskId || null) : null })); };
+  const begin = (kind: "focus" | "break", mins: number) => { if (prefs.sound) unlockAudio(); return call(() => startFocus({ minutes: mins, kind, taskId: kind === "focus" ? (taskId || null) : null, shield: kind === "focus" && useShield })); };
   const retry = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(retry.current), []);
   const finish = useCallback((s: FocusSession | null, auto = false) => {
@@ -175,6 +186,17 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
               ? <><Zap className="mr-1 inline size-3.5 -translate-y-px text-violet-3" aria-hidden="true" /><span className="font-medium text-violet-3">{t("earnPre", { xp: tierXp(tiers, minutes) })}</span> {t("earnPost")}</>
               : t("minEarn", { min: tiers[0]?.min ?? 10 })}
           </p>
+          {shield ? (
+            shield.count > 0 ? (
+              <div className="flex justify-center">
+                <button type="button" role="switch" aria-checked={useShield} onClick={() => setUseShield(!useShield)} data-testid="shield-switch"
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ring-1 ${useShield ? "bg-violet/15 text-violet-3 ring-violet/35" : "text-muted ring-line-strong hover:bg-fg/[0.05]"}`}>
+                  {useShield ? <ShieldCheck className="size-3.5" aria-hidden="true" /> : <Shield className="size-3.5" aria-hidden="true" />}
+                  {t(useShield ? "shieldOn" : "shieldOff", { n: shield.count })}
+                </button>
+              </div>
+            ) : <p className="text-center text-[12.5px]"><a href="/app/focus#shield-h" className="text-violet-3 hover:underline">{t("shieldSetup")}</a></p>
+          ) : null}
           <div className="flex justify-center gap-2">
             <Button size="lg" onClick={() => begin("focus", minutes)} loading={pending}><Play className="size-4 fill-current" />{t("start")}</Button>
             <Button size="lg" variant="secondary" onClick={() => begin("break", prefs.short)} disabled={pending}><Coffee className="size-4" />{t("shortBreak", { n: prefs.short })}</Button>
@@ -207,6 +229,11 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers }: 
           ) : null}
         </div>
       )}
+      {session && !over && session.shield ? (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-[12.5px] font-medium text-violet-3" data-testid="shield-active">
+          <ShieldCheck className="size-3.5" aria-hidden="true" />{session.status === "paused" ? t("shieldPaused") : t("shieldRunning")}
+        </p>
+      ) : null}
       {session && !over && session.kind === "focus" ? <p className="mt-3 inline-flex items-center gap-1 text-[12px] text-subtle"><RotateCcw className="size-3" />{t("keepsRunning")}</p> : null}
     </div>
   );

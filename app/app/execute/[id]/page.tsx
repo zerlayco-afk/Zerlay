@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getEntitlements } from "@/lib/server/entitlements";
 import { ExecutionView } from "@/components/app/focus/ExecutionView";
+import { getShieldList } from "@/lib/server/shield";
 import { focusTiers, getConfig, taskFocusTarget } from "@/lib/server/config";
 import type { FocusSession } from "@/lib/actions/focus";
 
@@ -24,12 +25,13 @@ export default async function ExecutePage({ params }: { params: Promise<{ id: st
     getEntitlements(user.id),
     sql<{ id: string; title: string; status: string }[]>`select id, title, status from tasks where parent_id = ${id} and user_id = ${user.id} order by created_at`,
     sql<FocusSession[]>`
-      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, now()::text as server_now
+      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, f.shield, now()::text as server_now
       from focus_sessions f left join tasks t on t.id = f.task_id where f.user_id = ${user.id} and f.status in ('running','paused') and (f.task_id = ${id} or f.kind = 'break') order by f.started_at desc limit 1`,
     sql<{ focus_prefs: { focus: number; short: number; long: number; sound?: boolean } }[]>`select focus_prefs from users where id = ${user.id}`,
   ]);
   const rules = (await getConfig()).xp;
+  const sl = await getShieldList(user.id);
   const { targetMin, requiredSec } = taskFocusTarget(rules, task.difficulty, task.ai_target_min);
-  return <ExecutionView task={task} subtasks={subtasks} session={session ?? null} prefs={prefs.focus_prefs} adaptive={ent.has("ai_coach_advanced")} tiers={focusTiers(rules)}
+  return <ExecutionView task={task} subtasks={subtasks} session={session ?? null} prefs={prefs.focus_prefs} adaptive={ent.has("ai_coach_advanced")} tiers={focusTiers(rules)} shield={{ enabled: sl.enabled, count: sl.domains.length }}
     focusGoal={{ targetMin, requiredSec, verified: task.focus_verified, fromAi: !!task.ai_target_min && task.ai_target_min >= targetMin }} />;
 }

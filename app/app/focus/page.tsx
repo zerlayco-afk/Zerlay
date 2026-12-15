@@ -9,6 +9,8 @@ import { Card, CardHeader, PageHeader, EmptyState } from "@/components/app/ui";
 import { BarChart } from "@/components/app/charts";
 import { FocusRunner } from "@/components/app/focus/FocusRunner";
 import { FocusPrefs } from "@/components/app/focus/FocusPrefs";
+import { ShieldPanel } from "@/components/app/focus/ShieldPanel";
+import { getShieldList, listShieldDevices } from "@/lib/server/shield";
 import type { FocusSession } from "@/lib/actions/focus";
 import { fmtDateTime } from "@/lib/format";
 import { focusTiers, getConfig } from "@/lib/server/config";
@@ -22,9 +24,9 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const today = localDay(user.timezone);
   // A session whose timer ran out while the user was away is completed by the timer on this page (with its XP).
-  const [[active], [prefsRow], tasks, history, perDay] = await Promise.all([
+  const [[active], [prefsRow], tasks, history, perDay, shieldList, shieldDevs] = await Promise.all([
     sql<FocusSession[]>`
-      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, now()::text as server_now
+      select f.id, f.task_id, t.title as task_title, f.kind, f.planned_sec, f.started_at::text as started_at, f.paused_at::text as paused_at, f.paused_sec, f.status, f.shield, now()::text as server_now
       from focus_sessions f left join tasks t on t.id = f.task_id where f.user_id = ${user.id} and f.status in ('running','paused') order by f.started_at desc limit 1`,
     sql<{ focus_prefs: { focus: number; short: number; long: number; sound?: boolean } }[]>`select focus_prefs from users where id = ${user.id}`,
     sql<{ id: string; title: string }[]>`select id, title from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' order by due_date asc nulls last, created_at desc limit 50`,
@@ -34,6 +36,8 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
     sql<{ day: string; sec: number; n: number }[]>`
       select local_day::text as day, sum(actual_sec)::int as sec, count(*)::int as n from focus_sessions
       where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day >= ${addDays(today, -6)} group by local_day`,
+    getShieldList(user.id),
+    listShieldDevices(user.id),
   ]);
   const map = new Map(perDay.map((d) => [d.day, d]));
   const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i - 6); return { day: d, min: Math.round((map.get(d)?.sec ?? 0) / 60), n: map.get(d)?.n ?? 0 }; });
@@ -49,7 +53,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
       <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<FocusPrefs prefs={prefs} />} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7" aria-label={t("timer")}>
-          <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tiers={focusTiers((await getConfig()).xp)} tasks={preTask ? [preTask, ...tasks.filter((x) => x.id !== preTask.id)] : tasks} />
+          <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tiers={focusTiers((await getConfig()).xp)} shield={{ enabled: shieldList.enabled, count: shieldList.domains.length }} tasks={preTask ? [preTask, ...tasks.filter((x) => x.id !== preTask.id)] : tasks} />
         </Card>
         <div className="flex flex-col gap-4 lg:col-span-5">
         <div className="grid grid-cols-3 gap-3">
@@ -63,6 +67,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-1 flex-col"><BarChart fill label={t("chartLabel")} highlight={6} height={130} data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" }), value: d.min, title: d.day }))} /></div>
         </Card>
         </div>
+        <ShieldPanel initial={shieldList} devices={shieldDevs} active={!!active?.shield && active.status === "running"} />
         <Card className="p-5 lg:col-span-12" aria-labelledby="fh">
           <CardHeader id="fh" title={t("history")} subtitle={t("historySub")} action={<a href="/app/xp" className="text-[13px] text-violet-3 hover:underline">{t("xpHistory")}</a>} />
           {history.length === 0 ? <EmptyState icon={<Timer className="size-5" />} title={t("noSessions")} body={t("noSessionsBody")} /> : (

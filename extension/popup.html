@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ZERLAY Focus Shield</title>
+<link rel="stylesheet" href="style.css">
+<style>body { width: 340px; padding: 14px; } main { display: grid; gap: 12px; } .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }</style>
+</head><body>
+<main>
+  <div class="row"><p class="brand"><img src="icons/48.png" alt="">ZERLAY Focus Shield</p></div>
+
+  <section id="pair" hidden class="card" style="display:grid;gap:10px">
+    <p data-i18n="pairTitle" style="font-weight:600"></p>
+    <p class="muted small" data-i18n="pairBody"></p>
+    <form id="pairForm" style="display:grid;gap:8px">
+      <input id="code" class="code" maxlength="9" autocomplete="off" spellcheck="false" data-i18n-ph="codePh" data-i18n-label="codeLabel" required>
+      <button class="btn btn-primary" id="pairBtn" type="submit"><span data-i18n="connect"></span></button>
+      <p class="err" id="pairErr" role="alert"></p>
+      <details><summary data-i18n="advanced"></summary>
+        <label class="small muted" for="base" data-i18n="server" style="display:block;margin:8px 0 4px"></label>
+        <input id="base" value="https://zerlay.onrender.com" spellcheck="false">
+      </details>
+    </form>
+  </section>
+
+  <section id="on" hidden class="card" style="display:grid;gap:10px">
+    <div class="row"><span class="pill"><span class="dot"></span><span data-i18n="statusOn"></span></span><span class="muted small" id="sync"></span></div>
+    <p class="timer" id="left" style="font-size:40px;text-align:center" role="timer"></p>
+    <p class="muted small" data-i18n="blocking"></p>
+    <ul class="chips" id="domains"></ul>
+    <div id="nice" hidden style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px">
+      <p class="muted small" data-i18n="niceBody"></p>
+      <button class="btn btn-secondary" id="niceBtn" type="button" style="height:32px;font-size:12.5px"><span data-i18n="niceAllow"></span></button>
+    </div>
+    <button class="btn btn-danger" id="end" type="button"><span class="fill"></span><span data-i18n="endHold"></span></button>
+    <p class="muted small" data-i18n="endNote"></p>
+  </section>
+
+  <section id="off" hidden class="card" style="display:grid;gap:8px">
+    <span class="pill off"><span class="dot"></span><span data-i18n="statusOff"></span></span>
+    <p class="muted small" data-i18n="offBody"></p>
+    <a class="btn btn-primary" id="open" target="_blank" rel="noopener"><span data-i18n="openZerlay"></span></a>
+  </section>
+
+  <p class="err" id="note" role="status"></p>
+  <div class="row" id="foot" hidden>
+    <p class="muted small" data-i18n="privacy" style="max-width:220px"></p>
+    <button class="btn btn-secondary" id="disc" type="button" style="height:32px;font-size:12.5px"><span data-i18n="disconnect"></span></button>
+  </div>
+</main>
+<script type="module" src="popup.js"></script>
+</body></html>
