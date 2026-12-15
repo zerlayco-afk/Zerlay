@@ -106,5 +106,8 @@
   },
   "niceAllow": {
     "message": "Show the ZERLAY page"
+  },
+  "liftedTitle": {
+    "message": "Focus session over"
   }
 }

@@ -106,5 +106,8 @@
   },
   "niceAllow": {
     "message": "Показывать страницу ZERLAY"
+  },
+  "liftedTitle": {
+    "message": "Сессия фокуса закончилась"
   }
 }

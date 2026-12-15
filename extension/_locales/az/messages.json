@@ -106,5 +106,8 @@
   },
   "niceAllow": {
     "message": "ZERLAY səhifəsini göstər"
+  },
+  "liftedTitle": {
+    "message": "Fokus sessiyası bitdi"
   }
 }

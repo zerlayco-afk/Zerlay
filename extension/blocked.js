@@ -9,10 +9,12 @@ async function render() {
   const { state, base } = await chrome.storage.local.get({ state: null, base: "https://zerlay.onrender.com" });
   $("#open").href = `${base}/app/focus`;
   clearInterval(tick);
-  if (!state || state.endsAt <= Date.now()) {
+  const over = !state || state.endsAt <= Date.now();
+  $("#title").textContent = msg(over ? "liftedTitle" : "blockedTitle");
+  $("#sub").hidden = over; $("#end").hidden = over; $("#endNote").hidden = over; $("#left").hidden = over;
+  if (over) {
     // The session is over (or was ended): nothing is blocked any more, go back to the site.
-    $("#left").textContent = "00:00";
-    $("#note").textContent = msg("liftedReturn");
+    $("#note").textContent = site ? msg("liftedReturn") : "";
     if (site) setTimeout(() => location.replace(`https://${site}/`), 1200);
     return;
   }
