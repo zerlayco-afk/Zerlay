@@ -33,7 +33,7 @@ const navHrefs = (p) => p.locator('aside nav a').evaluateAll((as) => as.map((a) 
 
   // ---------------------------------------------------------------- menus
   const sn = await navHrefs(S.p), tn = await navHrefs(T.p), pn = await navHrefs(P.p);
-  const MAIN = ['/app', '/app/tasks', '/app/focus', '/app/coach', '/app/galaxy', '/app/store']; const head = (n, k) => n.slice(0, k).join(' ');
+  const MAIN = ['/app', '/app/tasks', '/app/focus', '/app/coach', '/app/galaxy', '/app/planets']; const head = (n, k) => n.slice(0, k).join(' ');
   ok('Student menu: 6 main items, then Study; Classes under More', head(sn, 7) === [...MAIN, '/app/study'].join(' ') && sn.indexOf('/app/classes') > 7, sn.join(' '));
   ok('Teacher menu: 6 main items, then Classes; Study under More', head(tn, 7) === [...MAIN, '/app/classes'].join(' ') && tn.indexOf('/app/study') > 7, tn.join(' '));
   ok('Personal menu: 6 main items, Study and Classes under More', head(pn, 6) === MAIN.join(' ') && pn.indexOf('/app/study') > 6 && pn.indexOf('/app/classes') > 6, pn.join(' '));

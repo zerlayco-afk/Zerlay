@@ -62,16 +62,22 @@ const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433
   for (const u of old) { const r = await p.goto(B + u); if (!r || r.status() >= 400 || /onboarding|login/.test(p.url())) bad.push(`${u}:${r && r.status()}`); }
   ok('Every old address still opens', bad.length === 0, bad.join(', '));
   await p.goto(B + '/app/planets'); await p.waitForLoadState('networkidle');
-  ok('Store menu item is active on the Planet Store', (await p.locator('aside nav a[href="/app/store"][aria-current="page"]').count()) === 1);
+  ok('Store menu item is active on the Planet Store', (await p.locator('aside nav a[href="/app/planets"][aria-current="page"]').count()) === 1);
+  await p.goto(B + '/app/store?cat=rewards'); await p.waitForLoadState('networkidle');
+  ok('Store menu item is active on the other Store sections', (await p.locator('aside nav a[href="/app/planets"][aria-current="page"]').count()) === 1);
   await p.goto(B + '/app/projects'); await p.waitForLoadState('networkidle');
   ok('Projects reachable as a tab of Tasks', (await p.locator('a[href="/app/tasks"]:has-text("Tasks")').count()) >= 1 && (await p.locator('a[href="/app/projects"][aria-current="page"]').count()) >= 1);
 
   // ---------------------------------------------------------------- store sections and item states
   q(`update users set xp_balance = 2000 where id='${uid}'`);
-  await p.goto(B + '/app/store'); await p.waitForLoadState('networkidle');
-  const secs = (await p.locator('a[href^="/app/store?cat="], a[href="/app/planets"]').allInnerTexts()).map((s) => s.trim());
-  ok('Store has Themes, Planets, Rewards, Other', ['Themes', 'Planets', 'Rewards', 'Other'].every((x) => secs.some((s) => s.includes(x))), secs.join('|'));
-  ok('Themes section is current by default', (await p.locator('a[href="/app/store?cat=themes"][aria-current="page"]').count()) === 1);
+  await p.goto(B + '/app/store'); await p.waitForURL(/\/app\/planets$/);
+  ok('Store opens on Planets', p.url().endsWith('/app/planets') && (await p.locator('a[href="/app/planets"][aria-current="page"]').count()) >= 1);
+  const secs = (await p.locator('main a[href^="/app/store?cat="], main a[href="/app/planets"]').allInnerTexts()).map((s) => s.trim());
+  ok('Store sections: Planets, Rewards, Other (no Themes tab)', secs.slice(0, 3).join('|') === 'Planets|Rewards|Other' && !secs.some((s) => s.includes('Themes')), secs.join('|'));
+  await p.goto(B + '/app/store?cat=other'); await p.waitForLoadState('networkidle');
+  ok('Accents and backgrounds are sold under Other', (await p.locator('article', { hasText: 'Emerald accent' }).count()) === 1 && (await p.locator('article', { hasText: 'Nebula background' }).count()) === 1);
+  await p.goto(B + '/app/store?cat=themes'); await p.waitForLoadState('networkidle');
+  ok('Old Themes link lands on Other', (await p.locator('a[href="/app/store?cat=other"][aria-current="page"]').count()) === 1);
   await p.goto(B + '/app/store?cat=rewards'); await p.waitForLoadState('networkidle');
   const card = p.locator('article', { hasText: 'Rocket avatar' });
   ok('Item shows its price', (await card.locator('text=/\\d+ XP/').count()) >= 1);
@@ -80,7 +86,7 @@ const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433
   await p.locator('article', { hasText: 'Rocket avatar' }).locator('button:has-text("Equip")').click(); await p.waitForTimeout(1500);
   await p.click('button[role=tab]:has-text("Equipped")'); await p.waitForTimeout(300);
   ok('Equipped filter shows the equipped item', (await p.locator('article', { hasText: 'Rocket avatar' }).count()) === 1);
-  await p.goto(B + '/app/store?cat=themes&tab=plan'); await p.waitForLoadState('networkidle');
+  await p.goto(B + '/app/store?cat=other&tab=plan'); await p.waitForLoadState('networkidle');
   ok('Plan-only item is locked with an Upgrade link', (await p.locator('article a:has-text("Upgrade")').count()) >= 1);
 
   // ---------------------------------------------------------------- phone: Solar System before the object list

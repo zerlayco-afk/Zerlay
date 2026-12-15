@@ -75,7 +75,7 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   await titleCard.locator('button:has-text("Equip")').click(); await W(a, 1200);
   ok('Equip item', q(`select item_id from equipped_items where user_id='${uidA}' and slot='title'`) === 'title-early-bird');
   ok('Expensive item shows XP shortfall', (await a.locator('article', { hasText: 'Crown avatar' }).locator('text="Level 4"').count()) === 1);
-  ok('Plan exclusive not buyable (Upgrade link)', (await a.goto(B + '/app/store?cat=themes&tab=plan').then(() => W(a, 300)).then(() => a.locator('article', { hasText: 'Aurum accent' }).locator('a:has-text("Upgrade")').count())) === 1);
+  ok('Plan exclusive not buyable (Upgrade link)', (await a.goto(B + '/app/store?cat=other&tab=plan').then(() => W(a, 300)).then(() => a.locator('article', { hasText: 'Aurum accent' }).locator('a:has-text("Upgrade")').count())) === 1);
   ok('Leaderboard XP excludes purchase', q(`select coalesce(sum(amount),0) from xp_transactions where user_id='${uidA}' and competitive and amount>0`) === '130');
 
   // ---------------------------------------------------------------- challenges
@@ -170,7 +170,7 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   // Gold features now work for A
   await a.goto(`${B}/app/execute/${tid}`); await W(a, 500);
   ok('Adaptive replanning available on Gold', (await a.locator('text=Adjust my plan with the coach').count()) + (await a.locator('text=Behind schedule? Adjust my plan').count()) === 1);
-  await a.goto(B + '/app/store?cat=themes'); await a.click('button[role=tab]:has-text("Plan exclusives")'); await W(a, 300);
+  await a.goto(B + '/app/store?cat=other'); await a.click('button[role=tab]:has-text("Plan exclusives")'); await W(a, 300);
   await a.locator('article', { hasText: 'Aurum accent' }).locator('button:has-text("Equip")').click(); await W(a, 1500);
   ok('Gold-exclusive theme equips and applies', (await a.locator('.zapp').getAttribute('data-accent')) === 'aurum');
   await a.goto(B + '/app/analytics?range=90'); ok('Gold unlocks longer analytics + breakdown', (await a.locator('text=Breakdown').count()) === 1);
@@ -221,8 +221,8 @@ async function complete(p, title) { await p.click(`button[aria-label="Complete â
   for (const path of pages) { const r = await a.goto(B + path); ok(`GET ${path}`, r.status() === 200, r.status()); }
   const m = await newUser(b, 'Mia Mobile', 'mia', 'mia@zerlay.test', true);
   ok('Mobile: no horizontal scroll', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await m.click('button:has-text("More")'); await W(m, 300); await m.click('#more-sheet a[href="/app/store"]'); await m.waitForURL(/store/);
-  ok('Mobile More menu navigates', m.url().endsWith('/app/store'));
+  await m.click('button:has-text("More")'); await W(m, 300); await m.click('#more-sheet a[href="/app/planets"]'); await m.waitForURL(/planets/);
+  ok('Mobile More menu navigates (Store opens on Planets)', m.url().endsWith('/app/planets'));
   await m.goto(B + '/app'); await m.screenshot({ path: 'shots/e2e-mobile.png', fullPage: true });
   await a.goto(B + '/app'); await a.screenshot({ path: 'shots/e2e-dash.png', fullPage: true });
 

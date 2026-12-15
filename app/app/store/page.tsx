@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { catalogText } from "@/lib/i18n/catalog";
 import { requireUser } from "@/lib/server/auth";
@@ -15,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StorePage({ searchParams }: { searchParams: Promise<{ tab?: string; cat?: string }> }) {
   const { tab, cat } = await searchParams;
   const route = storeRoute(tab, cat);
+  if (!route) redirect("/app/planets");
   const user = await requireUser();
   const shell = await getShell(user);
   const rows = await sql<{ id: string; name: string; description: string; category: string; price_xp: number; tier_required: Tier; preview: Record<string, unknown>; min_level: number }[]>`

@@ -983,7 +983,7 @@
     "weekly": "Həftəlik hədəf (tapşırıq)",
     "savePref": "Tənzimləmələri saxla",
     "prefSaved": "Tənzimləmələr saxlanıldı",
-    "accent": "Vurğu rəngləri və fonlar <a>Mağazada</a>, «Temalar» bölməsindədir.",
+    "accent": "Vurğu rəngləri və fonlar <a>Mağazada</a>, «Digər» bölməsindədir.",
     "pers": "Fərdiləşdirmə",
     "persSub": "Məqsədlərin, çətinliklərin, cədvəlin və prioritetlərin. Ana səhifə və AI kouç onlardan istifadə edir.",
     "editAnswers": "Cavabları dəyiş",
@@ -1271,7 +1271,6 @@
     "cancel": "Ləğv et",
     "unlockFor": "{xp} XP-yə aç",
     "sec": {
-      "themes": "Temalar",
       "planets": "Planetlər",
       "rewards": "Mükafatlar",
       "other": "Digər"

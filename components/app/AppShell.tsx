@@ -36,7 +36,7 @@ const I = {
   challenges: { href: "/app/challenges", label: "challenges", icon: Trophy },
   galaxy: { href: "/app/galaxy", label: "galaxy", icon: Orbit },
   planets: { href: "/app/planets", label: "planets", icon: Globe2 },
-  store: { href: "/app/store", label: "store", icon: Store },
+  store: { href: "/app/planets", label: "store", icon: Store },
   leaderboard: { href: "/app/leaderboard", label: "leaderboard", icon: Medal },
   analytics: { href: "/app/analytics", label: "analytics", icon: ChartColumn },
   profile: { href: "/app/profile", label: "profile", icon: User },
@@ -89,7 +89,7 @@ type ShellProps = {
 };
 
 /** Pages grouped under one menu item light it up too. */
-const ALSO: Record<string, string[]> = { "/app/study": ["/app/flashcards"], "/app/store": ["/app/planets"], "/app/tasks": ["/app/projects"] };
+const ALSO: Record<string, string[]> = { "/app/study": ["/app/flashcards"], "/app/planets": ["/app/store"], "/app/tasks": ["/app/projects"] };
 const under = (path: string, href: string) => path === href || path.startsWith(href + "/");
 const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : under(path, href) || (ALSO[href] ?? []).some((h) => under(path, h)));
 

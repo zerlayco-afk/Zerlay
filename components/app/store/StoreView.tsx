@@ -133,6 +133,6 @@ export function StoreView({ items, balance, level, history, cat, initialFilter =
 /** Store · Themes / Planets / Rewards / Other. Real links, so each section has its own address. */
 export function StoreSections({ current }: { current: StoreCat | "planets" }) {
   const t = useTranslations("store");
-  const items = (["themes", "planets", "rewards", "other"] as const).map((k) => ({ href: k === "planets" ? "/app/planets" : `/app/store?cat=${k}`, label: t(`sec.${k}`), k }));
+  const items = (["planets", "rewards", "other"] as const).map((k) => ({ href: k === "planets" ? "/app/planets" : `/app/store?cat=${k}`, label: t(`sec.${k}`), k }));
   return <SectionTabs label={t("sections")} current={items.find((x) => x.k === current)!.href} items={items} />;
 }

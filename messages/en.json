@@ -983,7 +983,7 @@
     "weekly": "Weekly goal (tasks)",
     "savePref": "Save preferences",
     "prefSaved": "Preferences saved",
-    "accent": "Accent colours and backgrounds are in the <a>Store</a> under Themes.",
+    "accent": "Accent colours and backgrounds are in the <a>Store</a> under Other.",
     "pers": "Personalisation",
     "persSub": "Your goals, challenges, schedule and priorities. The dashboard and AI coach use them.",
     "editAnswers": "Edit answers",
@@ -1271,7 +1271,6 @@
     "cancel": "Cancel",
     "unlockFor": "Unlock for {xp} XP",
     "sec": {
-      "themes": "Themes",
       "planets": "Planets",
       "rewards": "Rewards",
       "other": "Other"
