@@ -56,7 +56,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
       } catch (e) {
         await refundQuota(u.id, ctx.today);
         if (e instanceof Anthropic.RateLimitError) throw new ActionError("The AI service is busy right now. Please try again in a minute. This request didn’t count toward your limit.");
-        if (e instanceof Anthropic.AuthenticationError) { console.error("[coach] invalid ANTHROPIC_API_KEY"); throw new ActionError("The AI coach isn’t configured correctly. Please contact support."); }
+        if (e instanceof Anthropic.AuthenticationError) { console.error("[coach] invalid AI key (ANTHROPIC_API_KEY or GEMINI_API_KEY)"); throw new ActionError("The AI coach isn’t configured correctly. Please contact support."); }
         if (e instanceof Anthropic.APIError) { console.error("[coach] API error", e.status, e.message); throw new ActionError("The AI coach couldn’t respond. Please try again. This request didn’t count toward your limit."); }
         throw e;
       }

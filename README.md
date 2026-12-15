@@ -113,6 +113,7 @@ Authentication is ZERLAY's own: scrypt password hashes and hashed session tokens
 | --- | --- | --- |
 | PostgreSQL | `DATABASE_URL` | Required |
 | Claude (AI coach) | `ANTHROPIC_API_KEY`, optional `AI_MODEL` | A clearly labelled offline planner is used, with no cost |
+| Google Gemini (alternative AI service) | `GEMINI_API_KEY`, optional `GEMINI_MODEL`, `GEMINI_MODEL_FAST`, `AI_PROVIDER=gemini` when both keys are set | Same offline planner. An adult must check the Gemini API terms (age rules, free-tier data use) before turning it on |
 | Email (Resend) | `RESEND_API_KEY`, `EMAIL_FROM` | No verification, reset, reminder or weekly emails. **Required before launch** |
 | Payments | `PAYMENT_PROVIDER` plus provider keys | Paid plans aren't on sale; admins can grant plans |
 | Daily jobs | `CRON_SECRET` | `/api/cron/daily` refuses to run; in-app reminders still appear when users open the app |

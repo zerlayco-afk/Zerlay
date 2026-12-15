@@ -9,9 +9,16 @@ import { addDays, localDay, weekStart } from "./time";
 import { planFor } from "@/lib/planner";
 import { describeOnboarding, type Onboarding } from "@/lib/onboarding";
 import { currentBet } from "./xpuses";
+import { pickAiProvider } from "@/lib/ai-provider";
 
 export const AI_MODEL = process.env.AI_MODEL || "claude-opus-5-5";
-export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
+
+export type { AiProvider } from "@/lib/ai-provider";
+/** Which AI service answers (see lib/ai-provider.ts); null means the offline planner. */
+export const aiProvider = () => pickAiProvider(process.env);
+export const aiConfigured = () => aiProvider() !== null;
+/** Gemini model names (only used when the provider is Gemini). Check Google's model list before changing. */
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 /** USD per million tokens (input, output). Used for cost monitoring only. */
 const PRICES: Record<string, [number, number]> = {
@@ -20,6 +27,7 @@ const PRICES: Record<string, [number, number]> = {
   "claude-haiku-5-5": [0.1, 0.5],
 };
 export function estimateCost(model: string, input: number, output: number) {
+  if (model.startsWith("gemini")) return 0; // Gemini free tier: no charge (paid Gemini tiers are not tracked here)
   const [i, o] = PRICES[model] ?? PRICES["claude-opus-5-5"];
   return (input * i + output * o) / 1_000_000;
 }
@@ -66,9 +74,103 @@ export function aiCacheKey(parts: { userId: string; kind: string; model: string;
  * connection errors up to 3 times with exponential backoff. With `cache: true`, an identical request from the same user
  * in the last 24 hours returns the stored answer without a model call (logged as a cache hit, no cost).
  */
+type ModelAnswer = { text: string; refused: boolean; model: string; inputTokens: number; outputTokens: number };
+type StructuredOpts = { system: { type: "text"; text: string }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; maxTokens?: number; effort?: "low" | "medium" | "high" };
+
+async function askAnthropic(model: string, opts: StructuredOpts): Promise<ModelAnswer> {
+  const response = await getClient().beta.messages.create({
+    model,
+    max_tokens: opts.maxTokens ?? 8000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: opts.system,
+    output_config: { effort: opts.effort ?? "low", format: { type: "json_schema", schema: opts.schema } },
+    messages: opts.messages,
+  });
+  const usage = response.usage;
+  return {
+    text: response.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")?.text ?? "",
+    refused: response.stop_reason === "refusal",
+    model: response.model ?? model,
+    inputTokens: (usage.input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0),
+    outputTokens: usage.output_tokens ?? 0,
+  };
+}
+
+/** Anthropic-style message content → Gemini parts (text, and PDFs sent as base64 documents). */
+function geminiParts(content: Anthropic.Beta.BetaMessageParam["content"]) {
+  if (typeof content === "string") return [{ text: content }];
+  const parts: Record<string, unknown>[] = [];
+  for (const b of content as unknown as Record<string, unknown>[]) {
+    if (b.type === "text" && typeof b.text === "string") parts.push({ text: b.text });
+    const src = b.source as { type?: string; media_type?: string; data?: string } | undefined;
+    if ((b.type === "document" || b.type === "image") && src?.type === "base64" && src.data) parts.push({ inlineData: { mimeType: src.media_type, data: src.data } });
+  }
+  return parts.length ? parts : [{ text: "" }];
+}
+
+/**
+ * Gemini HTTP errors as the Anthropic SDK's error classes, so the coach and study actions show the same friendly
+ * messages for both services (busy → RateLimitError, bad key → AuthenticationError, anything else → APIError).
+ */
+function geminiError(status: number, raw: string) {
+  let body: unknown;
+  try { body = JSON.parse(raw); } catch { body = undefined; }
+  const badKey = status === 401 || status === 403 || raw.includes("API_KEY_INVALID");
+  return Anthropic.APIError.generate(badKey ? 401 : status, body as object | undefined, `Gemini ${status}: ${raw.slice(0, 200)}`, new Headers());
+}
+
+const GEMINI_BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY"]);
+
+/** One Gemini generateContent call with JSON output. Retries 429 and 5xx up to 3 times with backoff. */
+async function askGemini(model: string, opts: StructuredOpts): Promise<ModelAnswer> {
+  const base = (process.env.GEMINI_API_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/+$/, "");
+  const body = {
+    systemInstruction: { parts: opts.system.map((s) => ({ text: s.text })) },
+    contents: opts.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: geminiParts(m.content) })),
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: opts.schema, maxOutputTokens: opts.maxTokens ?? 8000 },
+  };
+  for (let attempt = 0; ; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (e) {
+      throw new Anthropic.APIConnectionError({ message: `Gemini connection failed: ${e instanceof Error ? e.message : String(e)}` });
+    }
+    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+      await res.text().catch(() => "");
+      await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
+      continue;
+    }
+    if (!res.ok) throw geminiError(res.status, await res.text().catch(() => ""));
+    const j = await res.json() as {
+      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[];
+      promptFeedback?: { blockReason?: string };
+      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+      modelVersion?: string;
+    };
+    const c = j.candidates?.[0];
+    const text = (c?.content?.parts ?? []).filter((p) => typeof p.text === "string" && !p.thought).map((p) => p.text).join("");
+    const u = j.usageMetadata ?? {};
+    return {
+      text,
+      refused: !!j.promptFeedback?.blockReason || (!text && GEMINI_BLOCKED.has(c?.finishReason ?? "")),
+      model: j.modelVersion ?? model,
+      inputTokens: u.promptTokenCount ?? 0,
+      outputTokens: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0),
+    };
+  }
+}
+
 export async function callStructured<T>(opts: { userId: string; kind: string; model?: string; system: { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[]; messages: Anthropic.Beta.BetaMessageParam[]; schema: Record<string, unknown>; parse: (v: unknown) => T; maxTokens?: number; effort?: "low" | "medium" | "high"; cache?: boolean }): Promise<{ data: T | null; refused: boolean; cached?: boolean }> {
   const started = Date.now();
-  const model = opts.model ?? AI_MODEL;
+  // Model names differ per service: Claude names go to Anthropic, Gemini names to Google.
+  const model = aiProvider() === "gemini" ? (opts.model === AI_MODEL_FAST && process.env.GEMINI_MODEL_FAST ? process.env.GEMINI_MODEL_FAST : GEMINI_MODEL) : opts.model ?? AI_MODEL;
   const key = opts.cache ? aiCacheKey({ userId: opts.userId, kind: opts.kind, model, system: opts.system, messages: opts.messages, schema: opts.schema }) : null;
   if (key) {
     const [hit] = await sql<{ value: unknown }[]>`select value from ai_cache where key = ${key} and created_at > now() - interval '24 hours'`.catch(() => []);
@@ -82,22 +184,13 @@ export async function callStructured<T>(opts: { userId: string; kind: string; mo
     }
   }
   try {
-    const response = await getClient().beta.messages.create({
-      model,
-      max_tokens: opts.maxTokens ?? 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: opts.system,
-      output_config: { effort: opts.effort ?? "low", format: { type: "json_schema", schema: opts.schema } },
-      messages: opts.messages,
-    });
-    const usage = response.usage;
-    const base = { userId: opts.userId, kind: opts.kind, source: "ai" as const, model: response.model ?? AI_MODEL, inputTokens: (usage.input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0), outputTokens: usage.output_tokens ?? 0, latencyMs: Date.now() - started };
-    if (response.stop_reason === "refusal") {
+    const answer = aiProvider() === "gemini" ? await askGemini(model, opts) : await askAnthropic(model, opts);
+    const base = { userId: opts.userId, kind: opts.kind, source: "ai" as const, model: answer.model, inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, latencyMs: Date.now() - started };
+    if (answer.refused) {
       await logAi({ ...base, status: "refused" });
       return { data: null, refused: true };
     }
-    const text = response.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")?.text ?? "";
+    const text = answer.text;
     let data: T | null = null;
     try { data = opts.parse(JSON.parse(text)); } catch { data = null; }
     await logAi({ ...base, status: data ? "ok" : "error", error: data ? undefined : "Unparseable structured output" });

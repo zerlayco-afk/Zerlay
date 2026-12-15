@@ -37,6 +37,11 @@ function reply(system, messages) {
   if (sys.includes('make flashcards')) {
     return { cards: [{ front: 'What holds DNA?', back: 'The nucleus' }, { front: 'What makes energy?', back: 'Mitochondria' }] };
   }
+  if (sys.includes('ZERLAY Accountability Coach')) {
+    if (last.includes('BADKEY_MARKER')) return { badKey: true };
+    if (last.includes('BUSY_MARKER')) return { busy: true };
+    return { reply: `GEMINI COACH MARKER: start with the first small step.`, plan_title: 'Test plan', tasks: [{ title: 'Coach test task', steps: ['Open the notes', 'Do one page'], estimate_min: 25, priority: 'medium', difficulty: 'easy', when: 'today', depends_on: [] }] };
+  }
   return { error: 'unknown prompt' };
 }
 
@@ -51,6 +56,22 @@ function start(port) {
       let json = {};
       try { json = JSON.parse(body || '{}'); } catch { /* ignore */ }
       requests.push({ path: req.url, headers: req.headers, body: json });
+      // Google Gemini generateContent (same canned answers, Gemini's JSON shape).
+      const gm = req.url.match(/^\/v1beta\/models\/([^:/]+):generateContent/);
+      if (gm) {
+        const sys = (json.systemInstruction?.parts || []).map((p) => ({ text: p.text }));
+        const msgs = (json.contents || []).map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map((p) => p.text || '').join('') }));
+        const raw = JSON.stringify(msgs);
+        const mark = raw.match(/RETRY_ONCE_MARKER_\w+/)?.[0];
+        if (mark && !failed.has(mark)) { failed.add(mark); res.writeHead(503, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { code: 503, message: 'The model is overloaded.' } })); return; }
+        const out = reply(sys, msgs);
+        if (out.badKey) { res.writeHead(400, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { code: 400, message: 'API key not valid.', status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } })); return; }
+        if (out.busy) { res.writeHead(429, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { code: 429, message: 'Resource exhausted.', status: 'RESOURCE_EXHAUSTED' } })); return; }
+        const body = out.refusal
+          ? { candidates: [{ finishReason: 'SAFETY', content: { parts: [] } }], usageMetadata: { promptTokenCount: 50 } }
+          : { candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'thinking...', thought: true }, { text: JSON.stringify(out) }] } }], usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 80 }, modelVersion: decodeURIComponent(gm[1]) };
+        res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); return;
+      }
       if (!req.url.startsWith('/v1/messages')) { res.writeHead(404).end('{}'); return; }
       const raw = JSON.stringify(json.messages || []);
       const mark = raw.match(/RETRY_ONCE_MARKER_\w+/)?.[0];

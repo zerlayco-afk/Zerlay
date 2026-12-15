@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getConfig, TIERS } from "@/lib/server/config";
 import { effectiveTier, type SubscriptionRow } from "@/lib/server/entitlements";
-import { aiConfigured } from "@/lib/server/ai";
+import { aiConfigured, aiProvider } from "@/lib/server/ai";
 import { stripeConfigured, stripeTestMode } from "@/lib/server/stripe";
 import { emailConfigured } from "@/lib/server/email";
 import { paymentMode, PREPAID_PROVIDERS } from "@/lib/server/payments";
@@ -130,7 +130,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </Card>
           <Card className="p-5"><CardHeader title="Integrations" subtitle="Service status on this server." />
             <ul className="space-y-2 text-[14px]">
-              <li className="flex justify-between">AI coach (Anthropic) {aiConfigured() ? <Pill tone="green">Connected</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
+              <li className="flex justify-between">AI coach ({aiProvider() === "gemini" ? "Google Gemini" : "Anthropic"}) {aiConfigured() ? <Pill tone="green">Connected</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
               <li className="flex justify-between">Payments (Stripe) {stripeConfigured() ? <Pill tone="green">{stripeTestMode() ? "Test mode" : "Live"}</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
               <li className="flex justify-between">Email (Resend) {emailConfigured() ? <Pill tone="green">Connected</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
               <li className="flex justify-between">Checkout {(() => { const m = paymentMode(); return m.kind === "prepaid" ? <Pill tone={m.provider.testMode() ? "orange" : "green"}>{m.provider.label}</Pill> : m.kind === "stripe" ? <Pill tone="green">Stripe</Pill> : <Pill tone="orange">Not on sale</Pill>; })()}</li>
@@ -214,7 +214,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const kindLabel = (k: string) => ({ plan_day: "Plan my day", weekly_review: "Weekly review", next_step: "Next step", breakdown: "Task breakdown", prioritize: "Prioritise", behind: "Behind schedule", report: "End-of-day report", chat: "Chat" } as Record<string, string>)[k] ?? (k[0].toUpperCase() + k.slice(1).replace(/_/g, " "));
     body = (
       <div className="space-y-4">
-        {!aiConfigured() ? <div role="note" className="flex items-start gap-3 rounded-2xl border border-z-orange/30 bg-z-orange/[0.07] p-4 text-[13.5px] text-fg-2"><Bot className="mt-0.5 size-4 shrink-0 text-z-orange" />ANTHROPIC_API_KEY isn’t set, so every request uses the offline planner (no cost). Requests are still logged here.</div> : null}
+        {!aiConfigured() ? <div role="note" className="flex items-start gap-3 rounded-2xl border border-z-orange/30 bg-z-orange/[0.07] p-4 text-[13.5px] text-fg-2"><Bot className="mt-0.5 size-4 shrink-0 text-z-orange" />No AI key is set (ANTHROPIC_API_KEY or GEMINI_API_KEY), so every request uses the offline planner (no cost). Requests are still logged here.</div> : null}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[["Requests (30 days)", String(tot.n)], ["Model / offline planner", `${tot.ai} / ${tot.planner}`], ["Cost (30 days)", usd(tot.cost)], ["Cost today", usd(tot.cost_today)],
             ["Input / output tokens", `${tot.tin.toLocaleString()} / ${tot.tout.toLocaleString()}`], ["Avg. model latency", tot.avg_ms ? `${(tot.avg_ms / 1000).toFixed(1)} s` : "–"], ["Errors / refusals", `${tot.errors} / ${tot.refused}`], ["Blocked by daily limit", String(tot.quota)]].map(([l, v]) => (

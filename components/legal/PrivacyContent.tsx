@@ -14,7 +14,7 @@ export function PrivacyContent() {
         <li><strong>Your productivity data:</strong> tasks, projects, focus sessions, XP, achievements, challenges and settings you create in the app.</li>
         <li><strong>Social features:</strong> friends, competitions and what you choose to show on your public profile. You can make your profile private in Settings.</li>
         <li><strong>Billing:</strong> if you subscribe, you pay on the secure page of our payment provider (a bank card page from Epoint or PASHA Bank, or Stripe). We receive the payment status and a masked card number, never your full card number or CVV.</li>
-        <li><strong>AI coach:</strong> when you message the coach, your message and a summary of your tasks are sent to our AI provider (Anthropic) to generate a reply.</li>
+        <li><strong>AI coach:</strong> when you message the coach, your message and a summary of your tasks are sent to our AI provider (Anthropic or Google Gemini, whichever is turned on) to generate a reply. We never send your password or payment details.</li>
         <li><strong>Demo accounts:</strong> if you try the demo, a temporary account with sample data is created and permanently deleted after 24 hours.</li>
         <li><strong>Waitlist details:</strong> your email address and, if you choose to give it, your first name.</li>
         <li><strong>Messages you send us:</strong> if you email us, we receive your email address and the content of your message.</li>
@@ -34,7 +34,7 @@ export function PrivacyContent() {
       </ul>
       <p>If you are under 18, some schools and countries require a parent, guardian or school to agree before students use online study tools. Please check this with them.</p>
       <h2>Where it is stored</h2>
-      <p>Data is stored with our database provider (Supabase). Payments go through our payment provider (Epoint, PASHA Bank or Stripe). We use Anthropic for the AI coach and Resend for email. Access is limited to the ZERLAY team.</p>
+      <p>Data is stored with our database provider (Supabase). Payments go through our payment provider (Epoint, PASHA Bank or Stripe). We use Anthropic or Google Gemini for the AI coach and Resend for email. Access is limited to the ZERLAY team.</p>
       <h2>How long we keep it</h2>
       <p>We keep your account data while your account exists. You can delete your account at any time in Settings, which permanently removes your data from the app.</p>
       <h2>Your choices</h2>
