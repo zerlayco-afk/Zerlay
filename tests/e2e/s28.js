@@ -47,6 +47,10 @@ const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433
   ok('Home: goals line', (await p.locator('[data-testid=goals-line]:has-text("Learn Spanish")').count()) === 1);
   await p.click('[data-testid=start-focus]'); await p.waitForURL(/\/app\/focus\?task=/);
   ok('Start focus opens the focus page with a task', /task=[0-9a-f-]{36}/.test(p.url()));
+  // Open task without a date: when nothing is due today it becomes the next thing to focus on
+  q(`update tasks set due_date = null where user_id='${uid}'`); q(`update tasks set status = 'completed', completed_at = now(), completed_day = current_date where user_id='${uid}' and title <> '${title.replace(/'/g, "''")}'`);
+  await p.goto(B + '/app'); await p.waitForLoadState('networkidle');
+  ok('Home: undated open task becomes Next up', (await p.locator('[data-testid=focus-hero]').innerText()).includes(title) && (await p.getAttribute('[data-testid=start-focus]', 'href')) === `/app/focus?task=${taskId}`, await p.locator('[data-testid=focus-hero]').innerText());
 
   // ---------------------------------------------------------------- navigation
   await p.goto(B + '/app'); await p.waitForLoadState('networkidle');

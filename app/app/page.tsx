@@ -34,10 +34,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = shell.today;
   await updateChallenges(sql, user.id, today).catch(() => {});
 
-  const [standings, todayTasks, upcoming, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
+  const [standings, todayTasks, upcoming, noDate, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
     myStandings(user.id),
     listTasks(user.id, today, { view: "today" }),
     listTasks(user.id, today, { view: "upcoming", limit: 5 }),
+    listTasks(user.id, today, { view: "nodate", limit: 1 }),
     weekCompletion(user.id, today),
     sql<{ id: string; name: string; progress: number; target: number; status: string; window_end: string }[]>`
       select cp.id::text as id, c.name, cp.progress, c.target, cp.status, cp.window_end::text as window_end
@@ -72,7 +73,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const show = (id: string) => !hidden.has(id) && (id !== "heatmap" || owned.has("widget-heatmap")) && (id !== "countdown" || owned.has("widget-countdown"));
 
   const pendingToday = todayTasks.filter((t) => t.status === "pending").length;
-  const nextTask = todayTasks.find((t) => t.status === "pending") ?? upcoming[0] ?? null;
+  // Next to focus on: today first, then the nearest deadline, then any open task without a date.
+  const nextTask = todayTasks.find((t) => t.status === "pending") ?? upcoming[0] ?? noDate[0] ?? null;
   const totalToday = pendingToday + counts.done;
   const pct = totalToday ? Math.round((counts.done / totalToday) * 100) : 0;
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone });
