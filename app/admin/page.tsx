@@ -130,7 +130,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </Card>
           <Card className="p-5"><CardHeader title="Integrations" subtitle="Service status on this server." />
             <ul className="space-y-2 text-[14px]">
-              <li className="flex justify-between">AI coach ({aiProvider() === "gemini" ? "Google Gemini" : "Anthropic"}) {aiConfigured() ? <Pill tone="green">Connected</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
+              <li className="flex justify-between">AI coach ({aiProvider() === "gemini" ? "Google Gemini" : aiProvider() === "anthropic" ? "Anthropic" : "Anthropic or Gemini"}) {aiConfigured() ? <Pill tone="green">Connected</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
               <li className="flex justify-between">Payments (Stripe) {stripeConfigured() ? <Pill tone="green">{stripeTestMode() ? "Test mode" : "Live"}</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
               <li className="flex justify-between">Email (Resend) {emailConfigured() ? <Pill tone="green">Connected</Pill> : <Pill tone="orange">Not configured</Pill>}</li>
               <li className="flex justify-between">Checkout {(() => { const m = paymentMode(); return m.kind === "prepaid" ? <Pill tone={m.provider.testMode() ? "orange" : "green"}>{m.provider.label}</Pill> : m.kind === "stripe" ? <Pill tone="green">Stripe</Pill> : <Pill tone="orange">Not on sale</Pill>; })()}</li>
