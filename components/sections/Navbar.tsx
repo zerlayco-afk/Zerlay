@@ -112,7 +112,7 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <LanguageSwitch locale={locale} label={t("lang")} paths={LANG_PATHS} compact className="max-[899px]:!hidden" />
           <ThemeToggle />
-          <a href="/pricing" className="hidden h-9 items-center whitespace-nowrap px-3 text-sm text-muted transition hover:text-fg xl:inline-flex">{t("pricing")}</a>
+          <a href={`/pricing?lang=${locale}`} className="hidden h-9 items-center whitespace-nowrap px-3 text-sm text-muted transition hover:text-fg xl:inline-flex">{t("pricing")}</a>
           <a href="/login" className="hidden h-9 items-center whitespace-nowrap px-3 text-sm text-muted transition hover:text-fg sm:inline-flex">{t("signIn")}</a>
           <a href="/signup" className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-fg px-4 text-sm font-medium text-ink-950 transition hover:bg-fg/90 sm:inline-flex">
             <span className="min-[900px]:max-lg:hidden">{t("start")}</span>
@@ -158,7 +158,7 @@ export function Navbar() {
         </nav>
         <div className="mt-8 grid grid-cols-2 gap-2">
           <a href="/login" className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">{t("signIn")}</a>
-          <a href="/pricing" className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">{t("pricing")}</a>
+          <a href={`/pricing?lang=${locale}`} className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[15px] font-medium text-fg">{t("pricing")}</a>
         </div>
         <a
           href="/signup"

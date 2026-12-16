@@ -12,10 +12,10 @@ const LANGS = new Set(["en", "ru", "az"]);
 
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  // The landing links to /demo?lang=<page language>. The demo follows the page the visitor came from,
+  // The landing links to /demo?lang=<page language> and /pricing?lang=<page language>. These follow the page the visitor came from,
   // not an older cookie or the browser language, and the cookie is updated so the demo account and the
   // tour (/demo/tour reads it too) stay in that language.
-  if (path === "/demo" || path === "/demo/tour") {
+  if (path === "/demo" || path === "/demo/tour" || path === "/pricing") {
     const lang = req.nextUrl.searchParams.get("lang");
     if (!lang || !LANGS.has(lang)) return NextResponse.next();
     const headers = new Headers(req.headers);
@@ -31,4 +31,4 @@ export function middleware(req: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: ["/", "/ru", "/az", "/demo", "/demo/tour"] };
+export const config = { matcher: ["/", "/ru", "/az", "/demo", "/demo/tour", "/pricing"] };

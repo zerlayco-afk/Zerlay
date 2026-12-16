@@ -8,7 +8,7 @@ import { TiltCard } from "@/components/ui/TiltCard";
 import { Badge } from "@/components/ui/Badge";
 import { ScrollLink } from "@/components/ui/ScrollLink";
 import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 type Status = "free" | "gold";
 
@@ -142,6 +142,7 @@ const features: Feature[] = [
 ];
 
 export function Features() {
+  const locale = useLocale();
   const t = useTranslations("land.features");
   return (
     <section id="features" aria-labelledby="features-title" className="relative py-24 sm:py-32">
@@ -156,7 +157,7 @@ export function Features() {
         <div data-reveal className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-muted">
           <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-z-green" />{t("free")}</span>
           <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-yellow-500" />{t("gold")}</span>
-          <a href="/pricing" className="text-subtle underline hover:text-fg">{t("compare")}</a>
+          <a href={`/pricing?lang=${locale}`} className="text-subtle underline hover:text-fg">{t("compare")}</a>
         </div>
 
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

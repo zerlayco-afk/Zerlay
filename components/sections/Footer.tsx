@@ -10,7 +10,7 @@ import { homePath } from "@/lib/i18n/landing";
 
 /**
  * Site footer. The locale is passed explicitly (default English) so pages that do not localise yet,
- * such as /pricing, stay static and English.
+ * such as the legal pages, stay static and English.
  */
 export async function Footer({ homePage = true, locale = "en" }: { homePage?: boolean; locale?: string }) {
   const t = await getTranslations({ locale, namespace: "land.footer" });

@@ -24,7 +24,17 @@ const cron = (auth, qs = '') => fetch(`${B}/api/cron/daily${qs}`, { headers: aut
   ok('Hero shows brand line and positioning', (await l.locator('text=ZERO DELAY. REAL PROGRESS.').count()) >= 1 && (await l.locator('#home >> text=Other apps help you plan. ZERLAY helps you execute.').count()) === 1);
   ok('No pre-launch "roadmap" claims remain', (await l.locator('text=On the roadmap').count()) === 0 && (await l.locator('text=No features are publicly available yet').count()) === 0);
   ok('Feature badges reflect plans', (await l.locator('text=In the Free plan').count()) >= 6 && (await l.locator('#features >> text=Gold and Diamond').count()) >= 1);
-  ok('Final CTA links to signup and pricing', (await l.locator('#early-access a[href="/signup"]').count()) === 1 && (await l.locator('#early-access a[href="/pricing"]').count()) === 1);
+  ok('Final CTA links to signup and pricing', (await l.locator('#early-access a[href="/signup"]').count()) === 1 && (await l.locator('#early-access a[href="/pricing?lang=en"]').count()) === 1);
+  // Pricing follows the landing page's language (?lang=), and plain /pricing keeps it through the cookie.
+  for (const [lang, h1, free, eng] of [['ru', 'Без промедлений. Реальный прогресс.', 'Бесплатный', 'Basic task management'], ['az', 'Ləngimədən. Real irəliləyiş.', 'Pulsuz', 'Basic task management']]) {
+    const pp = await mk({ width: 390, height: 844 });
+    await pp.goto(B + `/pricing?lang=${lang}`); await pp.waitForLoadState('networkidle');
+    const ok1 = (await pp.locator('h1').innerText()) === h1 && (await pp.locator(`h2:text-is("${free}")`).count()) === 1 && (await pp.locator(`text=${eng}`).count()) === 0 && (await pp.locator(`main[lang=${lang}]`).count()) === 1;
+    const sw = await pp.evaluate(() => document.documentElement.scrollWidth);
+    await pp.goto(B + '/pricing'); await pp.waitForLoadState('networkidle');
+    ok(`Pricing in ${lang}: translated, no sideways scroll at 390, cookie keeps the language`, ok1 && sw <= 390 && (await pp.locator('h1').innerText()) === h1, sw);
+    await pp.context().close();
+  }
   ok('FAQ answers paid-plan status honestly', (await l.locator('text=Can I buy a paid plan today?').count()) === 1);
   const m = await mk({ width: 390, height: 844 }); await m.goto(B + '/');
   ok('Landing has no horizontal scroll on phones', await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
@@ -86,7 +96,7 @@ const cron = (auth, qs = '') => fetch(`${B}/api/cron/daily${qs}`, { headers: aut
   await ad.goto(B + '/admin?tab=ai');
   const reqs = q("select count(*) from ai_requests where created_at > now() - interval '30 days'");
   ok('Admin AI tab shows request totals', (await ad.locator('text=Requests (30 days)').locator('xpath=..').textContent()).includes(reqs), reqs);
-  ok('Admin AI tab notes offline planner', (await ad.locator('text=ANTHROPIC_API_KEY isn’t set').count()) === 1);
+  ok('Admin AI tab notes offline planner', (await ad.locator('text=No AI key is set (ANTHROPIC_API_KEY or GEMINI_API_KEY)').count()) === 1);
 
   // ---------- secrets never reach the browser
   const html = await (await fetch(B + '/pricing')).text();

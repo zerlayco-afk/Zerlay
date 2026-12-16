@@ -26,7 +26,7 @@ export function GetStarted() {
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href="/signup" className={buttonClass("primary", "md", "w-full sm:w-auto")}>{t("create")} <ArrowRight className="size-4" /></a>
               <a href={`/demo?lang=${locale}`} className={buttonClass("ghost", "md", "w-full sm:w-auto")}>{t("demo")}</a>
-              <a href="/pricing" className={buttonClass("ghost", "md", "w-full sm:w-auto")}>{t("compare")}</a>
+              <a href={`/pricing?lang=${locale}`} className={buttonClass("ghost", "md", "w-full sm:w-auto")}>{t("compare")}</a>
             </div>
             <p className="mt-6 text-[13px] text-subtle">{t.rich("questions", { email: site.email, a: (c) => <a href={`mailto:${site.email}`} className="underline hover:text-fg">{c}</a> })}</p>
           </div>
