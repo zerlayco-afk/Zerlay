@@ -1,4 +1,4 @@
-// 6-month prepaid plans and the 20% student discount (only for active members of a teacher's class).
+// 6-month prepaid plans and the 10% student discount (only for active members of a teacher's class).
 // Runs on the sandbox payment provider (:3100); no real money, no real card.
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
@@ -41,7 +41,7 @@ const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
     ok('6 months: Gold costs 47.99 AZN', /47[.,]99/.test(gold) && gold.includes('/ 6 months'), gold.split('\n').slice(0, 5).join(' | '));
     ok('6 months: per-month price and saving shown', /\b8([.,]00)?\/mo · save 20%/.test(gold), gold.match(/[^\n]*\/mo[^\n]*/)?.[0]);
     ok('6 months: Silver 23.99 and Diamond 94.99', /23[.,]99/.test(await card(p, 'Silver').innerText()) && /94[.,]99/.test(await card(p, 'Diamond').innerText()));
-    ok('Not in a class: no student price, offer explained', (await p.locator('text=You’re in a teacher’s class').count()) === 0 && (await p.locator('text=Students in a teacher’s class on ZERLAY get 20% off').count()) === 1 && (await p.locator('li s').count()) === 0);
+    ok('Not in a class: no student price, offer explained', (await p.locator('text=You’re in a teacher’s class').count()) === 0 && (await p.locator('text=Students in a teacher’s class on ZERLAY get 10% off').count()) === 1 && (await p.locator('li s').count()) === 0);
     const o1 = await buy(p, 'Gold', '6 months');
     ok('Order: full price, 6-month interval', q(`select amount_minor || ' ' || billing_interval || ' ' || currency from payment_orders where id='${o1}'`) === '4799 half_year AZN');
     ok('Sandbox page names 6 months', (await p.locator('dd', { hasText: '6 months' }).count()) === 1);
@@ -57,21 +57,21 @@ const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
     await pick(ps, '6 months');
     ok('Pending class request: no discount yet', (await ps.locator('li s').count()) === 0 && /47[.,]99/.test(await card(ps, 'Gold').innerText()));
 
-    // ---------------------------------------------------------------- active member: 20% off, charged by the server
+    // ---------------------------------------------------------------- active member: 10% off, charged by the server
     q(`update class_members set status = 'active' where class_id='${cls}' and user_id='${sid}'`);
     await pick(ps, '6 months');
     const sg = await card(ps, 'Gold').innerText();
-    ok('Class member: banner says 20% off', (await ps.locator('text=You’re in a teacher’s class on ZERLAY, so you get 20% off').count()) === 1);
-    ok('Class member: Gold 6 months 38.39 with 47.99 crossed out', /38[.,]39/.test(sg) && (await card(ps, 'Gold').locator('s', { hasText: /47[.,]99/ }).count()) === 1, sg.split('\n').slice(0, 5).join(' | '));
+    ok('Class member: banner says 10% off', (await ps.locator('text=You’re in a teacher’s class on ZERLAY, so you get 10% off').count()) === 1);
+    ok('Class member: Gold 6 months 43.19 with 47.99 crossed out', /43[.,]19/.test(sg) && (await card(ps, 'Gold').locator('s', { hasText: /47[.,]99/ }).count()) === 1, sg.split('\n').slice(0, 5).join(' | '));
     const o2 = await buy(ps, 'Gold', '6 months');
-    ok('Order: discounted amount stored by the server', q(`select amount_minor || ' ' || billing_interval from payment_orders where id='${o2}'`) === '3839 half_year');
+    ok('Order: discounted amount stored by the server', q(`select amount_minor || ' ' || billing_interval from payment_orders where id='${o2}'`) === '4319 half_year');
     await pay(ps);
-    ok('Paid discounted order activates Gold', q(`select tier || ' ' || status from subscriptions where user_id='${sid}'`) === 'gold active' && q(`select amount_cents from payments where order_id='${o2}'`) === '3839');
-    ok('Billing shows what was paid (38.39)', (await ps.locator('text=/38[.,]39.*per 6 months, prepaid/').count()) >= 1);
+    ok('Paid discounted order activates Gold', q(`select tier || ' ' || status from subscriptions where user_id='${sid}'`) === 'gold active' && q(`select amount_cents from payments where order_id='${o2}'`) === '4319');
+    ok('Billing shows what was paid (43.19)', (await ps.locator('text=/43[.,]19.*per 6 months, prepaid/').count()) >= 1);
     await pick(ps, 'Monthly');
-    ok('Class member: Silver monthly 3.99 (4.99 − 20%)', /3[.,]99/.test(await card(ps, 'Silver').innerText()));
+    ok('Class member: Silver monthly 4.49 (4.99 − 10%)', /4[.,]49/.test(await card(ps, 'Silver').innerText()));
     const o3 = await buy(ps, 'Diamond', 'Annual');
-    ok('Class member: Diamond yearly 135.99 charged', q(`select amount_minor from payment_orders where id='${o3}'`) === '13599');
+    ok('Class member: Diamond yearly 152.99 charged', q(`select amount_minor from payment_orders where id='${o3}'`) === '15299');
 
     // ---------------------------------------------------------------- archived class, own class: no discount
     q(`update classes set archived_at = now() where id='${cls}'`);
@@ -86,7 +86,7 @@ const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
     // ---------------------------------------------------------------- back in the class: discount back
     q(`insert into class_members (class_id, user_id, status) values ('${cls}', '${sid}', 'active')`);
     const o4 = await buy(ps, 'Diamond', '6 months');
-    ok('Back in the class: Diamond 6 months 75.99 (94.99 − 20%)', q(`select amount_minor from payment_orders where id='${o4}'`) === '7599');
+    ok('Back in the class: Diamond 6 months 85.49 (94.99 − 10%)', q(`select amount_minor from payment_orders where id='${o4}'`) === '8549');
 
     // ---------------------------------------------------------------- phone: three period buttons fit
     for (const loc of ['en', 'ru', 'az']) {

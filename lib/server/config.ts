@@ -10,7 +10,7 @@ export type BillingInterval = "month" | "half_year" | "year";
 export const INTERVALS: BillingInterval[] = ["month", "half_year", "year"];
 
 /** Students who are active members of a teacher's class on ZERLAY pay this much less (percent). */
-export const STUDENT_DISCOUNT_PCT = 20;
+export const STUDENT_DISCOUNT_PCT = 10;
 
 export type Feature =
   | "ai_planning" | "ai_prioritization" | "weekly_reports" | "advanced_categories" | "custom_themes"

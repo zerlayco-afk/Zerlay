@@ -61,14 +61,14 @@ Pricing page ──► startCheckout (server action)
 
 ---
 
-### Student discount (20%)
+### Student discount (10%)
 
-Students get 20% off every paid plan and period, **only** while they are an active member of a teacher's class on ZERLAY (`class_members.status = 'active'`, class not archived, not their own class). Choosing "student" as the account type is not enough.
+Students get 10% off every paid plan and period, **only** while they are an active member of a teacher's class on ZERLAY (`class_members.status = 'active'`, class not archived, not their own class). Choosing "student" as the account type is not enough.
 
 - The discount is checked on the server in `startCheckout` (`studentDiscountPct` in `lib/server/payments/index.ts`). The browser never sends a price.
 - The discounted amount is stored on the order, and the provider's notification must match that amount exactly.
 - The pricing page shows the discounted price only where checkout will apply it.
-- Stripe (optional): the discount needs a 20%-off coupon made in the Stripe dashboard by the account owner (an adult), with its id in `STRIPE_COUPON_STUDENT`. Without it, Stripe checkout has no student discount and none is shown. 6-month Stripe prices go in `STRIPE_PRICE_<TIER>_SEMIANNUAL` (a recurring price with interval month and interval count 6).
+- Stripe (optional): the discount needs a 10%-off coupon made in the Stripe dashboard by the account owner (an adult), with its id in `STRIPE_COUPON_STUDENT`. Without it, Stripe checkout has no student discount and none is shown. 6-month Stripe prices go in `STRIPE_PRICE_<TIER>_SEMIANNUAL` (a recurring price with interval month and interval count 6).
 
 ## 2. Test mode (available now)
 

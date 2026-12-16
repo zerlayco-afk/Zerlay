@@ -5,6 +5,7 @@ import { getUser } from "@/lib/server/auth";
 import { getConfig, TIERS, COMPARE_ROWS, EDU_TIERS, TEACHER_FREE } from "@/lib/server/config";
 import { getTier } from "@/lib/server/entitlements";
 import { paymentMode, studentDiscountPct } from "@/lib/server/payments";
+import { STUDENT_DISCOUNT_PCT } from "@/lib/server/config";
 import { hasDatabase } from "@/lib/server/db";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -61,7 +62,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           {sp.checkout === "canceled" ? <p className="mt-4 text-[13.5px] text-z-orange">{t("canceled")}</p> : null}
         </div>
         <PricingTable plans={plans.map((p) => ({ tier: p.tier, name: tr(p.name), tagline: tr(p.tagline), priceMonthly: local ? p.localPriceMonthly : p.priceMonthly, priceHalfYear: local ? p.localPriceHalfYear : p.priceHalfYear, priceYearly: local ? p.localPriceYearly : p.priceYearly, aiDaily: p.aiDaily, highlights: p.highlights.map(tr) }))}
-          current={current} signedIn={!!user} paymentsEnabled={mode.kind !== "none"} currency={mode.currency} prepaid={mode.kind !== "stripe"} testMode={mode.kind === "prepaid" && mode.provider.testMode()} discountPct={discountPct} studentOffer={discountApplies && !discountPct} />
+          current={current} signedIn={!!user} paymentsEnabled={mode.kind !== "none"} currency={mode.currency} prepaid={mode.kind !== "stripe"} testMode={mode.kind === "prepaid" && mode.provider.testMode()} discountPct={discountPct} studentOffer={discountApplies && !discountPct ? STUDENT_DISCOUNT_PCT : 0} />
 
         <section className="mt-20" aria-labelledby="compare">
           <h2 id="compare" className="mb-2 text-center text-2xl font-semibold">{t("compare")}</h2>

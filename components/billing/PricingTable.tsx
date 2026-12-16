@@ -14,7 +14,7 @@ const icons = { free: Sparkles, silver: Medal, gold: Crown, diamond: Gem } as co
 type Interval = "month" | "half_year" | "year";
 const MONTHS: Record<Interval, number> = { month: 1, half_year: 6, year: 12 };
 
-export function PricingTable({ plans, current, signedIn, paymentsEnabled, currency, prepaid, testMode, discountPct = 0, studentOffer = false }: { plans: PlanCard[]; current: string | null; signedIn: boolean; paymentsEnabled: boolean; currency: string; prepaid: boolean; testMode: boolean; discountPct?: number; studentOffer?: boolean }) {
+export function PricingTable({ plans, current, signedIn, paymentsEnabled, currency, prepaid, testMode, discountPct = 0, studentOffer = 0 }: { plans: PlanCard[]; current: string | null; signedIn: boolean; paymentsEnabled: boolean; currency: string; prepaid: boolean; testMode: boolean; discountPct?: number; studentOffer?: number }) {
   const t = useTranslations("pricingPage");
   const locale = useLocale();
   // Server (Node) and browsers disagree on Azerbaijani currency formatting, which breaks hydration; ru is stable.
@@ -51,7 +51,7 @@ export function PricingTable({ plans, current, signedIn, paymentsEnabled, curren
         </div>
       </div>
       {discountPct > 0 ? <p className="mx-auto mb-6 max-w-xl rounded-xl border border-z-green/30 bg-z-green/[0.07] px-4 py-3 text-center text-[13.5px]">{t("studentYou", { n: discountPct })}</p>
-        : studentOffer ? <p className="mx-auto mb-6 max-w-xl text-center text-[13px] text-muted">{t("studentOffer", { n: 20 })}</p> : null}
+        : studentOffer > 0 ? <p className="mx-auto mb-6 max-w-xl text-center text-[13px] text-muted">{t("studentOffer", { n: studentOffer })}</p> : null}
       {msg ? <p role={msg.tone === "error" ? "alert" : "status"} className={`mx-auto mb-6 max-w-xl rounded-xl border px-4 py-3 text-center text-[13.5px] ${msg.tone === "error" ? "border-z-pink/30 bg-z-pink/[0.07]" : "border-violet/30 bg-violet/[0.07]"}`}>{msg.text}</p> : null}
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((p) => {
