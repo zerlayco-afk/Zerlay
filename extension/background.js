@@ -21,18 +21,31 @@ export const originsFor = (d) => [`*://${d}/*`, `*://*.${d}/*`];
 /**
  * Blocking works with no access to any site. Chrome only lets an extension *redirect* a page it has
  * access to, so for sites the user allowed (optional, per site) the page opens the ZERLAY "blocked"
- * screen with the timer; other sites show the browser's own "blocked" error. Frames are always blocked.
+ * screen with the timer; other sites show the browser's own "blocked" error.
+ * Everything else the site loads (frames, data requests, scripts, media, images) is blocked too, so a tab
+ * that was already open (YouTube, X and others load new pages without a full page load) stops working as well.
  */
+const SUB_TYPES = ["sub_frame", "xmlhttprequest", "script", "media", "image", "stylesheet", "font", "websocket", "object", "ping", "other"];
 async function rulesFor(domains) {
   const rules = [];
   for (const [i, d] of domains.entries()) {
     const nice = await chrome.permissions.contains({ origins: originsFor(d) }).catch(() => false);
     rules.push(
       { id: i * 2 + 1, priority: 1, action: nice ? { type: "redirect", redirect: { extensionPath: `/blocked.html#${encodeURIComponent(d)}` } } : { type: "block" }, condition: { requestDomains: [d], resourceTypes: ["main_frame"] } },
-      { id: i * 2 + 2, priority: 1, action: { type: "block" }, condition: { requestDomains: [d], resourceTypes: ["sub_frame"] } },
+      { id: i * 2 + 2, priority: 1, action: { type: "block" }, condition: { requestDomains: [d], resourceTypes: SUB_TYPES } },
     );
   }
   return rules;
+}
+
+/** Tabs already open on a blocked site switch to the ZERLAY page (only for sites the user gave access to). */
+async function coverOpenTabs(domains) {
+  for (const d of domains) {
+    const origins = originsFor(d);
+    if (!(await chrome.permissions.contains({ origins }).catch(() => false))) continue;
+    const tabs = await chrome.tabs.query({ url: origins }).catch(() => []);
+    for (const t of tabs) await chrome.tabs.update(t.id, { url: chrome.runtime.getURL(`blocked.html#${encodeURIComponent(d)}`) }).catch(() => {});
+  }
 }
 
 async function badge(state) {
@@ -50,6 +63,7 @@ async function setState(state) {
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: old.map((r) => r.id), addRules: await rulesFor(state.domains) });
   await chrome.alarms.create(END, { when: state.endsAt });
   await badge(state);
+  await coverOpenTabs(state.domains);
 }
 
 /** Without the server: keep the last known restriction only until its own end time. */
