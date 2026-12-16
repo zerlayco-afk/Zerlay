@@ -1624,6 +1624,33 @@
       "recovery": "{n, plural, one {# deadline was missed} other {# deadlines were missed}}. Restart with “{first}” (the smallest), then move the rest to realistic days.",
       "open": "Open tasks",
       "warmup": "Start a short focus"
+    },
+    "act": {
+      "apply": "Apply",
+      "done": "Done",
+      "due": "due {date}",
+      "questions": "{n} questions",
+      "theme": {
+        "dark": "Switch to the dark theme",
+        "light": "Switch to the light theme",
+        "system": "Use your device’s theme"
+      },
+      "test": "Make a practice test: {topic}",
+      "testFor": "Make a test on {topic} and assign it to {cls}",
+      "task": "Give {cls} a task: {title}",
+      "homework": "Give {cls} homework: {title}",
+      "announce": "Post an announcement to {cls}",
+      "diff": {
+        "easy": "easy",
+        "medium": "medium",
+        "hard": "hard"
+      },
+      "ok": {
+        "set_theme": "Theme changed",
+        "create_test": "Test ready",
+        "class_assignment": "Sent to the class",
+        "class_announcement": "Announcement posted"
+      }
     }
   },
   "auth": {

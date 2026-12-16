@@ -12,6 +12,8 @@ import { localDay } from "@/lib/server/time";
 import { addDays } from "@/lib/server/time";
 import { act } from "./result";
 import { getTranslations } from "next-intl/server";
+import { createAiTest } from "./study";
+import { createAssignment, postAnnouncement } from "./classes";
 
 export type CoachMessage = { id: string; role: "user" | "assistant"; content: string; plan: (CoachOutput & { accepted?: boolean }) | null; source: "ai" | "planner"; created_at: string; accepted_at: string | null };
 
@@ -38,6 +40,13 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
     // The chat shows the quick action under its button name, in the user's language.
     const quickLabel = quick ? (await getTranslations("coach"))(`q.${kind}`) : "";
     const ctx = await buildContext(u, { weekly: kind === "weekly_review" });
+    // Teachers' classes, so the coach can prepare class work. Only these ids are accepted back.
+    const classes = u.account_type === "teacher"
+      ? await sql<{ id: string; name: string; subject: string; students: number }[]>`
+          select c.id, c.name, c.subject, (select count(*)::int from class_members m where m.class_id = c.id and m.status = 'active') as students
+          from classes c where c.teacher_id = ${u.id} and c.archived_at is null order by c.created_at limit 30`
+      : [];
+    const classNote = classes.length ? `\n\nTeacher's classes (use these ids in actions):\n${classes.map((c) => `- ${c.id}: ${c.name}${c.subject ? ` (${c.subject})` : ""}, ${c.students} students`).join("\n")}` : "";
     let output: CoachOutput;
     let source: "ai" | "planner" = "ai";
     let remaining: number | null = null;
@@ -50,7 +59,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
       const history = await sql<{ role: "user" | "assistant"; content: string }[]>`
         select role, content from (select role, content, id from ai_messages where user_id = ${u.id} and created_at > now() - interval '7 days' order by id desc limit 16) h order by id`;
       try {
-        const r = await runCoach({ userId: u.id, kind, plan: ent.plan, context: ctx.text, history, message, locale: u.locale });
+        const r = await runCoach({ userId: u.id, kind, plan: ent.plan, context: ctx.text + classNote, history, message, locale: u.locale, classIds: classes.map((c) => c.id) });
         output = r.output;
         if (r.refused) await refundQuota(u.id, ctx.today);
       } catch (e) {
@@ -68,7 +77,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
 
     await sql.begin(async (tx) => {
       await tx`insert into ai_messages (user_id, role, content, source) values (${u.id}, 'user', ${quick ? quickLabel : message}, ${source})`;
-      await tx`insert into ai_messages (user_id, role, content, plan, source) values (${u.id}, 'assistant', ${output.reply}, ${output.tasks.length ? tx.json(output as never) : null}, ${source})`;
+      await tx`insert into ai_messages (user_id, role, content, plan, source) values (${u.id}, 'assistant', ${output.reply}, ${output.tasks.length || output.actions?.length ? tx.json(output as never) : null}, ${source})`;
     });
     revalidatePath("/app/coach");
     return { remaining, source };
@@ -143,6 +152,64 @@ export async function suggestNextStep(taskId: string) {
       await refundQuota(u.id, day);
       if (e instanceof Anthropic.APIError) throw new ActionError("The AI couldn’t respond right now. This request didn’t count toward your limit.");
       throw e;
+    }
+  });
+}
+
+/**
+ * Carries out one action the coach proposed, after the user pressed "Apply" on it. Each action runs once. The work is
+ * done by the same server actions the rest of the app uses, so their checks (class ownership, limits, plan features)
+ * all apply. If the action fails it can be tried again.
+ */
+export async function applyCoachAction(messageId: string, index: number) {
+  return act<{ type: string; testId?: string; classId?: string }>(async () => {
+    const u = await actionUser();
+    const id = z.coerce.number().int().parse(messageId);
+    const i = z.number().int().min(0).max(10).parse(index);
+    if (!(await rateLimit(`coach-apply:${u.id}`, 20, 60))) throw new ActionError("You’re doing that very quickly. Wait a moment and try again.");
+    // Reserve the action first, so a double click can't run it twice.
+    const a = await sql.begin(async (tx) => {
+      const [m] = await tx<{ plan: CoachOutput | null }[]>`select plan from ai_messages where id = ${id} and user_id = ${u.id} and role = 'assistant' for update`;
+      const action = m?.plan?.actions?.[i];
+      if (!action) throw new ActionError("This suggestion isn’t available.");
+      if (m.plan!.applied?.includes(i)) throw new ActionError("You’ve already applied this.");
+      await tx`update ai_messages set plan = jsonb_set(plan, '{applied}', coalesce(plan->'applied', '[]'::jsonb) || ${tx.json([i])}) where id = ${id}`;
+      return action;
+    });
+    const release = () => sql`update ai_messages set plan = jsonb_set(plan, '{applied}', coalesce((select jsonb_agg(x) from jsonb_array_elements(plan->'applied') x where x <> ${i}::text::jsonb), '[]'::jsonb)) where id = ${id}`;
+    const need = <T>(r: { ok: true; data: T } | { ok: false; error: string }): T => { if (!r.ok) throw new ActionError(r.error); return r.data; };
+    try {
+      switch (a.type) {
+        case "set_theme": {
+          const theme = z.enum(["dark", "light", "system"]).parse(a.theme);
+          await sql`update users set appearance = ${theme} where id = ${u.id}`;
+          revalidatePath("/app", "layout");
+          return { type: a.type };
+        }
+        case "create_test": {
+          if (a.class_id && u.account_type !== "teacher") throw new ActionError("Only teachers can assign tests to a class.");
+          const t = need(await createAiTest({ topic: a.topic, count: Math.min(20, Math.max(3, a.count || 10)), difficulty: (a.difficulty || "medium") as "easy" | "medium" | "hard" }));
+          if (a.class_id) {
+            need(await createAssignment(a.class_id, { kind: "test", title: (a.title || a.topic).slice(0, 120), testId: t.id, dueDate: a.due_date || null }));
+            return { type: a.type, testId: t.id, classId: a.class_id };
+          }
+          return { type: a.type, testId: t.id };
+        }
+        case "class_assignment": {
+          need(await createAssignment(a.class_id, { kind: a.kind === "homework" ? "homework" : "task", title: a.title, instructions: a.instructions, dueDate: a.due_date || null, estimateMin: a.estimate_min >= 5 ? a.estimate_min : null }));
+          return { type: a.type, classId: a.class_id };
+        }
+        case "class_announcement": {
+          need(await postAnnouncement(a.class_id, a.body));
+          return { type: a.type, classId: a.class_id };
+        }
+      }
+      throw new ActionError("This suggestion isn’t available.");
+    } catch (e) {
+      await release();
+      throw e;
+    } finally {
+      revalidatePath("/app/coach");
     }
   });
 }

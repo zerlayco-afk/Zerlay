@@ -3,6 +3,7 @@ import { detectPatterns, patternText } from "@/lib/coach/patterns";
 import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { cleanActions } from "@/lib/coach-actions";
 import { sql } from "./db";
 import type { Plan, Tier } from "./config";
 import { addDays, localDay, weekStart } from "./time";
@@ -219,13 +220,31 @@ export const CoachPlanSchema = z.object({
     when: z.enum(["today", "tomorrow", "this_week", "later"]),
     depends_on: z.array(z.number().int()).default([]),
   })),
+  // Changes the coach proposes elsewhere in the app. Nothing happens until the user presses "Apply" on each one.
+  actions: z.array(z.object({
+    type: z.enum(["set_theme", "create_test", "class_assignment", "class_announcement"]),
+    theme: z.enum(["dark", "light", "system", ""]).catch(""),
+    topic: z.string().catch(""),
+    count: z.number().int().catch(10),
+    difficulty: z.enum(["easy", "medium", "hard", ""]).catch(""),
+    class_id: z.string().catch(""),
+    kind: z.enum(["task", "homework", ""]).catch(""),
+    title: z.string().catch(""),
+    instructions: z.string().catch(""),
+    due_date: z.string().catch(""),
+    estimate_min: z.number().int().catch(0),
+    body: z.string().catch(""),
+  })).optional(),
+  /** Indexes of actions the user already applied. */
+  applied: z.array(z.number().int()).optional(),
 });
 export type CoachOutput = z.infer<typeof CoachPlanSchema>;
+export type CoachAction = NonNullable<CoachOutput["actions"]>[number];
 
 const coachSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "plan_title", "tasks"],
+  required: ["reply", "plan_title", "tasks", "actions"],
   properties: {
     reply: { type: "string", description: "Your message to the user, conversational and practical. Plain text, short paragraphs or a simple numbered list, no markdown headings." },
     plan_title: { type: "string", description: "A short title for the proposed plan, or an empty string if you are not proposing tasks." },
@@ -244,6 +263,29 @@ const coachSchema = {
           difficulty: { type: "string", enum: ["easy", "medium", "difficult"] },
           when: { type: "string", enum: ["today", "tomorrow", "this_week", "later"] },
           depends_on: { type: "array", items: { type: "integer" }, description: "0-based indexes of tasks in this list that must be finished first. Empty if none." },
+        },
+      },
+    },
+    actions: {
+      type: "array",
+      description: "Changes to make elsewhere in the app, only when the user asked for them in this message. The user confirms each one with a button. Empty otherwise. Fill unused fields with \"\" or 0.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["type", "theme", "topic", "count", "difficulty", "class_id", "kind", "title", "instructions", "due_date", "estimate_min", "body"],
+        properties: {
+          type: { type: "string", enum: ["set_theme", "create_test", "class_assignment", "class_announcement"], description: "set_theme: switch the app between dark and light. create_test: make a practice test on a topic (with class_id, also assign it to that class). class_assignment: give a class a task or homework. class_announcement: post an announcement to a class." },
+          theme: { type: "string", enum: ["dark", "light", "system", ""], description: "For set_theme." },
+          topic: { type: "string", description: "For create_test: the topic, specific enough to write questions (e.g. \"Photosynthesis, grade 8 biology\")." },
+          count: { type: "integer", description: "For create_test: number of questions, 3 to 20. Default 10." },
+          difficulty: { type: "string", enum: ["easy", "medium", "hard", ""], description: "For create_test." },
+          class_id: { type: "string", description: "Id of one of the teacher's classes listed in the context. Empty for personal actions. Never invent an id." },
+          kind: { type: "string", enum: ["task", "homework", ""], description: "For class_assignment: task (students tick it off) or homework (students hand in a written answer)." },
+          title: { type: "string", description: "For class_assignment, or a short title for create_test." },
+          instructions: { type: "string", description: "For class_assignment: what students should do." },
+          due_date: { type: "string", description: "YYYY-MM-DD, or empty for no due date. Use the dates in the context." },
+          estimate_min: { type: "integer", description: "For class_assignment: minutes it should take, 5 to 480, or 0." },
+          body: { type: "string", description: "For class_announcement: the announcement text." },
         },
       },
     },
@@ -404,7 +446,8 @@ How you work:
 - When you give an order or schedule, name the actual tasks and their next step from the data, with clock times when it helps (e.g. "16:00–16:25 Essay: outline 2 body paragraphs").
 - If the user has an active Focus Bet, mention how many sessions are left when it is relevant. XP comes only from finished focus sessions of 10+ minutes; never promise XP for ticking tasks.
 - Remember the earlier messages in this conversation: follow up on what you suggested last time instead of repeating it.
-- Only put items in "tasks" when the user asked for a plan, a breakdown, or new work to add. The user reviews and accepts them; they are not added automatically. Leave "tasks" empty for check-ins, questions, reviews and reports.`;
+- Only put items in "tasks" when the user asked for a plan, a breakdown, or new work to add. The user reviews and accepts them; they are not added automatically. Leave "tasks" empty for check-ins, questions, reviews and reports.
+- You can also propose "actions" in other parts of the app: switch the theme (dark or light), make a practice test on a topic, and, for teachers, assign a test, a task or homework to one of their classes, or post a class announcement. Only propose an action the user asked for. Use only class ids listed under "Teacher's classes"; if the user didn't say which class and they have more than one, ask instead of guessing. Each action shows as a card the user confirms, so say "I've prepared it, press Apply" rather than claiming it is done. Teacher work for a class goes in "actions", not in "tasks".`;
 
 export type CoachTurn = { role: "user" | "assistant"; content: string };
 
@@ -423,7 +466,7 @@ const FIXED: Record<string, { refused: string; failed: string }> = {
   az: { refused: "Bununla kömək edə bilmərəm. Gəl bu gün etmək istədiyin işə qayıdaq.", failed: "Cavabı hazırlaya bilmədim. Başqa cür yazmağa çalış." },
 };
 
-export async function runCoach(opts: { userId: string; kind: string; plan: Plan; context: string; history: CoachTurn[]; message: string; locale?: string }): Promise<{ output: CoachOutput; refused: boolean }> {
+export async function runCoach(opts: { userId: string; kind: string; plan: Plan; context: string; history: CoachTurn[]; message: string; locale?: string; classIds?: string[] }): Promise<{ output: CoachOutput; refused: boolean }> {
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...opts.history.map((h) => ({ role: h.role, content: h.content }) as Anthropic.Beta.BetaMessageParam),
     { role: "user", content: opts.message },
@@ -441,7 +484,9 @@ export async function runCoach(opts: { userId: string; kind: string; plan: Plan;
   });
   const fixed = FIXED[opts.locale ?? "en"] ?? FIXED.en;
   if (r.refused) return { refused: true, output: { reply: fixed.refused, plan_title: "", tasks: [] } };
-  const parsed = r.data ?? { reply: fixed.failed, plan_title: "", tasks: [] };
+  const parsed: CoachOutput = r.data ?? { reply: fixed.failed, plan_title: "", tasks: [] };
+  parsed.actions = cleanActions(parsed.actions ?? [], opts.classIds ?? []);
+  delete parsed.applied;
   parsed.tasks = parsed.tasks.slice(0, 8).map((t, i, all) => ({
     ...t,
     title: t.title.slice(0, 160),
