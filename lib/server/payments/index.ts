@@ -1,7 +1,7 @@
 import "server-only";
 import { sql, type Tx } from "../db";
 import { notify } from "../notify";
-import { getConfig, tierRank, type Tier } from "../config";
+import { getConfig, tierRank, STUDENT_DISCOUNT_PCT, type BillingInterval, type Plan, type Tier } from "../config";
 import { stripeConfigured } from "../stripe";
 import { epoint } from "./epoint";
 import { pasha } from "./pasha";
@@ -26,12 +26,34 @@ export function paymentMode(): PaymentMode {
   return { kind: "none", currency: localCurrency() };
 }
 
-export function priceFor(plan: { localPriceMonthly: number; localPriceYearly: number }, interval: "month" | "year") {
-  return Math.round((interval === "month" ? plan.localPriceMonthly : plan.localPriceYearly) * 100);
+/** Local price of one period, in minor units (qəpik), before any discount. */
+export function priceFor(plan: Pick<Plan, "localPriceMonthly" | "localPriceHalfYear" | "localPriceYearly">, interval: BillingInterval) {
+  const v = interval === "month" ? plan.localPriceMonthly : interval === "half_year" ? plan.localPriceHalfYear : plan.localPriceYearly;
+  return Math.round(v * 100);
 }
 
+/** Applies a percent discount to an amount in minor units. */
+export const discounted = (amountMinor: number, pct: number) => (pct > 0 ? Math.round((amountMinor * (100 - pct)) / 100) : amountMinor);
+
+/**
+ * Student discount: only for users who are active members of a teacher's (not archived) class on ZERLAY.
+ * A user's own account type is not enough, so the discount can't be claimed by just picking "student".
+ */
+export async function studentDiscountPct(userId: string): Promise<number> {
+  const [r] = await sql<{ ok: boolean }[]>`
+    select exists (
+      select 1 from class_members m join classes c on c.id = m.class_id
+      where m.user_id = ${userId} and m.status = 'active' and c.archived_at is null and c.teacher_id <> ${userId}
+    ) as ok`;
+  return r?.ok ? STUDENT_DISCOUNT_PCT : 0;
+}
+
+/** Postgres interval for one period. */
+export const periodSql = (i: BillingInterval) => (i === "year" ? "1 year" : i === "half_year" ? "6 months" : "1 month");
+const periodName = (i: BillingInterval) => (i === "year" ? "1 year" : i === "half_year" ? "6 months" : "1 month");
+
 type Order = {
-  id: string; user_id: string; provider: string; tier: Exclude<Tier, "free">; billing_interval: "month" | "year";
+  id: string; user_id: string; provider: string; tier: Exclude<Tier, "free">; billing_interval: BillingInterval;
   amount_minor: number; currency: string; status: string; provider_ref: string | null;
   period_start: string | null; period_end: string | null;
 };
@@ -94,7 +116,7 @@ export async function processNotification(providerId: string, fields: Record<str
   });
 }
 
-const describe = (o: Pick<Order, "tier" | "billing_interval">) => `ZERLAY ${o.tier[0].toUpperCase() + o.tier.slice(1)} · 1 ${o.billing_interval}`;
+const describe = (o: Pick<Order, "tier" | "billing_interval">) => `ZERLAY ${o.tier[0].toUpperCase() + o.tier.slice(1)} · ${periodName(o.billing_interval)}`;
 
 /**
  * Extends or starts the prepaid period. Same plan: time is added after the current end date.
@@ -116,7 +138,7 @@ async function activate(tx: Tx, order: Order, eventKey: string, cardMask: string
   const startExpr = live && sub.tier === order.tier ? new Date(end) : new Date(now);
   const [p] = await tx<{ start: string; end: string }[]>`
     select ${startExpr}::timestamptz::text as start,
-      (${startExpr}::timestamptz + ${order.billing_interval === "year" ? "1 year" : "1 month"}::interval + make_interval(secs => ${carrySec}))::text as end`;
+      (${startExpr}::timestamptz + ${periodSql(order.billing_interval)}::interval + make_interval(secs => ${carrySec}))::text as end`;
 
   await tx`update payment_orders set status = 'paid', paid_at = now(), provider_ref = ${eventKey}, period_start = ${p.start}, period_end = ${p.end}, updated_at = now() where id = ${order.id}`;
   await tx`insert into payments (user_id, provider, provider_ref, amount_cents, currency, status, description, kind, card_mask, order_id)

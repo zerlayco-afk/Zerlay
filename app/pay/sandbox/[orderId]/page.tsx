@@ -30,7 +30,7 @@ export default async function SandboxPayPage({ params }: { params: Promise<{ ord
           <h1 className="mt-5 text-xl font-semibold">Simulated payment page</h1>
           <p className="mt-1 text-[13.5px] text-muted">In production, this step happens on the bank’s secure page (Epoint or PASHA Bank). Card details are entered there and never reach ZERLAY.</p>
           <dl className="mt-5 space-y-2 rounded-2xl border border-line p-4 text-[14px]">
-            <div className="flex justify-between"><dt className="text-muted">Plan</dt><dd><span className="capitalize">{o.tier}</span> · 1 {o.billing_interval}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Plan</dt><dd><span className="capitalize">{o.tier}</span> · {o.billing_interval === "half_year" ? "6 months" : `1 ${o.billing_interval}`}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Amount</dt><dd className="font-semibold tabular-nums">{amount}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Order</dt><dd className="font-mono text-[12px]">{o.id.slice(0, 8)}</dd></div>
           </dl>

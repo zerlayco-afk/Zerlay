@@ -123,7 +123,7 @@ export function ItemEditor({ item }: { item?: Item }) {
   );
 }
 
-export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>; levels: { level: number; name: string; xp: number }[]; plans: Record<string, { priceMonthly: number; priceYearly: number; localPriceMonthly: number; localPriceYearly: number; aiDaily: number; maxProjects: number | null; analyticsDays: number }> }) {
+export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>; levels: { level: number; name: string; xp: number }[]; plans: Record<string, { priceMonthly: number; priceHalfYear: number; priceYearly: number; localPriceHalfYear: number; localPriceMonthly: number; localPriceYearly: number; aiDaily: number; maxProjects: number | null; analyticsDays: number }> }) {
   const { pending, msg, run } = useRun();
   const [x, setX] = useState(xp);
   const [l, setL] = useState(levels);
@@ -165,8 +165,8 @@ export function ConfigEditor({ xp, levels, plans }: { xp: Record<string, number>
           <fieldset key={t} className="rounded-xl border border-line p-4">
             <legend className="sr-only">{t} plan</legend>
             <h4 aria-hidden="true" className="mb-3 text-[13.5px] font-semibold capitalize">{t}</h4>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-              {([["priceMonthly", "Monthly, USD"], ["priceYearly", "Yearly, USD"], ["localPriceMonthly", "Monthly, local"], ["localPriceYearly", "Yearly, local"], ["aiDaily", "AI requests / day"], ["maxProjects", "Projects"], ["analyticsDays", "Analytics days"]] as const).map(([k, label]) => (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-9">
+              {([["priceMonthly", "Monthly, USD"], ["priceHalfYear", "6 months, USD"], ["priceYearly", "Yearly, USD"], ["localPriceMonthly", "Monthly, local"], ["localPriceHalfYear", "6 months, local"], ["localPriceYearly", "Yearly, local"], ["aiDaily", "AI requests / day"], ["maxProjects", "Projects"], ["analyticsDays", "Analytics days"]] as const).map(([k, label]) => (
                 <Field key={k} label={label} htmlFor={`p-${t}-${k}`}>
                   <Input id={`p-${t}-${k}`} type="number" min={0} step={k.toLowerCase().includes("price") ? "0.01" : "1"} placeholder={k === "maxProjects" ? "Unlimited" : undefined} value={v[k] ?? ""}
                     onChange={(e) => setP({ ...p, [t]: { ...v, [k]: e.target.value === "" ? null : Number(e.target.value) } })} />

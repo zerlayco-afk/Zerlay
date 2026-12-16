@@ -196,8 +196,8 @@ const Levels = z.array(z.object({ level: z.coerce.number().int().min(1).max(100)
   .refine((l) => l[0].xp === 0, "Level 1 must start at 0 XP.")
   .refine((l) => l.every((x, i) => i === 0 || x.xp > l[i - 1].xp), "Each level needs more XP than the one before.");
 const PlanPatch = z.object({
-  priceMonthly: z.coerce.number().min(0).max(1000), priceYearly: z.coerce.number().min(0).max(10000),
-  localPriceMonthly: z.coerce.number().min(0).max(10000), localPriceYearly: z.coerce.number().min(0).max(100000),
+  priceMonthly: z.coerce.number().min(0).max(1000), priceHalfYear: z.coerce.number().min(0).max(10000), priceYearly: z.coerce.number().min(0).max(10000),
+  localPriceMonthly: z.coerce.number().min(0).max(10000), localPriceHalfYear: z.coerce.number().min(0).max(100000), localPriceYearly: z.coerce.number().min(0).max(100000),
   aiDaily: z.coerce.number().int().min(0).max(10000), maxProjects: z.coerce.number().int().min(1).max(10000).nullable(), analyticsDays: z.coerce.number().int().min(7).max(3650),
 });
 

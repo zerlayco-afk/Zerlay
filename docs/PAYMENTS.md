@@ -40,7 +40,7 @@ Pricing page ──► startCheckout (server action)
 | Admin: orders, notification log, refunds, revenue | `/admin?tab=payments` |
 | Database | `supabase/migrations/006_platform.sql`, `008_prepaid.sql` |
 
-**Plans are prepaid.** A payment buys 1 month or 1 year. Buying the same plan again adds time after the current end date. Switching plans starts the new plan now and converts unused time at the price ratio, so no paid time is lost. Downgrading while a higher plan is active is blocked until it ends. Plans don't renew automatically. A daily job reminds users 3 days before the end (see `docs/OPERATIONS.md`). This avoids assuming recurring billing before the merchant contract confirms it's allowed (see §4).
+**Plans are prepaid.** A payment buys 1 month, 6 months or 1 year (`billing_interval` = `month`, `half_year`, `year`; migration `026_half_year_billing.sql`). Buying the same plan again adds time after the current end date. Switching plans starts the new plan now and converts unused time at the price ratio, so no paid time is lost. Downgrading while a higher plan is active is blocked until it ends. Plans don't renew automatically. A daily job reminds users 3 days before the end (see `docs/OPERATIONS.md`). This avoids assuming recurring billing before the merchant contract confirms it's allowed (see §4).
 
 **What is stored:** order id, plan, amount, currency, status, provider transaction id, the *masked* card number the provider sends (e.g. `4169********1234`) and the raw notification fields. **Never stored:** full card numbers, CVV/CVC, expiry dates, or any card data typed by the customer. Card details never touch ZERLAY servers.
 
@@ -60,6 +60,15 @@ Pricing page ──► startCheckout (server action)
 | `EPOINT_API_BASE` | Optional override, default `https://epoint.az/api/1`. |
 
 ---
+
+### Student discount (20%)
+
+Students get 20% off every paid plan and period, **only** while they are an active member of a teacher's class on ZERLAY (`class_members.status = 'active'`, class not archived, not their own class). Choosing "student" as the account type is not enough.
+
+- The discount is checked on the server in `startCheckout` (`studentDiscountPct` in `lib/server/payments/index.ts`). The browser never sends a price.
+- The discounted amount is stored on the order, and the provider's notification must match that amount exactly.
+- The pricing page shows the discounted price only where checkout will apply it.
+- Stripe (optional): the discount needs a 20%-off coupon made in the Stripe dashboard by the account owner (an adult), with its id in `STRIPE_COUPON_STUDENT`. Without it, Stripe checkout has no student discount and none is shown. 6-month Stripe prices go in `STRIPE_PRICE_<TIER>_SEMIANNUAL` (a recurring price with interval month and interval count 6).
 
 ## 2. Test mode (available now)
 

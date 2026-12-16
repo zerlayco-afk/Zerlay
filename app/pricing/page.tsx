@@ -4,7 +4,7 @@ import { Check, Minus } from "lucide-react";
 import { getUser } from "@/lib/server/auth";
 import { getConfig, TIERS, COMPARE_ROWS, EDU_TIERS, TEACHER_FREE } from "@/lib/server/config";
 import { getTier } from "@/lib/server/entitlements";
-import { paymentMode } from "@/lib/server/payments";
+import { paymentMode, studentDiscountPct } from "@/lib/server/payments";
 import { hasDatabase } from "@/lib/server/db";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -33,6 +33,9 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   const plans = TIERS.map((t) => cfg.plans[t]);
   const mode = paymentMode();
   const local = mode.kind !== "stripe";
+  // Student discount is shown only where checkout will actually apply it (local prices, or Stripe with a student coupon).
+  const discountApplies = local || !!process.env.STRIPE_COUPON_STUDENT;
+  const discountPct = user && discountApplies ? await studentDiscountPct(user.id) : 0;
   const [t, tl, locale] = await Promise.all([getTranslations("pricingPage"), getTranslations("auth"), getLocale()]);
   const tr = (s: string) => planText(s, locale);
   // Values in the comparison table: translate the plan name and known words, and "N days".
@@ -57,8 +60,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <p className="mt-4 text-[16px] text-muted">{t("lead")}</p>
           {sp.checkout === "canceled" ? <p className="mt-4 text-[13.5px] text-z-orange">{t("canceled")}</p> : null}
         </div>
-        <PricingTable plans={plans.map((p) => ({ tier: p.tier, name: tr(p.name), tagline: tr(p.tagline), priceMonthly: local ? p.localPriceMonthly : p.priceMonthly, priceYearly: local ? p.localPriceYearly : p.priceYearly, aiDaily: p.aiDaily, highlights: p.highlights.map(tr) }))}
-          current={current} signedIn={!!user} paymentsEnabled={mode.kind !== "none"} currency={mode.currency} prepaid={mode.kind !== "stripe"} testMode={mode.kind === "prepaid" && mode.provider.testMode()} />
+        <PricingTable plans={plans.map((p) => ({ tier: p.tier, name: tr(p.name), tagline: tr(p.tagline), priceMonthly: local ? p.localPriceMonthly : p.priceMonthly, priceHalfYear: local ? p.localPriceHalfYear : p.priceHalfYear, priceYearly: local ? p.localPriceYearly : p.priceYearly, aiDaily: p.aiDaily, highlights: p.highlights.map(tr) }))}
+          current={current} signedIn={!!user} paymentsEnabled={mode.kind !== "none"} currency={mode.currency} prepaid={mode.kind !== "stripe"} testMode={mode.kind === "prepaid" && mode.provider.testMode()} discountPct={discountPct} studentOffer={discountApplies && !discountPct} />
 
         <section className="mt-20" aria-labelledby="compare">
           <h2 id="compare" className="mb-2 text-center text-2xl font-semibold">{t("compare")}</h2>

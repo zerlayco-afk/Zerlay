@@ -5,6 +5,13 @@ export type Tier = "free" | "silver" | "gold" | "diamond";
 export const TIERS: Tier[] = ["free", "silver", "gold", "diamond"];
 export const tierRank = (t: Tier) => TIERS.indexOf(t);
 
+/** How long one paid period lasts. */
+export type BillingInterval = "month" | "half_year" | "year";
+export const INTERVALS: BillingInterval[] = ["month", "half_year", "year"];
+
+/** Students who are active members of a teacher's class on ZERLAY pay this much less (percent). */
+export const STUDENT_DISCOUNT_PCT = 20;
+
 export type Feature =
   | "ai_planning" | "ai_prioritization" | "weekly_reports" | "advanced_categories" | "custom_themes"
   | "detailed_stats" | "ai_coach_advanced" | "execution_mode" | "ai_long_plans" | "schedule_optimization"
@@ -18,8 +25,10 @@ export type Plan = {
   name: string;
   tagline: string;
   priceMonthly: number; // USD (Stripe)
+  priceHalfYear: number;
   priceYearly: number;
   localPriceMonthly: number; // PAYMENT_CURRENCY (AZN by default), used by Epoint / PASHA Bank / sandbox
+  localPriceHalfYear: number;
   localPriceYearly: number;
   aiDaily: number;
   maxProjects: number | null; // null = unlimited
@@ -38,22 +47,22 @@ const diamond: Feature[] = [...gold, "multi_goal", "long_term_planning", "insigh
 export const DEFAULT_PLANS: Record<Tier, Plan> = {
   free: {
     tier: "free", name: "Free", tagline: "For everyone starting their productivity journey.",
-    priceMonthly: 0, priceYearly: 0, localPriceMonthly: 0, localPriceYearly: 0, aiDaily: 5, maxProjects: 3, analyticsDays: 7, testsWeekly: 3, planDays: 30, features: free,
+    priceMonthly: 0, priceHalfYear: 0, priceYearly: 0, localPriceMonthly: 0, localPriceHalfYear: 0, localPriceYearly: 0, aiDaily: 5, maxProjects: 3, analyticsDays: 7, testsWeekly: 3, planDays: 30, features: free,
     highlights: ["Basic task management", "5 AI requests daily", "Basic AI task breakdown", "Daily dashboard", "Basic XP and levelling", "Standard achievements", "Basic focus timer", "Basic productivity analytics", "Selected challenges", "3 practice tests a week", "Flashcards and join classes", "Basic exam prep"],
   },
   silver: {
     tier: "silver", name: "Silver", tagline: "For users who want to improve consistency.",
-    priceMonthly: 2.99, priceYearly: 24.99, localPriceMonthly: 4.99, localPriceYearly: 41.99, aiDaily: 20, maxProjects: 10, analyticsDays: 30, testsWeekly: 15, planDays: 30, features: silver,
+    priceMonthly: 2.99, priceHalfYear: 14.49, priceYearly: 24.99, localPriceMonthly: 4.99, localPriceHalfYear: 23.99, localPriceYearly: 41.99, aiDaily: 20, maxProjects: 10, analyticsDays: 30, testsWeekly: 15, planDays: 30, features: silver,
     highlights: ["20 AI requests daily", "Personalised daily planning", "AI task prioritisation", "Weekly productivity reports", "Advanced task categorisation", "Custom themes", "Detailed statistics", "Additional challenges", "15 practice tests a week", "Personalised exam study plans", "Silver profile badge"],
   },
   gold: {
     tier: "gold", name: "Gold", tagline: "For ambitious students, professionals and entrepreneurs.",
-    priceMonthly: 5.99, priceYearly: 49.99, localPriceMonthly: 9.99, localPriceYearly: 84.99, aiDaily: 60, maxProjects: null, analyticsDays: 365, testsWeekly: 50, planDays: 60, features: gold,
+    priceMonthly: 5.99, priceHalfYear: 28.99, priceYearly: 49.99, localPriceMonthly: 9.99, localPriceHalfYear: 47.99, localPriceYearly: 84.99, aiDaily: 60, maxProjects: null, analyticsDays: 365, testsWeekly: 50, planDays: 60, features: gold,
     highlights: ["60 AI requests daily", "Advanced AI Accountability Coach", "Adaptive Execution Mode", "AI weekly and monthly plans", "Smart schedule optimisation", "Advanced productivity analytics", "Unlimited active projects", "Custom recurring workflows", "Personalised AI recommendations", "Exclusive Gold achievements and themes", "Tests from PDFs, notes and text", "Advanced tutor and weak-topic analysis", "Adaptive revision", "Gold profile badge"],
   },
   diamond: {
     tier: "diamond", name: "Diamond", tagline: "For users who want the complete ZERLAY experience.",
-    priceMonthly: 11.99, priceYearly: 99.99, localPriceMonthly: 19.99, localPriceYearly: 169.99, aiDaily: 150, maxProjects: null, analyticsDays: 3650, testsWeekly: 200, planDays: 120, features: diamond,
+    priceMonthly: 11.99, priceHalfYear: 56.99, priceYearly: 99.99, localPriceMonthly: 19.99, localPriceHalfYear: 94.99, localPriceYearly: 169.99, aiDaily: 150, maxProjects: null, analyticsDays: 3650, testsWeekly: 200, planDays: 120, features: diamond,
     highlights: ["150 AI requests daily", "Advanced personalised AI coaching", "Multi-goal optimisation", "Long-term AI planning", "Advanced productivity insights", "Priority access to new features", "Exclusive Diamond themes and animations", "Premium challenges", "Early access to experimental features", "Long-term exam planning (up to 120 days)", "Diamond profile badge"],
   },
 };

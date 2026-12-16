@@ -7,11 +7,11 @@ import { ActionError, actionUser, getUser } from "@/lib/server/auth";
 import { appUrl } from "@/lib/server/email";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { priceFor, stripe, stripeConfigured, type StripeSubscription } from "@/lib/server/stripe";
-import { checkoutBlocker, paymentMode, priceFor as localPrice } from "@/lib/server/payments";
+import { checkoutBlocker, discounted, paymentMode, priceFor as localPrice, studentDiscountPct } from "@/lib/server/payments";
 import { getConfig } from "@/lib/server/config";
 import { act } from "./result";
 
-const Plan = z.object({ tier: z.enum(["silver", "gold", "diamond"]), interval: z.enum(["month", "year"]) });
+const Plan = z.object({ tier: z.enum(["silver", "gold", "diamond"]), interval: z.enum(["month", "half_year", "year"]) });
 
 function requireStripe() {
   if (!stripeConfigured()) throw new ActionError("Online payments aren’t enabled yet. Please check back soon.");
@@ -50,8 +50,10 @@ async function startPrepaid(input: z.input<typeof Plan>) {
     const blocked = await checkoutBlocker(u.id, d.tier);
     if (blocked) throw new ActionError(blocked);
     const plan = (await getConfig()).plans[d.tier];
-    const amount = localPrice(plan, d.interval);
-    if (amount <= 0) throw new ActionError("This plan isn’t available for purchase yet.");
+    // The price always comes from server config; the student discount is checked here, never taken from the browser.
+    const base = localPrice(plan, d.interval);
+    const amount = discounted(base, await studentDiscountPct(u.id));
+    if (base <= 0 || amount <= 0) throw new ActionError("This plan isn’t available for purchase yet.");
     // Close earlier unfinished attempts so only one order is open at a time.
     await sql`update payment_orders set status = 'expired', updated_at = now() where user_id = ${u.id} and status = 'pending'`;
     const [order] = await sql<{ id: string }[]>`
@@ -60,7 +62,7 @@ async function startPrepaid(input: z.input<typeof Plan>) {
     try {
       const r = await mode.provider.createCheckout({
         orderId: order.id, amountMinor: amount, currency: mode.currency,
-        description: `ZERLAY ${plan.name} · 1 ${d.interval}`, language: u.locale === "az" ? "az" : "en",
+        description: `ZERLAY ${plan.name} · ${d.interval === "year" ? "1 year" : d.interval === "half_year" ? "6 months" : "1 month"}`, language: u.locale === "az" ? "az" : "en",
         successUrl: appUrl(`/app/billing?order=${order.id}`), errorUrl: appUrl(`/app/billing?order=${order.id}`),
         resultUrl: appUrl(`/api/payments/${mode.provider.id}`),
       });
@@ -97,6 +99,8 @@ async function startStripe(input: z.input<typeof Plan>) {
       return { url: null as string | null, changed: true };
     }
 
+    // Student discount on Stripe needs a coupon made in the Stripe dashboard (STRIPE_COUPON_STUDENT). Without one, no discount is applied or shown.
+    const coupon = process.env.STRIPE_COUPON_STUDENT && (await studentDiscountPct(u.id)) > 0 ? process.env.STRIPE_COUPON_STUDENT : null;
     const customer = await customerFor(u);
     const session = await stripe<{ url: string }>("POST", "/checkout/sessions", {
       mode: "subscription",
@@ -105,7 +109,7 @@ async function startStripe(input: z.input<typeof Plan>) {
       line_items: [{ price, quantity: 1 }],
       subscription_data: { metadata: { user_id: u.id } },
       metadata: { user_id: u.id },
-      allow_promotion_codes: true,
+      ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
       success_url: appUrl("/app/billing?checkout=success"),
       cancel_url: appUrl("/pricing?checkout=canceled"),
     });

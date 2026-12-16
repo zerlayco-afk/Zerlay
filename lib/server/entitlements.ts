@@ -1,12 +1,12 @@
 import "server-only";
 import { sql, type Db } from "./db";
-import { getConfig, tierRank, type Feature, type Plan, type Tier } from "./config";
+import { getConfig, tierRank, type BillingInterval, type Feature, type Plan, type Tier } from "./config";
 import { ActionError } from "./auth";
 
 export type SubscriptionRow = {
   tier: Tier;
   status: string;
-  billing_interval: "month" | "year" | null;
+  billing_interval: BillingInterval | null;
   provider: string;
   current_period_end: Date | null;
   cancel_at_period_end: boolean;
