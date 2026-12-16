@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, Users, Trophy, Store, Medal, Wallet, Bot, Settings2, Flag, LayoutDashboard, ScrollText, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Users, Trophy, Store, Medal, Wallet, Bot, Settings2, Flag, LayoutDashboard, ScrollText, ArrowLeft, School } from "lucide-react";
 import { requireAdmin } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getConfig, TIERS } from "@/lib/server/config";
@@ -10,7 +10,7 @@ import { stripeConfigured, stripeTestMode } from "@/lib/server/stripe";
 import { emailConfigured } from "@/lib/server/email";
 import { paymentMode, PREPAID_PROVIDERS } from "@/lib/server/payments";
 import { Card, CardHeader, Pill } from "@/components/app/ui";
-import { AchievementEditor, ChallengeEditor, RefundButton, ConfigEditor, ItemEditor, ReportActions, UserAdmin } from "@/components/admin/AdminForms";
+import { AchievementEditor, ChallengeEditor, RefundButton, ConfigEditor, ItemEditor, ReportActions, SchoolAccess, UserAdmin } from "@/components/admin/AdminForms";
 import { ScrollRow } from "@/components/app/ScrollRow";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 const TABS = [
-  ["overview", "Overview", LayoutDashboard], ["users", "Users", Users], ["challenges", "Challenges", Trophy], ["achievements", "Achievements", Medal], ["rewards", "Rewards", Store], ["payments", "Payments", Wallet], ["ai", "AI usage", Bot],
+  ["overview", "Overview", LayoutDashboard], ["users", "Users", Users], ["challenges", "Challenges", Trophy], ["achievements", "Achievements", Medal], ["rewards", "Rewards", Store], ["payments", "Payments", Wallet], ["schools", "Schools", School], ["ai", "AI usage", Bot],
   ["config", "XP, levels & plans", Settings2], ["reports", "Reports", Flag], ["audit", "Audit log", ScrollText],
 ] as const;
 
@@ -238,6 +238,29 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           )}
         </Card>
       </div>
+    );
+  } else if (tab === "schools") {
+    const schools = await sql<{ id: string; name: string; owner: string; email: string; teachers: number; classes: number; trial_ends_at: string; active_until: string; active: boolean; created_at: string }[]>`
+      select s.id::text as id, s.name, u.display_name as owner, u.email::text as email,
+        (select count(*)::int from school_members m where m.school_id = s.id) as teachers,
+        (select count(*)::int from classes c join school_members m on m.user_id = c.teacher_id where m.school_id = s.id and c.archived_at is null) as classes,
+        s.trial_ends_at::text as trial_ends_at, s.active_until::text as active_until, s.active_until > now() as active, s.created_at::text as created_at
+      from schools s join users u on u.id = s.owner_id order by s.created_at desc limit 200`;
+    body = (
+      <Card className="p-5">
+        <CardHeader title={`ZERLAY EDU schools (${schools.length})`} subtitle="Each school gets a free 30-day trial when it is created. Extend access here only after an agreement with the school; payment is arranged outside the app for now." />
+        {!schools.length ? <p className="text-[14px] text-muted">No schools yet.</p> : (
+          <ul className="divide-y divide-line">
+            {schools.map((s) => (
+              <li key={s.id} className="py-3 text-[13.5px]">
+                <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{s.name}</p>{s.active ? <Pill tone="green">{s.active_until === s.trial_ends_at ? "Trial" : "Active"}</Pill> : <Pill tone="neutral">Ended</Pill>}</div>
+                <p className="mt-0.5 text-[12.5px] text-muted">Owner {s.owner} ({s.email}) · {s.teachers} teachers · {s.classes} active classes · created {fmtDate(s.created_at)} · {s.active ? "access until" : "ended"} {fmtDate(s.active_until)}</p>
+                <div className="mt-2"><SchoolAccess id={s.id} name={s.name} /></div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     );
   } else if (tab === "payments") {
     const mode = paymentMode();

@@ -126,3 +126,23 @@ export async function assignable(userId: string) {
   ]);
   return { decks: decks.filter((d) => d.cards > 0), tests };
 }
+
+/** Gives a student their copy of each assignment: a task in their task list or a copy of the deck. Safe to repeat. */
+export async function deliver(tx: Db, a: { id: string; kind: string; title: string; instructions: string; due_date: string | null; estimate_min: number | null; source_deck_id: string | null }, className: string, userIds: string[]) {
+  for (const uid of userIds) {
+    if (a.kind === "task" || a.kind === "homework") {
+      const note = a.kind === "homework" ? `Submit your answer on the class page. From your class: ${className}` : `From your class: ${className}`;
+      const description = `${a.instructions ? `${a.instructions}\n\n` : ""}${note}`.slice(0, 2000);
+      await tx`
+        insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, ai_target_min, description, assignment_id)
+        values (${uid}, ${a.title.slice(0, 160)}, 'high', 'medium', ${a.due_date}, ${a.estimate_min}, ${a.estimate_min}, ${description}, ${a.id})
+        on conflict (assignment_id, user_id) where assignment_id is not null do nothing`;
+    } else if (a.kind === "deck" && a.source_deck_id) {
+      const [copy] = await tx<{ id: string }[]>`
+        insert into flashcard_decks (user_id, title, subject, assignment_id)
+        select ${uid}, left(${a.title}, 80), d.subject, ${a.id} from flashcard_decks d where d.id = ${a.source_deck_id}
+        on conflict (assignment_id, user_id) where assignment_id is not null do nothing returning id`;
+      if (copy) await tx`insert into flashcards (deck_id, user_id, front, back) select ${copy.id}, ${uid}, front, back from flashcards where deck_id = ${a.source_deck_id} order by created_at limit 1000`;
+    }
+  }
+}

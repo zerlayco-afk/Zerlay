@@ -67,12 +67,16 @@ export const DEFAULT_PLANS: Record<Tier, Plan> = {
   },
 };
 
-/** Free limits for teachers until ZERLAY EDU launches. Existing larger classes are kept. */
+/** Free limits for teachers without ZERLAY EDU. Existing larger classes are kept. */
 export const TEACHER_FREE = { maxClasses: 3, maxStudents: 40 };
+/** Limits for teachers whose school has ZERLAY EDU (free trial, or arranged with the ZERLAY team). */
+export const TEACHER_EDU = { maxClasses: 30, maxStudents: 200 };
+export const EDU_TRIAL_DAYS = 30;
+export const SCHOOL_MAX_TEACHERS = 50;
 
-/** ZERLAY EDU (schools and teachers): shown on the pricing page, not sold yet. Tiers by student count. */
+/** ZERLAY EDU tiers shown on the pricing page (price on request; schools start with a free trial). Tiers by student count. */
 export const EDU_TIERS = [
-  { id: "classroom", name: "Classroom", students: "Up to 40 students", points: ["Unlimited classes", "Homework, feedback and class stats", "CSV export"] },
+  { id: "classroom", name: "Classroom", students: "Up to 40 students", points: ["Up to 30 classes per teacher", "Homework, feedback and class stats", "CSV export"] },
   { id: "department", name: "Department", students: "Up to 300 students", points: ["Everything in Classroom", "Several teachers", "Shared class templates"] },
   { id: "school", name: "School", students: "300+ students", points: ["Everything in Department", "School-wide reports", "Onboarding help"] },
 ] as const;

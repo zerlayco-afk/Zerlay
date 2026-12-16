@@ -8,7 +8,8 @@ import { awardHomeworkFeedback, awardHomeworkSubmit } from "@/lib/server/engine"
 import { ActionError, actionUser } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { notify } from "@/lib/server/notify";
-import { TEACHER_FREE } from "@/lib/server/config";
+import { deliver } from "@/lib/server/classes";
+import { classLimitMessage, studentLimitMessage, teacherLimits } from "@/lib/server/schools";
 import { act } from "./result";
 
 const uuid = z.uuid("Invalid id.");
@@ -47,7 +48,8 @@ export async function createClass(input: z.input<typeof ClassInput>) {
     const v = ClassInput.parse(input);
     const id = await sql.begin(async (tx) => {
       const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from classes where teacher_id = ${u.id} and archived_at is null`;
-      if (n >= TEACHER_FREE.maxClasses) throw new ActionError(`Until ZERLAY EDU launches, a teacher can run up to ${TEACHER_FREE.maxClasses} active classes for free. Archive one first.`);
+      const lim = await teacherLimits(tx, u.id);
+      if (n >= lim.maxClasses) throw new ActionError(classLimitMessage(lim));
       const [row] = await tx<{ id: string }[]>`insert into classes (teacher_id, name, subject, code) values (${u.id}, ${v.name}, ${v.subject}, ${await freshCode(tx)}) returning id`;
       return row.id;
     });
@@ -104,7 +106,8 @@ export async function setClassArchived(classId: string, archived: boolean) {
     const c = await ownClass(sql, u.id, id);
     if (!archived && c.archived) {
       const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from classes where teacher_id = ${u.id} and archived_at is null`;
-      if (n >= TEACHER_FREE.maxClasses) throw new ActionError(`Until ZERLAY EDU launches, a teacher can run up to ${TEACHER_FREE.maxClasses} active classes for free. Archive one first.`);
+      const lim = await teacherLimits(sql, u.id);
+      if (n >= lim.maxClasses) throw new ActionError(classLimitMessage(lim));
     }
     await sql`update classes set archived_at = ${archived ? sql`now()` : null}, joining_open = ${!archived} where id = ${id}`;
     refresh(id);
@@ -146,7 +149,7 @@ export async function joinClass(rawCode: string) {
       const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from class_members where class_id = ${c.id}`;
       if (n >= MAX_MEMBERS) throw new ActionError("This class is full.");
       const [{ active }] = await tx<{ active: number }[]>`select count(*)::int as active from class_members where class_id = ${c.id} and status = 'active'`;
-      if (active >= TEACHER_FREE.maxStudents) throw new ActionError(`This class is full: up to ${TEACHER_FREE.maxStudents} students until ZERLAY EDU launches.`);
+      if (active >= (await teacherLimits(tx, c.teacher_id)).maxStudents) throw new ActionError("This class is full.");
       await tx`insert into class_members (class_id, user_id, status) values (${c.id}, ${u.id}, 'pending')`;
       await notify(tx, c.teacher_id, { type: "class", title: `New join request: ${c.name}`, body: `${u.display_name} wants to join. Approve or decline on the class page.`, link: `/app/classes/${c.id}`, dedupeKey: `join:${c.id}:${u.id}` });
       return { id: c.id, name: c.name };
@@ -168,26 +171,6 @@ export async function leaveClass(classId: string) {
 }
 
 /* ------------------------------------------------------------------ teacher: students */
-/** Gives a student their copy of each assignment: a task in their task list or a copy of the deck. Safe to repeat. */
-async function deliver(tx: Db, a: { id: string; kind: string; title: string; instructions: string; due_date: string | null; estimate_min: number | null; source_deck_id: string | null }, className: string, userIds: string[]) {
-  for (const uid of userIds) {
-    if (a.kind === "task" || a.kind === "homework") {
-      const note = a.kind === "homework" ? `Submit your answer on the class page. From your class: ${className}` : `From your class: ${className}`;
-      const description = `${a.instructions ? `${a.instructions}\n\n` : ""}${note}`.slice(0, 2000);
-      await tx`
-        insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, ai_target_min, description, assignment_id)
-        values (${uid}, ${a.title.slice(0, 160)}, 'high', 'medium', ${a.due_date}, ${a.estimate_min}, ${a.estimate_min}, ${description}, ${a.id})
-        on conflict (assignment_id, user_id) where assignment_id is not null do nothing`;
-    } else if (a.kind === "deck" && a.source_deck_id) {
-      const [copy] = await tx<{ id: string }[]>`
-        insert into flashcard_decks (user_id, title, subject, assignment_id)
-        select ${uid}, left(${a.title}, 80), d.subject, ${a.id} from flashcard_decks d where d.id = ${a.source_deck_id}
-        on conflict (assignment_id, user_id) where assignment_id is not null do nothing returning id`;
-      if (copy) await tx`insert into flashcards (deck_id, user_id, front, back) select ${copy.id}, ${uid}, front, back from flashcards where deck_id = ${a.source_deck_id} order by created_at limit 1000`;
-    }
-  }
-}
-
 export async function approveMember(classId: string, userId: string) {
   return act(async () => {
     const u = await actionUser();
@@ -195,7 +178,8 @@ export async function approveMember(classId: string, userId: string) {
     await sql.begin(async (tx) => {
       const c = await ownClass(tx, u.id, id, { lock: true });
       const [{ active }] = await tx<{ active: number }[]>`select count(*)::int as active from class_members where class_id = ${id} and status = 'active'`;
-      if (active >= TEACHER_FREE.maxStudents) throw new ActionError(`This class is full: up to ${TEACHER_FREE.maxStudents} students until ZERLAY EDU launches.`);
+      const lim = await teacherLimits(tx, u.id);
+      if (active >= lim.maxStudents) throw new ActionError(studentLimitMessage(lim));
       const [m] = await tx`update class_members set status = 'active', approved_at = now() where class_id = ${id} and user_id = ${sid} and status = 'pending' returning user_id`;
       if (!m) throw new ActionError("This request is no longer waiting.");
       const list = await tx<{ id: string; kind: string; title: string; instructions: string; due_date: string | null; estimate_min: number | null; source_deck_id: string | null }[]>`

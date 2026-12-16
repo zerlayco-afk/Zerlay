@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Button, Field, Input, Modal, Select, Textarea, Toggle } from "@/components/app/ui";
 import {
-  adminAdjustXp, adminGrantPlan, adminRefundOrder, adminResolveReport, adminSaveAchievement, adminSaveChallenge, adminSaveConfig, adminSaveItem, adminSetDisabled, adminSetRole,
+  adminAdjustXp, adminGrantPlan, adminSetSchoolAccess, adminRefundOrder, adminResolveReport, adminSaveAchievement, adminSaveChallenge, adminSaveConfig, adminSaveItem, adminSetDisabled, adminSetRole,
 } from "@/lib/actions/admin";
 import { ACHIEVEMENT_ICONS, ACHIEVEMENT_TYPES, CHALLENGE_METRICS } from "@/lib/gamification";
 import { Icon } from "@/components/app/Icon";
@@ -242,5 +242,18 @@ export function RefundButton({ id, label }: { id: string; label: string }) {
         <div className="mt-5 flex justify-end gap-2"><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button variant="danger" loading={pending} onClick={() => run(() => adminRefundOrder(id), "Refunded", () => setOpen(false))}>Refund</Button></div>
       </Modal>
     </>
+  );
+}
+
+/** ZERLAY EDU access for a school: extend by 30 or 365 days, or end it now. */
+export function SchoolAccess({ id, name }: { id: string; name: string }) {
+  const { pending, msg, run } = useRun();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" variant="secondary" loading={pending} onClick={() => run(() => adminSetSchoolAccess(id, 30), "Extended")}>+30 days</Button>
+      <Button size="sm" variant="secondary" loading={pending} onClick={() => run(() => adminSetSchoolAccess(id, 365), "Extended")}>+1 year</Button>
+      <Button size="sm" variant="ghost" loading={pending} onClick={() => { if (confirm(`End ZERLAY EDU for ${name} now? Classes and student work are kept; limits go back to free.`)) run(() => adminSetSchoolAccess(id, 0), "Ended"); }}>End now</Button>
+      <Msg m={msg} />
+    </div>
   );
 }

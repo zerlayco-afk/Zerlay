@@ -6,7 +6,7 @@ export const SHIELD_MAX_DOMAINS = 50;
 export const SHIELD_PRESETS = ["youtube.com", "tiktok.com", "instagram.com", "x.com", "reddit.com", "facebook.com", "twitch.tv", "netflix.com"] as const;
 
 /** Sites that must never be blocked, so the user can always reach ZERLAY to end a session. */
-const NEVER = ["zerlay.onrender.com", "localhost", "127.0.0.1"];
+const NEVER = ["zerlay.co", "zerlay.onrender.com", "localhost", "127.0.0.1"];
 
 const HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 

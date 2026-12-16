@@ -4,14 +4,16 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { School } from "lucide-react";
+import { ArrowRight, School } from "lucide-react";
 import { Alert, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Pill } from "@/components/app/ui";
 import { createClass, joinClass } from "@/lib/actions/classes";
 
 type Teaching = { id: string; name: string; subject: string; code: string; joining_open: boolean; archived: boolean; students: number; pending: number; assignments: number };
 type Enrolled = { id: string; name: string; subject: string; teacher: string; status: "pending" | "active"; archived: boolean; open: number };
 
-export function ClassesView({ teaching, enrolled, demo, teacher }: { teaching: Teaching[]; enrolled: Enrolled[]; demo: boolean; teacher: boolean }) {
+type Edu = { school: string | null; active: boolean; maxClasses: number; maxStudents: number };
+
+export function ClassesView({ teaching, enrolled, demo, teacher, edu }: { teaching: Teaching[]; enrolled: Enrolled[]; demo: boolean; teacher: boolean; edu: Edu | null }) {
   const t = useTranslations("classes");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -45,6 +47,15 @@ export function ClassesView({ teaching, enrolled, demo, teacher }: { teaching: T
         </Card>
       </div>
       {demo ? <p className="mt-3 text-[13px] text-muted">{t("demo")}</p> : null}
+      {edu ? (
+        <Link href="/app/school" data-testid="edu-banner" className="mt-5 flex items-center gap-3 rounded-2xl border border-violet/30 bg-violet/[0.06] px-4 py-3 transition-colors hover:border-violet/50">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold text-fg">ZERLAY EDU{edu.school ? ` · ${edu.school}` : ""}</span>
+            <span className="block text-[13px] text-fg-2">{edu.active ? t("eduOn", { classes: edu.maxClasses, students: edu.maxStudents }) : edu.school ? t("eduEnded", { classes: edu.maxClasses, students: edu.maxStudents }) : t("eduOff", { classes: edu.maxClasses, students: edu.maxStudents })}</span>
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-violet-3" aria-hidden="true" />
+        </Link>
+      ) : null}
 
       {teaching.length === 0 && enrolled.length === 0 ? (
         <div className="mt-6"><EmptyState icon={<School className="size-6" aria-hidden="true" />} title={t("emptyT")} body={t("emptyB")} /></div>
