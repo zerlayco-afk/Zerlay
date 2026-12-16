@@ -712,7 +712,9 @@
     "startFocus": "Fokusa başla",
     "noNext": "Hazır olanda başla",
     "noNextSub": "25 dəqiqəlik fokus sessiyasına başla və ya əvvəlcə tapşırıq əlavə et.",
-    "yourProgress": "İrəliləyişin"
+    "yourProgress": "İrəliləyişin",
+    "weekEmpty": "Bir tapşırığı bitir, həftən burada görünəcək.",
+    "challengesTry": "Başlaya biləcəyin çağırışlar"
   },
   "task": {
     "due": {

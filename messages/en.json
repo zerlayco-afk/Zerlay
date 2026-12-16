@@ -712,7 +712,9 @@
     "startFocus": "Start focus",
     "noNext": "Ready when you are",
     "noNextSub": "Start a 25-minute focus session, or add a task first.",
-    "yourProgress": "Your progress"
+    "yourProgress": "Your progress",
+    "weekEmpty": "Finish a task and your week shows up here.",
+    "challengesTry": "Challenges to try"
   },
   "task": {
     "due": {

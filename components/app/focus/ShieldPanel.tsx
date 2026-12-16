@@ -85,7 +85,7 @@ export function ShieldPanel({ initial, devices: initialDevices, active }: { init
                 <li key={d} className="inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong bg-ink-900 pl-2.5 pr-1 text-[13px]">
                   <Globe className="size-3.5 text-muted" aria-hidden="true" />{d}
                   <button type="button" onClick={() => save({ ...list, domains: list.domains.filter((x) => x !== d) })} disabled={pending}
-                    className="grid size-7 place-content-center rounded-md text-muted hover:bg-fg/[0.06] hover:text-fg" aria-label={t("remove", { d })}><X className="size-3.5" /></button>
+                    className="relative grid size-7 place-content-center rounded-md text-muted before:absolute before:-inset-1.5 before:content-[''] hover:bg-fg/[0.06] hover:text-fg" aria-label={t("remove", { d })}><X className="size-3.5" /></button>
                 </li>
               ))}
             </ul>

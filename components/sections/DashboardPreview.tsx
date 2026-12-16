@@ -242,7 +242,7 @@ export function DashboardPreview() {
                           <span className="min-w-9 shrink-0 whitespace-nowrap text-right font-mono text-[11px] tabular-nums text-muted">{u("m", { n: task.min })}</span>
                         </button>
                         <button type="button" onClick={() => remove(task.id)} aria-label={t("remove", { task: task.title })}
-                          className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle opacity-100 transition hover:bg-fg/[0.06] hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
+                          className="relative mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle before:absolute before:-inset-1.5 before:content-[''] opacity-100 transition hover:bg-fg/[0.06] hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
                           <X className="size-3.5" aria-hidden="true" />
                         </button>
                       </li>

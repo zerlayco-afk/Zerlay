@@ -13,8 +13,8 @@ function PasswordInput({ id, autoComplete, name = "password" }: { id: string; au
   const t = useTranslations("auth");
   return (
     <div className="relative">
-      <Input id={id} name={name} type={show ? "text" : "password"} autoComplete={autoComplete} required className="pr-10" />
-      <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t("hide") : t("show")} className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted hover:text-fg">
+      <Input id={id} name={name} type={show ? "text" : "password"} autoComplete={autoComplete} required className="pr-11" />
+      <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t("hide") : t("show")} className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted hover:text-fg">
         {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>

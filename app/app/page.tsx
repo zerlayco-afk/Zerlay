@@ -241,8 +241,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {show("week") ? (
           <Card className="flex flex-col p-5 lg:col-span-7" aria-labelledby="w-week">
             <CardHeader id="w-week" title={t("week")} subtitle={t("weekSub")} action={<Link href="/app/analytics" className="text-[12.5px] text-violet-3 hover:underline">{t("analytics")}</Link>} />
-            <BarChart label={t("weekChart")} highlight={6}
-              data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" }), value: d.n, title: d.day }))} />
+            {week.some((d) => d.n > 0) ? (
+              <BarChart label={t("weekChart")} highlight={6}
+                data={week.map((d) => ({ label: new Date(`${d.day}T12:00:00Z`).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" }), value: d.n, title: d.day }))} />
+            ) : <p className="grid min-h-[120px] place-items-center rounded-xl border border-dashed border-line px-4 text-center text-[13px] text-muted">{t("weekEmpty")}</p>}
             {(() => {
               const total = week.reduce((a, d) => a + d.n, 0);
               const best = week.reduce((b, d) => (d.n > b.n ? d : b), week[0] ?? { day: today, n: 0 });
@@ -261,7 +263,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {show("challenges") ? (
           <Card className="flex flex-col p-5 lg:col-span-5" aria-labelledby="w-ch">
-            <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />{t("challenges")}</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">{t("browse")}</Link>} />
+            <CardHeader id="w-ch" title={<span className="inline-flex items-center gap-2"><Trophy className="size-4 text-z-orange" />{t(challenges.length ? "challenges" : "challengesTry")}</span>} action={<Link href="/app/challenges" className="text-[12.5px] text-violet-3 hover:underline">{t("browse")}</Link>} />
             {challenges.length ? (
               <ul className="space-y-3">
                 {challenges.map((c) => (

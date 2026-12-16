@@ -255,12 +255,12 @@ export function TaskEditor({ open, onClose, task, projects, categories, today, d
               <li key={s.id ?? i} className="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5">
                 {s.id ? (
                   <button type="button" onClick={() => toggleSub(i)} aria-pressed={s.status === "completed"} aria-label={tt("toggleSub", { title: s.title })}
-                    className={`grid size-[18px] place-items-center rounded-full border-2 ${s.status === "completed" ? "border-z-green bg-z-green text-ink-950" : "border-fg/25"}`}>
+                    className={`relative grid size-[18px] shrink-0 place-items-center rounded-full border-2 before:absolute before:-inset-2.5 before:content-[''] ${s.status === "completed" ? "border-z-green bg-z-green text-ink-950" : "border-fg/25"}`}>
                     {s.status === "completed" ? <Check className="size-3" strokeWidth={3} /> : null}
                   </button>
                 ) : <span className="size-1.5 rounded-full bg-violet-2" />}
                 <span className={`flex-1 text-[13.5px] ${s.status === "completed" ? "text-muted line-through" : ""}`}>{s.title}</span>
-                <button type="button" onClick={() => removeSub(i)} aria-label={tt("removeSub", { title: s.title })} className="text-subtle hover:text-z-pink"><X className="size-4" /></button>
+                <button type="button" onClick={() => removeSub(i)} aria-label={tt("removeSub", { title: s.title })} className="-my-1 -mr-1.5 grid size-8 shrink-0 place-items-center rounded-md text-subtle hover:bg-fg/[0.06] hover:text-z-pink"><X className="size-4" /></button>
               </li>
             ))}
           </ul>
