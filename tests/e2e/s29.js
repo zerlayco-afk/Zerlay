@@ -80,13 +80,18 @@ fs.cpSync(path.join(__dirname, '../../extension'), EXT, { recursive: true });
   // ---------------------------------------------------------------- shielded session blocks
   await p.reload(); await p.waitForSelector('[data-testid=shield-switch]');
   await p.click('button[aria-pressed]:has-text("25 min")').catch(() => {});
+  const early = await ctx.newPage(); await early.goto('http://blocked-one.test/already-open').catch(() => {}); await p.bringToFront();
   await p.click('button:has-text("Start focus")');
   await p.waitForSelector('[data-testid=shield-active]');
   const sid = q(`select id from focus_sessions where user_id='${uid}' and status='running'`);
   ok('Session starts with the shield', q(`select shield from focus_sessions where id='${sid}'`) === 't');
   ok('Timer shows "Focus Shield is on"', (await p.locator('[data-testid=shield-active]').innerText()).includes('Focus Shield is on'));
-  await refresh();
-  ok('Extension applies rules for the 2 sites', (await rules()) === 4);
+  // No manual sync: the site tells the extension right away when the session starts.
+  const until = async (n, ms = 6000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await rules()) === n) return true; await wait(200); } return false; };
+  ok('Extension applies rules for the 2 sites within seconds of pressing Start (no 30 s wait)', await until(4));
+  ok('Blocked sites also lose their data requests, scripts and media (already-open tabs stop working)', await pop.evaluate(() => chrome.declarativeNetRequest.getDynamicRules().then((r) => r.some((x) => x.condition.resourceTypes.includes('xmlhttprequest') && x.condition.resourceTypes.includes('media')))));
+  ok('A tab already open on an allowed blocked site switches to the ZERLAY page', await early.waitForURL(/blocked\.html/, { timeout: 6000 }).then(() => true, () => false), early.url());
+  await early.close();
   const t = await ctx.newPage();
   await t.goto('http://blocked-one.test/some/page').catch(() => {});
   await t.waitForURL(/blocked\.html/, { timeout: 5000 }).catch(() => {});
@@ -114,11 +119,9 @@ fs.cpSync(path.join(__dirname, '../../extension'), EXT, { recursive: true });
 
   // pause lifts, resume restores
   await p.click('button:has-text("Pause")'); await p.waitForSelector('button:has-text("Resume")');
-  await refresh();
-  ok('Pause lifts the blocks', (await rules()) === 0);
+  ok('Pause lifts the blocks right away', await until(0));
   await p.click('button:has-text("Resume")'); await p.waitForSelector('button:has-text("Pause")');
-  await refresh();
-  ok('Resume restores the blocks', (await rules()) === 4);
+  ok('Resume restores the blocks right away', await until(4));
 
   // ---------------------------------------------------------------- emergency exit from the extension
   await pop.reload(); await pop.waitForSelector('#on:not([hidden])');

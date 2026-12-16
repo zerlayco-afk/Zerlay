@@ -64,6 +64,9 @@ export const fmtClock = (s: number) => {
   return `${h ? `${h}:` : ""}${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 };
 
+/** Tells the Focus Shield extension (if installed) to sync now, so blocking starts and ends without delay. */
+const shieldSync = () => { try { window.dispatchEvent(new Event("zerlay:focus-changed")); } catch { /* old browser */ } };
+
 export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, shield, suggestMin = null }: {
   initial: FocusSession | null; prefs: Prefs; suggestMin?: number | null; tasks?: { id: string; title: string }[]; fixedTask?: { id: string; title: string };
   large?: boolean; tiers: FocusTier[]; shield?: { enabled: boolean; count: number };
@@ -111,6 +114,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
     const r = await fn();
     if (!r.ok) { toast("error", r.error); return; }
     setSession(r.data);
+    shieldSync();
   }), [toast]);
 
   const begin = (kind: "focus" | "break", mins: number) => { if (prefs.sound) unlockAudio(); return call(() => startFocus({ minutes: mins, kind, taskId: kind === "focus" ? (taskId || null) : null, shield: kind === "focus" && useShield })); };
@@ -126,6 +130,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
         return;
       }
       setSession(null);
+      shieldSync();
       if (!r.ok) { router.refresh(); return; } // already ended elsewhere (another tab, or the server settled it)
       if (s.kind === "focus" && "reward" in r.data) reward(r.data.reward);
       router.refresh();
@@ -208,7 +213,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
             <p className="text-[14.5px] font-medium">{t("backQ")}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Button onClick={() => finish(session)} variant="secondary" loading={pending}>{t("endBreak")}</Button>
-              <Button onClick={() => start(async () => { await completeFocus(session.id); const r = await startFocus({ minutes: prefs.focus, kind: "focus", taskId: taskId || null }); if (r.ok) setSession(r.data); })}><Play className="size-4" />{t("next")}</Button>
+              <Button onClick={() => start(async () => { await completeFocus(session.id); const r = await startFocus({ minutes: prefs.focus, kind: "focus", taskId: taskId || null, shield: useShield }); if (r.ok) { setSession(r.data); shieldSync(); } })}><Play className="size-4" />{t("next")}</Button>
             </div>
           </div>
         ) : (
@@ -220,7 +225,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
             ? <Button size="lg" variant="secondary" onClick={() => call(() => pauseFocus(session.id))} loading={pending}><Pause className="size-4" />{t("pause")}</Button>
             : <Button size="lg" onClick={() => call(() => resumeFocus(session.id))} loading={pending}><Play className="size-4 fill-current" />{t("resume")}</Button>}
           <Button size="lg" variant="secondary" onClick={() => finish(session)} disabled={pending} title={isBreak ? t("endBreakTitle") : t("endEarlyTitle")}><CheckCircle2 className="size-4" />{isBreak ? t("endBreak") : t("endEarly")}</Button>
-          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); router.refresh(); })} disabled={pending} title={t("cancelTitle")}><X className="size-4" />{t("cancel")}</Button>
+          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); shieldSync(); router.refresh(); })} disabled={pending} title={t("cancelTitle")}><X className="size-4" />{t("cancel")}</Button>
           {!isBreak ? (
             <p className="w-full text-center text-[13px] text-muted">
               {session.task_title ? t.rich("focusingOn", { task: session.task_title, b: (c) => <span className="text-fg">{c}</span> }) : null}

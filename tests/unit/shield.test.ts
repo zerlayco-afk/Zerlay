@@ -10,7 +10,7 @@ test("normalizeDomain accepts typed URLs and strips www, path, port", () => {
 });
 
 test("normalizeDomain rejects junk and never blocks ZERLAY itself", () => {
-  for (const bad of ["", "youtube", "not a site", "http://", "localhost", "127.0.0.1", "zerlay.onrender.com", "a.zerlay.onrender.com", "-bad-.com"]) assert.equal(normalizeDomain(bad), null, bad);
+  for (const bad of ["", "youtube", "not a site", "http://", "localhost", "127.0.0.1", "zerlay.co", "www.zerlay.co", "zerlay.onrender.com", "a.zerlay.onrender.com", "-bad-.com"]) assert.equal(normalizeDomain(bad), null, bad);
 });
 
 test("cleanDomains removes duplicates and covered subdomains, caps the list", () => {
