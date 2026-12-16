@@ -26,6 +26,7 @@ const EXACT: Record<string, Tr> = {
   "This class has no tasks or homework to save yet.": { ru: "В этом классе пока нет задач или ДЗ для сохранения.", az: "Bu sinifdə hələ saxlanacaq tapşırıq və ya ev tapşırığı yoxdur." },
   "Template not found.": { ru: "Шаблон не найден.", az: "Şablon tapılmadı." },
   "This suggestion isn’t available.": { ru: "Это предложение больше недоступно.", az: "Bu təklif artıq mövcud deyil." },
+  "This item wasn’t found. Ask the coach again.": { ru: "Этот элемент не найден. Спросите коуча ещё раз.", az: "Bu element tapılmadı. Koçdan yenidən soruş." },
   "You’ve already applied this.": { ru: "Вы это уже применили.", az: "Bunu artıq tətbiq etmisən." },
   "Only teachers can assign tests to a class.": { ru: "Задавать тесты классу могут только учителя.", az: "Sinfə test yalnız müəllim verə bilər." },
   "You’re doing that very quickly. Wait a moment and try again.": { ru: "Слишком быстро. Подождите немного и попробуйте снова.", az: "Çox tez edirsən. Bir az gözlə və yenidən cəhd et." },

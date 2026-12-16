@@ -32,7 +32,7 @@ function reply(system, messages) {
     const idx = [...last.matchAll(/#(\d+)\nQuestion: [^\n]*\nModel answer and rubric: [^\n]*\nStudent answer: ([^\n]*)/g)].map((m) => ({ index: Number(m[1]), given: m[2] }));
     return { results: idx.map((i) => ({ index: i.index, correct: /oxygen/i.test(i.given) && /food|glucose/i.test(i.given), feedback: /oxygen/i.test(i.given) ? 'Good: you named oxygen. WRITTEN FEEDBACK MARKER.' : 'Mention oxygen and food. WRITTEN FEEDBACK MARKER.' })) };
   }
-  if (sys.includes('revision notes')) {
+  if (sys.includes('revision notes') && !sys.includes('ZERLAY Accountability Coach')) {
     return { title: 'The cell (AI notes)', summary: 'Cells are the basic unit of life. AI SUMMARY MARKER.', key_points: ['Cells have membranes', 'The nucleus holds DNA'], terms: [{ term: 'Nucleus', definition: 'Holds DNA' }, { term: 'Membrane', definition: 'Controls what enters' }] };
   }
   if (sys.includes('make flashcards')) {
@@ -48,6 +48,27 @@ function reply(system, messages) {
         { title: 'Revise formulas', steps: [], estimate_min: 35, priority: 'medium', difficulty: 'easy', when: 'this_week', depends_on: [] },
         { title: 'Tidy desk', steps: [], estimate_min: 0, priority: 'low', difficulty: 'easy', when: 'later', depends_on: [] },
       ] };
+    }
+    if (last.includes('MINUTES_MARKER')) {
+      return { reply: 'MINUTES COACH MARKER: three steps, each with its own time.', plan_title: 'Essay plan', actions: [], tasks: [
+        { title: 'Essay with steps', steps: [{ title: 'Outline', minutes: 10 }, { title: 'Draft', minutes: 40 }, { title: 'Edit', minutes: 15 }], estimate_min: 25, priority: 'high', difficulty: 'medium', when: 'today', depends_on: [] },
+      ] };
+    }
+    const every = last.match(/EVERY_MARKER_(\w)/)?.[1];
+    if (every) {
+      // Labels come from the "Things you can point at" list the server added to the conversation.
+      const all = sys + '\n' + messages.map((m) => m.content).join('\n');
+      const L = (word) => all.match(new RegExp(`(\\w+\\d+) = "[^"]*${word}`))?.[1] || '';
+      const base = { theme: '', topic: '', count: 0, difficulty: '', class_id: '', kind: '', title: '', instructions: '', due_date: '', estimate_min: 0, body: '' };
+      const A = (type, ref, params) => ({ ...base, type, ref, params: JSON.stringify(params) });
+      const sets = {
+        A: [A('complete_task', 'T99', {}), A('move_task', L('Essay [0-9]'), { date: '2030-02-01' }), A('update_task', L('Lab'), { minutes: 45, priority: 'high' }), A('add_step', L('Essay [0-9]'), { title: 'Find sources', minutes: 20 }), A('create_task', '', { title: 'Coach new task', minutes: 30, project: L('School') }), A('complete_task', L('Lab'), {})],
+        B: [A('set_focus_timer', '', { focus: 40, short: 7 }), A('set_goals', '', { daily: 4, weekly: 18 }), A('set_privacy', '', { public: true }), A('shield_sites', '', { add: ['https://www.youtube.com/watch?v=1'] }), A('set_notifications', '', { on: false })],
+        C: [A('create_deck', '', { title: 'Coach deck', cards: [{ front: 'H2O?', back: 'Water' }, { front: 'NaCl?', back: 'Salt' }] }), A('create_exam', '', { title: 'Coach exam', date: '2027-06-01', topics: ['Cells', 'Genes'] }), A('create_notes', '', { title: 'Coach notes', text: 'Cells are the basic unit of life. The nucleus holds DNA and the membrane controls what enters.' }), A('start_focus', L('Essay [0-9]'), { minutes: 30 }), A('buy_streak_freeze', '', {})],
+        D: [A('delete_task', L('Essay [0-9]'), {}), A('delete_deck', L('Bio'), {}), A('complete_project', L('School'), {}), A('join_challenge', 'CH1', {}), A('create_class', '', { name: 'Coach class' })],
+        E: [A('set_language', '', { locale: 'ru' })],
+      };
+      return { reply: `EVERY COACH MARKER ${every}: press Apply.`, plan_title: '', tasks: [], actions: sets[every] || [] };
     }
     if (last.includes('ACTIONS_MARKER')) {
       const cls = sys.match(/- ([0-9a-f-]{36}): /)?.[1] || '';

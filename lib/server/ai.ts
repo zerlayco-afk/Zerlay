@@ -3,7 +3,7 @@ import { detectPatterns, patternText } from "@/lib/coach/patterns";
 import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { cleanActions } from "@/lib/coach-actions";
+import { ACTION_GUIDE, ACTION_TYPES, cleanActions, sizedSteps, type Refs } from "@/lib/coach-actions";
 import { sql } from "./db";
 import type { Plan, Tier } from "./config";
 import { addDays, localDay, weekStart } from "./time";
@@ -193,7 +193,12 @@ export async function callStructured<T>(opts: { userId: string; kind: string; mo
     }
     const text = answer.text;
     let data: T | null = null;
-    try { data = opts.parse(JSON.parse(text)); } catch { data = null; }
+    try { data = opts.parse(JSON.parse(text)); } catch (e) {
+      data = null;
+      // Only where the answer broke the schema (paths and codes), never the answer itself.
+      const issues = (e as { issues?: { path: PropertyKey[]; code: string }[] }).issues;
+      console.error("[ai] unparseable output", opts.kind, issues ? issues.slice(0, 5).map((i) => `${i.path.join(".")}:${i.code}`).join(", ") : e instanceof Error ? e.message.slice(0, 120) : "");
+    }
     await logAi({ ...base, status: data ? "ok" : "error", error: data ? undefined : "Unparseable structured output" });
     if (key && data) {
       await sql`insert into ai_cache (key, user_id, kind, value) values (${key}, ${opts.userId}, ${opts.kind}, ${sql.json(JSON.parse(text))})
@@ -213,7 +218,8 @@ export const CoachPlanSchema = z.object({
   plan_title: z.string(),
   tasks: z.array(z.object({
     title: z.string(),
-    steps: z.array(z.string()),
+    // Steps are { title, minutes } (the coach picks the time of each); plans saved before that have plain strings.
+    steps: z.array(z.union([z.string(), z.object({ title: z.string(), minutes: z.number().int().catch(0) })])),
     estimate_min: z.number().int(),
     priority: z.enum(["high", "medium", "low"]),
     difficulty: z.enum(["easy", "medium", "difficult"]),
@@ -222,7 +228,11 @@ export const CoachPlanSchema = z.object({
   })),
   // Changes the coach proposes elsewhere in the app. Nothing happens until the user presses "Apply" on each one.
   actions: z.array(z.object({
-    type: z.enum(["set_theme", "create_test", "class_assignment", "class_announcement"]),
+    type: z.enum(ACTION_TYPES),
+    ref: z.string().catch(""),
+    params: z.string().catch(""),
+    /** Checked values (filled in by the server, see cleanActions). */
+    args: z.record(z.string(), z.unknown()).optional(),
     theme: z.enum(["dark", "light", "system", ""]).catch(""),
     topic: z.string().catch(""),
     count: z.number().int().catch(10),
@@ -237,6 +247,8 @@ export const CoachPlanSchema = z.object({
   })).optional(),
   /** Indexes of actions the user already applied. */
   applied: z.array(z.number().int()).optional(),
+  /** What the short labels in actions (T1, D2...) stand for. Kept with the message, never sent to the model. */
+  refs: z.record(z.string(), z.object({ id: z.string(), label: z.string() })).optional(),
 });
 export type CoachOutput = z.infer<typeof CoachPlanSchema>;
 export type CoachAction = NonNullable<CoachOutput["actions"]>[number];
@@ -257,8 +269,17 @@ const coachSchema = {
         required: ["title", "steps", "estimate_min", "priority", "difficulty", "when", "depends_on"],
         properties: {
           title: { type: "string" },
-          steps: { type: "array", items: { type: "string" }, description: "2-5 concrete steps, each finishable in one sitting, in order." },
-          estimate_min: { type: "integer", description: "Realistic total minutes." },
+          steps: {
+            type: "array", description: "2-5 concrete steps, each finishable in one sitting, in order.",
+            items: {
+              type: "object", additionalProperties: false, required: ["title", "minutes"],
+              properties: {
+                title: { type: "string", description: "The step, without the time in it." },
+                minutes: { type: "integer", description: "Minutes this step really takes for this user, 5 to 120. Size it to the work: different steps take different times." },
+              },
+            },
+          },
+          estimate_min: { type: "integer", description: "Total minutes: the sum of the steps' minutes (or your estimate when there are no steps)." },
           priority: { type: "string", enum: ["high", "medium", "low"] },
           difficulty: { type: "string", enum: ["easy", "medium", "difficult"] },
           when: { type: "string", enum: ["today", "tomorrow", "this_week", "later"] },
@@ -268,13 +289,15 @@ const coachSchema = {
     },
     actions: {
       type: "array",
-      description: "Changes to make elsewhere in the app, only when the user asked for them in this message. The user confirms each one with a button. Empty otherwise. Fill unused fields with \"\" or 0.",
+      description: "Changes to make in the app (up to 5), only when the user asked for them in this message. The user confirms each one with a button. Empty otherwise. Fill unused fields with \"\" or 0.",
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["type", "theme", "topic", "count", "difficulty", "class_id", "kind", "title", "instructions", "due_date", "estimate_min", "body"],
+        required: ["type", "ref", "params", "theme", "topic", "count", "difficulty", "class_id", "kind", "title", "instructions", "due_date", "estimate_min", "body"],
         properties: {
-          type: { type: "string", enum: ["set_theme", "create_test", "class_assignment", "class_announcement"], description: "set_theme: switch the app between dark and light. create_test: make a practice test on a topic (with class_id, also assign it to that class). class_assignment: give a class a task or homework. class_announcement: post an announcement to a class." },
+          type: { type: "string", enum: ACTION_TYPES, description: "Which action. See the list of actions in the instructions." },
+          ref: { type: "string", description: "Label of the task, project, deck, challenge or template it is about (T1, P2, D1, CH1, TPL1), from \"Things you can point at\". Empty if none." },
+          params: { type: "string", description: "The action's values as JSON text, e.g. {\"date\":\"2030-01-15\"}. \"{}\" if it needs none." },
           theme: { type: "string", enum: ["dark", "light", "system", ""], description: "For set_theme." },
           topic: { type: "string", description: "For create_test: the topic, specific enough to write questions (e.g. \"Photosynthesis, grade 8 biology\")." },
           count: { type: "integer", description: "For create_test: number of questions, 3 to 20. Default 10." },
@@ -443,11 +466,14 @@ How you work:
 - Encourage healthy consistency, not overwork. Never shame the user.
 - You are not a therapist or doctor and ZERLAY does not treat ADHD or any condition. If the user describes a crisis or a serious health concern, respond with care and suggest talking to a professional or local emergency services.
 - Read the patterns in the data before answering: put demanding work in the user's most focused hours, name tasks that look stuck and offer to shrink, split or drop them, and use the last 7 days to set a realistic load (don't plan 5 hours of focus for someone averaging 40 minutes a day).
-- When you give an order or schedule, name the actual tasks and their next step from the data, with clock times when it helps (e.g. "16:00–16:25 Essay: outline 2 body paragraphs").
+- When you give an order or schedule, name the actual tasks and their next step from the data, with clock times when it helps (e.g. "16:00–16:40 Essay: outline 2 body paragraphs").
+- Choose the time of every step yourself from the size of the work and this user's data (their average focus session, what they did in the last 7 days, how long similar tasks took). Never default to 25 minutes: a quick step can be 10 minutes, deep work 45-90. Put each step's minutes in its "minutes" field, not in its title.
 - If the user has an active Focus Bet, mention how many sessions are left when it is relevant. XP comes only from finished focus sessions of 10+ minutes; never promise XP for ticking tasks.
 - Remember the earlier messages in this conversation: follow up on what you suggested last time instead of repeating it.
 - Only put items in "tasks" when the user asked for a plan, a breakdown, or new work to add. The user reviews and accepts them; they are not added automatically. Leave "tasks" empty for check-ins, questions, reviews and reports.
-- You can also propose "actions" in other parts of the app: switch the theme (dark or light), make a practice test on a topic, and, for teachers, assign a test, a task or homework to one of their classes, or post a class announcement. Only propose an action the user asked for. Use only class ids listed under "Teacher's classes"; if the user didn't say which class and they have more than one, ask instead of guessing. Each action shows as a card the user confirms, so say "I've prepared it, press Apply" rather than claiming it is done. Teacher work for a class goes in "actions", not in "tasks".`;
+- You can change almost anything in the app with "actions": tasks, projects, settings, the focus timer, Focus Shield, study material, XP spending and (for teachers) classes. Only propose actions the user asked for in this message. Point at existing things only with the labels under "Things you can point at"; if it isn't clear which one the user means, ask instead of guessing. Use only class ids listed under "Teacher's classes". Each action shows as a card the user confirms, so say "I've prepared it, press Apply" rather than claiming it is done. Teacher work for a class goes in "actions", not in "tasks". A new single task the user asks for is a create_task action; a plan of several tasks with steps goes in "tasks".
+
+${ACTION_GUIDE}`;
 
 export type CoachTurn = { role: "user" | "assistant"; content: string };
 
@@ -466,7 +492,7 @@ const FIXED: Record<string, { refused: string; failed: string }> = {
   az: { refused: "Bununla kömək edə bilmərəm. Gəl bu gün etmək istədiyin işə qayıdaq.", failed: "Cavabı hazırlaya bilmədim. Başqa cür yazmağa çalış." },
 };
 
-export async function runCoach(opts: { userId: string; kind: string; plan: Plan; context: string; history: CoachTurn[]; message: string; locale?: string; classIds?: string[] }): Promise<{ output: CoachOutput; refused: boolean }> {
+export async function runCoach(opts: { userId: string; kind: string; plan: Plan; context: string; history: CoachTurn[]; message: string; locale?: string; classIds?: string[]; refs?: Refs; teacher?: boolean }): Promise<{ output: CoachOutput; refused: boolean }> {
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...opts.history.map((h) => ({ role: h.role, content: h.content }) as Anthropic.Beta.BetaMessageParam),
     { role: "user", content: opts.message },
@@ -485,13 +511,13 @@ export async function runCoach(opts: { userId: string; kind: string; plan: Plan;
   const fixed = FIXED[opts.locale ?? "en"] ?? FIXED.en;
   if (r.refused) return { refused: true, output: { reply: fixed.refused, plan_title: "", tasks: [] } };
   const parsed: CoachOutput = r.data ?? { reply: fixed.failed, plan_title: "", tasks: [] };
-  parsed.actions = cleanActions(parsed.actions ?? [], opts.classIds ?? []);
+  parsed.actions = cleanActions(parsed.actions ?? [], opts.classIds ?? [], opts.refs ?? {}, { teacher: opts.teacher });
   delete parsed.applied;
+  if (parsed.actions.length && opts.refs) parsed.refs = opts.refs; else delete parsed.refs;
   parsed.tasks = parsed.tasks.slice(0, 8).map((t, i, all) => ({
     ...t,
     title: t.title.slice(0, 160),
-    steps: t.steps.slice(0, 8).map((s) => s.slice(0, 160)),
-    estimate_min: Math.min(Math.max(t.estimate_min || 15, 5), 480),
+    ...sizedSteps(t.steps, t.estimate_min),
     depends_on: (t.depends_on ?? []).filter((d) => d >= 0 && d < all.length && d !== i),
   }));
   return { output: parsed, refused: false };

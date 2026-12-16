@@ -16,7 +16,7 @@ type Prefs = { focus: number; short: number; long: number; sound?: boolean };
 
 export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusGoal, tiers, shield, suggestMin = null }: {
   task: { id: string; title: string; description: string; status: string; estimate_min: number | null; time_spent_sec: number; due_date: string | null };
-  subtasks: { id: string; title: string; status: string }[]; session: FocusSession | null; prefs: Prefs; adaptive: boolean;
+  subtasks: { id: string; title: string; status: string; estimate_min?: number | null }[]; session: FocusSession | null; prefs: Prefs; adaptive: boolean;
   focusGoal: { targetMin: number; requiredSec: number; verified: boolean; fromAi: boolean }; tiers: FocusTier[]; shield?: { enabled: boolean; count: number }; suggestMin?: number | null;
 }) {
   const [subs, setSubs] = useState(subtasks);
@@ -139,7 +139,8 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
               <li key={s.id}>
                 <button type="button" onClick={() => toggleSub(s.id)} aria-pressed={s.status === "completed"} className={`flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-fg/[0.04] ${s.id === next?.id ? "bg-violet/[0.06]" : ""}`}>
                   <span className={`grid size-5 place-items-center rounded-full border-2 ${s.status === "completed" ? "border-z-green bg-z-green text-ink-950" : "border-fg/25"}`}>{s.status === "completed" ? <Check className="size-3" strokeWidth={3} /> : null}</span>
-                  <span className={`text-[14px] ${s.status === "completed" ? "text-muted line-through" : ""}`}>{s.title}</span>
+                  <span className={`min-w-0 flex-1 text-[14px] ${s.status === "completed" ? "text-muted line-through" : ""}`}>{s.title}</span>
+                  {s.estimate_min ? <span className="shrink-0 text-[12px] tabular-nums text-muted">{t("stepMin", { n: s.estimate_min })}</span> : null}
                 </button>
               </li>
             ))}

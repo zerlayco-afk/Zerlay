@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { SendHorizontal, Sparkles, Lock, CalendarDays, ListOrdered, CalendarRange, LifeBuoy, FileText, Check, Clock3, Trash2, Info, ChartNoAxesColumn, CornerDownRight, Palette, ClipboardList, Megaphone, BookCheck } from "lucide-react";
+import { SendHorizontal, Sparkles, Lock, CalendarDays, ListOrdered, CalendarRange, LifeBuoy, FileText, Check, Clock3, Trash2, Info, ChartNoAxesColumn, CornerDownRight, Palette, ClipboardList, Megaphone, BookCheck, ListPlus, Pencil, CalendarArrowUp, CircleCheck, ListChecks, FolderPlus, FolderCheck, Languages, Target, Timer, Bell, Shield, Play, Layers, GraduationCap, NotebookPen, Snowflake, Coins, Trophy, Users, LayoutTemplate } from "lucide-react";
 import { Button, Pill } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { acceptCoachPlan, applyCoachAction, clearCoachHistory, sendCoachMessage, type CoachMessage } from "@/lib/actions/coach";
 import type { CoachAction } from "@/lib/server/ai";
+import { stepParts } from "@/lib/coach-actions";
 import { ScrollRow } from "@/components/app/ScrollRow";
 
 const QUICK = [
@@ -19,32 +20,77 @@ const QUICK = [
   { id: "weekly_review", icon: ChartNoAxesColumn, feature: "weekly_reports" },
 ] as const;
 
-const ACTION_ICON = { set_theme: Palette, create_test: BookCheck, class_assignment: ClipboardList, class_announcement: Megaphone } as const;
+const ACTION_ICON: Record<CoachAction["type"], typeof Palette> = {
+  create_task: ListPlus, update_task: Pencil, move_task: CalendarArrowUp, complete_task: CircleCheck, delete_task: Trash2, add_step: ListChecks,
+  create_project: FolderPlus, complete_project: FolderCheck,
+  set_theme: Palette, set_language: Languages, set_goals: Target, set_focus_timer: Timer, set_notifications: Bell, set_privacy: Lock,
+  start_focus: Play, shield_sites: Shield,
+  create_test: BookCheck, create_deck: Layers, delete_deck: Trash2, create_exam: GraduationCap, create_notes: NotebookPen,
+  buy_streak_freeze: Snowflake, place_focus_bet: Coins, join_challenge: Trophy,
+  class_assignment: ClipboardList, class_announcement: Megaphone, create_class: Users, apply_class_template: LayoutTemplate,
+};
+const DANGER = new Set<CoachAction["type"]>(["delete_task", "delete_deck"]);
+
+type Args = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const num = (v: unknown) => (typeof v === "number" ? v : 0);
+const list = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").join(", ") : "");
 
 /** One change the coach proposed. Nothing happens until the user presses Apply. */
-function ActionCard({ a, done, className, onApply }: { a: CoachAction; done: boolean; className: string; onApply: () => Promise<void> }) {
+function ActionCard({ a, done, className, label, onApply }: { a: CoachAction; done: boolean; className: string; label: string; onApply: () => Promise<void> }) {
   const t = useTranslations("coach.act");
   const [busy, setBusy] = useState(false);
-  const Icon = ACTION_ICON[a.type];
+  const Icon = ACTION_ICON[a.type] ?? Sparkles;
+  const g: Args = a.args ?? {};
+  const item = label || t("item");
   const due = a.due_date ? t("due", { date: a.due_date }) : "";
-  const title =
-    a.type === "set_theme" ? t(`theme.${a.theme || "dark"}`)
-    : a.type === "create_test" ? (a.class_id ? t("testFor", { topic: a.topic, cls: className }) : t("test", { topic: a.topic }))
-    : a.type === "class_assignment" ? t(a.kind === "homework" ? "homework" : "task", { title: a.title, cls: className })
-    : t("announce", { cls: className });
-  const detail =
-    a.type === "create_test" ? [t("questions", { n: a.count }), t(`diff.${a.difficulty || "medium"}`), due].filter(Boolean).join(" · ")
-    : a.type === "class_assignment" ? [a.instructions, due].filter(Boolean).join(" · ")
-    : a.type === "class_announcement" ? a.body : "";
+  const mins = (v: unknown) => (num(v) ? t("min", { n: num(v) }) : "");
+  let title = "";
+  let detail = "";
+  switch (a.type) {
+    case "set_theme": title = t(`theme.${str(g.theme) || a.theme || "dark"}`); break;
+    case "create_test": title = a.class_id ? t("testFor", { topic: a.topic, cls: className }) : t("test", { topic: a.topic }); detail = [t("questions", { n: a.count }), t(`diff.${a.difficulty || "medium"}`), due].filter(Boolean).join(" · "); break;
+    case "class_assignment": title = t(a.kind === "homework" ? "homework" : "task", { title: a.title, cls: className }); detail = [a.instructions, due].filter(Boolean).join(" · "); break;
+    case "class_announcement": title = t("announce", { cls: className }); detail = a.body; break;
+    case "create_task": title = t("createTask", { title: str(g.title) }); detail = [str(g.due) && t("due", { date: str(g.due) }), mins(g.minutes)].filter(Boolean).join(" · "); break;
+    case "update_task": title = t("updateTask", { item }); detail = [str(g.title) && `→ ${str(g.title)}`, str(g.due) && t("due", { date: str(g.due) }), mins(g.minutes)].filter(Boolean).join(" · "); break;
+    case "move_task": title = t("moveTask", { item, date: str(g.date) }); break;
+    case "complete_task": title = t("completeTask", { item }); break;
+    case "delete_task": title = t("deleteTask", { item }); break;
+    case "add_step": title = t("addStep", { item, title: str(g.title) }); detail = mins(g.minutes); break;
+    case "create_project": title = t("createProject", { name: str(g.name) }); break;
+    case "complete_project": title = t("completeProject", { item }); break;
+    case "set_language": title = t("language", { lang: t(`lang.${str(g.locale) || "en"}`) }); break;
+    case "set_goals": title = t("goals"); detail = [num(g.daily) && t("goalDaily", { n: num(g.daily) }), num(g.weekly) && t("goalWeekly", { n: num(g.weekly) })].filter(Boolean).join(" · "); break;
+    case "set_focus_timer": title = t("focusTimer", { n: num(g.focus) }); detail = [num(g.short) && t("shortBreak", { n: num(g.short) }), num(g.long) && t("longBreak", { n: num(g.long) })].filter(Boolean).join(" · "); break;
+    case "set_notifications": title = t(g.on ? "notifOn" : "notifOff"); break;
+    case "set_privacy": title = t("privacy"); detail = [g.public !== undefined && t(g.public ? "profilePublic" : "profilePrivate"), g.activity !== undefined && t(g.activity ? "activityOn" : "activityOff")].filter(Boolean).join(" · "); break;
+    case "start_focus": title = label ? t("focusOn", { n: num(g.minutes), item: label }) : t("focus", { n: num(g.minutes) }); break;
+    case "shield_sites": title = t("shield"); detail = [list(g.add) && t("block", { sites: list(g.add) }), list(g.remove) && t("unblock", { sites: list(g.remove) }), g.enabled !== undefined && t(g.enabled ? "shieldOn" : "shieldOff")].filter(Boolean).join(" · "); break;
+    case "create_deck": title = t("createDeck", { title: str(g.title) }); detail = t("cards", { n: Array.isArray(g.cards) ? g.cards.length : 0 }); break;
+    case "delete_deck": title = t("deleteDeck", { item }); break;
+    case "create_exam": title = t("createExam", { title: str(g.title), date: str(g.date) }); detail = [list(g.topics), num(g.minutes_per_day) && t("perDay", { n: num(g.minutes_per_day) })].filter(Boolean).join(" · "); break;
+    case "create_notes": title = t("createNotes", { title: str(g.title) || t("untitled") }); break;
+    case "buy_streak_freeze": title = t("freeze"); break;
+    case "place_focus_bet": title = t("bet", { stake: num(g.stake), target: num(g.target) }); break;
+    case "join_challenge": title = t("joinChallenge", { item }); break;
+    case "create_class": title = t("createClass", { name: str(g.name) }); detail = str(g.subject); break;
+    case "apply_class_template": title = t("template", { item, cls: className }); break;
+  }
+  const danger = DANGER.has(a.type);
+  const run = async () => {
+    if (danger && !window.confirm(t("confirmDelete", { item }))) return;
+    setBusy(true); await onApply(); setBusy(false);
+  };
   return (
-    <li className="flex flex-wrap items-start gap-2.5 rounded-xl border border-line bg-ink-850 p-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-violet-3" aria-hidden />
+    <li className={`flex flex-wrap items-start gap-2.5 rounded-xl border p-3 ${danger ? "border-z-pink/40 bg-z-pink/[0.06]" : "border-line bg-ink-850"}`}>
+      <Icon className={`mt-0.5 size-4 shrink-0 ${danger ? "text-z-pink" : "text-violet-3"}`} aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-medium text-fg [overflow-wrap:anywhere]">{title}</span>
         {detail ? <span className="mt-0.5 block whitespace-pre-wrap text-[13px] text-muted [overflow-wrap:anywhere]">{detail}</span> : null}
       </span>
       {done ? <span className="inline-flex items-center gap-1 text-[12.5px] text-z-green"><Check className="size-3.5" />{t("done")}</span>
-        : <Button size="sm" loading={busy} onClick={async () => { setBusy(true); await onApply(); setBusy(false); }}>{t("apply")}</Button>}
+        : <Button size="sm" variant={danger ? "danger" : undefined} loading={busy} onClick={run}>{danger ? t("delete") : t("apply")}</Button>}
     </li>
   );
 }
@@ -79,7 +125,7 @@ function Bubble({ m, onAccept, onApply, classNames }: { m: CoachMessage; onAccep
                           <span className="inline-flex items-center gap-1 text-[11.5px] font-normal text-muted"><Clock3 className="size-3" />{t("estimate", { n: task.estimate_min, when: t.has(`when.${task.when}`) ? t(`when.${task.when}`) : task.when.replace("_", " ") })}</span>
                         </span>
                         {task.depends_on?.length ? <span className="mt-1 flex items-center gap-1 text-[12px] [text-wrap:pretty] text-z-orange"><CornerDownRight className="size-3" />{t("after", { list: task.depends_on.map((d) => m.plan!.tasks[d]?.title).filter(Boolean).join(", ") })}</span> : null}
-                        {task.steps.length ? <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[13px] text-muted">{task.steps.map((s, j) => <li key={j}>{s}</li>)}</ol> : null}
+                        {task.steps.length ? <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[13px] text-muted">{task.steps.map(stepParts).map((s, j) => <li key={j}>{s.title}{s.minutes ? <span className="text-muted/80"> · {t("stepMin", { n: s.minutes })}</span> : null}</li>)}</ol> : null}
                       </span>
                     </label>
                   </li>
@@ -92,7 +138,7 @@ function Bubble({ m, onAccept, onApply, classNames }: { m: CoachMessage; onAccep
           ) : null}
           {m.plan?.actions?.length ? (
             <ul className="mt-3 space-y-2 border-t border-line pt-3">
-              {m.plan.actions.map((a, i) => <ActionCard key={i} a={a} done={!!m.plan!.applied?.includes(i)} className={classNames[a.class_id] ?? ""} onApply={() => onApply(m.id, i)} />)}
+              {m.plan.actions.map((a, i) => <ActionCard key={i} a={a} done={!!m.plan!.applied?.includes(i)} className={classNames[a.class_id] ?? ""} label={m.plan!.refs?.[a.ref]?.label ?? ""} onApply={() => onApply(m.id, i)} />)}
             </ul>
           ) : null}
         </div>
@@ -136,7 +182,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
   const apply = async (id: string, i: number) => {
     const r = await applyCoachAction(id, i);
     if (!r.ok) { toast("error", r.error); return; }
-    const link = r.data.classId ? `/app/classes/${r.data.classId}` : r.data.testId ? `/app/study/tests/${r.data.testId}` : null;
+    const link = r.data.classId ? `/app/classes/${r.data.classId}` : r.data.testId ? `/app/study/tests/${r.data.testId}` : r.data.href ?? null;
     toast("success", t(`act.ok.${r.data.type}`));
     if (link) router.push(link); else router.refresh();
   };

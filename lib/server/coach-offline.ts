@@ -243,7 +243,7 @@ function chat(ctx: Ctx, message: string): CoachOutput | null {
       return {
         reply: `${q(t.title)} is ${r.why}. Here’s a way to break it down. Add the steps and work through them one session at a time.`,
         plan_title: `Steps for ${t.title}`.slice(0, 80),
-        tasks: [{ title: t.title, steps: steps.map((x) => `${x.text} (${x.min} min)`), estimate_min: steps.reduce((a, x) => a + x.min, 0) || 25, priority: t.priority, difficulty: "medium", when: r.score >= 80 ? "today" : "this_week", depends_on: [] }],
+        tasks: [{ title: t.title, steps: steps.map((x) => ({ title: x.text, minutes: x.min })), estimate_min: steps.reduce((a, x) => a + x.min, 0) || 20, priority: t.priority, difficulty: "medium", when: r.score >= 80 ? "today" : "this_week", depends_on: [] }],
       };
     }
   }
@@ -281,7 +281,7 @@ export function offlinePlan(message: string, ctx: Ctx, kind?: string, lang: Lang
     plan_title: "Suggested plan",
     tasks: p.tasks.map((t, i) => ({
       title: t.title,
-      steps: t.steps.filter((x) => !x.later).map((x) => `${x.text} (${x.min} min)`),
+      steps: t.steps.filter((x) => !x.later).map((x) => ({ title: x.text, minutes: x.min })),
       estimate_min: t.steps.filter((x) => !x.later).reduce((a, x) => a + x.min, 0) || 15,
       priority: t.prio === "High" ? "high" : t.prio === "Low" ? "low" : "medium",
       difficulty: "medium",
@@ -303,23 +303,25 @@ function goalPlan(ctx: Ctx, message: string): CoachOutput | null {
   const unit = (m[3] ?? "").toLowerCase();
   const weeks = !n ? 8 : unit === "day" ? Math.max(1, Math.round(n / 7)) : unit === "week" ? n : unit === "month" ? Math.round(n * 4.3) : n * 52;
   const perWeek = weeks <= 4 ? 5 : weeks <= 13 ? 4 : 3;
-  const hours = Math.round((weeks * perWeek * 25) / 60);
+  // Session length from how long this user really focuses (their average session), 15 to 60 minutes.
+  const len = ctx.insights.avgSessionMin ? Math.min(60, Math.max(15, Math.round(ctx.insights.avgSessionMin / 5) * 5)) : 25;
+  const hours = Math.round((weeks * perWeek * len) / 60);
   const Subject = subject.charAt(0).toUpperCase() + subject.slice(1);
   const checkpoint = Math.max(1, Math.min(4, Math.round(weeks / 3)));
   const avg = ctx.insights.focus7 ? Math.round(ctx.insights.focus7 / 7) : 0;
   return {
     reply: [
-      `${n ? `${n} ${unit}${n === 1 ? "" : "s"} is about ${weeks} weeks.` : "Let’s give it 8 weeks to start."} With ${perWeek} sessions of 25 minutes a week, that’s roughly ${hours} hours of focused practice: enough for real, visible progress.`,
-      avg ? `You currently average about ${avg} minutes of focus a day, so this adds about ${Math.round((perWeek * 25) / 7)} minutes a day.` : "",
+      `${n ? `${n} ${unit}${n === 1 ? "" : "s"} is about ${weeks} weeks.` : "Let’s give it 8 weeks to start."} With ${perWeek} sessions of ${len} minutes a week, that’s roughly ${hours} hours of focused practice: enough for real, visible progress.`,
+      avg ? `You currently average about ${avg} minutes of focus a day, so this adds about ${Math.round((perWeek * len) / 7)} minutes a day.` : "",
       `I’ve set it up as four tasks: decide what success looks like, a first session today, the weekly routine, and a checkpoint in week ${checkpoint} to adjust the plan.`,
       `Next action: write one sentence describing what you want to be able to do in ${Subject} by the end. It takes 5 minutes.`,
     ].filter(Boolean).join("\n\n"),
     plan_title: `${Subject}: ${weeks}-week plan`.slice(0, 80),
     tasks: [
-      { title: `Define my ${subject} goal`.slice(0, 160), steps: ["Write what you want to be able to do at the end (5 min)", "Pick one main resource: a course, book or app (10 min)", `Choose ${perWeek} fixed times a week for practice (5 min)`], estimate_min: 20, priority: "high", difficulty: "easy", when: "today", depends_on: [] },
-      { title: `${Subject}: first practice session`.slice(0, 160), steps: ["Start a 25-minute focus session", "Work through the first lesson or chapter", "Write down 3 things you learned"], estimate_min: 30, priority: "high", difficulty: "medium", when: ctx.stats.minsLeft >= 45 ? "today" : "tomorrow", depends_on: [0] },
-      { title: `${Subject}: ${perWeek} sessions this week`.slice(0, 160), steps: Array.from({ length: perWeek }, (_, i) => `Session ${i + 1}: 25 minutes of practice`), estimate_min: perWeek * 25, priority: "medium", difficulty: "medium", when: "this_week", depends_on: [1] },
-      { title: `${Subject}: week ${checkpoint} checkpoint`.slice(0, 160), steps: ["Test yourself on what you’ve covered (20 min)", "Note what’s working and what isn’t (5 min)", "Adjust the number or length of sessions (5 min)"], estimate_min: 30, priority: "low", difficulty: "easy", when: "later", depends_on: [2] },
+      { title: `Define my ${subject} goal`.slice(0, 160), steps: [{ title: "Write what you want to be able to do at the end", minutes: 5 }, { title: "Pick one main resource: a course, book or app", minutes: 10 }, { title: `Choose ${perWeek} fixed times a week for practice`, minutes: 5 }], estimate_min: 20, priority: "high", difficulty: "easy", when: "today", depends_on: [] },
+      { title: `${Subject}: first practice session`.slice(0, 160), steps: [{ title: "Work through the first lesson or chapter", minutes: len }, { title: "Write down 3 things you learned", minutes: 5 }], estimate_min: len + 5, priority: "high", difficulty: "medium", when: ctx.stats.minsLeft >= 45 ? "today" : "tomorrow", depends_on: [0] },
+      { title: `${Subject}: ${perWeek} sessions this week`.slice(0, 160), steps: Array.from({ length: perWeek }, (_, i) => ({ title: `Session ${i + 1}: practice`, minutes: len })), estimate_min: perWeek * len, priority: "medium", difficulty: "medium", when: "this_week", depends_on: [1] },
+      { title: `${Subject}: week ${checkpoint} checkpoint`.slice(0, 160), steps: [{ title: "Test yourself on what you’ve covered", minutes: 20 }, { title: "Note what’s working and what isn’t", minutes: 5 }, { title: "Adjust the number or length of sessions", minutes: 5 }], estimate_min: 30, priority: "low", difficulty: "easy", when: "later", depends_on: [2] },
     ],
   };
 }
