@@ -32,6 +32,10 @@ export default async function ExecutePage({ params }: { params: Promise<{ id: st
   const rules = (await getConfig()).xp;
   const sl = await getShieldList(user.id);
   const { targetMin, requiredSec } = taskFocusTarget(rules, task.difficulty, task.ai_target_min);
-  return <ExecutionView task={task} subtasks={subtasks} session={session ?? null} prefs={prefs.focus_prefs} adaptive={ent.has("ai_coach_advanced")} tiers={focusTiers(rules)} shield={{ enabled: sl.enabled, count: sl.domains.length }}
-    focusGoal={{ targetMin, requiredSec, verified: task.focus_verified, fromAi: !!task.ai_target_min && task.ai_target_min >= targetMin }} />;
+  // The timer starts at the time the task still needs (the AI's or the user's estimate minus what is already done).
+  const planMin = task.ai_target_min ?? task.estimate_min;
+  const doneMin = Math.floor(task.time_spent_sec / 60);
+  const suggestMin = planMin && planMin > doneMin ? Math.min(240, planMin - doneMin) : null;
+  return <ExecutionView suggestMin={suggestMin} task={task} subtasks={subtasks} session={session ?? null} prefs={prefs.focus_prefs} adaptive={ent.has("ai_coach_advanced")} tiers={focusTiers(rules)} shield={{ enabled: sl.enabled, count: sl.domains.length }}
+    focusGoal={{ targetMin, requiredSec, verified: task.focus_verified, fromAi: !!task.ai_target_min }} />;
 }

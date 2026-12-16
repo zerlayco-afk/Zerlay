@@ -81,7 +81,7 @@ export async function addExamTasks(id: string) {
           d.mock ? "take a mock test" : "",
         ].filter(Boolean);
         const title = `${e.title}: ${(parts.length ? parts : ["review your notes"]).join(", ")}`.slice(0, 160);
-        await tx`insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, description) values (${u.id}, ${title}, 'high', 'medium', ${d.day}, ${Math.min(240, d.minutes)}, ${marker})`;
+        await tx`insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, ai_target_min, description) values (${u.id}, ${title}, 'high', 'medium', ${d.day}, ${Math.min(240, d.minutes)}, ${Math.min(240, d.minutes) || null}, ${marker})`;
       }
       return days.length;
     });

@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 function TaskFocusHint({ task }: { task: TaskLite }) {
   const t = useTranslations("dash.c");
   const spent = Math.floor((task.time_spent_sec ?? 0) / 60);
-  const need = Math.ceil((task.focus_required_sec ?? 0) / 60);
+  const need = task.focus_target_min ?? Math.ceil((task.focus_required_sec ?? 0) / 60);
   const enough = task.focus_verified || (task.time_spent_sec ?? 0) >= (task.focus_required_sec ?? 0);
   if (task.status === "completed") return spent ? <span className="shrink-0 text-[11px] text-subtle">{t("focused", { n: spent })}</span> : null;
   return (

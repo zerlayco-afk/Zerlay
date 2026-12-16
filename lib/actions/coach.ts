@@ -100,10 +100,14 @@ export async function acceptCoachPlan(messageId: string, indices: number[]) {
       for (const i of [...new Set(pick)]) {
         const t = m.plan.tasks[i];
         if (!t) continue;
-        const due = t.when === "today" ? today : t.when === "tomorrow" ? addDays(today, 1) : t.when === "this_week" ? addDays(today, 5) : null;
+        // "This week" means by Sunday of the current week (today if it is Sunday).
+        const toSunday = (7 - new Date(`${today}T00:00:00Z`).getUTCDay()) % 7;
+        const due = t.when === "today" ? today : t.when === "tomorrow" ? addDays(today, 1) : t.when === "this_week" ? addDays(today, toSunday) : null;
+        // The same minutes go to the task's estimate and its focus target, so the task, its timer and its goal agree.
+        const est = t.estimate_min > 0 ? Math.min(480, Math.round(t.estimate_min)) : null;
         const [row] = await tx<{ id: string }[]>`
           insert into tasks (user_id, title, priority, difficulty, due_date, estimate_min, ai_target_min, description)
-          values (${u.id}, ${t.title.slice(0, 160)}, ${t.priority}, ${t.difficulty}, ${due}, ${t.estimate_min}, ${t.estimate_min ? Math.min(480, Math.max(1, Math.round(t.estimate_min))) : null}, ${"Planned with the ZERLAY coach."}) returning id`;
+          values (${u.id}, ${t.title.slice(0, 160)}, ${t.priority}, ${t.difficulty}, ${due}, ${est}, ${est}, ${"Planned with the ZERLAY coach."}) returning id`;
         for (const s of t.steps.slice(0, 8)) await tx`insert into tasks (user_id, parent_id, title, difficulty, created_at) values (${u.id}, ${row.id}, ${s.slice(0, 160)}, 'easy', clock_timestamp())`;
         n++;
       }

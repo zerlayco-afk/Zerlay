@@ -242,8 +242,8 @@ export async function completeTask(tx: Tx, userId: string, taskId: string): Prom
       const from = task.due_date && task.due_date > today ? task.due_date : today;
       const next = nextOccurrence(from, task.recurrence);
       await tx`
-        insert into tasks (user_id, project_id, category_id, title, description, priority, difficulty, due_date, estimate_min, recurrence, recurrence_source)
-        select user_id, project_id, category_id, title, description, priority, difficulty, ${next}, estimate_min, recurrence, id
+        insert into tasks (user_id, project_id, category_id, title, description, priority, difficulty, due_date, estimate_min, ai_target_min, recurrence, recurrence_source)
+        select user_id, project_id, category_id, title, description, priority, difficulty, ${next}, estimate_min, ai_target_min, recurrence, id
         from tasks where id = ${taskId}`;
     }
   }

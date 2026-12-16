@@ -41,6 +41,14 @@ function reply(system, messages) {
   if (sys.includes('ZERLAY Accountability Coach')) {
     if (last.includes('BADKEY_MARKER')) return { badKey: true };
     if (last.includes('BUSY_MARKER')) return { busy: true };
+    if (last.includes('TIMING_MARKER')) {
+      return { reply: 'TIMING COACH MARKER: here is your plan.', plan_title: 'Timing plan', actions: [], tasks: [
+        { title: 'Read chapter 3', steps: ['Skim headings', 'Read pages 30-40', 'Write 3 key points'], estimate_min: 15, priority: 'high', difficulty: 'medium', when: 'today', depends_on: [] },
+        { title: 'Write essay draft', steps: ['Outline', 'Write intro'], estimate_min: 50, priority: 'low', difficulty: 'difficult', when: 'tomorrow', depends_on: [0] },
+        { title: 'Revise formulas', steps: [], estimate_min: 35, priority: 'medium', difficulty: 'easy', when: 'this_week', depends_on: [] },
+        { title: 'Tidy desk', steps: [], estimate_min: 0, priority: 'low', difficulty: 'easy', when: 'later', depends_on: [] },
+      ] };
+    }
     if (last.includes('ACTIONS_MARKER')) {
       const cls = sys.match(/- ([0-9a-f-]{36}): /)?.[1] || '';
       const base = { theme: '', topic: '', count: 10, difficulty: '', class_id: '', kind: '', title: '', instructions: '', due_date: '', estimate_min: 0, body: '' };

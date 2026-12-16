@@ -76,10 +76,11 @@ export function FocusChip({ task }: { task: TaskLite }) {
   if (task.focus_verified || task.focus_required_sec === undefined || (task.time_spent_sec ?? 0) >= task.focus_required_sec) {
     return spent ? <span className={`inline-flex items-center gap-1 ${task.focus_required_sec !== undefined ? "text-z-green" : ""}`} title={t("focusTitle")}><Clock3 className="size-3" aria-hidden="true" />{t("focused", { n: spent })}</span> : null;
   }
-  const need = Math.ceil(task.focus_required_sec / 60);
-  if (need === 0) return null;
+  // Show the task's full focus time (the same minutes as the timer and the AI estimate); it counts once 80% of it is done.
+  const need = task.focus_target_min ?? Math.ceil(task.focus_required_sec / 60);
+  if (need === 0 || task.focus_required_sec === 0) return null;
   return (
-    <span className="inline-flex items-center gap-1" title={t("focusNeed", { n: need })}>
+    <span className="inline-flex items-center gap-1" title={t("focusNeed", { n: Math.ceil(task.focus_required_sec / 60) })}>
       <Clock3 className="size-3" aria-hidden="true" />{t("focusProgress", { spent: Math.min(spent, need), need })}
     </span>
   );

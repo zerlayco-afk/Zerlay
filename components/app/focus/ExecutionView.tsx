@@ -14,10 +14,10 @@ import type { FocusSession } from "@/lib/actions/focus";
 
 type Prefs = { focus: number; short: number; long: number; sound?: boolean };
 
-export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusGoal, tiers, shield }: {
+export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusGoal, tiers, shield, suggestMin = null }: {
   task: { id: string; title: string; description: string; status: string; estimate_min: number | null; time_spent_sec: number; due_date: string | null };
   subtasks: { id: string; title: string; status: string }[]; session: FocusSession | null; prefs: Prefs; adaptive: boolean;
-  focusGoal: { targetMin: number; requiredSec: number; verified: boolean; fromAi: boolean }; tiers: FocusTier[]; shield?: { enabled: boolean; count: number };
+  focusGoal: { targetMin: number; requiredSec: number; verified: boolean; fromAi: boolean }; tiers: FocusTier[]; shield?: { enabled: boolean; count: number }; suggestMin?: number | null;
 }) {
   const [subs, setSubs] = useState(subtasks);
   const [confirm, setConfirm] = useState(false);
@@ -128,7 +128,7 @@ export function ExecutionView({ task, subtasks, session, prefs, adaptive, focusG
       </section>
 
       <div className="mt-6 rounded-3xl border border-line bg-ink-900 px-5 py-6 sm:px-8">
-        <FocusRunner initial={session} prefs={prefs} fixedTask={{ id: task.id, title: task.title }} large tiers={tiers} shield={shield} />
+        <FocusRunner initial={session} prefs={prefs} suggestMin={suggestMin} fixedTask={{ id: task.id, title: task.title }} large tiers={tiers} shield={shield} />
       </div>
 
       <section className="mt-6 rounded-2xl border border-line bg-ink-900 p-5" aria-labelledby="steps">

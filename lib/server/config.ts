@@ -204,10 +204,13 @@ export function levelInfo(xpLifetime: number, levels: LevelDef[]) {
   return { level: cur.level, name: cur.name, floor: cur.xp, next: next?.xp ?? null, nextName: next?.name ?? null, progress: Math.max(0, Math.min(1, progress)) };
 }
 
-/** Focus minutes a task needs (difficulty default, or the AI coach's longer estimate), and the seconds required for XP. */
+/**
+ * Focus minutes a task needs, and the seconds required for it to count. When the AI coach (or a teacher) gave the task
+ * a time, that time is the target, so the timer and the task agree; otherwise the difficulty default. At least 5 minutes.
+ */
 export function taskFocusTarget(rules: XpRules, difficulty: string, aiTargetMin: number | null | undefined) {
   const byDifficulty = difficulty === "easy" ? rules.taskFocusEasy : difficulty === "difficult" ? rules.taskFocusDifficult : rules.taskFocusMedium;
-  const targetMin = Math.min(480, Math.max(byDifficulty, aiTargetMin ?? 0));
+  const targetMin = aiTargetMin ? Math.min(480, Math.max(5, Math.round(aiTargetMin))) : byDifficulty;
   const requiredSec = Math.ceil(targetMin * 60 * (Math.max(0, Math.min(100, rules.taskFocusPercent)) / 100));
   return { targetMin, requiredSec };
 }

@@ -491,7 +491,7 @@ export async function runCoach(opts: { userId: string; kind: string; plan: Plan;
     ...t,
     title: t.title.slice(0, 160),
     steps: t.steps.slice(0, 8).map((s) => s.slice(0, 160)),
-    estimate_min: Math.min(Math.max(t.estimate_min || 15, 5), 600),
+    estimate_min: Math.min(Math.max(t.estimate_min || 15, 5), 480),
     depends_on: (t.depends_on ?? []).filter((d) => d >= 0 && d < all.length && d !== i),
   }));
   return { output: parsed, refused: false };

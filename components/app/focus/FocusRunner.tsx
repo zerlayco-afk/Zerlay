@@ -64,12 +64,12 @@ export const fmtClock = (s: number) => {
   return `${h ? `${h}:` : ""}${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 };
 
-export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, shield }: {
-  initial: FocusSession | null; prefs: Prefs; tasks?: { id: string; title: string }[]; fixedTask?: { id: string; title: string };
+export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, shield, suggestMin = null }: {
+  initial: FocusSession | null; prefs: Prefs; suggestMin?: number | null; tasks?: { id: string; title: string }[]; fixedTask?: { id: string; title: string };
   large?: boolean; tiers: FocusTier[]; shield?: { enabled: boolean; count: number };
 }) {
   const [session, setSession] = useState<FocusSession | null>(initial);
-  const [minutes, setMinutes] = useState(Math.min(240, prefs.focus));
+  const [minutes, setMinutes] = useState(Math.min(240, suggestMin ?? prefs.focus));
   const [taskId, setTaskId] = useState<string>(fixedTask?.id ?? "");
   const [useShield, setUseShield] = useState(!!shield?.enabled && (shield?.count ?? 0) > 0);
   useEffect(() => setUseShield(!!shield?.enabled && (shield?.count ?? 0) > 0), [shield?.enabled, shield?.count]);
@@ -173,7 +173,7 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
             </Select>
           ) : null}
           <div className="flex justify-center gap-1.5" role="group" aria-label={t("length")}>
-            {[prefs.focus, 25, 60].filter((v, i, a) => a.indexOf(v) === i).map((m) => (
+            {[suggestMin, prefs.focus, 25, 60].filter((v): v is number => !!v).filter((v, i, a) => a.indexOf(v) === i).map((m) => (
               <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`h-8 rounded-lg px-3 text-[13px] ${minutes === m ? "bg-violet/15 text-violet-3" : "text-muted hover:bg-fg/[0.05]"}`}>{t("min", { n: m })}</button>
             ))}
             <label className="flex items-center gap-1 text-[12px] text-muted">
