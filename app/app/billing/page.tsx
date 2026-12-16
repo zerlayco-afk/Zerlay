@@ -6,7 +6,7 @@ import { sql } from "@/lib/server/db";
 import { getConfig } from "@/lib/server/config";
 import { effectiveTier, type SubscriptionRow } from "@/lib/server/entitlements";
 import { stripeConfigured, stripeTestMode } from "@/lib/server/stripe";
-import { paymentMode, PREPAID_PROVIDERS, type PrepaidProviderId } from "@/lib/server/payments";
+import { paymentMode, priceFor, PREPAID_PROVIDERS, type PrepaidProviderId } from "@/lib/server/payments";
 import { quotaUsed } from "@/lib/server/ai";
 import { localDay } from "@/lib/server/time";
 import { Alert, Card, CardHeader, EmptyState, PageHeader, Pill } from "@/components/app/ui";
@@ -43,9 +43,14 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const end = sub?.current_period_end ? fmtDate(sub.current_period_end, user.timezone) : null;
   const statusTone = sub?.status === "past_due" ? "orange" : sub?.status === "active" || sub?.status === "trialing" ? "green" : "neutral";
   const usd = (n: number) => money(Math.round(n * 100), "usd");
+  const per = sub?.billing_interval === "year" ? "per year" : sub?.billing_interval === "half_year" ? "per 6 months" : "per month";
+  // Prepaid: show what was actually paid for the current period (it can include the student discount).
+  const [lastPaid] = prepaid
+    ? await sql<{ amount_minor: number; currency: string }[]>`select amount_minor, currency from payment_orders where user_id = ${user.id} and status = 'paid' and tier = ${tier} order by paid_at desc limit 1`
+    : [];
   const price = prepaid
-    ? `${money(Math.round((sub?.billing_interval === "year" ? plan.localPriceYearly : plan.localPriceMonthly) * 100), mode.currency)} per ${sub?.billing_interval ?? "month"}, prepaid`
-    : sub?.billing_interval === "year" ? `${usd(plan.priceYearly)} per year` : `${usd(plan.priceMonthly)} per month`;
+    ? `${lastPaid ? money(lastPaid.amount_minor, lastPaid.currency) : money(priceFor(plan, sub?.billing_interval ?? "month"), mode.currency)} ${per}, prepaid`
+    : `${usd(sub?.billing_interval === "year" ? plan.priceYearly : sub?.billing_interval === "half_year" ? plan.priceHalfYear : plan.priceMonthly)} ${per}`;
   const providerName = prepaid ? PREPAID_PROVIDERS[sub!.provider as PrepaidProviderId].label : null;
 
   return (

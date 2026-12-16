@@ -3453,9 +3453,16 @@
     "soonPaid": "Ödənişli tariflər tezliklə açılacaq. Pulsuz tarifdəki hər şey artıq əlçatandır.",
     "testMode": "Test rejimi: ödəniş simulyasiya edilir, real pul köçürülmür.",
     "pricesIn": "Qiymətlər {currency} ilə.",
-    "prepaidNote": "Tariflər bir ay və ya bir il üçün əvvəlcədən ödənilir və avtomatik yenilənmir; bitməzdən əvvəl xatırladırıq. Ödəniş bankın təhlükəsiz səhifəsində olur; ZERLAY kart məlumatlarını heç vaxt görmür.",
+    "prepaidNote": "Tariflər 1, 6 və ya 12 ay üçün əvvəlcədən ödənilir və avtomatik yenilənmir; bitməzdən əvvəl xatırladırıq. Ödəniş bankın təhlükəsiz səhifəsində olur; ZERLAY kart məlumatlarını görmür.",
     "cancelAnytime": "İstənilən vaxt ləğv edə bilərsən.",
     "keepNote": "XP, nailiyyətlər və mükafatlar səndə qalır. Ödənişli tariflər reytinqdə XP-ni heç vaxt artırmır.",
-    "terms": "Şərtlər"
+    "terms": "Şərtlər",
+    "halfYear": "6 ay",
+    "perHalfYear": " / 6 ay",
+    "addHalfYear": "6 ay əlavə et",
+    "was": "Əvvəl {price}",
+    "monthlyOnly": "{price}/ay",
+    "studentYou": "Sən ZERLAY-də müəllimin sinfindəsən, ona görə bütün ödənişli tariflər sənin üçün {n}% ucuzdur. Aşağıdakı qiymətlərə endirim artıq daxildir.",
+    "studentOffer": "ZERLAY-də müəllimin sinfində olan şagirdlərə {n}% endirim. Sinfinə kodla qoşul, endirim burada görünəcək."
   }
 }

@@ -3453,9 +3453,16 @@
     "soonPaid": "Paid plans open soon. Everything in Free is available now.",
     "testMode": "Test mode: checkout is simulated and no real money moves.",
     "pricesIn": "Prices in {currency}.",
-    "prepaidNote": "Plans are prepaid for a month or a year and don’t renew automatically; we remind you before they end. Payment happens on the bank’s secure page; ZERLAY never sees card details.",
+    "prepaidNote": "Plans are prepaid for 1, 6 or 12 months and don’t renew automatically; we remind you before they end. Payment happens on the bank’s secure page; ZERLAY never sees card details.",
     "cancelAnytime": "Cancel anytime.",
     "keepNote": "You keep your XP, achievements and rewards. Paid plans never boost leaderboard XP.",
-    "terms": "Terms"
+    "terms": "Terms",
+    "halfYear": "6 months",
+    "perHalfYear": " / 6 months",
+    "addHalfYear": "Add 6 months",
+    "was": "Was {price}",
+    "monthlyOnly": "{price}/mo",
+    "studentYou": "You’re in a teacher’s class on ZERLAY, so you get {n}% off every paid plan. The prices below already include it.",
+    "studentOffer": "Students in a teacher’s class on ZERLAY get {n}% off. Join your class with its code, and the discount appears here."
   }
 }

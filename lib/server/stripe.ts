@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Tier } from "./config";
+import type { BillingInterval, Tier } from "./config";
 
 /**
  * Minimal Stripe REST client (no SDK dependency). Card data never touches our servers:
@@ -8,14 +8,15 @@ import type { Tier } from "./config";
  */
 const API = "https://api.stripe.com/v1";
 
-export type Interval = "month" | "year";
+export type Interval = BillingInterval;
+const SUFFIX: Record<Interval, string> = { month: "MONTHLY", half_year: "SEMIANNUAL", year: "YEARLY" };
 type PaidTier = Exclude<Tier, "free">;
 
 export function priceIds(): Record<string, { tier: PaidTier; interval: Interval }> {
   const map: Record<string, { tier: PaidTier; interval: Interval }> = {};
   for (const tier of ["silver", "gold", "diamond"] as PaidTier[]) {
-    for (const interval of ["month", "year"] as Interval[]) {
-      const id = process.env[`STRIPE_PRICE_${tier.toUpperCase()}_${interval === "month" ? "MONTHLY" : "YEARLY"}`];
+    for (const interval of Object.keys(SUFFIX) as Interval[]) {
+      const id = process.env[`STRIPE_PRICE_${tier.toUpperCase()}_${SUFFIX[interval]}`];
       if (id) map[id] = { tier, interval };
     }
   }
@@ -23,7 +24,7 @@ export function priceIds(): Record<string, { tier: PaidTier; interval: Interval 
 }
 
 export function priceFor(tier: PaidTier, interval: Interval): string | null {
-  return process.env[`STRIPE_PRICE_${tier.toUpperCase()}_${interval === "month" ? "MONTHLY" : "YEARLY"}`] ?? null;
+  return process.env[`STRIPE_PRICE_${tier.toUpperCase()}_${SUFFIX[interval]}`] ?? null;
 }
 
 export const stripeConfigured = () => Boolean(process.env.STRIPE_SECRET_KEY && Object.keys(priceIds()).length);

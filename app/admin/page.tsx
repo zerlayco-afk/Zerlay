@@ -93,7 +93,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     for (const r of subs) {
       const t = effectiveTier(r);
       counts[t]++;
-      if (t !== "free" && r.provider === "stripe" && r.status !== "canceled" && !r.cancel_at_period_end) mrr += r.billing_interval === "year" ? cfg.plans[t].priceYearly / 12 : cfg.plans[t].priceMonthly;
+      if (t !== "free" && r.provider === "stripe" && r.status !== "canceled" && !r.cancel_at_period_end) mrr += r.billing_interval === "year" ? cfg.plans[t].priceYearly / 12 : r.billing_interval === "half_year" ? cfg.plans[t].priceHalfYear / 6 : cfg.plans[t].priceMonthly;
     }
     counts.free += Math.max(0, s.users - subs.length);
     body = (
@@ -317,7 +317,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     body = (
       <Card className="p-5"><CardHeader title="XP, levels & plans" subtitle="Changes apply within 30 seconds. Existing XP is never recalculated." />
         <ConfigEditor xp={cfg.xp as unknown as Record<string, number>} levels={cfg.levels}
-          plans={Object.fromEntries(TIERS.map((t) => [t, { priceMonthly: cfg.plans[t].priceMonthly, priceYearly: cfg.plans[t].priceYearly, localPriceMonthly: cfg.plans[t].localPriceMonthly, localPriceYearly: cfg.plans[t].localPriceYearly, aiDaily: cfg.plans[t].aiDaily, maxProjects: cfg.plans[t].maxProjects, analyticsDays: cfg.plans[t].analyticsDays }]))} />
+          plans={Object.fromEntries(TIERS.map((t) => [t, { priceMonthly: cfg.plans[t].priceMonthly, priceHalfYear: cfg.plans[t].priceHalfYear, priceYearly: cfg.plans[t].priceYearly, localPriceMonthly: cfg.plans[t].localPriceMonthly, localPriceHalfYear: cfg.plans[t].localPriceHalfYear, localPriceYearly: cfg.plans[t].localPriceYearly, aiDaily: cfg.plans[t].aiDaily, maxProjects: cfg.plans[t].maxProjects, analyticsDays: cfg.plans[t].analyticsDays }]))} />
       </Card>
     );
   } else if (tab === "reports") {
