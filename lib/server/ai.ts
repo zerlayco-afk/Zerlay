@@ -18,7 +18,7 @@ export type { AiProvider } from "@/lib/ai-provider";
 export const aiProvider = () => pickAiProvider(process.env);
 export const aiConfigured = () => aiProvider() !== null;
 /** Gemini model names (only used when the provider is Gemini). Check Google's model list before changing. */
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 /** USD per million tokens (input, output). Used for cost monitoring only. */
 const PRICES: Record<string, [number, number]> = {
