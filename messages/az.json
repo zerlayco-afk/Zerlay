@@ -1624,6 +1624,33 @@
       "recovery": "Buraxılmış son tarix: {n}. Ən kiçiyi olan «{first}» ilə yenidən başla, qalanlarını real günlərə köçür.",
       "open": "Tapşırıqları aç",
       "warmup": "Qısa fokus başlat"
+    },
+    "act": {
+      "apply": "Tətbiq et",
+      "done": "Hazırdır",
+      "due": "son tarix {date}",
+      "questions": "{n} sual",
+      "theme": {
+        "dark": "Tünd mövzuya keç",
+        "light": "Açıq mövzuya keç",
+        "system": "Cihazın mövzusu"
+      },
+      "test": "Sınaq testi yarat: {topic}",
+      "testFor": "«{topic}» mövzusunda test yarat və {cls} sinfinə ver",
+      "task": "{cls} sinfi üçün tapşırıq: {title}",
+      "homework": "{cls} sinfi üçün ev tapşırığı: {title}",
+      "announce": "{cls} sinfi üçün elan",
+      "diff": {
+        "easy": "asan",
+        "medium": "orta",
+        "hard": "çətin"
+      },
+      "ok": {
+        "set_theme": "Mövzu dəyişdi",
+        "create_test": "Test hazırdır",
+        "class_assignment": "Sinfə göndərildi",
+        "class_announcement": "Elan dərc olundu"
+      }
     }
   },
   "auth": {

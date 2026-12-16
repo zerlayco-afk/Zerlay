@@ -18,6 +18,7 @@ function reply(system, messages) {
         { type: 'mcq', topic: 'Gases', prompt: 'Which gas do plants take in?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], answer_index: 1, answer: 'Carbon dioxide', explanation: 'CO2 is used to make sugar.' },
         { type: 'mcq', topic: 'Broken', prompt: 'Broken question with three options', options: ['A', 'B', 'C'], answer_index: 0, answer: 'A', explanation: '' },
         { type: 'short', topic: 'Products', prompt: 'What does photosynthesis produce besides oxygen?', options: [], answer_index: -1, answer: 'Glucose (sugar)', explanation: 'Plants store energy as glucose.' },
+        ...(last.includes('Plant cells') ? [{ type: 'mcq', topic: 'Cells', prompt: 'What gives plant cells their shape?', options: ['Cell wall', 'Ribosome', 'Nucleus', 'Vacuole'], answer_index: 0, answer: 'Cell wall', explanation: 'The wall is rigid.' }] : []),
         ...(last.includes('true/false') ? [{ type: 'tf', topic: 'Gases', prompt: 'Plants release oxygen.', options: [], answer_index: 1, answer: 'True', explanation: 'Oxygen is a by-product.' }] : []),
         ...(last.includes('written answer') ? [{ type: 'written', topic: 'Products', prompt: 'Explain why photosynthesis matters for animals.', options: [], answer_index: -1, answer: 'It makes oxygen and food (glucose) that animals depend on. Key points: oxygen; food chain.', explanation: 'Animals breathe oxygen and eat plants.' }] : []),
       ],
@@ -40,6 +41,17 @@ function reply(system, messages) {
   if (sys.includes('ZERLAY Accountability Coach')) {
     if (last.includes('BADKEY_MARKER')) return { badKey: true };
     if (last.includes('BUSY_MARKER')) return { busy: true };
+    if (last.includes('ACTIONS_MARKER')) {
+      const cls = sys.match(/- ([0-9a-f-]{36}): /)?.[1] || '';
+      const base = { theme: '', topic: '', count: 10, difficulty: '', class_id: '', kind: '', title: '', instructions: '', due_date: '', estimate_min: 0, body: '' };
+      return { reply: 'ACTIONS COACH MARKER: I have prepared it, press Apply.', plan_title: '', tasks: [], actions: [
+        { ...base, type: 'set_theme', theme: 'light' },
+        { ...base, type: 'create_test', topic: 'Plant cells', count: 5, difficulty: 'easy', class_id: cls, title: 'Photosynthesis quiz', due_date: '2030-01-15' },
+        { ...base, type: 'class_assignment', class_id: cls, kind: 'homework', title: 'Read chapter 4', instructions: 'Pages 40-52', due_date: '2030-01-16', estimate_min: 30 },
+        { ...base, type: 'class_announcement', class_id: '00000000-0000-0000-0000-000000000000', body: 'FOREIGN CLASS NOTE' },
+        { ...base, type: 'class_announcement', class_id: cls, body: 'Test on Friday, bring a pencil.' },
+      ] };
+    }
     return { reply: `GEMINI COACH MARKER: start with the first small step.`, plan_title: 'Test plan', tasks: [{ title: 'Coach test task', steps: ['Open the notes', 'Do one page'], estimate_min: 25, priority: 'medium', difficulty: 'easy', when: 'today', depends_on: [] }] };
   }
   return { error: 'unknown prompt' };

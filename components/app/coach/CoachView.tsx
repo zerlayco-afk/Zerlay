@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { SendHorizontal, Sparkles, Lock, CalendarDays, ListOrdered, CalendarRange, LifeBuoy, FileText, Check, Clock3, Trash2, Info, ChartNoAxesColumn, CornerDownRight } from "lucide-react";
+import { SendHorizontal, Sparkles, Lock, CalendarDays, ListOrdered, CalendarRange, LifeBuoy, FileText, Check, Clock3, Trash2, Info, ChartNoAxesColumn, CornerDownRight, Palette, ClipboardList, Megaphone, BookCheck } from "lucide-react";
 import { Button, Pill } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
-import { acceptCoachPlan, clearCoachHistory, sendCoachMessage, type CoachMessage } from "@/lib/actions/coach";
+import { acceptCoachPlan, applyCoachAction, clearCoachHistory, sendCoachMessage, type CoachMessage } from "@/lib/actions/coach";
+import type { CoachAction } from "@/lib/server/ai";
 import { ScrollRow } from "@/components/app/ScrollRow";
 
 const QUICK = [
@@ -18,7 +19,37 @@ const QUICK = [
   { id: "weekly_review", icon: ChartNoAxesColumn, feature: "weekly_reports" },
 ] as const;
 
-function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: number[]) => Promise<boolean> }) {
+const ACTION_ICON = { set_theme: Palette, create_test: BookCheck, class_assignment: ClipboardList, class_announcement: Megaphone } as const;
+
+/** One change the coach proposed. Nothing happens until the user presses Apply. */
+function ActionCard({ a, done, className, onApply }: { a: CoachAction; done: boolean; className: string; onApply: () => Promise<void> }) {
+  const t = useTranslations("coach.act");
+  const [busy, setBusy] = useState(false);
+  const Icon = ACTION_ICON[a.type];
+  const due = a.due_date ? t("due", { date: a.due_date }) : "";
+  const title =
+    a.type === "set_theme" ? t(`theme.${a.theme || "dark"}`)
+    : a.type === "create_test" ? (a.class_id ? t("testFor", { topic: a.topic, cls: className }) : t("test", { topic: a.topic }))
+    : a.type === "class_assignment" ? t(a.kind === "homework" ? "homework" : "task", { title: a.title, cls: className })
+    : t("announce", { cls: className });
+  const detail =
+    a.type === "create_test" ? [t("questions", { n: a.count }), t(`diff.${a.difficulty || "medium"}`), due].filter(Boolean).join(" · ")
+    : a.type === "class_assignment" ? [a.instructions, due].filter(Boolean).join(" · ")
+    : a.type === "class_announcement" ? a.body : "";
+  return (
+    <li className="flex flex-wrap items-start gap-2.5 rounded-xl border border-line bg-ink-850 p-3">
+      <Icon className="mt-0.5 size-4 shrink-0 text-violet-3" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-medium text-fg [overflow-wrap:anywhere]">{title}</span>
+        {detail ? <span className="mt-0.5 block whitespace-pre-wrap text-[13px] text-muted [overflow-wrap:anywhere]">{detail}</span> : null}
+      </span>
+      {done ? <span className="inline-flex items-center gap-1 text-[12.5px] text-z-green"><Check className="size-3.5" />{t("done")}</span>
+        : <Button size="sm" loading={busy} onClick={async () => { setBusy(true); await onApply(); setBusy(false); }}>{t("apply")}</Button>}
+    </li>
+  );
+}
+
+function Bubble({ m, onAccept, onApply, classNames }: { m: CoachMessage; onAccept: (id: string, idx: number[]) => Promise<boolean>; onApply: (id: string, i: number) => Promise<void>; classNames: Record<string, string> }) {
   const [sel, setSel] = useState<number[]>(() => m.plan?.tasks.map((_, i) => i) ?? []);
   const [busy, setBusy] = useState(false);
   const t = useTranslations("coach");
@@ -59,6 +90,11 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
               )}
             </div>
           ) : null}
+          {m.plan?.actions?.length ? (
+            <ul className="mt-3 space-y-2 border-t border-line pt-3">
+              {m.plan.actions.map((a, i) => <ActionCard key={i} a={a} done={!!m.plan!.applied?.includes(i)} className={classNames[a.class_id] ?? ""} onApply={() => onApply(m.id, i)} />)}
+            </ul>
+          ) : null}
         </div>
         <p className="mt-1 px-1 text-[11px] text-subtle" suppressHydrationWarning>{m.source === "planner" ? t("planner") : t("ai")} · {new Date(m.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</p>
       </div>
@@ -66,8 +102,8 @@ function Bubble({ m, onAccept }: { m: CoachMessage; onAccept: (id: string, idx: 
   );
 }
 
-export function CoachView({ messages, features, used, limit, aiOn, planName, initialQ, top }: {
-  messages: CoachMessage[]; features: string[]; used: number; limit: number; aiOn: boolean; planName: string; initialQ: string; top?: ReactNode;
+export function CoachView({ messages, features, used, limit, aiOn, planName, initialQ, top, classNames = {} }: {
+  messages: CoachMessage[]; features: string[]; used: number; limit: number; aiOn: boolean; planName: string; initialQ: string; top?: ReactNode; classNames?: Record<string, string>;
 }) {
   const [text, setText] = useState(initialQ);
   const [pending, start] = useTransition();
@@ -97,6 +133,13 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
     router.refresh();
     return true;
   };
+  const apply = async (id: string, i: number) => {
+    const r = await applyCoachAction(id, i);
+    if (!r.ok) { toast("error", r.error); return; }
+    const link = r.data.classId ? `/app/classes/${r.data.classId}` : r.data.testId ? `/app/study/tests/${r.data.testId}` : null;
+    toast("success", t(`act.ok.${r.data.type}`));
+    if (link) router.push(link); else router.refresh();
+  };
 
   return (
     <div className="flex h-[calc(100dvh-192px-var(--banner-h,0px))] min-h-[520px] flex-col lg:h-[calc(100dvh-130px-var(--banner-h,0px))]">
@@ -120,7 +163,7 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
             {t.rich("hello", { b: (c) => <strong className="text-fg">{c}</strong> })}
           </p>
         </div>
-        {messages.map((m) => <Bubble key={m.id} m={m} onAccept={accept} />)}
+        {messages.map((m) => <Bubble key={m.id} m={m} onAccept={accept} onApply={apply} classNames={classNames} />)}
         {optimistic ? (
           <>
             <div className="flex justify-end"><p className="max-w-[min(85%,64ch)] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-gradient-to-br from-violet-2 to-violet px-4 py-2.5 text-[14.5px] text-on-accent opacity-80">{optimistic}</p></div>

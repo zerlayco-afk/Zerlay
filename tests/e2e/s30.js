@@ -48,7 +48,7 @@ async function coach(p, text) {
     ok('Request goes to generateContent with the default model', cr?.path === '/v1beta/models/gemini-3.5-flash-lite:generateContent', cr?.path);
     ok('Key sent in the x-goog-api-key header, not the URL', cr?.headers['x-goog-api-key'] === 'test-gemini-key' && !cr.path.includes('key='));
     ok('No Anthropic request was made', api.requests.every((r) => !r.path.startsWith('/v1/messages')));
-    ok('JSON output asked for with the coach schema', cr?.body.generationConfig?.responseMimeType === 'application/json' && (cr.body.generationConfig.responseJsonSchema?.required || []).join(',') === 'reply,plan_title,tasks');
+    ok('JSON output asked for with the coach schema', cr?.body.generationConfig?.responseMimeType === 'application/json' && (cr.body.generationConfig.responseJsonSchema?.required || []).join(',') === 'reply,plan_title,tasks,actions');
     ok('User message sent with role "user"', cr?.body.contents?.at(-1)?.role === 'user' && userText(cr).includes(`Help me plan my evening ${id}`));
     ok('Logged: Gemini model, cost 0, tokens counted, status ok',
       q(`select model || ' ' || cost_usd::float || ' ' || input_tokens || ' ' || output_tokens || ' ' || status from ai_requests where user_id='${A.uid}' and source='ai' order by created_at desc limit 1`) === 'gemini-3.5-flash-lite 0 120 80 ok',
