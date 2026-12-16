@@ -1,6 +1,6 @@
 // Plans: the study features and limits of each plan are enforced by the server (not only hidden in the UI),
-// the pricing comparison table is read from the plan config, EDU shows as "coming soon" without a price or checkout,
-// and teachers get the free class limits until EDU launches. Plans are set directly in the test database here;
+// the pricing comparison table is read from the plan config, EDU shows a free trial and "price on request" without
+// a price or checkout, and teachers without EDU get the free class limits (EDU itself is covered by s34). Plans are set directly in the test database here;
 // no checkout or payment runs.
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
@@ -41,9 +41,9 @@ const TERMS = 'Osmosis - movement of water through a membrane\nDiffusion - sprea
   ok('Compare table: tests from documents only from Gold', (await pub.locator('table tr:has(td:text-is("Tests from PDFs, notes and pasted text")) [aria-label="Included"]').count()) === 2);
   ok('Compare table: old rows kept (AI requests 5 / 20 / 60 / 150)', (await row('AI requests per day')).join(',') === '5,20,60,150');
   const edu = pub.locator('[data-testid=edu]');
-  ok('EDU: 3 tiers by student count, each “Coming soon”', (await edu.locator('li h3').count()) === 3 && (await edu.locator('text=Coming soon').count()) >= 4 && (await edu.innerText()).includes('Up to 40 students'));
+  ok('EDU: 3 tiers by student count, price on request, 30-day free trial with a start link', (await edu.locator('li h3').count()) === 3 && (await edu.locator('text=Price on request').count()) === 3 && (await edu.innerText()).includes('Up to 40 students') && (await edu.innerText()).includes('30 days free') && (await edu.locator('[data-testid=edu-cta]').getAttribute('href')) === '/signup');
   ok('EDU: no price and no checkout button', (await edu.locator('button').count()) === 0 && !/[$₼€]\s?\d|AZN\s?\d/.test(await edu.innerText()));
-  ok('EDU: free teacher limits stated (3 classes, 40 students)', (await edu.innerText()).includes('up to 3 classes with up to 40 students'));
+  ok('EDU: free teacher limits stated (3 classes, 40 students)', (await edu.innerText()).includes('(3 classes, up to 40 students each)'));
 
   // ---------------------------------------------------------------- Free student: limits shown and enforced
   const F = await signup(b, 'pf' + id, 'student', errs); const p = F.p;
@@ -148,7 +148,7 @@ const TERMS = 'Osmosis - movement of water through a membrane\nDiffusion - sprea
   for (let i = 0; i < 3; i++) q(`insert into classes (teacher_id, name, code) values ('${T.uid}', 'C${i} ${id}', lpad((floor(random() * 1000000))::int::text, 6, '0'))`);
   await t.goto(B + '/app/classes'); await t.waitForLoadState('networkidle');
   await t.fill('#cl-name', 'Fourth ' + id); await t.click('button:has-text("Create")');
-  ok('4th active class refused (free teacher limit)', (await says(t, 'Until ZERLAY EDU launches, a teacher can run up to 3 active classes for free')) && q(`select count(*) from classes where teacher_id='${T.uid}'`) === '3');
+  ok('4th active class refused (free teacher limit)', (await says(t, 'A free teacher account can run up to 3 active classes')) && q(`select count(*) from classes where teacher_id='${T.uid}'`) === '3');
   const [c0, c1] = q(`select id from classes where teacher_id='${T.uid}' order by name`).split('\n');
   q(`update classes set archived_at = now() where id='${c0}'`);
   await t.reload(); await t.fill('#cl-name', 'Fourth ' + id); await t.click('button:has-text("Create")'); await t.waitForURL(/\/app\/classes\/[0-9a-f-]{36}$/);
@@ -159,7 +159,7 @@ const TERMS = 'Osmosis - movement of water through a membrane\nDiffusion - sprea
   const S = await signup(b, 'ps' + id, 'student', errs);
   const code = q(`select code from classes where id='${c1}'`);
   await S.p.goto(B + '/app/classes'); await S.p.fill('#cl-code', code); await S.p.click('button:has-text("Join")');
-  ok('41st student can’t join (free limit 40)', (await says(S.p, 'This class is full: up to 40 students until ZERLAY EDU launches')) && q(`select count(*) from class_members where class_id='${c1}' and user_id='${S.uid}'`) === '0');
+  ok('41st student can’t join (free limit 40)', (await says(S.p, 'This class is full.')) && q(`select count(*) from class_members where class_id='${c1}' and user_id='${S.uid}'`) === '0');
   q(`delete from class_members where class_id='${c1}' and user_id = (select id from users where username='pm${id}_1')`);
   await S.p.fill('#cl-code', code); await S.p.click('button:has-text("Join")'); await S.p.waitForTimeout(1200);
   ok('With a free seat the request goes in', q(`select status from class_members where class_id='${c1}' and user_id='${S.uid}'`) === 'pending');

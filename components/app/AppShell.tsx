@@ -89,7 +89,7 @@ type ShellProps = {
 };
 
 /** Pages grouped under one menu item light it up too. */
-const ALSO: Record<string, string[]> = { "/app/study": ["/app/flashcards"], "/app/planets": ["/app/store"], "/app/tasks": ["/app/projects"] };
+const ALSO: Record<string, string[]> = { "/app/study": ["/app/flashcards"], "/app/planets": ["/app/store"], "/app/tasks": ["/app/projects"], "/app/classes": ["/app/school"] };
 const under = (path: string, href: string) => path === href || path.startsWith(href + "/");
 const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : under(path, href) || (ALSO[href] ?? []).some((h) => under(path, h)));
 

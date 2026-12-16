@@ -13,6 +13,7 @@ import {
 } from "@/lib/actions/classes";
 import { classStats, type Kind } from "@/lib/classes/stats";
 import { kindTone } from "./StudentClass";
+import { ClassTemplates, type TemplateOption } from "./ClassTemplates";
 
 type Member = { user_id: string; display_name: string; username: string; status: "pending" | "active" };
 type A = { id: string; kind: Kind; title: string; topic: string; instructions: string; due_date: string | null; estimate_min: number | null; test_id: string | null; created_at: string };
@@ -51,7 +52,7 @@ function FeedbackRow({ a, s, sub, onSaved }: { a: A; s: Member; sub: Sub | undef
   );
 }
 
-export function TeacherClass({ data, options }: { data: Data; options: Options }) {
+export function TeacherClass({ data, options, edu, templates }: { data: Data; options: Options; edu: boolean; templates: TemplateOption[] }) {
   const t = useTranslations("classes");
   const locale = useLocale();
   const router = useRouter();
@@ -227,6 +228,7 @@ export function TeacherClass({ data, options }: { data: Data; options: Options }
                 </ul>
               )}
             </Card>
+            <ClassTemplates classId={data.id} className={data.name} edu={edu} templates={templates} />
           </>
         )
       ) : null}

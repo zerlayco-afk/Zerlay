@@ -62,6 +62,23 @@ export async function adminGrantPlan(userId: string, tier: string, days: number)
 }
 
 /** Manual XP correction. Never counts toward leaderboards; can't make a balance negative. */
+/** ZERLAY EDU access for a school, e.g. after an offline agreement. days 0 ends access now; otherwise extends it. */
+export async function adminSetSchoolAccess(schoolId: string, days: number) {
+  return act(async () => {
+    const a = await actionAdmin();
+    const id = z.uuid().parse(schoolId);
+    const d = z.coerce.number().int().min(0).max(3660).parse(days);
+    const [s] = await sql<{ owner_id: string; name: string; active_until: Date }[]>`
+      update schools set active_until = ${d === 0 ? sql`now()` : sql`greatest(active_until, now()) + make_interval(days => ${d})`}
+      where id = ${id} returning owner_id, name, active_until`;
+    if (!s) throw new ActionError("School not found.");
+    if (d > 0) await notify(sql, s.owner_id, { type: "class", title: `ZERLAY EDU is active for ${s.name}`, body: `Until ${s.active_until.toISOString().slice(0, 10)}.`, link: "/app/school" });
+    await audit(sql, a.id, d === 0 ? "end_school_access" : "extend_school_access", id, { days: d });
+    done();
+    return null;
+  });
+}
+
 export async function adminAdjustXp(userId: string, amount: number, reason: string) {
   return act(async () => {
     const a = await actionAdmin();

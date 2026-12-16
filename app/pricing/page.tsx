@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 import { getUser } from "@/lib/server/auth";
-import { getConfig, TIERS, COMPARE_ROWS, EDU_TIERS, TEACHER_FREE } from "@/lib/server/config";
+import { getConfig, TIERS, COMPARE_ROWS, EDU_TIERS, EDU_TRIAL_DAYS, TEACHER_EDU, TEACHER_FREE } from "@/lib/server/config";
 import { getTier } from "@/lib/server/entitlements";
 import { paymentMode, studentDiscountPct } from "@/lib/server/payments";
 import { STUDENT_DISCOUNT_PCT } from "@/lib/server/config";
@@ -85,15 +85,16 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
         <section className="mt-20" aria-labelledby="edu" data-testid="edu">
           <div className="text-center">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-violet-3">ZERLAY EDU</p>
-            <h2 id="edu" className="mt-2 text-2xl font-semibold">{t("eduTitle")} <span className="ml-1 align-middle rounded-full bg-z-orange/10 px-2.5 py-0.5 text-[12px] font-semibold text-z-orange">{t("soon")}</span></h2>
-            <p className="mx-auto mt-2 max-w-xl text-[14px] text-muted">{t("eduLead", { classes: TEACHER_FREE.maxClasses, students: TEACHER_FREE.maxStudents })}</p>
+            <h2 id="edu" className="mt-2 text-2xl font-semibold">{t("eduTitle")} <span className="ml-1 align-middle rounded-full bg-z-green/10 px-2.5 py-0.5 text-[12px] font-semibold text-z-green">{t("eduTrial", { days: EDU_TRIAL_DAYS })}</span></h2>
+            <p className="mx-auto mt-2 max-w-xl text-[14px] text-muted">{t("eduLead", { days: EDU_TRIAL_DAYS, eduClasses: TEACHER_EDU.maxClasses, eduStudents: TEACHER_EDU.maxStudents, classes: TEACHER_FREE.maxClasses, students: TEACHER_FREE.maxStudents })}</p>
+            <Link href={user ? "/app/school" : "/signup"} data-testid="edu-cta" className="mt-4 inline-flex h-10 items-center rounded-full bg-fg px-5 text-[14px] font-medium text-ink-950">{t("eduCta")}</Link>
           </div>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {EDU_TIERS.map((e) => (
               <li key={e.id} className="rounded-2xl border border-line bg-ink-900 p-5">
                 <h3 className="font-semibold">{tr(e.name)}</h3>
                 <p className="mt-0.5 text-[13px] text-muted">{tr(e.students)}</p>
-                <p className="mt-3 text-[13px] font-medium text-z-orange">{t("soon")}</p>
+                <p className="mt-3 text-[13px] font-medium text-fg-2">{t("eduPrice")}</p>
                 <ul className="mt-3 space-y-2 text-[13.5px]">{e.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-z-green" aria-hidden="true" /><span className="text-fg-2">{tr(x)}</span></li>)}</ul>
               </li>
             ))}

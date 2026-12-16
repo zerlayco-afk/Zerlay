@@ -97,7 +97,7 @@ const TEXT: Record<string, Tr> = {
   "Up to 40 students": { ru: "До 40 учеников", az: "40 şagirdə qədər" },
   "Up to 300 students": { ru: "До 300 учеников", az: "300 şagirdə qədər" },
   "300+ students": { ru: "300+ учеников", az: "300+ şagird" },
-  "Unlimited classes": { ru: "Без ограничения классов", az: "Limitsiz siniflər" },
+  "Up to 30 classes per teacher": { ru: "До 30 классов на учителя", az: "Hər müəllimə 30 sinfə qədər" },
   "Homework, feedback and class stats": { ru: "Домашние задания, отзывы и статистика класса", az: "Ev tapşırıqları, rəy və sinif statistikası" },
   "CSV export": { ru: "Выгрузка в CSV", az: "CSV ixracı" },
   "Everything in Classroom": { ru: "Всё из тарифа «Класс»", az: "«Sinif»dəki hər şey" },

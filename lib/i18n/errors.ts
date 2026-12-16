@@ -7,6 +7,24 @@
 type Tr = { ru: string; az: string };
 
 const EXACT: Record<string, Tr> = {
+  "Demo accounts can’t use ZERLAY EDU. Create a free account first.": { ru: "Демо-аккаунты не могут пользоваться ZERLAY EDU. Сначала создайте бесплатный аккаунт.", az: "Demo hesablar ZERLAY EDU-dan istifadə edə bilməz. Əvvəlcə pulsuz hesab yarat." },
+  "ZERLAY EDU is for teacher accounts. Switch your account type to Teacher in Settings.": { ru: "ZERLAY EDU доступен аккаунтам учителя. Смените тип аккаунта на «Учитель» в настройках.", az: "ZERLAY EDU müəllim hesabları üçündür. Ayarlarda hesab növünü Müəllim et." },
+  "Only the school’s owner can do this.": { ru: "Это может сделать только владелец школы.", az: "Bunu yalnız məktəbin sahibi edə bilər." },
+  "Name the school (at least 2 characters).": { ru: "Введите название школы (минимум 2 символа).", az: "Məktəbin adını yaz (ən azı 2 simvol)." },
+  "Keep the school name under 100 characters.": { ru: "Название школы должно быть короче 100 символов.", az: "Məktəbin adı 100 simvoldan qısa olmalıdır." },
+  "You’re already in a school. Leave it first.": { ru: "Вы уже состоите в школе. Сначала выйдите из неё.", az: "Artıq bir məktəbdəsən. Əvvəlcə ondan çıx." },
+  "You’ve already used your free trial.": { ru: "Вы уже использовали бесплатный пробный период.", az: "Pulsuz sınaqdan artıq istifadə etmisən." },
+  "School invite codes have 8 letters and digits.": { ru: "Код приглашения в школу состоит из 8 букв и цифр.", az: "Məktəb dəvət kodu 8 hərf və rəqəmdən ibarətdir." },
+  "No school with this invite code. Check it with your school.": { ru: "Школы с таким кодом нет. Уточните код в своей школе.", az: "Bu kodla məktəb yoxdur. Kodu məktəbində yoxla." },
+  "You’re not in a school.": { ru: "Вы не состоите в школе.", az: "Heç bir məktəbdə deyilsən." },
+  "The owner can’t leave the school.": { ru: "Владелец не может выйти из школы.", az: "Sahib məktəbdən çıxa bilməz." },
+  "Teacher not found in your school.": { ru: "Учитель не найден в вашей школе.", az: "Müəllim məktəbində tapılmadı." },
+  "Couldn’t create an invite code. Please try again.": { ru: "Не удалось создать код приглашения. Попробуйте ещё раз.", az: "Dəvət kodu yaradılmadı. Yenidən cəhd et." },
+  "Class templates are part of ZERLAY EDU. Start a free trial for your school first.": { ru: "Шаблоны классов входят в ZERLAY EDU. Сначала начните бесплатный пробный период для школы.", az: "Sinif şablonları ZERLAY EDU-ya daxildir. Əvvəlcə məktəbin üçün pulsuz sınağı başlat." },
+  "Name the template.": { ru: "Введите название шаблона.", az: "Şablonun adını yaz." },
+  "Keep the template name under 80 characters.": { ru: "Название шаблона должно быть короче 80 символов.", az: "Şablonun adı 80 simvoldan qısa olmalıdır." },
+  "This class has no tasks or homework to save yet.": { ru: "В этом классе пока нет задач или ДЗ для сохранения.", az: "Bu sinifdə hələ saxlanacaq tapşırıq və ya ev tapşırığı yoxdur." },
+  "Template not found.": { ru: "Шаблон не найден.", az: "Şablon tapılmadı." },
   "This suggestion isn’t available.": { ru: "Это предложение больше недоступно.", az: "Bu təklif artıq mövcud deyil." },
   "You’ve already applied this.": { ru: "Вы это уже применили.", az: "Bunu artıq tətbiq etmisən." },
   "Only teachers can assign tests to a class.": { ru: "Задавать тесты классу могут только учителя.", az: "Sinfə test yalnız müəllim verə bilər." },
@@ -260,8 +278,12 @@ const PATTERNS: [RegExp, Tr][] = [
   [/^(.+) is part of a higher plan\. On Free you can break down tasks, plan your day and get end-of-day reports\.$/, { ru: "«$1» входит в более высокий тариф. На Free можно разбивать задачи, планировать день и получать отчёт за день.", az: "“$1” daha yüksək plana daxildir. Free planında tapşırıqları bölə, günü planlaya və gün sonu hesabatı ala bilərsən." }],
   [/^(.+) is part of the (\w+) plan\. You can upgrade on the Subscription page\.$/, { ru: "«$1» — часть тарифа $2. Повысить тариф можно на странице «Подписка».", az: "«$1» $2 planına daxildir. Planı Abunəlik səhifəsində yüksəldə bilərsən." }],
   [/^Your (\w+) plan includes (\d+) practice tests a week\. Try again in a few days, or upgrade for more\.$/, { ru: "В тарифе $1 доступно тестов в неделю: $2. Попробуйте через несколько дней или повысьте тариф.", az: "$1 planına həftədə $2 test daxildir. Bir neçə gündən sonra yenə yoxla və ya planı yüksəlt." }],
-  [/^Until ZERLAY EDU launches, a teacher can run up to (\d+) active classes for free\. Archive one first\.$/, { ru: "До запуска ZERLAY EDU учитель может бесплатно вести до $1 активных классов. Сначала отправьте один в архив.", az: "ZERLAY EDU başlayana qədər müəllim pulsuz ən çoxu $1 aktiv sinif apara bilər. Əvvəlcə birini arxivlə." }],
-  [/^This class is full: up to (\d+) students until ZERLAY EDU launches\.$/, { ru: "Класс заполнен: до запуска ZERLAY EDU в нём может быть до $1 учеников.", az: "Sinif doludur: ZERLAY EDU başlayana qədər ən çoxu $1 şagird ola bilər." }],
+  [/^A free teacher account can run up to (\d+) active classes\. Archive one first, or start a ZERLAY EDU trial for your school\.$/, { ru: "Бесплатный аккаунт учителя может вести до $1 активных классов. Отправьте один в архив или начните пробный период ZERLAY EDU для своей школы.", az: "Pulsuz müəllim hesabı $1 aktiv sinfə qədər apara bilər. Birini arxivlə və ya məktəbin üçün ZERLAY EDU sınağını başlat." }],
+  [/^You can run up to (\d+) active classes\. Archive one first\.$/, { ru: "Можно вести до $1 активных классов. Сначала отправьте один в архив.", az: "$1 aktiv sinfə qədər apara bilərsən. Əvvəlcə birini arxivlə." }],
+  [/^This class is full: up to (\d+) students on a free teacher account\. ZERLAY EDU raises the limit\.$/, { ru: "Класс заполнен: на бесплатном аккаунте учителя до $1 учеников. ZERLAY EDU повышает лимит.", az: "Sinif doludur: pulsuz müəllim hesabında $1 şagirdə qədər. ZERLAY EDU limiti artırır." }],
+  [/^This class is full: up to (\d+) students\.$/, { ru: "Класс заполнен: до $1 учеников.", az: "Sinif doludur: $1 şagirdə qədər." }],
+  [/^A school can have up to (\d+) teachers\.$/, { ru: "В школе может быть до $1 учителей.", az: "Məktəbdə $1 müəllimə qədər ola bilər." }],
+  [/^You can keep up to (\d+) templates\. Delete old ones first\.$/, { ru: "Можно хранить до $1 шаблонов. Сначала удалите старые.", az: "$1 şablona qədər saxlaya bilərsən. Əvvəlcə köhnələri sil." }],
 ];
 
 // Names that appear inside templated messages (the AI coach quick actions in lib/actions/coach.ts).
