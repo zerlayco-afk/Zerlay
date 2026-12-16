@@ -139,7 +139,7 @@ chrome.runtime.onMessage.addListener((m, _sender, reply) => {
   (async () => {
     if (m.type === "pair") {
       const base = String(m.base || DEFAULT_BASE).replace(/\/+$/, "");
-      if (!/^https:\/\/zerlay\.onrender\.com$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) return { ok: false, error: "badServer" };
+      if (!/^https:\/\/(www\.)?zerlay\.co$|^https:\/\/zerlay\.onrender\.com$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) return { ok: false, error: "badServer" };
       let r;
       try { r = await fetch(`${base}/api/shield/pair`, { method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: m.code, kind: "extension", label: m.label || "" }) }); }
       catch { return { ok: false, error: "offline" }; }

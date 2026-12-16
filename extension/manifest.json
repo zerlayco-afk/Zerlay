@@ -26,6 +26,8 @@
   "content_scripts": [
     {
       "matches": [
+        "https://zerlay.co/*",
+        "https://www.zerlay.co/*",
         "https://zerlay.onrender.com/*",
         "http://localhost/*",
         "http://127.0.0.1/*"
@@ -43,6 +45,8 @@
     "notifications"
   ],
   "host_permissions": [
+    "https://zerlay.co/*",
+    "https://www.zerlay.co/*",
     "https://zerlay.onrender.com/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
