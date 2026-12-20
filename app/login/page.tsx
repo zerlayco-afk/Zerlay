@@ -8,7 +8,8 @@ import { LoginForm } from "@/components/auth/AuthForms";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations("auth"))("loginT"), robots: { index: false } };
+  const t = await getTranslations("auth");
+  return { title: t("loginT"), description: t("loginD") };
 }
 
 export default async function LoginPage() {

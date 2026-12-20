@@ -15,11 +15,12 @@ import { homePath } from "@/lib/i18n/landing";
 export async function Footer({ homePage = true, locale = "en" }: { homePage?: boolean; locale?: string }) {
   const t = await getTranslations({ locale, namespace: "land.footer" });
   const tn = await getTranslations({ locale, namespace: "land.nav" });
+  const ta = await getTranslations({ locale, namespace: "auth" });
   const home = homePath(locale);
   return (
     <footer className="border-t border-line pt-16 pb-10">
       <Container>
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="max-w-xs">
             <Logo homePage={homePage} href={home} label={homePage ? tn("top") : tn("homeLink")} />
             <p className="mt-4 text-[14px] leading-relaxed text-muted">
@@ -35,6 +36,16 @@ export async function Footer({ homePage = true, locale = "en" }: { homePage?: bo
                 <li key={n.id}><ScrollLink to={n.id} home={home} className="transition hover:text-fg">{tn(n.key)}</ScrollLink></li>
               ))}
               <li><ScrollLink to="early-access" home={home} className="transition hover:text-fg">{t("getStarted")}</ScrollLink></li>
+            </ul>
+          </nav>
+
+          <nav aria-label={t("product")}>
+            <h2 className="text-[13px] font-medium text-fg-2">{t("product")}</h2>
+            <ul className="mt-4 space-y-2.5 text-[14px] text-muted">
+              <li><a href={`/pricing?lang=${locale}`} className="transition hover:text-fg">{tn("pricing")}</a></li>
+              <li><a href="/demo" className="transition hover:text-fg">{ta("demoMeta")}</a></li>
+              <li><a href="/signup" className="transition hover:text-fg">{ta("signupT")}</a></li>
+              <li><a href="/login" className="transition hover:text-fg">{tn("signIn")}</a></li>
             </ul>
           </nav>
 

@@ -1803,7 +1803,8 @@
       "personal": "Personal",
       "personalD": "Tasks, projects, focus and coaching.",
       "hint": "You can change this later in Settings."
-    }
+    },
+    "loginD": "Sign in to ZERLAY to plan your day, focus and track your progress."
   },
   "rw": {
     "project": "Project completed: {name}",
@@ -2419,7 +2420,8 @@
       "rights": "© {year} ZERLAY. All rights reserved.",
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
-      "legalNote": "Legal documents are in English."
+      "legalNote": "Legal documents are in English.",
+      "product": "Product"
     },
     "u": {
       "m": "{n}m",

@@ -1803,7 +1803,8 @@
       "personal": "Şəxsi",
       "personalD": "Tapşırıqlar, layihələr, fokus və kouç.",
       "hint": "Bunu sonra Ayarlarda dəyişə bilərsən."
-    }
+    },
+    "loginD": "Gününü planlamaq, diqqətini toplamaq və irəliləyişini izləmək üçün ZERLAY-a daxil ol."
   },
   "rw": {
     "project": "Layihə tamamlandı: {name}",
@@ -2419,7 +2420,8 @@
       "rights": "© {year} ZERLAY. Bütün hüquqlar qorunur.",
       "privacy": "Məxfilik siyasəti",
       "terms": "İstifadə şərtləri",
-      "legalNote": "Hüquqi sənədlər ingilis dilindədir."
+      "legalNote": "Hüquqi sənədlər ingilis dilindədir.",
+      "product": "Məhsul"
     },
     "u": {
       "m": "{n} dəq",
