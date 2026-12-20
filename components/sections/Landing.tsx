@@ -51,7 +51,9 @@ export function landingMetadata(locale: LandingLocale): Metadata {
 export function Landing({ locale }: { locale: LandingLocale }) {
   const land = LAND[locale];
   const jsonLd = [
-    { "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/icon.svg`, email: site.email, sameAs: [site.instagram] },
+    // WebSite gives Google the site name for results; the logo must be a raster image (apple-icon is a 180px PNG).
+    { "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: ["Zerlay", new URL(site.url).host], url: `${site.url}/` },
+    { "@context": "https://schema.org", "@type": "Organization", name: site.name, alternateName: "Zerlay", url: site.url, logo: `${site.url}/apple-icon`, email: site.email, sameAs: [site.instagram] },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
