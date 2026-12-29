@@ -200,11 +200,11 @@ export function GalaxyView({ initial, rewards, messages, locale }: { initial: Ga
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label={t("view3d") + " / " + t("viewList")} className="flex rounded-xl border border-line-strong p-0.5">
             <button type="button" onClick={() => switchView("3d")} disabled={!webgl} aria-pressed={view === "3d"}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] disabled:opacity-40 ${view === "3d" ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>
+              className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] sm:min-h-0 disabled:opacity-40 ${view === "3d" ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>
               <Box className="size-4" aria-hidden="true" />{t("view3d")}
             </button>
             <button type="button" onClick={() => switchView("2d")} aria-pressed={view === "2d"}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] ${view === "2d" ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>
+              className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] sm:min-h-0 ${view === "2d" ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>
               <LayoutGrid className="size-4" aria-hidden="true" />{t("viewList")}
             </button>
           </div>
@@ -219,7 +219,7 @@ export function GalaxyView({ initial, rewards, messages, locale }: { initial: Ga
               </select>
             </label>
           ) : null}
-          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex items-center gap-1.5 rounded-xl border border-line-strong px-3 py-1.5 text-[13px] text-fg-2">
+          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl sm:min-h-0 sm:min-w-0 border border-line-strong px-3 py-1.5 text-[13px] text-fg-2">
             {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}<span className="sr-only sm:not-sr-only">{sound ? t("soundOn") : t("soundOff")}</span>
           </button>
         </div>

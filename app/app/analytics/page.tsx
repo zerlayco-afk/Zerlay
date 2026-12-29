@@ -72,8 +72,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             {RANGES.map((r) => {
               const allowed = r <= plan.analyticsDays;
               return allowed
-                ? <Link key={r} href={`/app/analytics?range=${r}`} aria-current={days === r ? "true" : undefined} className={`rounded-lg px-3 py-1 text-[13px] ${days === r ? "bg-fg/[0.08] text-fg" : "text-muted hover:text-fg"}`}>{rangeL(r)}</Link>
-                : <Link key={r} href="/pricing" className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[13px] text-subtle" title={t("longer")}><Lock className="size-3" />{rangeL(r)}</Link>;
+                ? <Link key={r} href={`/app/analytics?range=${r}`} aria-current={days === r ? "true" : undefined} className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1 text-[13px] sm:min-h-0 ${days === r ? "bg-fg/[0.08] text-fg" : "text-muted hover:text-fg"}`}>{rangeL(r)}</Link>
+                : <Link key={r} href="/pricing" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-1 text-[13px] text-subtle sm:min-h-0" title={t("longer")}><Lock className="size-3" />{rangeL(r)}</Link>;
             })}
           </div>
           </div>

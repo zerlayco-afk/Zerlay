@@ -130,10 +130,10 @@ export function LeaderboardView(p: {
           <YourPlace standings={p.myStanding} period={p.period} />
           <div className="mb-4 flex flex-wrap gap-2">
             <div className="flex rounded-xl border border-line p-1" role="group" aria-label={t("scope")}>
-              {[["global", t("global")], ["friends", t("friendsS")]].map(([v, l]) => <button key={v} type="button" aria-pressed={p.scope === v} onClick={() => nav({ scope: v })} className={`rounded-lg px-3 py-1 text-[13px] ${p.scope === v ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>{l}</button>)}
+              {[["global", t("global")], ["friends", t("friendsS")]].map(([v, l]) => <button key={v} type="button" aria-pressed={p.scope === v} onClick={() => nav({ scope: v })} className={`min-h-11 rounded-lg px-3 py-1 text-[13px] sm:min-h-0 ${p.scope === v ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>{l}</button>)}
             </div>
             <div className="flex rounded-xl border border-line p-1" role="group" aria-label={t("periodL")}>
-              {(["week", "month", "all"] as const).map((v) => [v, t(`period.${v}`)]).map(([v, l]) => <button key={v} type="button" aria-pressed={p.period === v} onClick={() => nav({ period: v })} className={`rounded-lg px-3 py-1 text-[13px] ${p.period === v ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>{l}</button>)}
+              {(["week", "month", "all"] as const).map((v) => [v, t(`period.${v}`)]).map(([v, l]) => <button key={v} type="button" aria-pressed={p.period === v} onClick={() => nav({ period: v })} className={`min-h-11 rounded-lg px-3 py-1 text-[13px] sm:min-h-0 ${p.period === v ? "bg-fg/[0.08] text-fg" : "text-muted"}`}>{l}</button>)}
             </div>
           </div>
           {!p.isPublic && p.scope === "global" ? <p className="mb-3 inline-flex items-center gap-1.5 text-[12.5px] text-muted"><EyeOff className="size-3.5" />{t("private")}</p> : null}
