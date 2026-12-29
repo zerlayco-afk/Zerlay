@@ -46,10 +46,11 @@ const I = {
 } satisfies Record<string, NavItem>;
 
 export type AccountType = "student" | "teacher" | "personal" | "parent";
-/** Main menu: the same six everywhere (Focus first: "Start" opens the timer), plus one item for the account type. */
+/** Main menu: four items everywhere (Focus first: "Start" opens the timer), plus one item for the account type.
+ *  Kept short on purpose; everything else is one tap away under "More". */
 function mainItems(type: AccountType): NavItem[] {
   const role = type === "student" ? [I.study] : type === "teacher" ? [I.classes] : type === "parent" ? [I.parent] : [];
-  return [I.focus, I.home, I.tasks, I.coach, I.galaxy, I.store, ...role];
+  return [I.focus, I.home, I.tasks, I.coach, ...role];
 }
 /** Secondary pages that a personal account rarely needs live under "More"; nothing is removed. */
 function moreItems(type: AccountType): NavItem[] {
@@ -65,17 +66,15 @@ function moreItems(type: AccountType): NavItem[] {
 export function navFor(type: AccountType): { group: string; items: NavItem[] }[] {
   return [
     { group: "", items: mainItems(type) },
-    { group: "groupProgress", items: [I.xp, I.analytics] },
-    { group: "groupCommunity", items: [I.challenges, I.leaderboard] },
-    { group: "groupMore", items: moreItems(type) },
+    { group: "groupMore", items: [I.galaxy, I.store, I.xp, I.analytics, I.challenges, I.leaderboard, ...moreItems(type)] },
   ];
 }
 
 export const NAV = navFor("personal");
 
-/** Phone tab bar: five tabs and "More" (everything else lives there). */
+/** Phone tab bar: four tabs and "More" (everything else lives there). */
 function mobileTabs(): NavItem[] {
-  return [{ ...I.focus, label: "tabFocus" }, I.home, I.tasks, { ...I.coach, label: "tabCoach" }, I.galaxy];
+  return [{ ...I.focus, label: "tabFocus" }, I.home, I.tasks, { ...I.coach, label: "tabCoach" }];
 }
 
 type ShellProps = {
@@ -194,7 +193,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
 
         {/* Mobile tab bar */}
         <nav aria-label={n("appNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-          <ul className="grid grid-cols-6">
+          <ul className="grid grid-cols-5">
             {tabs.map(({ href, label, icon: Icon }) => {
               const active = isActive(path, href);
               return (

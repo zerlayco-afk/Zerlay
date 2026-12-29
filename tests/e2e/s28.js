@@ -55,7 +55,7 @@ const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433
   // ---------------------------------------------------------------- navigation
   await p.goto(B + '/app'); await p.waitForLoadState('networkidle');
   const side = (await p.locator('aside nav a').allInnerTexts()).map((s) => s.trim()).filter(Boolean);
-  ok('Sidebar starts with the 6 main items, Focus first', side.slice(0, 6).join('|') === 'Focus|Home|Tasks|AI Coach|Galaxy|Store', side.slice(0, 8).join('|'));
+  ok('Sidebar starts with the 4 main items, Focus first; Galaxy and Store still there', side.slice(0, 4).join('|') === 'Focus|Home|Tasks|AI Coach' && side.includes('Galaxy') && side.includes('Store'), side.slice(0, 8).join('|'));
   ok('Settings is not in the sidebar menu', !side.includes('Settings'));
   const old = ['/app/projects', '/app/planets', '/app/xp', '/app/analytics', '/app/challenges', '/app/leaderboard', '/app/study', '/app/classes', '/app/flashcards', '/app/coach', '/app/settings', '/app/profile', '/app/billing', '/app/galaxy', '/app/store?tab=history', '/app/store?tab=inventory', '/app/store?tab=profile'];
   const bad = [];
@@ -100,7 +100,7 @@ const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433
   ok('Phone: Solar System is above the object list', listY !== null && solarY < listY, `${solarY} < ${listY}`);
   ok('Phone: no horizontal scroll on galaxy', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const tabs = (await mp.locator('nav[aria-label] >> visible=true').last().locator('a, button').allInnerTexts()).map((s) => s.trim());
-  ok('Phone tab bar: Focus, Home, Tasks, Coach, Galaxy, More', tabs.join('|') === 'Focus|Home|Tasks|Coach|Galaxy|More', tabs.join('|'));
+  ok('Phone tab bar: Focus, Home, Tasks, Coach, More', tabs.join('|') === 'Focus|Home|Tasks|Coach|More', tabs.join('|'));
   await mp.goto(B + '/app'); await mp.waitForLoadState('networkidle');
   ok('Phone: no horizontal scroll on Home', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const hero = await mp.locator('[data-testid=start-focus]').boundingBox();

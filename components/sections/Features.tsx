@@ -132,11 +132,11 @@ function AdaptiveVisual() {
 type Feature = { icon: typeof Sparkles; key: string; status: Status; visual: ReactNode; span: string; accent: string; demo?: string };
 
 const features: Feature[] = [
-  { icon: Sparkles, key: "f1", status: "free", visual: <AssistantVisual />, span: "lg:col-span-2", accent: "text-violet-3", demo: "demo" },
-  { icon: ListChecks, key: "f2", status: "free", visual: <TasksVisual />, span: "", accent: "text-z-green", demo: "dashboard" },
+  { icon: Sparkles, key: "f1", status: "free", visual: <AssistantVisual />, span: "lg:col-span-2", accent: "text-violet-3" },
+  { icon: ListChecks, key: "f2", status: "free", visual: <TasksVisual />, span: "", accent: "text-z-green" },
   { icon: CalendarClock, key: "f3", status: "free", visual: <PlanningVisual />, span: "", accent: "text-z-blue" },
   { icon: Timer, key: "f4", status: "free", visual: <FocusVisual />, span: "", accent: "text-z-pink", demo: "dashboard-focus" },
-  { icon: ChartColumnIncreasing, key: "f5", status: "free", visual: <ProgressVisual />, span: "", accent: "text-z-green", demo: "progress" },
+  { icon: ChartColumnIncreasing, key: "f5", status: "free", visual: <ProgressVisual />, span: "", accent: "text-z-green" },
   { icon: Trophy, key: "f6", status: "free", visual: <GamificationVisual />, span: "", accent: "text-z-orange" },
   { icon: RefreshCcw, key: "f7", status: "gold", visual: <AdaptiveVisual />, span: "lg:col-span-2", accent: "text-violet-3" },
 ];

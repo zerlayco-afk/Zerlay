@@ -63,7 +63,7 @@ export function Hero() {
           <DashboardPreview />
         </div>
 
-        <ScrollLink to="problem" className="mx-auto mt-6 hidden w-fit items-center gap-2 rounded-full px-3 py-1 text-xs text-subtle transition hover:text-fg-2 sm:flex">
+        <ScrollLink to="features" className="mx-auto mt-6 hidden w-fit items-center gap-2 rounded-full px-3 py-1 text-xs text-subtle transition hover:text-fg-2 sm:flex">
           {t("scroll")} <ChevronDown className="size-3.5 animate-bounce" />
         </ScrollLink>
       </Container>

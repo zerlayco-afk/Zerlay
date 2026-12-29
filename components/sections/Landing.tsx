@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { Navbar } from "@/components/sections/Navbar";
 import { Hero } from "@/components/sections/Hero";
-import { Problem } from "@/components/sections/Problem";
-import { Solution } from "@/components/sections/Solution";
 import { Features } from "@/components/sections/Features";
 import { HowItWorks } from "@/components/sections/HowItWorks";
-import { AssistantDemo } from "@/components/sections/AssistantDemo";
-import { ProgressSection } from "@/components/sections/ProgressSection";
 import { GetStarted } from "@/components/sections/GetStarted";
 import { About } from "@/components/sections/About";
 import { FAQ } from "@/components/sections/FAQ";
@@ -71,13 +67,11 @@ export function Landing({ locale }: { locale: LandingLocale }) {
       <div lang={locale}>
         <Navbar />
         <main id="main">
+          {/* Kept short on purpose: Problem, Solution, AssistantDemo and ProgressSection repeated the hero
+              and the app preview, so they are no longer shown (the components are kept). */}
           <Hero />
-          <Problem />
-          <Solution />
           <Features />
           <HowItWorks />
-          <AssistantDemo />
-          <ProgressSection />
           <GetStarted />
           <About />
           <FAQ />
