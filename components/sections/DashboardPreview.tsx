@@ -154,7 +154,7 @@ export function DashboardPreview() {
   }
 
   const ring = (a: Area) =>
-    area === a ? "ring-2 ring-violet/60 shadow-[0_0_40px_-8px_rgba(139,92,246,0.6)]" : "ring-0";
+    area === a ? "ring-2 ring-violet/60 shadow-[0_0_40px_-8px_rgba(139,169,154,0.6)]" : "ring-0";
 
   return (
     <div ref={stageRef} className="dash-stage relative" id="dashboard">

@@ -43,7 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       frame={eq.frame?.preview}
       theme={{
         appearance: user.appearance,
-        palette: isPalette(user.palette) ? user.palette : "momentum",
+        palette: isPalette(user.palette) ? user.palette : "sage",
         accent: eq.accent?.preview.accent as string | undefined,
         bg: eq.background?.preview.bg as string | undefined,
         compact: Boolean(eq.layout),

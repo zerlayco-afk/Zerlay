@@ -1094,6 +1094,9 @@
     "typeSaved": "Hesab növü yadda saxlanıldı.",
     "palette": "Rəng palitrası",
     "pal": {
+      "sage": "Adaçayı və krem",
+      "cloud": "Tozlu mavi",
+      "lavender": "Lavanda",
       "momentum": "Momentum",
       "midnight": "Gecə yarısı",
       "ocean": "Okean",

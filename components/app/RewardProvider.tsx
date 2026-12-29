@@ -194,7 +194,7 @@ function FocusCelebration({ d, confetti, onClose, lvName }: { d: FocusDone & { l
 }
 
 export function Confetti() {
-  const colors = ["#7657f6", "#22d3ee", "#a7f3d0", "#f472b6", "#60a5fa", "#fb923c", "#facc15"];
+  const colors = ["#8ba99a", "#b9afcf", "#dce9e1", "#dce5ea", "#f472b6", "#60a5fa", "#fb923c", "#facc15"];
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden motion-reduce:hidden">
       {Array.from({ length: 60 }).map((_, i) => (

@@ -1094,6 +1094,9 @@
     "typeSaved": "Account type saved.",
     "palette": "Colour palette",
     "pal": {
+      "sage": "Sage + Cream",
+      "cloud": "Dusty Blue",
+      "lavender": "Lavender",
       "momentum": "Momentum",
       "midnight": "Midnight",
       "ocean": "Ocean",

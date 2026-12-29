@@ -146,7 +146,16 @@ async function finishFocus(p, uid, taskId) {
 
     // ---------------------------------------------------------------- palettes in Settings
     await p.goto(B + '/app/settings'); await p.waitForLoadState('networkidle');
-    ok('Settings show 5 palettes, Momentum picked', (await p.locator('[data-testid=palette-picker] input[type=radio]').count()) === 5 && (await p.locator('input[name=palette][value=momentum]').isChecked()));
+    ok('Settings show 8 palettes, Sage + Cream picked by default', (await p.locator('[data-testid=palette-picker] input[type=radio]').count()) === 8 && (await p.locator('input[name=palette][value=sage]').isChecked()));
+    ok('New accounts get Sage + Cream (server side)', q(`select palette from users where id='${uid}'`) === 'sage');
+    const sageAcc = await p.evaluate(() => getComputedStyle(document.querySelector('.zapp')).getPropertyValue('--color-violet').trim().toLowerCase());
+    ok('Sage accent is used', ['#4f6f5f', '#8ba99a'].includes(sageAcc), sageAcc);
+    for (const [mode, bg] of [['light', '#f7f8f4'], ['dark', '#121815']]) {
+      await p.evaluate((m) => document.querySelector('.zapp').setAttribute('data-theme', m), mode);
+      const got = await p.evaluate(() => getComputedStyle(document.querySelector('.zapp')).getPropertyValue('--color-ink-950').trim().toLowerCase());
+      ok(`Sage ${mode} mode background is ${bg}`, got === bg, got);
+    }
+    await p.reload(); await p.waitForLoadState('networkidle');
     await p.locator('[data-testid=palette-picker] label:has-text("Ocean")').click();
     ok('Palette previews at once', (await p.locator('.zapp').getAttribute('data-palette')) === 'ocean');
     await p.click('button:has-text("Save preferences")'); await sleep(1500);

@@ -1,21 +1,22 @@
-# ZERLAY design system — Momentum
+# ZERLAY design system — Sage + Cream
 
 ## Palette (tokens in `app/globals.css`)
 
-Momentum palette: Deep Navy #111827 canvas, Electric Violet #7657F6 for actions and AI moments, cyan for highlights (XP, progress, galaxy). Token names `--color-violet*` hold the **accent**: violet by default, or the accent theme the user bought in the Store. Do not hard-code hex values in components; use tokens.
+Sage + Cream is the default palette: calm sage green on a warm off-white (light) or a deep green-grey (dark). Token names `--color-violet*` hold the **accent** (kept for history): sage by default, another palette picked in Settings (`lib/palettes.ts`: Dusty Blue, Lavender, Momentum, Midnight, Ocean, Forest, Sunset), or an accent bought in the Store. Do not hard-code hex values in components; use tokens.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `ink-950` | #0b1120 | #f8fafc (Soft White) | page background |
-| `ink-900` / `850` / `800` / `700` | #111827 (Deep Navy) / #151d2e / #1a2233 / #232d40 | #ffffff / #fbfcfe / #f1f3f6 / #e5e7eb | surfaces, raised surfaces |
-| `fg` / `fg-2` / `muted` / `subtle` | #f8fafc / #e5e7eb / #9ca3af / #94a3b8 | #111827 / #374151 (Slate) / #4b5563 / #4b5563 | text levels (all ≥ 4.5:1 on surfaces) |
-| `violet` (accent) | #7657f6 (Electric Violet) | same | primary actions |
-| `violet-2` / `violet-3` / `violet-deep` | #8b72f8 / #b9a9fb / #5a3fd9 | — / #5b3fe0 / — | gradients, accent text |
-| `on-accent` | #ffffff (violet), #0b0716 on the lighter store accents | same | text on accent buttons |
-| `z-cyan` | #22d3ee | #0b5f73 | highlights: XP, progress, galaxy |
-| `z-green` / `z-pink` / `z-blue` / `z-orange` | #a7f3d0 (Fresh Mint) / #f472b6 / #60a5fa / #fb923c | #047857 / #9d174d / #1d4ed8 / #9a3412 | status, charts |
+| `ink-950` | #121815 | #f7f8f4 (Warm Off-white) | page background |
+| `ink-900` / `850` / `800` / `700` | #182019 / #1c251f / #222c25 / #2b372f | #ffffff / #fbfcf9 / #eef3ef / #dce9e1 (Soft Sage) | surfaces, highlights |
+| `line` / `line-strong` | white 7% / 12% | #e3e9e4 / #cbd7cf | borders |
+| `fg` / `fg-2` / `muted` | #f1f4ef / #dce9e1 / #a3b3aa | #35443d (Forest Slate) / #45554d / #56665e | text levels (all ≥ 4.5:1 on surfaces) |
+| `violet` (accent) | #8ba99a (Sage Green) | #4f6f5f (deeper sage, so white text passes 4.5:1) | primary actions |
+| `violet-2` / `violet-3` / `violet-deep` | #9db8aa / #a9c4b6 / #6f8f7f | #587a68 / #4a6a5a / #3e5a4c | gradients, accent text |
+| `on-accent` | #13201a | #ffffff | text on accent buttons |
+| `tg-3` | #b9afcf (Muted Lavender) | #6e5f96 | end of gradient headings, AI moments |
+| `z-green` | #a7d9bc | #3f7a5a | success |
 
-Light theme lines use Cool Grey #E5E7EB. Fresh Mint is too light for text on white, so light theme uses #047857 for success text.
+Sage #8BA99A is too light for white text, so light mode uses a deeper sage for buttons; dark mode keeps #8BA99A with dark text. Mist Blue #DCE5EA and Muted Lavender #B9AFCF appear in celebrations and AI accents.
 
 ## Where each theme applies
 

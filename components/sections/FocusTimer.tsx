@@ -107,8 +107,8 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
             strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset .3s linear" }} />
           <defs>
             <linearGradient id="focusGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#f472b6" />
-              <stop offset="100%" stopColor="#8b72f8" />
+              <stop offset="0%" stopColor="#b9afcf" />
+              <stop offset="100%" stopColor="#8ba99a" />
             </linearGradient>
           </defs>
         </svg>

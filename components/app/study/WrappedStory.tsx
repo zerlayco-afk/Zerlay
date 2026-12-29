@@ -40,7 +40,7 @@ export function WrappedStory({ slides, summary, labels }: { slides: Slide[]; sum
   return (
     <>
       <button ref={opener} type="button" onClick={() => { setI(0); setCopied(false); setOpen(true); }}
-        className="inline-flex h-10 items-center gap-2 rounded-xl bg-violet px-4 text-[14px] font-medium text-white transition-colors hover:bg-violet-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">
+        className="inline-flex h-10 items-center gap-2 rounded-xl bg-violet px-4 text-[14px] font-medium text-on-accent transition-colors hover:bg-violet-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">
         <Play className="size-4" aria-hidden="true" />{labels.play}
       </button>
       {open ? createPortal(

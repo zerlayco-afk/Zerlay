@@ -13,7 +13,7 @@ export default async function OgImage() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72,
-        backgroundColor: "#0b1120", backgroundImage: "radial-gradient(circle at 85% 10%, rgba(118,87,246,0.45), rgba(11,17,32,0) 60%)", color: "#f3f3f7" }}>
+        backgroundColor: "#121815", backgroundImage: "radial-gradient(circle at 85% 10%, rgba(139,169,154,0.45), rgba(18,24,21,0) 60%)", color: "#f7f8f4" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div style={{ width: 72, height: 72, borderRadius: 20, background: "#000", border: "1px solid rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -37,7 +37,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <PageHeader title={t("title")} />
       <AccountTypeCard current={user.account_type} />
       {user.account_type !== "parent" && !user.is_demo ? <ParentAccessCard links={JSON.parse(JSON.stringify(links))} /> : null}
-      <SettingsView email={user.email} verified={!!user.email_verified_at} username={user.username} timezone={user.timezone} appearance={user.appearance} palette={user.palette ?? "momentum"} locale={user.locale}
+      <SettingsView email={user.email} verified={!!user.email_verified_at} username={user.username} timezone={user.timezone} appearance={user.appearance} palette={user.palette ?? "sage"} locale={user.locale}
         dailyGoal={user.daily_goal} weeklyGoal={user.weekly_goal} isPublic={user.is_public} showActivity={user.show_activity} prefs={user.notification_prefs ?? {}}
         planName={shell.plan.name} emailEnabled={emailConfigured()}
         emailPrefs={user.email_prefs ?? {}} personalizationSaved={sp.saved === "personalization"} personalization={user.onboarding && !(user.onboarding as { skipped?: boolean }).skipped && Object.keys(user.onboarding).length ? summary(user.onboarding as Onboarding, to) : ""} />

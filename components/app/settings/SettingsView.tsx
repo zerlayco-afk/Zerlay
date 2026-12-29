@@ -81,7 +81,7 @@ export function SettingsView(p: Props) {
           <Field label={t("theme")} htmlFor="appearance"><Select id="appearance" name="appearance" defaultValue={p.appearance}><option value="dark">{t("dark")}</option><option value="light">{t("light")}</option><option value="system">{t("system")}</option></Select></Field>
           <fieldset className="sm:col-span-2 lg:col-span-3" data-testid="palette-picker">
             <legend className="mb-2 text-[13px] font-medium text-fg-2">{t("palette")}</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
               {PALETTES.map((pl) => (
                 <label key={pl.id} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2 text-[13px] transition hover:border-line-strong has-[:checked]:border-violet has-[:checked]:bg-violet/10 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-violet-2">
                   <input type="radio" name="palette" value={pl.id} defaultChecked={p.palette === pl.id} className="sr-only"
