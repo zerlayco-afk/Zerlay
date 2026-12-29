@@ -4,7 +4,7 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql } from "@/lib/server/db";
-import { ActionError, actionUser } from "@/lib/server/auth";
+import { ActionError, actionUser, noAccount } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { notify } from "@/lib/server/notify";
 import { act } from "./result";
@@ -18,7 +18,7 @@ const refresh = () => { revalidatePath("/app/settings"); revalidatePath("/app/pa
 export async function createParentInvite() {
   return act(async () => {
     const u = await actionUser();
-    if (u.is_demo) throw new ActionError("Demo accounts can’t invite a parent. Create a free account first.");
+    if (noAccount(u)) throw new ActionError("Guest and demo accounts can’t invite a parent. Create a free account first.");
     return sql.begin(async (tx) => {
       const [{ n }] = await tx<{ n: number }[]>`
         select count(*)::int as n from parent_links where student_id = ${u.id} and (status in ('pending', 'active') or (status = 'invited' and expires_at > now()))`;
@@ -39,7 +39,7 @@ export async function createParentInvite() {
 export async function acceptParentCode(input: string) {
   return act(async () => {
     const u = await actionUser();
-    if (u.is_demo) throw new ActionError("Demo accounts can’t link to a student. Create a free account first.");
+    if (noAccount(u)) throw new ActionError("Guest and demo accounts can’t link to a student. Create a free account first.");
     const code = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{8}$/, "The code has 8 letters and numbers.").parse(input.replace(/[\s-]/g, ""));
     if (!(await rateLimit(`parent-code:${u.id}`, 10, 3600))) throw new ActionError("Too many attempts. Try again in an hour.");
     const r = await sql.begin(async (tx) => {

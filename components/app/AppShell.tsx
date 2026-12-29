@@ -1,5 +1,6 @@
 "use client";
 
+import { LaterBuddy } from "@/components/later/LaterBuddy";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
@@ -72,19 +73,19 @@ export function navFor(type: AccountType): { group: string; items: NavItem[] }[]
 
 export const NAV = navFor("personal");
 
-/** Phone tab bar: four tabs and "More". */
+/** Phone tab bar: five tabs and "More" (everything else lives there). */
 function mobileTabs(): NavItem[] {
-  return [I.home, I.tasks, { ...I.focus, label: "tabFocus" }, I.galaxy];
+  return [I.home, I.tasks, { ...I.coach, label: "tabCoach" }, { ...I.focus, label: "tabFocus" }, I.galaxy];
 }
 
 type ShellProps = {
   children: ReactNode;
   /** Page language (en, az, ru); sets lang on the app root for screen readers and hyphenation. */
   locale?: string;
-  user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean; demoHours?: number | null; accountType?: AccountType };
+  user: { name: string; username: string; isAdmin: boolean; xp: number; streak: number; tier: string; level: number; levelName: string; levelProgress: number; unread: number; verified: boolean; demoHours?: number | null; accountType?: AccountType; guest?: boolean };
   avatar?: Record<string, unknown>;
   frame?: Record<string, unknown>;
-  theme: { appearance: string; accent?: string; bg?: string; compact: boolean; confetti: boolean };
+  theme: { appearance: string; palette?: string; accent?: string; bg?: string; compact: boolean; confetti: boolean };
   focus?: FocusSession | null;
 };
 
@@ -103,10 +104,10 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
   const tabs = mobileTabs();
 
   return (
-    <div lang={locale} className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null ? "0px" : "37px" }} data-theme={theme.appearance} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
+    <div lang={locale} className="zapp relative min-h-dvh" style={{ ["--banner-h" as string]: user.verified && user.demoHours == null && !user.guest ? "0px" : "37px" }} data-theme={theme.appearance} data-palette={theme.palette} data-accent={theme.accent} data-bg={theme.bg} data-density={theme.compact ? "compact" : undefined}>
       <div className="zapp-bg" aria-hidden="true" />
       <HtmlLang lang={locale} />
-      <RewardProvider confetti={theme.confetti}>
+      <RewardProvider confetti={theme.confetti} guest={user.guest}>
         <FocusWatcher initial={focus ?? null} />
         {/* Sidebar (desktop) */}
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-ink-900/80 backdrop-blur-xl lg:flex">
@@ -168,9 +169,13 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
             </Link>
             <LanguageSwitch locale={locale} label={n("language")} className="max-sm:hidden" />
             <NotificationBell unread={user.unread} />
-            <UserMenu name={user.name} username={user.username} avatar={avatar} frame={frame} />
+            <UserMenu name={user.name} username={user.username} avatar={avatar} frame={frame} guest={user.guest} />
           </div>
-          {user.demoHours != null ? (
+          {user.guest ? (
+            <div className="border-t border-line bg-violet/[0.08] px-4 py-2 text-center text-[12.5px] text-fg-2 lg:pl-[248px]" data-testid="guest-banner">
+              <span className="max-sm:hidden">{t("guestLong")} </span><span className="sm:hidden">{t("guestShort")} </span><Link href="/signup" className="font-medium text-violet-3 underline underline-offset-2">{t("createAccount")}</Link>
+            </div>
+          ) : user.demoHours != null ? (
             <div className="border-t border-line bg-violet/[0.08] px-4 py-2 text-center text-[12.5px] text-fg-2 lg:pl-[248px]">
               <span className="max-sm:hidden">{t("demoLong", { hours: user.demoHours })} </span><span className="sm:hidden">{t("demoShort", { hours: user.demoHours })} </span><Link href="/signup" className="font-medium text-violet-3 underline underline-offset-2">{t("createAccount")}</Link>
             </div>
@@ -182,24 +187,26 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
         </header>
 
         <main id="main" className={`relative z-10 lg:pl-[248px]`}>
-          <div className={`mx-auto max-w-[1240px] px-4 pb-28 pt-6 sm:px-6 lg:pb-12 ${theme.compact ? "[&_.rounded-2xl]:rounded-xl" : ""}`}>{children}</div>
+          <div className={`mx-auto max-w-[1240px] px-4 pb-44 pt-6 sm:px-6 lg:pb-28 ${theme.compact ? "[&_.rounded-2xl]:rounded-xl" : ""}`}>{children}</div>
         </main>
+
+        <LaterBuddy />
 
         {/* Mobile tab bar */}
         <nav aria-label={n("appNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-6">
             {tabs.map(({ href, label, icon: Icon }) => {
               const active = isActive(path, href);
               return (
                 <li key={href}>
-                  <Link href={href} aria-current={active ? "page" : undefined} className={`flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] ${active ? "text-violet-3" : "text-muted"}`}>
+                  <Link href={href} aria-current={active ? "page" : undefined} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-center text-[10.5px] leading-tight ${active ? "text-violet-3" : "text-muted"}`}>
                     <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />{n(label)}
                   </Link>
                 </li>
               );
             })}
             <li>
-              <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-controls="more-sheet" className="flex w-full flex-col items-center gap-0.5 py-2.5 text-[10.5px] text-muted">
+              <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} aria-controls="more-sheet" className="flex min-h-12 w-full flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-[10.5px] leading-tight text-muted">
                 <Menu className="size-5" strokeWidth={1.8} aria-hidden="true" />{n("more")}
               </button>
             </li>
@@ -307,7 +314,7 @@ function NotificationBell({ unread }: { unread: number }) {
   );
 }
 
-function UserMenu({ name, username, avatar, frame }: { name: string; username: string; avatar?: Record<string, unknown>; frame?: Record<string, unknown> }) {
+function UserMenu({ name, username, avatar, frame, guest }: { name: string; username: string; avatar?: Record<string, unknown>; frame?: Record<string, unknown>; guest?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const t = useTranslations("shell");
@@ -332,9 +339,11 @@ function UserMenu({ name, username, avatar, frame }: { name: string; username: s
             <Link key={href} href={href} onClick={() => setOpen(false)} className="block px-4 py-2 text-[13.5px] text-fg-2 hover:bg-fg/[0.05] hover:text-fg">{label}</Link>
           ))}
           <div className="my-1 border-t border-line" />
-          <form action={logout}>
+          {guest ? (
+            <Link href="/signup" onClick={() => setOpen(false)} className="block px-4 py-2 text-[13.5px] font-medium text-violet-3 hover:bg-fg/[0.05]">{t("createAccount")}</Link>
+          ) : <form action={logout}>
             <button type="submit" className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13.5px] text-fg-2 hover:bg-fg/[0.05] hover:text-fg"><LogOut className="size-4" />{t("account.signOut")}</button>
-          </form>
+          </form>}
         </div>
       ) : null}
     </div>

@@ -100,7 +100,7 @@ const q = (s) => execSync(`${process.env.TEST_PSQL || 'psql -h 127.0.0.1 -p 5433
   ok('Phone: Solar System is above the object list', listY !== null && solarY < listY, `${solarY} < ${listY}`);
   ok('Phone: no horizontal scroll on galaxy', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const tabs = (await mp.locator('nav[aria-label] >> visible=true').last().locator('a, button').allInnerTexts()).map((s) => s.trim());
-  ok('Phone tab bar: Home, Tasks, Focus, Galaxy, More', tabs.join('|') === 'Home|Tasks|Focus|Galaxy|More', tabs.join('|'));
+  ok('Phone tab bar: Home, Tasks, Coach, Focus, Galaxy, More', tabs.join('|') === 'Home|Tasks|Coach|Focus|Galaxy|More', tabs.join('|'));
   await mp.goto(B + '/app'); await mp.waitForLoadState('networkidle');
   ok('Phone: no horizontal scroll on Home', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const hero = await mp.locator('[data-testid=start-focus]').boundingBox();

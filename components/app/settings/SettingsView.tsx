@@ -1,5 +1,6 @@
 "use client";
 
+import { PALETTES, type PaletteId } from "@/lib/palettes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition, type FormEvent } from "react";
@@ -11,7 +12,7 @@ import { changePassword, resendVerification, signOutEverywhere } from "@/lib/act
 import { NOTIFICATION_TYPES, notificationEnabled } from "@/lib/notification-types";
 
 type Props = {
-  email: string; verified: boolean; username: string; timezone: string; appearance: "dark" | "light" | "system"; locale: string;
+  email: string; verified: boolean; username: string; timezone: string; appearance: "dark" | "light" | "system"; palette: string; locale: string;
   dailyGoal: number; weeklyGoal: number; isPublic: boolean; showActivity: boolean; prefs: Record<string, boolean>; planName: string; emailEnabled: boolean;
   emailPrefs: { weekly_summary?: boolean; product_updates?: boolean }; personalizationSaved: boolean; personalization: string;
 };
@@ -40,7 +41,7 @@ export function SettingsView(p: Props) {
   function savePrefs(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    start(async () => done(await updatePreferences({ timezone: String(f.get("tz")), appearance: f.get("appearance") as Props["appearance"], locale: String(f.get("lang")) as "en" | "az" | "ru", dailyGoal: Number(f.get("daily")), weeklyGoal: Number(f.get("weekly")) }), t("prefSaved")));
+    start(async () => done(await updatePreferences({ timezone: String(f.get("tz")), appearance: f.get("appearance") as Props["appearance"], palette: (f.get("palette") as PaletteId | null) ?? undefined, locale: String(f.get("lang")) as "en" | "az" | "ru", dailyGoal: Number(f.get("daily")), weeklyGoal: Number(f.get("weekly")) }), t("prefSaved")));
   }
 
   return (
@@ -78,6 +79,21 @@ export function SettingsView(p: Props) {
         <CardHeader id="s-pref" title={t("pref")} subtitle={t("prefSub")} />
         <form onSubmit={savePrefs} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("theme")} htmlFor="appearance"><Select id="appearance" name="appearance" defaultValue={p.appearance}><option value="dark">{t("dark")}</option><option value="light">{t("light")}</option><option value="system">{t("system")}</option></Select></Field>
+          <fieldset className="sm:col-span-2 lg:col-span-3" data-testid="palette-picker">
+            <legend className="mb-2 text-[13px] font-medium text-fg-2">{t("palette")}</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {PALETTES.map((pl) => (
+                <label key={pl.id} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 py-2 text-[13px] transition hover:border-line-strong has-[:checked]:border-violet has-[:checked]:bg-violet/10 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-violet-2">
+                  <input type="radio" name="palette" value={pl.id} defaultChecked={p.palette === pl.id} className="sr-only"
+                    onChange={(e) => e.currentTarget.closest(".zapp")?.setAttribute("data-palette", pl.id)} />
+                  <span className="flex shrink-0 overflow-hidden rounded-full border border-line-strong" aria-hidden="true">
+                    {pl.swatch.map((c) => <span key={c} className="block size-4" style={{ background: c }} />)}
+                  </span>
+                  <span className="truncate">{t(`pal.${pl.id}`)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <Field label={t("tz")} htmlFor="tz"><Select id="tz" name="tz" defaultValue={p.timezone}>{zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}</Select></Field>
           <Field label={t("lang")} htmlFor="lang" hint={t("langHint")} className="sm:col-span-2 lg:col-span-1"><Select id="lang" name="lang" defaultValue={["en", "az", "ru"].includes(p.locale) ? p.locale : "en"}><option value="en" lang="en">English</option><option value="az" lang="az">Azərbaycan dili</option><option value="ru" lang="ru">Русский</option></Select></Field>
           <Field label={t("daily")} htmlFor="daily"><Input id="daily" name="daily" type="number" min={1} max={20} defaultValue={p.dailyGoal} /></Field>

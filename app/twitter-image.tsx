@@ -13,7 +13,7 @@ export default async function OgImage() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72,
-        backgroundColor: "#05060b", backgroundImage: "radial-gradient(circle at 85% 10%, rgba(139,92,246,0.45), rgba(5,6,11,0) 60%)", color: "#f3f3f7" }}>
+        backgroundColor: "#0b1120", backgroundImage: "radial-gradient(circle at 85% 10%, rgba(118,87,246,0.45), rgba(11,17,32,0) 60%)", color: "#f3f3f7" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div style={{ width: 72, height: 72, borderRadius: 20, background: "#000", border: "1px solid rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -23,7 +23,7 @@ export default async function OgImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 78, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>Stop procrastinating.</div>
-          <div style={{ fontSize: 78, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, color: "#c4b5fd" }}>Start executing.</div>
+          <div style={{ fontSize: 78, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, color: "#b9a9fb" }}>Start executing.</div>
           <div style={{ marginTop: 28, fontSize: 30, color: "#9d9184" }}>Your AI-powered productivity companion</div>
         </div>
       </div>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { LaterInline } from "@/components/later/LaterInline";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
@@ -16,6 +18,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CoachPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
   const { q } = await searchParams;
+  if (user.is_guest) {
+    const t = await getTranslations("coach");
+    return (
+      <section data-testid="coach-guest" className="mx-auto mt-6 max-w-lg rounded-2xl border border-violet/25 bg-gradient-to-br from-violet/[0.14] via-ink-900 to-ink-900 p-6 text-center sm:p-8">
+        <span className="mx-auto flex justify-center"><LaterInline size={96} center /></span>
+        <h1 className="mt-4 text-[22px] font-semibold tracking-tight">{t("guestT")}</h1>
+        <p className="mt-2 text-[14px] text-fg-2">{t("guestS")}</p>
+        <Link href="/signup" className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-b from-violet-2 to-violet text-[15px] font-semibold text-on-accent transition hover:brightness-110">{t("guestBtn")}</Link>
+        <p className="mt-3 text-[12.5px] text-muted">{t("guestKeep")}</p>
+      </section>
+    );
+  }
   const ent = await getEntitlements(user.id);
   const [messages, used, ctx, classes] = await Promise.all([
     sql<CoachMessage[]>`

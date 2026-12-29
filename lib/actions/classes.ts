@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql, type Db } from "@/lib/server/db";
 import { awardHomeworkFeedback, awardHomeworkSubmit } from "@/lib/server/engine";
-import { ActionError, actionUser } from "@/lib/server/auth";
+import { ActionError, actionUser, noAccount } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { notify } from "@/lib/server/notify";
 import { deliver } from "@/lib/server/classes";
@@ -43,7 +43,7 @@ const ClassInput = z.object({
 export async function createClass(input: z.input<typeof ClassInput>) {
   return act(async () => {
     const u = await actionUser();
-    if (u.is_demo) throw new ActionError("Demo accounts can’t create classes. Create a free account first.");
+    if (noAccount(u)) throw new ActionError("Guest and demo accounts can’t create classes. Create a free account first.");
     if (u.account_type !== "teacher") throw new ActionError("Only teacher accounts can create classes. Switch your account type to Teacher in Settings.");
     const v = ClassInput.parse(input);
     const id = await sql.begin(async (tx) => {
@@ -131,7 +131,7 @@ export async function deleteClass(classId: string) {
 export async function joinClass(rawCode: string) {
   return act(async () => {
     const u = await actionUser();
-    if (u.is_demo) throw new ActionError("Demo accounts can’t join classes. Create a free account first.");
+    if (noAccount(u)) throw new ActionError("Guest and demo accounts can’t join classes. Create a free account first.");
     const code = z.string().trim().regex(/^\d{6}$/, "Class codes have 6 digits.").parse(rawCode.replace(/\s/g, ""));
     // Slows down guessing codes: 10 tries per hour.
     if (!(await rateLimit(`join-class:${u.id}`, 10, 3600))) throw new ActionError("Too many attempts. Try again in an hour.");

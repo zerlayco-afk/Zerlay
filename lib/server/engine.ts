@@ -58,6 +58,9 @@ export async function awardXp(
   opts: { competitive?: boolean; meta?: Record<string, unknown>; day?: string; label?: string; reward?: Reward; lifetime?: boolean } = {},
 ): Promise<boolean> {
   if (amount <= 0) return false;
+  // Guests earn no XP: every reward needs a real account (one check here covers every source).
+  const [g] = await tx<{ is_guest: boolean }[]>`select is_guest from users where id = ${userId}`;
+  if (!g || g.is_guest) return false;
   const rows = await tx`
     insert into xp_transactions (user_id, amount, reason, ref_key, competitive, meta)
     values (${userId}, ${amount}, ${reason}, ${refKey}, ${opts.competitive ?? true}, ${tx.json((opts.meta ?? {}) as never)})

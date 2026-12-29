@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage() {
   const current = await getUser();
-  if (current && !current.is_demo) redirect("/app");
+  if (current && !current.is_demo && !current.is_guest) redirect("/app");
   const [t, locale] = await Promise.all([getTranslations("auth"), getLocale()]);
   return (
     <AuthCard title={t("loginH")} subtitle={t("loginS")} footer={<>{t("newTo")} <Link href="/signup" className="font-medium text-violet-3 hover:underline">{t("createFree")}</Link><span className="mx-1.5 text-subtle">·</span><Link href={`/demo?lang=${locale}`} className="font-medium text-violet-3 hover:underline">{t("demo")}</Link></>}>

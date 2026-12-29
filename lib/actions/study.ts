@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 import { sql } from "@/lib/server/db";
-import { ActionError, actionUser } from "@/lib/server/auth";
+import { ActionError, actionUser, noAccount } from "@/lib/server/auth";
 import { getEntitlements, requireFeature } from "@/lib/server/entitlements";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { aiConfigured, logAi, refundQuota, takeQuota } from "@/lib/server/ai";
@@ -21,7 +21,7 @@ const uuid = z.uuid("Invalid id.");
 const MAX_TESTS = 200, MAX_NOTES = 200, MAX_CARDS_PER_DECK = 1000;
 
 /** True when this user's request may call the paid model (demo accounts never do). */
-const canUseAi = (u: U) => aiConfigured() && !u.is_demo;
+const canUseAi = (u: U) => aiConfigured() && !noAccount(u);
 
 /** One AI request: rate limit, daily plan quota, refund on failure or refusal, friendly errors. */
 /** Runs an AI call under the daily quota. An answer served from the 24-hour cache (`cached`) costs nothing, so it gives the request back. */
@@ -68,7 +68,7 @@ export async function sendTutorMessage(input: { subject?: string; mode: TutorMod
     const { subject, mode, level, message } = TutorInput.parse(input);
     const ent = await getEntitlements(u.id);
     if ((level === "advanced" || mode === "practice" || mode === "next") && !ent.has("tutor_advanced")) await requireFeature(u.id, "tutor_advanced", "The advanced tutor (advanced level, practice exercises and “what next”)");
-    if (!canUseAi(u)) throw new ActionError(u.is_demo ? "The AI tutor is turned off for demo accounts. Create a free account to use it." : "The AI tutor isn’t available on this server yet: the AI service hasn’t been set up.");
+    if (!canUseAi(u)) throw new ActionError(u.is_guest ? "Create a free account to use the AI tutor. Your notes stay with you." : u.is_demo ? "The AI tutor is turned off for demo accounts. Create a free account to use it." : "The AI tutor isn’t available on this server yet: the AI service hasn’t been set up.");
     const history = await sql<{ role: "user" | "assistant"; content: string }[]>`
       select role, content from (select role, content, id from tutor_messages where user_id = ${u.id} and created_at > now() - interval '3 days' order by id desc limit 12) h order by id`;
     const weak = ent.has("weak_topics") ? (await recentWeakTopics(u.id)).map((t) => `${t.topic} (${t.pct}%)`) : [];
@@ -150,7 +150,7 @@ export async function createAiTest(input: z.input<typeof AiTestInput>) {
     await weeklyTests(u.id);
 
     if (!canUseAi(u)) {
-      if (material.length < 50) throw new ActionError(u.is_demo ? "AI tests are turned off for demo accounts. Paste some material or use a flashcard deck to make a test without AI." : "AI tests aren’t available on this server yet. Paste some material or use a flashcard deck to make a test without AI.");
+      if (material.length < 50) throw new ActionError(u.is_guest ? "Create a free account to make AI tests. You can still make a test from a flashcard deck." : u.is_demo ? "AI tests are turned off for demo accounts. Paste some material or use a flashcard deck to make a test without AI." : "AI tests aren’t available on this server yet. Paste some material or use a flashcard deck to make a test without AI.");
       const terms = extractTerms(material, 60);
       const qs = testFromCards(terms.map((t) => ({ front: t.term, back: t.definition })), v.count, Date.now() % 100000).map((q) => ({ ...q, topic: topic.slice(0, 60) || undefined }));
       if (qs.length < 3) throw new ActionError("Couldn’t find enough terms in this text to make a test without AI. Use lines like “Term - definition”.");

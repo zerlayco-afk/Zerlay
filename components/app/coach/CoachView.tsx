@@ -1,5 +1,6 @@
 "use client";
 
+import { LaterInline } from "@/components/later/LaterInline";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -190,9 +191,12 @@ export function CoachView({ messages, features, used, limit, aiOn, planName, ini
   return (
     <div className="flex h-[calc(100dvh-192px-var(--banner-h,0px))] min-h-[520px] flex-col lg:h-[calc(100dvh-130px-var(--banner-h,0px))]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-5 text-violet-3" />{t("title")}</h1>
-          <p className="text-[13px] text-muted">{aiOn ? t("left", { left: Math.max(0, limit - used), limit, plan: planName }) : t("offline")}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <LaterInline size={52} />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("titleLater")}</h1>
+            <p className="text-[13px] text-muted">{aiOn ? t("left", { left: Math.max(0, limit - used), limit, plan: planName }) : t("offline")}</p>
+          </div>
         </div>
         {messages.length ? <Button variant="ghost" size="sm" className="-ml-3 lg:ml-0" onClick={() => start(async () => { await clearCoachHistory(); router.refresh(); })}><Trash2 className="size-3.5" />{t("clear")}</Button> : null}
       </div>

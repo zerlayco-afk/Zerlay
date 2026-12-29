@@ -101,10 +101,10 @@ const signup = async (ctx, uname) => {
 
   // ---------- 4. Your place among all users ----------
   await p.goto(B + '/app/leaderboard'); await sleep(800);
-  const total = q(`select count(*) from users where disabled_at is null and not is_demo`);
+  const total = q(`select count(*) from users where disabled_at is null and not is_demo and not is_guest`);
   const place = await p.locator('#your-place').locator('xpath=..').textContent();
   ok('Leaderboard: your place card', (await p.locator('#your-place').count()) === 1 && /#\d+of/.test(place.replace(/\s/g, '')), place.slice(0, 120));
-  ok('Total counts every real user, not demos', place.replace(/[\s,]/g, '').includes(`of${total}`), `${total} | ${place.slice(0, 120)}`);
+  ok('Total counts every real user, not demos or guests', place.replace(/[\s,]/g, '').includes(`of${total}`), `${total} | ${place.slice(0, 120)}`);
   ok('Three period tiles', (await p.locator('ul[aria-label="Your place by period"] > li').count()) === 3);
   ok('Demo user is not on the global board', (await p.locator(`main >> text=Demo Student`).count()) === 0);
   await p.goto(B + '/app'); await sleep(600);

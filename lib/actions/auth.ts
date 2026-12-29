@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sql } from "@/lib/server/db";
 import {
-  ActionError, actionUser, clientIp, consumeAuthToken, createAuthToken, createSession, destroySession, hashPassword, verifyPassword,
+  ActionError, actionUser, clientIp, getUser, consumeAuthToken, createAuthToken, createSession, destroySession, hashPassword, verifyPassword,
 } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { appUrl, sendEmail, showDevLinks } from "@/lib/server/email";
@@ -48,8 +48,21 @@ export async function signup(input: z.input<typeof SignupInput>): Promise<Action
     const hash = await hashPassword(data.password);
     const locale = await visitorLocale();
     let userId: string;
+    // A guest who signs up keeps everything: their guest row becomes the real account.
+    const current = await getUser();
+    const guestId = current?.is_guest ? current.id : null;
     try {
-      userId = await sql.begin(async (tx) => {
+      userId = guestId ? await sql.begin(async (tx) => {
+        const [u] = await tx<{ id: string }[]>`
+          update users set email = ${data.email}, password_hash = ${hash}, username = ${data.username}, display_name = ${data.displayName},
+            timezone = ${tz}, role = ${admins.includes(data.email) ? "admin" : "user"}, locale = ${locale}, account_type = ${data.accountType},
+            is_guest = false, guest_expires_at = null, is_public = true, created_at = now()
+          where id = ${guestId} and is_guest returning id`;
+        if (!u) throw new ActionError("Your guest session has ended. Please try again.");
+        // Sign out the guest's other sessions; a fresh one is created below.
+        await tx`delete from sessions where user_id = ${u.id}`;
+        return u.id;
+      }) : await sql.begin(async (tx) => {
         const [u] = await tx<{ id: string }[]>`
           insert into users (email, password_hash, username, display_name, timezone, role, locale, account_type)
           values (${data.email}, ${hash}, ${data.username}, ${data.displayName}, ${tz}, ${admins.includes(data.email) ? "admin" : "user"}, ${locale}, ${data.accountType})

@@ -35,7 +35,7 @@ export function Hero() {
             </p>
 
             <div data-reveal style={{ ["--d" as string]: 3 }} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
-              <a href="/signup" className={buttonClass("primary", "md", "w-full sm:w-auto")}>
+              <a href="/start" className={buttonClass("primary", "md", "w-full sm:w-auto")}>
                 {t("start")} <ArrowRight className="size-4" />
               </a>
               <ButtonLink to="features" variant="ghost" className="w-full sm:w-auto">

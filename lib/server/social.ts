@@ -40,7 +40,7 @@ export async function leaderboard(userId: string, scope: Scope, period: Period, 
       group by x.user_id
     ), visible as (
       select s.user_id, s.xp from scores s join users u on u.id = s.user_id
-      where u.disabled_at is null and (not u.is_demo or u.id = ${userId}) and (
+      where u.disabled_at is null and (not u.is_demo and not u.is_guest or u.id = ${userId}) and (
         u.id = ${userId}
         ${memberIds ? sql`or true` : scope === "friends" ? sql`or u.show_activity` : sql`or (u.is_public and u.show_activity)`}
       )
@@ -68,7 +68,7 @@ export async function myStandings(userId: string): Promise<Standing[]> {
         select u.id, coalesce(sum(x.amount), 0)::int as xp
         from users u
         left join xp_transactions x on x.user_id = u.id and x.competitive and x.amount > 0 ${start ? sql`and x.created_at >= ${start}` : sql``}
-        where u.disabled_at is null and (not u.is_demo or u.id = ${userId})
+        where u.disabled_at is null and (not u.is_demo and not u.is_guest or u.id = ${userId})
         group by u.id
       ), me as (select xp from scores where id = ${userId})
       select (select count(*) from scores s, me where s.xp > me.xp)::int + 1 as rank,

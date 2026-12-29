@@ -50,7 +50,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <nav className="flex items-center gap-2 text-[14px]">
             {user ? null : <LanguageSwitch locale={locale} label={tl("lang")} compact className="max-sm:!hidden" />}
             <ThemeToggle />
-            {user ? <Link href="/app" className="whitespace-nowrap rounded-full bg-fg px-4 py-2 font-medium text-ink-950">{t("openApp")}</Link> : <><Link href="/login" className="whitespace-nowrap px-3 py-2 text-muted hover:text-fg">{t("signIn")}</Link><Link href="/signup" className="whitespace-nowrap rounded-full bg-fg px-4 py-2 font-medium text-ink-950 max-sm:hidden">{t("startFree")}</Link></>}
+            {user ? <Link href="/app" className="whitespace-nowrap rounded-full bg-fg px-4 py-2 font-medium text-ink-950">{t("openApp")}</Link> : <><Link href="/login" className="whitespace-nowrap px-3 py-2 text-muted hover:text-fg">{t("signIn")}</Link><Link href="/start" className="whitespace-nowrap rounded-full bg-fg px-4 py-2 font-medium text-ink-950 max-sm:hidden">{t("startFree")}</Link></>}
           </nav>
         </Container>
       </header>

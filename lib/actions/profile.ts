@@ -1,5 +1,6 @@
 "use server";
 
+import { PALETTE_IDS } from "@/lib/palettes";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE } from "@/lib/i18n/messages";
@@ -47,6 +48,7 @@ const PrefsInput = z.object({
   timezone: z.string().refine(isValidTimezone, "Choose a valid timezone."),
   locale: z.enum(["en", "az", "ru"]).default("en"),
   appearance: z.enum(["dark", "light", "system"]),
+  palette: z.enum(PALETTE_IDS).optional(),
   dailyGoal: z.coerce.number().int().min(1).max(20),
   weeklyGoal: z.coerce.number().int().min(1).max(100),
 });
@@ -55,7 +57,7 @@ export async function updatePreferences(input: z.input<typeof PrefsInput>) {
   return act(async () => {
     const u = await actionUser();
     const d = PrefsInput.parse(input);
-    await sql`update users set timezone = ${d.timezone}, locale = ${d.locale}, appearance = ${d.appearance}, daily_goal = ${d.dailyGoal}, weekly_goal = ${d.weeklyGoal} where id = ${u.id}`;
+    await sql`update users set timezone = ${d.timezone}, locale = ${d.locale}, appearance = ${d.appearance}, palette = coalesce(${d.palette ?? null}, palette), daily_goal = ${d.dailyGoal}, weekly_goal = ${d.weeklyGoal} where id = ${u.id}`;
     // Mirror the language in a cookie so signed-out pages (login, reset) use it too.
     (await cookies()).set(LOCALE_COOKIE, d.locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     revalidatePath("/app", "layout");

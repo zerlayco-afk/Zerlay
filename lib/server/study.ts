@@ -145,7 +145,7 @@ export async function streakLeague(userId: string) {
   return sql<{ id: string; display_name: string; points: number; me: boolean; rank: number }[]>`
     with ranked as (
       select id, display_name, current_streak as points, id = ${userId} as me, rank() over (order by current_streak desc)::int as rank
-      from users where id = ${userId} or (is_public and not is_demo and current_streak > 0))
+      from users where id = ${userId} or (is_public and not is_demo and not is_guest and current_streak > 0))
     select * from ranked where rank <= 20 or me order by rank, display_name limit 21`;
 }
 
@@ -164,6 +164,6 @@ export async function studyLeague(userId: string, tz: string, monday: string) {
       select u.id, u.display_name, u.username, coalesce(t.points, 0) as points, u.id = ${userId} as me,
         rank() over (order by coalesce(t.points, 0) desc)::int as rank
       from users u left join tot t on t.user_id = u.id
-      where u.id = ${userId} or (u.is_public and not u.is_demo and t.points > 0))
+      where u.id = ${userId} or (u.is_public and not u.is_demo and not u.is_guest and t.points > 0))
     select * from ranked where rank <= 20 or me order by rank, username limit 21`;
 }

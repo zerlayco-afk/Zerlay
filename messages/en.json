@@ -582,7 +582,9 @@
       "pricing": "Plans & pricing",
       "website": "ZERLAY website",
       "signOut": "Sign out"
-    }
+    },
+    "guestLong": "You’re using ZERLAY as a guest. Create an account to use the AI coach and earn XP.",
+    "guestShort": "Guest mode."
   },
   "levels": {
     "1": "Beginner",
@@ -714,7 +716,17 @@
     "noNextSub": "Start a 25-minute focus session, or add a task first.",
     "yourProgress": "Your progress",
     "weekEmpty": "Finish a task and your week shows up here.",
-    "challengesTry": "Challenges to try"
+    "challengesTry": "Challenges to try",
+    "moreHome": "More on home",
+    "askTitle": "Ask the AI coach",
+    "askSub": "Tell it what you need to do. It makes a plan you can start right away.",
+    "askGuest": "The AI coach plans your day and breaks big tasks into small steps. Create a free account to use it.",
+    "askSignup": "Create a free account",
+    "askPlaceholder": "For example: help me plan my day",
+    "askSend": "Ask",
+    "ask1": "Plan my day",
+    "ask2": "Break a task into steps",
+    "ask3": "Where should I start?"
   },
   "task": {
     "due": {
@@ -1079,7 +1091,15 @@
     "typeT": "Account type",
     "typeSub": "Changes your home page and menu. Nothing is deleted.",
     "typeSave": "Save account type",
-    "typeSaved": "Account type saved."
+    "typeSaved": "Account type saved.",
+    "palette": "Colour palette",
+    "pal": {
+      "momentum": "Momentum",
+      "midnight": "Midnight",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "sunset": "Sunset"
+    }
   },
   "xp": {
     "title": "XP & focus",
@@ -1729,7 +1749,12 @@
       "createClass": "Create class “{name}”",
       "template": "Apply template “{item}” to {cls}"
     },
-    "stepMin": "{n} min"
+    "stepMin": "{n} min",
+    "guestT": "The AI coach needs an account",
+    "guestS": "Create a free account to plan your day with the AI coach, break tasks into steps and earn XP.",
+    "guestBtn": "Create a free account",
+    "guestKeep": "Your tasks and focus history stay with you.",
+    "titleLater": "Later, your AI coach"
   },
   "auth": {
     "tagline": "Zero delay. Real progress.",
@@ -1804,7 +1829,12 @@
       "personalD": "Tasks, projects, focus and coaching.",
       "hint": "You can change this later in Settings."
     },
-    "loginD": "Sign in to ZERLAY to plan your day, focus and track your progress."
+    "loginD": "Sign in to ZERLAY to plan your day, focus and track your progress.",
+    "guestT": "Start free",
+    "guestS": "Opening ZERLAY for you. No sign-up needed to start.",
+    "guestNote": "Plan tasks and focus right away. Create a free account later to use the AI coach and earn XP. Guest data is kept for 30 days after your last visit.",
+    "guestGo": "Open ZERLAY",
+    "guestHave": "Already have an account?"
   },
   "rw": {
     "project": "Project completed: {name}",
@@ -1837,7 +1867,9 @@
     "cont": "Continue",
     "idleNone": "The tab was hidden for {n} min, so this session didn’t reach a reward tier. Keep ZERLAY open while you focus.",
     "idlePart": "The tab was hidden for {n} min, so the reward counts only the active minutes.",
-    "bonusPart": "Includes +{n} XP galaxy, plan and planet bonus (spendable, not counted on leaderboards)."
+    "bonusPart": "Includes +{n} XP galaxy, plan and planet bonus (spendable, not counted on leaderboards).",
+    "guestXp": "Nice work! No XP in guest mode",
+    "guestXpBody": "Create a free account to earn XP for every focus session."
   },
   "onb": {
     "role": {
@@ -3672,5 +3704,24 @@
     "saveNote": "Tasks and homework are saved. Decks and tests are not. Due dates become “days after you add it”.",
     "saved": "Template saved with {n, plural, one {# assignment} other {# assignments}}.",
     "savedSkipped": "Template saved with {n, plural, one {# assignment} other {# assignments}}. {skipped, plural, one {# deck or test was} other {# decks or tests were}} not included."
+  },
+  "later": {
+    "name": "Later · your coach",
+    "aria": "Later, your AI coach. Tap for a motivating line",
+    "talk": "Talk to Later",
+    "another": "Another line",
+    "close": "Close",
+    "q1": "Later? Nope. Let’s do 5 minutes now.",
+    "q2": "Big task? Make it small. One step.",
+    "q3": "I eat excuses. Feed me a finished step instead.",
+    "q4": "You don’t need to feel ready. You need to start.",
+    "q5": "“Tomorrow” is my favourite word. Prove me wrong today.",
+    "q6": "Phone face down. Timer on. Go.",
+    "q7": "Done is better than perfect.",
+    "q8": "Start ugly. Fix it later. Wait, that’s me.",
+    "q9": "Two minutes of work beats two hours of worrying.",
+    "q10": "Every step you finish makes me smaller.",
+    "q11": "Pick the easiest step and do just that one.",
+    "q12": "Future you says thank you."
   }
 }

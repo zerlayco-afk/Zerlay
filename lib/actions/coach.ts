@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 import { sql } from "@/lib/server/db";
-import { ActionError, actionUser } from "@/lib/server/auth";
+import { ActionError, actionUser, noAccount } from "@/lib/server/auth";
 import { getEntitlements } from "@/lib/server/entitlements";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { aiConfigured, buildContext, logAi, offlineNextStep, offlinePlan, refundQuota, runCoach, runNextStep, takeQuota, type CoachAction, type CoachOutput, type NextStep } from "@/lib/server/ai";
@@ -71,6 +71,7 @@ async function pointables(userId: string, open: { id: string; title: string }[],
 export async function sendCoachMessage(input: { message?: string; quick?: string }) {
   return act(async () => {
     const u = await actionUser();
+    if (u.is_guest) throw new ActionError("Create a free account to use the AI coach. Your tasks stay with you.");
     const quick = input.quick ? QUICK[input.quick] : undefined;
     if (input.quick && !quick) throw new ActionError("Unknown action.");
     const message = quick ? quick.prompt : z.string().trim().min(1, "Write a message first.").max(2000, "Keep messages under 2,000 characters.").parse(input.message ?? "");
@@ -95,7 +96,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
     let remaining: number | null = null;
 
     // Demo accounts never call the paid model: they get the built-in planner, so strangers trying the demo cost nothing.
-    if (aiConfigured() && !u.is_demo) {
+    if (aiConfigured() && !noAccount(u)) {
       remaining = await takeQuota(u.id, ctx.today, ent.plan.aiDaily);
       if (remaining === null) await logAi({ userId: u.id, kind, source: "ai", status: "quota" });
       if (remaining === null) throw new ActionError(`You’ve used all ${ent.plan.aiDaily} AI requests for today on the ${ent.plan.name} plan. They reset tomorrow, or upgrade for more.`);
@@ -131,6 +132,7 @@ export async function sendCoachMessage(input: { message?: string; quick?: string
 export async function acceptCoachPlan(messageId: string, indices: number[]) {
   return act(async () => {
     const u = await actionUser();
+    if (u.is_guest) throw new ActionError("Create a free account to use the AI coach. Your tasks stay with you.");
     const id = z.coerce.number().int().parse(messageId);
     const pick = z.array(z.number().int().min(0).max(20)).min(1, "Select at least one task.").parse(indices);
     const created = await sql.begin(async (tx) => {
@@ -181,7 +183,7 @@ export async function suggestNextStep(taskId: string) {
       select title, description, time_spent_sec / 60 as spent, estimate_min from tasks where id = ${id} and user_id = ${u.id} and parent_id is null`;
     if (!t) throw new ActionError("Task not found.");
     const steps = (await sql<{ title: string; status: string }[]>`select title, status from tasks where parent_id = ${id} and user_id = ${u.id} order by created_at`).map((x) => ({ title: x.title, done: x.status === "completed" }));
-    if (!aiConfigured() || u.is_demo) {
+    if (!aiConfigured() || noAccount(u)) {
       await logAi({ userId: u.id, kind: "next_step", source: "planner", status: "ok" });
       return { next: offlineNextStep({ title: t.title, steps }), source: "planner" as const };
     }
@@ -212,6 +214,7 @@ export async function suggestNextStep(taskId: string) {
 export async function applyCoachAction(messageId: string, index: number) {
   return act<ActionResult>(async () => {
     const u = await actionUser();
+    if (u.is_guest) throw new ActionError("Create a free account to use the AI coach. Your tasks stay with you.");
     const id = z.coerce.number().int().parse(messageId);
     const i = z.number().int().min(0).max(10).parse(index);
     if (!(await rateLimit(`coach-apply:${u.id}`, 20, 60))) throw new ActionError("You’re doing that very quickly. Wait a moment and try again.");

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Sparkles, Timer, Trophy, CalendarClock, ArrowRight, Zap, Crown, CheckCircle2 } from "lucide-react";
+import { Flame, Sparkles, Timer, Trophy, CalendarClock, ArrowRight, Zap, Crown, CheckCircle2, ChevronDown } from "lucide-react";
 import { requireUser } from "@/lib/server/auth";
 import { sql } from "@/lib/server/db";
 import { getShell } from "@/lib/server/queries";
@@ -16,6 +16,7 @@ import { TodayWidget, CustomizeDashboard, OneThing } from "@/components/app/dash
 import { CHALLENGES, HOURS } from "@/lib/onboarding";
 import { Target } from "lucide-react";
 import { RoleHome } from "@/components/app/dashboard/RoleHome";
+import { AskCoach } from "@/components/app/dashboard/AskCoach";
 import { getLocale, getTranslations } from "next-intl/server";
 import { catalogText } from "@/lib/i18n/catalog";
 import { intlLocale, levelKey } from "@/lib/i18n/locale";
@@ -122,30 +123,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <RoleHome type={user.account_type} userId={user.id} today={today} />
 
-      {/* 1 · What should I focus on next? One clear action, with XP and streak beside it. */}
-      {show("focus") ? (
-        <section aria-labelledby="w-focus" data-testid="focus-hero" className="relative mb-4 overflow-hidden rounded-2xl border border-violet/25 bg-gradient-to-br from-violet/[0.14] via-ink-900 to-ink-900 p-5 sm:p-6">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-violet/25 blur-3xl" />
-          <div className="relative flex flex-wrap items-center gap-x-6 gap-y-4">
-            <div className="min-w-0 flex-1 basis-[260px]">
-              <h2 id="w-focus" className="text-[13px] font-medium uppercase tracking-[0.14em] text-violet-3">{t("nextUp")}</h2>
-              <p className="mt-1.5 truncate text-[20px] font-semibold tracking-tight sm:text-[22px]">{nextTask ? nextTask.title : t("noNext")}</p>
-              <p className="mt-1 text-[13px] text-muted">{nextTask ? t("focusText") : t("noNextSub")}</p>
-            </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-              <Link href={nextTask ? `/app/focus?task=${nextTask.id}` : "/app/focus"} data-testid="start-focus"
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-violet-2 to-violet px-6 text-[15px] font-semibold text-on-accent shadow-[0_10px_30px_-12px_var(--color-violet)] transition hover:brightness-110 sm:flex-none">
-                <Timer className="size-[18px]" aria-hidden="true" />{t("startFocus")}
-              </Link>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {/* 1 · Ask the AI coach: the first thing on home. */}
+      <AskCoach guest={user.is_guest} />
 
+      {/* 2 · Today's tasks and one button to start focusing. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* 2 · What do I need to do today? */}
         {show("today") ? (
-          <Card className="flex flex-col p-5 lg:col-span-7 lg:min-h-[420px]" aria-labelledby="w-today">
+          <Card className="flex flex-col p-5 lg:col-span-7" aria-labelledby="w-today">
             <div className="mb-4 flex items-center gap-4">
               <Ring value={pct / 100} size={64} stroke={7}>
                 <span className="text-[13px] font-semibold tabular-nums">{pct}%</span>
@@ -154,13 +138,50 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <h2 id="w-today" className="text-[16px] font-semibold">{t("w.today")}</h2>
                 <p className="text-[13px] text-muted">{pendingToday ? t("left", { n: pendingToday }) : totalToday ? t("allDone") : t("nothingPlanned")} <span className="whitespace-nowrap">{t("goal", { goal: user.daily_goal })}</span></p>
               </div>
-              <Link href="/app/tasks?view=today" className="shrink-0 text-[12.5px] text-violet-3 hover:underline">{t("allTasks")}</Link>
+              <Link href="/app/tasks?view=today" className="-my-3 inline-flex min-h-11 shrink-0 items-center px-1 text-[12.5px] text-violet-3 hover:underline">{t("allTasks")}</Link>
             </div>
-            <TodayWidget tasks={todayTasks.slice(0, 8)} today={today} doneToday={counts.done} leftToday={pendingToday} />
+            <TodayWidget tasks={todayTasks.slice(0, 3)} today={today} doneToday={counts.done} leftToday={pendingToday} />
           </Card>
         ) : null}
 
         <div className="flex flex-col gap-4 lg:col-span-5">
+      {show("focus") ? (
+            <section aria-labelledby="w-focus" data-testid="focus-hero" className="relative overflow-hidden rounded-2xl border border-violet/25 bg-gradient-to-br from-violet/[0.14] via-ink-900 to-ink-900 p-5 sm:p-6">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-violet/25 blur-3xl" />
+              <div className="relative flex flex-wrap items-center gap-x-6 gap-y-4">
+                <div className="min-w-0 flex-1 basis-[260px]">
+                  <h2 id="w-focus" className="text-[13px] font-medium uppercase tracking-[0.14em] text-violet-3">{t("nextUp")}</h2>
+                  <p className="mt-1.5 truncate text-[20px] font-semibold tracking-tight sm:text-[22px]">{nextTask ? nextTask.title : t("noNext")}</p>
+                  <p className="mt-1 text-[13px] text-muted">{nextTask ? t("focusText") : t("noNextSub")}</p>
+                </div>
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                  <Link href={nextTask ? `/app/focus?task=${nextTask.id}` : "/app/focus"} data-testid="start-focus"
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-violet-2 to-violet px-6 text-[15px] font-semibold text-on-accent shadow-[0_10px_30px_-12px_var(--color-violet)] transition hover:brightness-110 sm:flex-none">
+                    <Timer className="size-[18px]" aria-hidden="true" />{t("startFocus")}
+                  </Link>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          <Link href="/app/xp" data-testid="progress-strip" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-900 px-4 py-3 text-[13px] transition hover:border-violet/40">
+            <span className="min-w-0 truncate font-medium">{t("level", { level: shell.level.level, name: lvl(shell.level.level, shell.level.name) })}</span>
+            <span className="flex shrink-0 items-center gap-3 tabular-nums text-muted">
+              <span className="inline-flex items-center gap-1"><Flame className="size-3.5 text-z-orange" aria-hidden="true" />{shell.streak}</span>
+              <span className="inline-flex items-center gap-1"><Zap className="size-3.5 text-violet-3" aria-hidden="true" />{user.xp_balance.toLocaleString(loc)}</span>
+            </span>
+          </Link>
+        </div>
+      </div>
+
+      {/* 3 · Everything else, folded away so home stays simple. */}
+      <details className="group mt-6" data-testid="home-more">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-line px-4 py-2.5 text-[14px] font-medium text-fg-2 transition hover:border-line-strong hover:text-fg [&::-webkit-details-marker]:hidden">
+          {t("moreHome")}<ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="mt-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-12">
           {show("coach") ? (
             <Card className="relative overflow-hidden p-5" aria-labelledby="w-coach">
               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-violet/20 blur-3xl" />
@@ -202,7 +223,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {/* 3 · How much progress have I made? Everything else, quieter and lower down. */}
-      <h2 className="mb-3 mt-9 text-[13px] font-semibold uppercase tracking-[0.14em] text-subtle" id="your-progress">{t("yourProgress")}</h2>
+      <h2 className="mb-3 mt-6 text-[13px] font-semibold uppercase tracking-[0.14em] text-subtle" id="your-progress">{t("yourProgress")}</h2>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12" aria-labelledby="your-progress" role="region">
         {show("progress") ? (
           <Card className="flex flex-col justify-center p-5 lg:col-span-7" aria-labelledby="w-progress">
@@ -345,6 +366,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Card>
         ) : null}
       </div>
+        </div>
+      </details>
     </>
   );
 }

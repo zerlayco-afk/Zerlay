@@ -4,7 +4,7 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sql, type Db } from "@/lib/server/db";
-import { ActionError, actionUser } from "@/lib/server/auth";
+import { ActionError, actionUser, noAccount } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { notify } from "@/lib/server/notify";
 import { EDU_TRIAL_DAYS, SCHOOL_MAX_TEACHERS } from "@/lib/server/config";
@@ -31,7 +31,7 @@ async function freshInvite(db: Db): Promise<string> {
 
 async function teacherOnly() {
   const u = await actionUser();
-  if (u.is_demo) throw new ActionError("Demo accounts can’t use ZERLAY EDU. Create a free account first.");
+  if (noAccount(u)) throw new ActionError("Guest and demo accounts can’t use ZERLAY EDU. Create a free account first.");
   if (u.account_type !== "teacher") throw new ActionError("ZERLAY EDU is for teacher accounts. Switch your account type to Teacher in Settings.");
   return u;
 }

@@ -20,6 +20,7 @@ export type SessionUser = {
   email_verified_at: Date | null;
   timezone: string;
   appearance: "dark" | "light" | "system";
+  palette: string;
   avatar: string;
   xp_balance: number;
   xp_lifetime: number;
@@ -28,6 +29,8 @@ export type SessionUser = {
   last_active_day: string | null;
   streak_freezes: number;
   is_demo: boolean;
+  is_guest: boolean;
+  guest_expires_at: Date | null;
   demo_expires_at: Date | null;
   daily_goal: number;
   weekly_goal: number;
@@ -87,13 +90,18 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token || !process.env.DATABASE_URL) return null;
   const rows = await sql<SessionUser[]>`
-    select u.id, u.email::text as email, u.username::text as username, u.display_name, u.role, u.email_verified_at, u.timezone, u.appearance, u.avatar,
+    select u.id, u.email::text as email, u.username::text as username, u.display_name, u.role, u.email_verified_at, u.timezone, u.appearance, u.palette, u.avatar,
            u.xp_balance, u.xp_lifetime, u.current_streak, u.best_streak, u.last_active_day::text as last_active_day,
-           u.streak_freezes, u.is_demo, u.demo_expires_at, u.daily_goal, u.weekly_goal, u.is_public, u.show_activity, u.notification_prefs, u.dashboard_widgets, u.bio, u.locale, u.account_type, u.created_at,
+           u.streak_freezes, u.is_demo, u.demo_expires_at, u.is_guest, u.guest_expires_at, u.daily_goal, u.weekly_goal, u.is_public, u.show_activity, u.notification_prefs, u.dashboard_widgets, u.bio, u.locale, u.account_type, u.created_at,
            u.onboarding, u.onboarded_at, u.email_prefs
     from sessions s join users u on u.id = s.user_id
     where s.id = ${sha256(token)} and s.expires_at > now() and u.disabled_at is null`;
-  return rows[0] ?? null;
+  const u = rows[0] ?? null;
+  // A guest's 30 days count from their last visit: push the date forward, at most once a day.
+  if (u?.is_guest && (!u.guest_expires_at || u.guest_expires_at.getTime() < Date.now() + (GUEST_DAYS - 1) * 86_400_000)) {
+    await sql`update users set guest_expires_at = now() + make_interval(days => ${GUEST_DAYS}) where id = ${u.id}`.catch(() => {});
+  }
+  return u;
 });
 
 export async function requireUser(): Promise<SessionUser> {
@@ -103,6 +111,12 @@ export async function requireUser(): Promise<SessionUser> {
 }
 
 export class ActionError extends Error {}
+
+/** Guest accounts are kept this many days after the last visit. */
+export const GUEST_DAYS = 30;
+
+/** True for accounts that haven't signed up: demo and guest. They can't use AI, earn XP, join classes or pay. */
+export const noAccount = (u: { is_demo: boolean; is_guest?: boolean }) => u.is_demo || !!u.is_guest;
 
 /** For server actions: throws a user-facing error instead of redirecting. */
 export async function actionUser(): Promise<SessionUser> {

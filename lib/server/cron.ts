@@ -6,6 +6,7 @@ import { appUrl, emailConfigured, sendEmail } from "./email";
 import { addDays, localDay, weekStart } from "./time";
 import { settleExpiredFocus, settleFocusBets } from "./engine";
 import { cleanupDemoAccounts } from "./demo";
+import { cleanupGuestAccounts } from "./guest";
 
 const BATCH = 500;
 
@@ -105,7 +106,7 @@ export async function runDaily(opts: { forceWeekly?: boolean } = {}) {
   const [run] = await sql<{ id: string }[]>`insert into cron_runs (job) values ('daily') returning id::text as id`;
   const jobs: [string, () => Promise<unknown>][] = [
     ["expireOrders", expireOrders], ["endPrepaidPlans", endPrepaidPlans], ["renewalReminders", renewalReminders],
-    ["taskReminders", taskReminders], ["settleFocus", () => settleExpiredFocus()], ["settleBets", settleFocusBets], ["weeklyEmails", () => weeklyEmails(opts.forceWeekly)], ["cleanupDemos", cleanupDemoAccounts], ["cleanup", cleanup],
+    ["taskReminders", taskReminders], ["settleFocus", () => settleExpiredFocus()], ["settleBets", settleFocusBets], ["weeklyEmails", () => weeklyEmails(opts.forceWeekly)], ["cleanupDemos", cleanupDemoAccounts], ["cleanupGuests", cleanupGuestAccounts], ["cleanup", cleanup],
   ];
   const summary: Record<string, unknown> = {};
   let ok = true;

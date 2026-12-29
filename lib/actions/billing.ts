@@ -35,6 +35,7 @@ async function customerFor(u: { id: string; email: string; display_name: string 
 export async function startCheckout(input: z.input<typeof Plan>) {
   const me = await getUser();
   if (me?.is_demo) return { ok: false as const, error: "Payments are off in the demo. Create a free account to upgrade." };
+  if (me?.is_guest) return { ok: false as const, error: "Create a free account before you upgrade." };
   const mode = paymentMode();
   if (mode.kind === "prepaid") return startPrepaid(input);
   return startStripe(input);

@@ -1,19 +1,21 @@
-# ZERLAY design system — Midnight Violet
+# ZERLAY design system — Momentum
 
 ## Palette (tokens in `app/globals.css`)
 
-Midnight navy canvas, electric violet for actions and AI moments, cyan for highlights (XP, progress, galaxy). Token names `--color-violet*` hold the **accent**: violet by default, or the accent theme the user bought in the Store. Do not hard-code hex values in components; use tokens.
+Momentum palette: Deep Navy #111827 canvas, Electric Violet #7657F6 for actions and AI moments, cyan for highlights (XP, progress, galaxy). Token names `--color-violet*` hold the **accent**: violet by default, or the accent theme the user bought in the Store. Do not hard-code hex values in components; use tokens.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `ink-950` | #05060b | #f5f6fb | page background |
-| `ink-900` / `850` / `800` / `700` | #090b13 / #0d1019 / #121522 / #1a1e2e | #ffffff / #fbfbfe / #eceef6 / #dfe2ee | surfaces, raised surfaces |
-| `fg` / `fg-2` / `muted` / `subtle` | #f3f3f7 / #c9cad6 / #8a8ca0 / #868aa3 | #12131c / #2f3142 / #555872 / #5f637e | text levels (all ≥ 4.5:1 on surfaces) |
-| `violet` (accent) | #7c3aed | same | primary actions |
-| `violet-2` / `violet-3` / `violet-deep` | #8b5cf6 / #c4b5fd / #5b21b6 | — / #6d28d9 / — | gradients, accent text |
+| `ink-950` | #0b1120 | #f8fafc (Soft White) | page background |
+| `ink-900` / `850` / `800` / `700` | #111827 (Deep Navy) / #151d2e / #1a2233 / #232d40 | #ffffff / #fbfcfe / #f1f3f6 / #e5e7eb | surfaces, raised surfaces |
+| `fg` / `fg-2` / `muted` / `subtle` | #f8fafc / #e5e7eb / #9ca3af / #94a3b8 | #111827 / #374151 (Slate) / #4b5563 / #4b5563 | text levels (all ≥ 4.5:1 on surfaces) |
+| `violet` (accent) | #7657f6 (Electric Violet) | same | primary actions |
+| `violet-2` / `violet-3` / `violet-deep` | #8b72f8 / #b9a9fb / #5a3fd9 | — / #5b3fe0 / — | gradients, accent text |
 | `on-accent` | #ffffff (violet), #0b0716 on the lighter store accents | same | text on accent buttons |
 | `z-cyan` | #22d3ee | #0b5f73 | highlights: XP, progress, galaxy |
-| `z-green` / `z-pink` / `z-blue` / `z-orange` | #4ade80 / #f472b6 / #60a5fa / #fb923c | #166534 / #9d174d / #1d4ed8 / #9a3412 | status, charts |
+| `z-green` / `z-pink` / `z-blue` / `z-orange` | #a7f3d0 (Fresh Mint) / #f472b6 / #60a5fa / #fb923c | #047857 / #9d174d / #1d4ed8 / #9a3412 | status, charts |
+
+Light theme lines use Cool Grey #E5E7EB. Fresh Mint is too light for text on white, so light theme uses #047857 for success text.
 
 ## Where each theme applies
 
@@ -37,3 +39,12 @@ Timer and execution screens add the `calm` class: muted violet accent (#6d5bb5),
 - Primary button: gradient `violet-2 → violet`, `text-on-accent`.
 - 8-px spacing grid; cards `rounded-2xl`, 1-px `line` border.
 - Every layout is checked at 1440, 1280, 820 and 390 px, dark and light, with no sideways scroll, clipped text or overlapping controls.
+
+## Later, the coach character
+
+Later is ZERLAY's fluffy orange coach (`components/later`). He is drawn in SVG, not loaded as an image file, so he stays sharp at any size and needs no assets.
+- `Later`: the character. Eyes follow the pointer, he blinks and breathes. Moods: `happy`, `excited`, `worried`.
+- `LaterInline`: Later next to a heading. Tap him for a motivating line.
+- `LaterBuddy`: floats in the corner of every app page. Tap for a line and a "Talk to Later" button. Hidden on focus, execution and coach pages, so calm screens stay calm.
+- Lines live in `messages/*.json` under `later.q1`–`later.q12`.
+- All motion stops under `prefers-reduced-motion`.
