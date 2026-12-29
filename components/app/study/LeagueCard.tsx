@@ -17,7 +17,7 @@ export function LeagueCard({ study, streaks }: { study: Row[]; streaks: Row[] })
       <div role="tablist" aria-label={t("title")} className="mb-3 inline-flex rounded-full border border-line p-0.5 text-[12.5px]">
         {(["study", "streak"] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`rounded-full px-3 py-1 transition-colors ${tab === k ? "bg-fg text-ink-950" : "text-muted hover:text-fg"}`}>{t(`tab.${k}`)}</button>
+            className={`min-h-11 rounded-full px-3.5 py-1 transition-colors sm:min-h-0 ${tab === k ? "bg-fg text-ink-950" : "text-muted hover:text-fg"}`}>{t(`tab.${k}`)}</button>
         ))}
       </div>
       <ol className="space-y-1.5 text-[14px]" data-testid={`league-${tab}`}>

@@ -35,13 +35,15 @@ async function finishFocus(p, uid, taskId) {
     const startHref = await p.locator('main a:has-text("Start free")').first().getAttribute('href');
     ok('Landing "Start free" goes to /start, not the sign-up form', startHref === '/start', startHref);
     await p.locator('main a:has-text("Start free")').first().click();
-    await p.waitForURL(/\/app(\?|$)/, { timeout: 20000 });
+    await p.waitForURL(/\/app\/focus(\?|$)/, { timeout: 20000 });
+    ok('Start free opens the focus timer straight away', (await p.locator('[data-testid=focus-card] [role=timer]').count()) === 1);
     ok('Guest lands in the app without a form', /\/app/.test(p.url()) && !(await p.locator('#password').count()));
     const cookies = await c.cookies();
     const uid = q(`select s.user_id from sessions s join users u on u.id = s.user_id where u.is_guest order by s.created_at desc limit 1`);
     ok('A guest account exists, kept for 30 days', q(`select is_guest || ':' || (guest_expires_at between now() + interval '29 days' and now() + interval '31 days') from users where id='${uid}'`) === 'true:true');
     ok('Session cookie set', cookies.some((x) => /session/i.test(x.name)));
     ok('Guest banner offers an account', await p.locator('[data-testid=guest-banner] a[href="/signup"]').isVisible());
+    await p.goto(B + '/app'); await p.waitForLoadState('networkidle');
     ok('Home: AI coach card is first and asks a guest to sign up', await p.locator('[data-testid=ask-signup]').isVisible());
 
     // ---------------------------------------------------------------- Later, the coach character
@@ -206,7 +208,7 @@ async function finishFocus(p, uid, taskId) {
 
     // ---------------------------------------------------------------- phone: six buttons at the bottom
     const m = await mk({ width: 390, height: 844 });
-    await m.p.goto(B + '/start'); await m.p.waitForURL(/\/app(\?|$)/, { timeout: 20000 }); await m.p.waitForLoadState('networkidle');
+    await m.p.goto(B + '/start'); await m.p.waitForURL(/\/app\/focus(\?|$)/, { timeout: 20000 }); await m.p.goto(B + '/app'); await m.p.waitForLoadState('networkidle');
     const tabs = m.p.locator('nav.fixed.bottom-0 li');
     ok('Phone bar has 6 buttons, coach among them', (await tabs.count()) === 6 && (await m.p.locator('nav.fixed.bottom-0 a[href="/app/coach"]').count()) === 1);
     const small = await m.p.evaluate(() => [...document.querySelectorAll('nav.fixed.bottom-0 a, nav.fixed.bottom-0 button')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length);

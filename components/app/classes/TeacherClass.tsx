@@ -100,7 +100,7 @@ export function TeacherClass({ data, options, edu, templates }: { data: Data; op
 
   return (
     <>
-      <Link href="/app/classes" className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-3.5" aria-hidden="true" />{t("back")}</Link>
+      <Link href="/app/classes" className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-3.5" aria-hidden="true" />{t("back")}</Link>
       <PageHeader title={data.name} subtitle={<span className="inline-flex flex-wrap items-center gap-2">{data.subject ? <span>{data.subject}</span> : null}<Pill tone="violet">{t("youTeach")}</Pill>{data.archived ? <Pill>{t("archived")}</Pill> : null}</span>} />
       <nav aria-label={t("tabs.label")} className="-mx-1 mb-5 overflow-x-auto pb-1">
         <ul className="flex min-w-max gap-1 px-1" role="tablist">

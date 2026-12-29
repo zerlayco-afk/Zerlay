@@ -134,7 +134,7 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
         {PRESETS.map((m) => (
           <button key={m} type="button" aria-pressed={preset === m}
             onClick={() => { setPreset(m); reset(m); setJustDone(false); }}
-            className={`whitespace-nowrap rounded-md px-2 py-1.5 font-mono text-[11px] transition ${preset === m ? "bg-violet/20 text-violet-3" : "text-subtle hover:text-fg-2"}`}>
+            className={`min-h-11 whitespace-nowrap rounded-md px-3 py-1.5 font-mono text-[11px] transition sm:min-h-0 sm:px-2 ${preset === m ? "bg-violet/20 text-violet-3" : "text-subtle hover:text-fg-2"}`}>
             {u("m", { n: m })}
           </button>
         ))}

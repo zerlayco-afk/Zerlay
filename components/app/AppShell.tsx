@@ -46,10 +46,10 @@ const I = {
 } satisfies Record<string, NavItem>;
 
 export type AccountType = "student" | "teacher" | "personal" | "parent";
-/** Main menu: the same six everywhere, plus one item for the account type. */
+/** Main menu: the same six everywhere (Focus first: "Start" opens the timer), plus one item for the account type. */
 function mainItems(type: AccountType): NavItem[] {
   const role = type === "student" ? [I.study] : type === "teacher" ? [I.classes] : type === "parent" ? [I.parent] : [];
-  return [I.home, I.tasks, I.focus, I.coach, I.galaxy, I.store, ...role];
+  return [I.focus, I.home, I.tasks, I.coach, I.galaxy, I.store, ...role];
 }
 /** Secondary pages that a personal account rarely needs live under "More"; nothing is removed. */
 function moreItems(type: AccountType): NavItem[] {
@@ -75,7 +75,7 @@ export const NAV = navFor("personal");
 
 /** Phone tab bar: five tabs and "More" (everything else lives there). */
 function mobileTabs(): NavItem[] {
-  return [I.home, I.tasks, { ...I.coach, label: "tabCoach" }, { ...I.focus, label: "tabFocus" }, I.galaxy];
+  return [{ ...I.focus, label: "tabFocus" }, I.home, I.tasks, { ...I.coach, label: "tabCoach" }, I.galaxy];
 }
 
 type ShellProps = {
@@ -154,7 +154,7 @@ export function AppShell({ children, user, avatar, frame, theme, focus, locale =
         {/* Top bar */}
         <header className="sticky top-0 z-30 border-b border-line bg-ink-950/75 backdrop-blur-xl lg:pl-[248px]">
           <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-4 sm:px-6">
-            <Link href="/app" className="mr-auto flex items-center gap-2 lg:hidden" aria-label={n("homeLink")}><LogoMark size={28} /><span className="text-[13px] font-semibold tracking-[0.2em]">ZERLAY</span></Link>
+            <Link href="/app" className="mr-auto flex min-h-11 items-center gap-2 lg:hidden" aria-label={n("homeLink")}><LogoMark size={28} /><span className="text-[13px] font-semibold tracking-[0.2em]">ZERLAY</span></Link>
             <div className="mr-auto hidden min-w-0 items-center gap-3 lg:flex">
               <div className="w-44">
                 <div className="flex justify-between text-[11px] text-muted"><span>{t("level", { level: user.level, name: user.levelName })}</span><span>{Math.round(user.levelProgress * 100)}%</span></div>

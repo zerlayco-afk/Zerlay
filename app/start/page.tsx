@@ -12,10 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("guestT"), robots: { index: false } };
 }
 
-/** "Start free": opens the app straight away as a guest. Sign-up comes later, when it's needed. */
+/** "Start free": opens the focus timer straight away as a guest. Sign-up comes later, when it's needed. */
 export default async function StartPage() {
   if (!hasDatabase()) redirect("/signup");
-  if (await getUser()) redirect("/app");
+  if (await getUser()) redirect("/app/focus");
   const t = await getTranslations("auth");
   return (
     <AuthCard title={t("guestT")} subtitle={t("guestS")}

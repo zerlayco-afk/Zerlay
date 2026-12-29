@@ -64,7 +64,7 @@ export function StudentClass({ data }: { data: Data }) {
 
   return (
     <>
-      <Link href="/app/classes" className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-3.5" aria-hidden="true" />{t("back")}</Link>
+      <Link href="/app/classes" className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-3.5" aria-hidden="true" />{t("back")}</Link>
       <PageHeader title={data.name} subtitle={`${t("teacher", { name: data.teacher })}${data.subject ? ` · ${data.subject}` : ""}`}
         actions={<Button variant="secondary" size="sm" loading={pending} onClick={leave}>{data.status === "pending" ? t("cancelRequest") : t("leave")}</Button>} />
       {data.status === "pending" ? (

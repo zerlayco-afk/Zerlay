@@ -11,7 +11,7 @@ import { visitorLocale } from "@/lib/server/locale";
 /** "Start free": opens the app in a new guest account, no sign-up form (form action on /start). */
 export async function startGuest(formData: FormData) {
   if (!hasDatabase()) redirect("/signup");
-  if (await getUser()) redirect("/app");
+  if (await getUser()) redirect("/app/focus");
   const tz = String(formData.get("timezone") ?? "");
   let allowed = false;
   try { allowed = await rateLimit(`guest:${await clientIp()}`, 10, 3600); }
@@ -22,5 +22,5 @@ export async function startGuest(formData: FormData) {
   catch (e) { console.error("[guest]", e); }
   if (!userId) redirect("/signup");
   await createSession(userId);
-  redirect("/app?guest=1");
+  redirect("/app/focus?guest=1");
 }

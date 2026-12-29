@@ -173,7 +173,7 @@ export function DashboardPreview() {
             <span className="flex-1 truncate text-center text-xs text-muted">{t("chrome")}</span>
             <span className="hidden rounded-full border border-line-strong px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted sm:inline">{t("badge")}</span>
             <button type="button" onClick={resetDemo} data-testid="dash-reset" aria-label={t("resetLabel")}
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-line-strong px-2.5 text-[11px] text-fg-2 transition hover:border-violet/50 hover:text-fg">
+              className="inline-flex h-11 items-center gap-1 rounded-full border border-line-strong px-3 text-[11px] sm:h-7 sm:px-2.5 text-fg-2 transition hover:border-violet/50 hover:text-fg">
               <RotateCcw className="size-3" aria-hidden="true" /> {t("reset")}
             </button>
           </div>
@@ -253,9 +253,9 @@ export function DashboardPreview() {
                     <label htmlFor="dash-new-task" className="sr-only">{t("addLabel")}</label>
                     <input id="dash-new-task" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={70}
                       placeholder={t("addPh")}
-                      className="h-7 min-w-0 flex-1 bg-transparent text-[13px] text-fg placeholder:text-subtle focus:outline-none" />
+                      className="h-11 min-w-0 flex-1 bg-transparent sm:h-7 text-[13px] text-fg placeholder:text-subtle focus:outline-none" />
                     <button type="submit" disabled={!draft.trim()}
-                      className="h-7 shrink-0 rounded-lg bg-fg px-2.5 text-[12px] font-medium text-ink-950 transition disabled:opacity-30">{t("add")}</button>
+                      className="h-11 shrink-0 rounded-lg bg-fg px-3.5 sm:h-7 sm:px-2.5 text-[12px] font-medium text-ink-950 transition disabled:opacity-30">{t("add")}</button>
                   </form>
                 </section>
 
