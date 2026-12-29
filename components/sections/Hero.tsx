@@ -1,55 +1,61 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
-import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { ScrollLink } from "@/components/ui/ScrollLink";
 import { LogoScene } from "@/components/three/LogoScene";
 import { DashboardPreview } from "./DashboardPreview";
 
+/**
+ * First screen: a misty panel (pale blue mist in light mode, deep navy in dark mode) with soft mountains,
+ * with the headline on the left and the 3D ZERLAY logo on the right (above the text on phones).
+ */
 export function Hero() {
   const t = useTranslations("land.hero");
   const locale = useLocale();
   return (
-    <section id="home" aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-32">
-      {/* atmosphere */}
-      <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0 h-[900px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-280px] h-[700px] w-[1100px] max-w-[160vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(139,169,154,0.28),transparent)]" />
-
+    <section id="home" aria-labelledby="hero-title" className="relative pt-24 sm:pt-28">
       <Container className="relative">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-4">
-          <div className="order-2 text-center lg:order-1 lg:text-left">
-            <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-fg/[0.03] py-1 pl-1.5 pr-3.5 text-[13px] text-fg-2">
-              <span className="whitespace-nowrap rounded-full bg-violet/20 px-2 py-0.5 font-mono text-[11px] font-medium text-violet-3">{t("badge")}</span>
-              <span className="hidden sm:inline">{t("sub")}</span>
-            </p>
+        <div className="hero-mist relative overflow-hidden rounded-[28px] border border-line/70 px-5 py-8 text-fg shadow-[var(--card-shadow)] sm:rounded-[36px] sm:px-10 sm:py-12 lg:px-14 lg:py-16">
+          {/* soft misty mountains, like a watercolour */}
+          <svg aria-hidden="true" viewBox="0 0 1200 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] w-full">
+            <path d="M0 330 C180 280 300 300 430 250 C560 200 640 260 760 210 C860 170 900 90 1000 60 C1080 40 1140 70 1200 50 L1200 400 L0 400 Z" fill="color-mix(in srgb, #9fb2d3 38%, var(--color-ink-950))" opacity="0.9" />
+            <path d="M0 370 C160 340 320 350 480 320 C640 290 760 330 900 260 C1000 210 1080 150 1200 140 L1200 400 L0 400 Z" fill="color-mix(in srgb, #9fb2d3 62%, var(--color-ink-950))" opacity="0.85" />
+            <path d="M0 395 C240 380 520 390 760 372 C960 356 1080 330 1200 320 L1200 400 L0 400 Z" fill="var(--color-ink-950)" opacity="0.7" />
+          </svg>
 
-            <h1 id="hero-title" data-reveal style={{ ["--d" as string]: 1 }}
-              className="mt-6 text-[2.3rem] font-semibold leading-[1.04] min-[420px]:text-[2.75rem] tracking-[-0.04em] sm:text-6xl lg:text-[3.6rem] xl:text-[4.25rem]">
-              <span className="lg:whitespace-nowrap">{t("t1")}</span>
-              <br />
-              <span className="text-gradient lg:whitespace-nowrap">{t("t2")}</span>
-            </h1>
+          <div className="relative grid items-center gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+            <div className="text-center lg:text-left">
+              <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-ink-900/70 px-3.5 py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-fg-2">
+                {t("space")}
+              </p>
 
-            <p data-reveal style={{ ["--d" as string]: 2 }} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
-              {t("lead")}
-            </p>
+              <h1 id="hero-title" data-reveal style={{ ["--d" as string]: 1 }}
+                className="mt-6 text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.035em] min-[420px]:text-[2.7rem] sm:text-[3.4rem] lg:text-[3.5rem] xl:text-[4rem]">
+                <span className="block">{t("t1")}</span>
+                <span className="block text-violet-3">{t("t2")}</span>
+              </h1>
 
-            <div data-reveal style={{ ["--d" as string]: 3 }} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
-              <a href="/start" className={buttonClass("primary", "md", "w-full sm:w-auto")}>
-                {t("start")} <ArrowRight className="size-4" />
-              </a>
-              <ButtonLink to="features" variant="ghost" className="w-full sm:w-auto">
-                {t("explore")}
-              </ButtonLink>
+              <p data-reveal style={{ ["--d" as string]: 2 }} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
+                {t("lead")}
+              </p>
+
+              <div data-reveal style={{ ["--d" as string]: 3 }} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+                <a href="/start" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-violet px-7 text-[15px] font-semibold text-on-accent shadow-[0_12px_30px_-14px_var(--color-violet)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet sm:w-auto">
+                  {t("start")} <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+                <ScrollLink to="features" className="inline-flex h-12 w-full items-center justify-center rounded-full px-6 text-[15px] font-medium text-fg transition hover:bg-fg/[0.05] sm:w-auto">
+                  {t("explore")}
+                </ScrollLink>
+              </div>
+
+              <p data-reveal style={{ ["--d" as string]: 4 }} className="mt-5 text-[13px] text-muted">
+                {t("note")} <a href={`/demo?lang=${locale}`} className="text-fg underline underline-offset-2 hover:text-violet-3">{t("demo")}</a>
+              </p>
             </div>
 
-            <p data-reveal style={{ ["--d" as string]: 4 }} className="mt-6 text-[13px] text-subtle">
-              {t("note")} <a href={`/demo?lang=${locale}`} className="text-fg-2 underline underline-offset-2 hover:text-fg">{t("demo")}</a>
-            </p>
-          </div>
-
-          <div className="order-1 lg:order-2" data-reveal>
-            <LogoScene className="mx-auto aspect-square w-full max-w-[260px] sm:max-w-[340px] lg:max-w-[500px]" />
+            <div className="order-first lg:order-none" data-reveal>
+              <LogoScene className="mx-auto aspect-square w-full max-w-[240px] sm:max-w-[320px] lg:max-w-[460px]" />
+            </div>
           </div>
         </div>
 

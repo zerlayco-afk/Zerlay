@@ -108,7 +108,7 @@ export function FocusTimer({ label, onComplete, onStatusChange }: Props) {
           <defs>
             <linearGradient id="focusGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#b9afcf" />
-              <stop offset="100%" stopColor="#8ba99a" />
+              <stop offset="100%" stopColor="#9fb2d3" />
             </linearGradient>
           </defs>
         </svg>

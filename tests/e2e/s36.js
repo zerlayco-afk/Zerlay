@@ -144,16 +144,51 @@ async function finishFocus(p, uid, taskId) {
     const sid2 = await finishFocus(p, uid, tid2);
     ok('After sign-up, focus earns XP', q(`select count(*) from xp_transactions where user_id='${uid}' and ref_key='focus:${sid2}'`) === '1' && Number(q(`select xp_lifetime from users where id='${uid}'`)) > 0);
 
+    // ---------------------------------------------------------------- home: today's progress (real numbers)
+    await p.goto(B + '/app'); await p.waitForLoadState('networkidle');
+    ok('Home shows 4 progress cards', (await p.locator('[data-testid=today-progress] li').count()) === 4);
+    const [doneT, goalT] = q(`select (select count(*) from tasks where user_id='${uid}' and parent_id is null and status='completed' and completed_day = (now() at time zone timezone)::date) || ':' || daily_goal from users where id='${uid}'`).split(':');
+    ok('Tasks card shows done / daily goal from the database', (await p.locator('[data-testid=prog-tasks]').innerText()).includes(`${doneT}/${goalT}`), await p.locator('[data-testid=prog-tasks]').innerText());
+    const fmin = q(`select round(coalesce(sum(actual_sec),0)/60.0) from focus_sessions where user_id='${uid}' and kind='focus' and status='completed' and local_day = (now() at time zone (select timezone from users where id='${uid}'))::date`);
+    ok('Focus card shows today\'s focus minutes', Number(fmin) > 0 && (await p.locator('[data-testid=prog-focus]').innerText()).includes(`${Number(fmin)} min`), fmin);
+    ok('Cards lead to their pages', (await p.locator('[data-testid=prog-tasks]').getAttribute('href')) === '/app/tasks?view=today' && (await p.locator('[data-testid=prog-focus]').getAttribute('href')) === '/app/focus');
+
+    // ---------------------------------------------------------------- focus timer: tabs, round buttons
+    const [pf, ps, pl] = q(`select coalesce((focus_prefs->>'focus')::int,25) || ':' || coalesce((focus_prefs->>'short')::int,5) || ':' || coalesce((focus_prefs->>'long')::int,15) from users where id='${uid}'`).split(':').map(Number);
+    const clk = (n) => `${String(n).padStart(2, '0')}:00`;
+    await p.goto(B + '/app/focus'); await p.waitForLoadState('networkidle');
+    const timer = p.locator('[data-testid=focus-card] [role=timer]');
+    ok('Timer starts on Pomodoro', (await timer.innerText()) === clk(pf) && (await p.locator('[data-testid=focus-tabs] button[aria-pressed=true]').innerText()) === 'Pomodoro', await timer.innerText());
+    await p.click('[data-testid=focus-tabs] button:has-text("Short break")');
+    ok('Short break tab shows the short break length', (await timer.innerText()) === clk(ps), await timer.innerText());
+    await p.click('[data-testid=focus-tabs] button:has-text("Long break")');
+    ok('Long break tab shows the long break length', (await timer.innerText()) === clk(pl), await timer.innerText());
+    await p.click('[data-testid=focus-reset]');
+    ok('Reset goes back to Pomodoro', (await timer.innerText()) === clk(pf) && (await p.locator('[data-testid=focus-tabs] button[aria-pressed=true]').innerText()) === 'Pomodoro');
+    await p.click('[data-testid=focus-settings]');
+    ok('Settings button opens the intervals dialog', await p.locator('dialog[open] #fp-l').isVisible());
+    await p.keyboard.press('Escape'); await sleep(300);
+    await p.click('[data-testid=focus-full]'); await sleep(500);
+    await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()).catch(() => {}); await sleep(300);
+    ok('Full screen button works without errors', errs.length === 0, errs.slice(0, 2).join(' | '));
+    await p.click('[data-testid=focus-tabs] button:has-text("Long break")');
+    await p.click('[data-testid=focus-start]');
+    for (let i = 0; i < 20 && !q(`select id from focus_sessions where user_id='${uid}' and status='running'`); i++) await sleep(300);
+    ok('Long break starts a break of the long length (server side)', q(`select kind || ':' || planned_sec from focus_sessions where user_id='${uid}' and status='running'`) === `break:${pl * 60}`);
+    await p.click('button:has-text("Cancel")');
+    for (let i = 0; i < 20 && q(`select count(*) from focus_sessions where user_id='${uid}' and status='running'`) !== '0'; i++) await sleep(300);
+    ok('Break can be cancelled', q(`select count(*) from focus_sessions where user_id='${uid}' and status='running'`) === '0');
+
     // ---------------------------------------------------------------- palettes in Settings
     await p.goto(B + '/app/settings'); await p.waitForLoadState('networkidle');
-    ok('Settings show 8 palettes, Sage + Cream picked by default', (await p.locator('[data-testid=palette-picker] input[type=radio]').count()) === 8 && (await p.locator('input[name=palette][value=sage]').isChecked()));
-    ok('New accounts get Sage + Cream (server side)', q(`select palette from users where id='${uid}'`) === 'sage');
+    ok('Settings show 8 palettes, Nordic Mist picked by default', (await p.locator('[data-testid=palette-picker] input[type=radio]').count()) === 8 && (await p.locator('input[name=palette][value=sage]').isChecked()));
+    ok('New accounts get Nordic Mist (server side)', q(`select palette from users where id='${uid}'`) === 'sage');
     const sageAcc = await p.evaluate(() => getComputedStyle(document.querySelector('.zapp')).getPropertyValue('--color-violet').trim().toLowerCase());
-    ok('Sage accent is used', ['#4f6f5f', '#8ba99a'].includes(sageAcc), sageAcc);
-    for (const [mode, bg] of [['light', '#f7f8f4'], ['dark', '#121815']]) {
+    ok('Nordic Mist accent is used', ['#4d6872', '#9fb2d3'].includes(sageAcc), sageAcc);
+    for (const [mode, bg] of [['light', '#eef1f7'], ['dark', '#141a24']]) {
       await p.evaluate((m) => document.querySelector('.zapp').setAttribute('data-theme', m), mode);
       const got = await p.evaluate(() => getComputedStyle(document.querySelector('.zapp')).getPropertyValue('--color-ink-950').trim().toLowerCase());
-      ok(`Sage ${mode} mode background is ${bg}`, got === bg, got);
+      ok(`Mist ${mode} mode background is ${bg}`, got === bg, got);
     }
     await p.reload(); await p.waitForLoadState('networkidle');
     await p.locator('[data-testid=palette-picker] label:has-text("Ocean")').click();

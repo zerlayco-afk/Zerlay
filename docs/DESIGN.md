@@ -1,22 +1,20 @@
-# ZERLAY design system — Sage + Cream
+# ZERLAY design system — Nordic Mist
 
-## Palette (tokens in `app/globals.css`)
-
-Sage + Cream is the default palette: calm sage green on a warm off-white (light) or a deep green-grey (dark). Token names `--color-violet*` hold the **accent** (kept for history): sage by default, another palette picked in Settings (`lib/palettes.ts`: Dusty Blue, Lavender, Momentum, Midnight, Ocean, Forest, Sunset), or an accent bought in the Store. Do not hard-code hex values in components; use tokens.
+Nordic Mist is the default palette (id `sage` in the database, kept so no migration is needed): a pale misty blue-white with deep navy text and slate-teal buttons (light), or a deep navy night (dark). Token names `--color-violet*` hold the **accent** (kept for history). Other palettes can be picked in Settings (`lib/palettes.ts`: Dusty Blue, Lavender, Momentum, Midnight, Ocean, Forest, Sunset), or an accent bought in the Store. Do not hard-code hex values in components; use tokens.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `ink-950` | #121815 | #f7f8f4 (Warm Off-white) | page background |
-| `ink-900` / `850` / `800` / `700` | #182019 / #1c251f / #222c25 / #2b372f | #ffffff / #fbfcf9 / #eef3ef / #dce9e1 (Soft Sage) | surfaces, highlights |
-| `line` / `line-strong` | white 7% / 12% | #e3e9e4 / #cbd7cf | borders |
-| `fg` / `fg-2` / `muted` | #f1f4ef / #dce9e1 / #a3b3aa | #35443d (Forest Slate) / #45554d / #56665e | text levels (all ≥ 4.5:1 on surfaces) |
-| `violet` (accent) | #8ba99a (Sage Green) | #4f6f5f (deeper sage, so white text passes 4.5:1) | primary actions |
-| `violet-2` / `violet-3` / `violet-deep` | #9db8aa / #a9c4b6 / #6f8f7f | #587a68 / #4a6a5a / #3e5a4c | gradients, accent text |
-| `on-accent` | #13201a | #ffffff | text on accent buttons |
-| `tg-3` | #b9afcf (Muted Lavender) | #6e5f96 | end of gradient headings, AI moments |
-| `z-green` | #a7d9bc | #3f7a5a | success |
+| `ink-950` | #141a24 | #eef1f7 (mist) | page background |
+| `ink-900` / `850` / `800` / `700` | #1a2230 / #1e2735 / #232d3d / #2b3648 | #ffffff / #f6f8fb / #e6eaf3 / #d9dfec | surfaces, highlights |
+| `line` / `line-strong` | white 7% / 12% | #dde3ee / #c5cee0 | borders |
+| `fg` / `fg-2` / `muted` | #eef1f7 / #c9d2e2 / #9aa6ba | #2c4565 (navy) / #3e5574 / #53627a | text levels (all ≥ 4.5:1 on surfaces) |
+| `violet` (accent) | #9fb2d3 (dusty blue) | #4d6872 (slate teal, white text 5.9:1) | primary actions |
+| `violet-2` / `violet-3` / `violet-deep` | #b0c0dc / #b7c6e0 / #7f93b8 | #526d77 / #3f5a66 / #36505b | gradients, accent text |
+| `on-accent` | #141a24 | #ffffff | text on accent buttons |
+| `tg-3` | #c3bde0 | #6f78a8 | end of gradient headings, AI moments |
+| `--card-shadow` | soft dark drop | soft navy drop | cards (`rounded-3xl`) |
 
-Sage #8BA99A is too light for white text, so light mode uses a deeper sage for buttons; dark mode keeps #8BA99A with dark text. Mist Blue #DCE5EA and Muted Lavender #B9AFCF appear in celebrations and AI accents.
+The landing hero is a misty panel (`.hero-mist`) with dusty-blue (#9FB2D3) watercolour hills and the 3D logo. The focus timer is a translucent accent "glass" card (`.focus-glass`) with Pomodoro / Short break / Long break tabs. Home shows "Today's progress" as four ring cards (`TodayProgress`).
 
 ## Where each theme applies
 

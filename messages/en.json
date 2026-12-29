@@ -726,7 +726,20 @@
     "askSend": "Ask",
     "ask1": "Plan my day",
     "ask2": "Break a task into steps",
-    "ask3": "Where should I start?"
+    "ask3": "Where should I start?",
+    "prog": {
+      "title": "Today's progress",
+      "tasks": "Tasks",
+      "tasksSub": "done of your daily goal",
+      "focus": "Focus",
+      "focusSub": "goal {n} min a day",
+      "min": "{n} min",
+      "streak": "Streak",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "streakSub": "next goal: {n} days",
+      "level": "Level {n}",
+      "xp": "XP balance"
+    }
   },
   "task": {
     "due": {
@@ -927,7 +940,8 @@
       "timesUp": "Time’s up",
       "paused": "Paused",
       "break": "Break",
-      "focus": "Focus"
+      "focus": "Focus",
+      "breakReady": "Ready for a break"
     },
     "docBreakOver": "Break’s over",
     "docTimesUp": "Time’s up",
@@ -970,7 +984,20 @@
     "shieldRunning": "Focus Shield is on",
     "shieldPaused": "Shield lifted while paused",
     "notifyTitle": "Focus session complete",
-    "notifyBody": "Nice work. Open ZERLAY to see your XP."
+    "notifyBody": "Nice work. Open ZERLAY to see your XP.",
+    "tab": {
+      "label": "Timer type",
+      "focus": "Pomodoro",
+      "short": "Short break",
+      "long": "Long break"
+    },
+    "startBreak": "Start {n}-min break",
+    "breakNote": "A break earns no XP. Stand up, drink water, look out of the window.",
+    "reset": "Reset timer",
+    "fullscreen": "Full screen",
+    "fullscreenExit": "Exit full screen",
+    "fullscreenNo": "Full screen is not available in this browser.",
+    "progress": "Session progress"
   },
   "settings": {
     "title": "Settings",
@@ -1094,7 +1121,7 @@
     "typeSaved": "Account type saved.",
     "palette": "Colour palette",
     "pal": {
-      "sage": "Sage + Cream",
+      "sage": "Nordic Mist",
       "cloud": "Dusty Blue",
       "lavender": "Lavender",
       "momentum": "Momentum",
@@ -2054,7 +2081,8 @@
       "explore": "Explore Features",
       "note": "Free plan available · No card needed ·",
       "demo": "Try the demo first",
-      "scroll": "Scroll to learn more"
+      "scroll": "Scroll to learn more",
+      "space": "Your focus space"
     },
     "problem": {
       "eyebrow": "The problem",

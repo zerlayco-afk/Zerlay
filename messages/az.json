@@ -726,7 +726,20 @@
     "askSend": "Soruş",
     "ask1": "Günümü planla",
     "ask2": "Tapşırığı addımlara böl",
-    "ask3": "Haradan başlayım?"
+    "ask3": "Haradan başlayım?",
+    "prog": {
+      "title": "Bugünkü irəliləyiş",
+      "tasks": "Tapşırıqlar",
+      "tasksSub": "gündəlik hədəfdən edilib",
+      "focus": "Fokus",
+      "focusSub": "hədəf gündə {n} dəq",
+      "min": "{n} dəq",
+      "streak": "Seriya",
+      "days": "{n, plural, one {# gün} other {# gün}}",
+      "streakSub": "növbəti hədəf: {n} gün",
+      "level": "Səviyyə {n}",
+      "xp": "XP balansı"
+    }
   },
   "task": {
     "due": {
@@ -927,7 +940,8 @@
       "timesUp": "Vaxt bitdi",
       "paused": "Fasilədə",
       "break": "Fasilə",
-      "focus": "Fokus"
+      "focus": "Fokus",
+      "breakReady": "Fasiləyə hazır"
     },
     "docBreakOver": "Fasilə bitdi",
     "docTimesUp": "Vaxt bitdi",
@@ -970,7 +984,20 @@
     "shieldRunning": "Focus Shield aktivdir",
     "shieldPaused": "Fasilədə bloklama götürülüb",
     "notifyTitle": "Fokus sessiyası bitdi",
-    "notifyBody": "Əla iş. XP-ni görmək üçün ZERLAY-i açın."
+    "notifyBody": "Əla iş. XP-ni görmək üçün ZERLAY-i açın.",
+    "tab": {
+      "label": "Taymer növü",
+      "focus": "Pomodoro",
+      "short": "Qısa fasilə",
+      "long": "Uzun fasilə"
+    },
+    "startBreak": "{n} dəq fasilə",
+    "breakNote": "Fasilə XP vermir. Qalx, su iç, pəncərədən bax.",
+    "reset": "Taymeri sıfırla",
+    "fullscreen": "Tam ekran",
+    "fullscreenExit": "Tam ekrandan çıx",
+    "fullscreenNo": "Bu brauzerdə tam ekran rejimi yoxdur.",
+    "progress": "Sessiyanın irəliləyişi"
   },
   "settings": {
     "title": "Ayarlar",
@@ -1094,7 +1121,7 @@
     "typeSaved": "Hesab növü yadda saxlanıldı.",
     "palette": "Rəng palitrası",
     "pal": {
-      "sage": "Adaçayı və krem",
+      "sage": "Nordic Mist",
       "cloud": "Tozlu mavi",
       "lavender": "Lavanda",
       "momentum": "Momentum",
@@ -2054,7 +2081,8 @@
       "explore": "İmkanlara bax",
       "note": "Pulsuz plan var · Kart lazım deyil ·",
       "demo": "Əvvəlcə demonu sına",
-      "scroll": "Ətraflı öyrənmək üçün aşağı sürüşdür"
+      "scroll": "Ətraflı öyrənmək üçün aşağı sürüşdür",
+      "space": "Fokus məkanın"
     },
     "problem": {
       "eyebrow": "Problem",

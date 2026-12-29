@@ -17,6 +17,10 @@ import { CHALLENGES, HOURS } from "@/lib/onboarding";
 import { Target } from "lucide-react";
 import { RoleHome } from "@/components/app/dashboard/RoleHome";
 import { AskCoach } from "@/components/app/dashboard/AskCoach";
+import { TodayProgress } from "@/components/app/dashboard/TodayProgress";
+
+/** Minutes of focus a day the home ring counts towards (a calm default, shown as the goal on the card). */
+const FOCUS_GOAL = 60;
 import { getLocale, getTranslations } from "next-intl/server";
 import { catalogText } from "@/lib/i18n/catalog";
 import { intlLocale, levelKey } from "@/lib/i18n/locale";
@@ -35,7 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = shell.today;
   await updateChallenges(sql, user.id, today).catch(() => {});
 
-  const [standings, todayTasks, upcoming, noDate, week, challenges, achievements, [counts], heat, [nextDue]] = await Promise.all([
+  const [standings, todayTasks, upcoming, noDate, week, challenges, achievements, [counts], heat, [nextDue], [focusToday]] = await Promise.all([
     myStandings(user.id),
     listTasks(user.id, today, { view: "today" }),
     listTasks(user.id, today, { view: "upcoming", limit: 5 }),
@@ -56,6 +60,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       select completed_day::text as day, count(*)::int as n from tasks where user_id = ${user.id} and parent_id is null and status = 'completed' and completed_day >= ${addDays(today, -83)} group by completed_day`,
     sql<{ title: string; due_date: string }[]>`
       select title, due_date::text as due_date from tasks where user_id = ${user.id} and parent_id is null and status = 'pending' and due_date >= ${today} order by due_date limit 1`,
+    sql<{ sec: number }[]>`
+      select coalesce(sum(actual_sec), 0)::int as sec from focus_sessions
+      where user_id = ${user.id} and kind = 'focus' and status = 'completed' and local_day = ${today}`,
   ]);
   // With nothing joined yet, suggest real challenges the user can start (free, individual, not already taken).
   const suggested = challenges.length >= 3 ? [] : await sql<{ id: string; name: string; duration_days: number; xp_reward: number }[]>`
@@ -78,6 +85,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const nextTask = todayTasks.find((t) => t.status === "pending") ?? upcoming[0] ?? noDate[0] ?? null;
   const totalToday = pendingToday + counts.done;
   const pct = totalToday ? Math.round((counts.done / totalToday) * 100) : 0;
+  const focusMin = Math.round((focusToday?.sec ?? 0) / 60);
+  const streakGoal = shell.streak < 7 ? 7 : shell.streak < 30 ? 30 : shell.streak < 100 ? 100 : 365;
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone });
   const h = Number(hour);
   const firstName = user.display_name.split(" ")[0];
@@ -164,13 +173,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </section>
           ) : null}
 
-          <Link href="/app/xp" data-testid="progress-strip" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-900 px-4 py-3 text-[13px] transition hover:border-violet/40">
-            <span className="min-w-0 truncate font-medium">{t("level", { level: shell.level.level, name: lvl(shell.level.level, shell.level.name) })}</span>
-            <span className="flex shrink-0 items-center gap-3 tabular-nums text-muted">
-              <span className="inline-flex items-center gap-1"><Flame className="size-3.5 text-z-orange" aria-hidden="true" />{shell.streak}</span>
-              <span className="inline-flex items-center gap-1"><Zap className="size-3.5 text-violet-3" aria-hidden="true" />{user.xp_balance.toLocaleString(loc)}</span>
-            </span>
-          </Link>
+          <TodayProgress items={[
+            { id: "tasks", href: "/app/tasks?view=today", icon: "tasks", label: t("prog.tasks"), value: `${counts.done}/${user.daily_goal}`, sub: t("prog.tasksSub"), ratio: user.daily_goal ? counts.done / user.daily_goal : 0 },
+            { id: "focus", href: "/app/focus", icon: "focus", label: t("prog.focus"), value: t("prog.min", { n: focusMin }), sub: t("prog.focusSub", { n: FOCUS_GOAL }), ratio: focusMin / FOCUS_GOAL },
+            { id: "streak", href: "/app/xp", icon: "streak", label: t("prog.streak"), value: t("prog.days", { n: shell.streak }), sub: t("prog.streakSub", { n: streakGoal }), ratio: shell.streak / streakGoal },
+            { id: "level", href: "/app/xp", icon: "level", label: t("prog.level", { n: shell.level.level }), value: `${Math.round(shell.level.progress * 100)}%`, sub: lvl(shell.level.level, shell.level.name), ratio: shell.level.progress },
+          ]} title={t("prog.title")} xp={user.xp_balance.toLocaleString(loc)} xpLabel={t("prog.xp")} />
         </div>
       </div>
 

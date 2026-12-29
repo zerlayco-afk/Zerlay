@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Settings2 } from "lucide-react";
 import { Button, Field, Input, Modal, Toggle } from "@/components/app/ui";
@@ -15,6 +15,12 @@ export function FocusPrefs({ prefs }: { prefs: { focus: number; short: number; l
   const { toast } = useFeedback();
   const t = useTranslations("focus");
   const router = useRouter();
+  // The round settings button on the timer card opens this same dialog.
+  useEffect(() => {
+    const on = () => { setV(prefs); setOpen(true); };
+    window.addEventListener("zerlay:focus-prefs", on);
+    return () => window.removeEventListener("zerlay:focus-prefs", on);
+  }, [prefs]);
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => { setV(prefs); setOpen(true); }}><Settings2 className="size-3.5" />{t("prefsBtn")}</Button>

@@ -52,9 +52,9 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<FocusPrefs prefs={prefs} />} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="p-6 lg:col-span-7" aria-label={t("timer")}>
-          <FocusRunner key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tiers={focusTiers((await getConfig()).xp)} shield={{ enabled: shieldList.enabled, count: shieldList.domains.length }} tasks={preTask ? [preTask, ...tasks.filter((x) => x.id !== preTask.id)] : tasks} />
-        </Card>
+        <section className="lg:col-span-7" aria-label={t("timer")}>
+          <FocusRunner prefsDialog key={active?.id ?? "idle"} initial={active ?? null} prefs={prefs} tiers={focusTiers((await getConfig()).xp)} shield={{ enabled: shieldList.enabled, count: shieldList.domains.length }} tasks={preTask ? [preTask, ...tasks.filter((x) => x.id !== preTask.id)] : tasks} />
+        </section>
         <div className="flex flex-col gap-4 lg:col-span-5">
         <div className="grid grid-cols-3 gap-3">
           {[[Timer, t("today"), t("min", { n: todayStats.min })], [Flame, t("sessions"), String(todayStats.n)], [Clock3, t("week"), weekMin < 60 ? t("min", { n: weekMin }) : t("hours", { n: (Math.round(weekMin / 6) / 10).toLocaleString(loc) })]].map(([I, l, v]) => {

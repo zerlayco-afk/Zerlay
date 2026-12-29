@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap, Shield, ShieldCheck } from "lucide-react";
+import { Play, Pause, X, CheckCircle2, Coffee, RotateCcw, Zap, Shield, ShieldCheck, Settings2, Maximize2, Minimize2 } from "lucide-react";
 import { Button, Select } from "@/components/app/ui";
 import { useFeedback } from "@/components/app/RewardProvider";
 import { abandonFocus, completeFocus, focusPing, pauseFocus, resumeFocus, startFocus, type FocusSession } from "@/lib/actions/focus";
@@ -67,9 +67,11 @@ export const fmtClock = (s: number) => {
 /** Tells the Focus Shield extension (if installed) to sync now, so blocking starts and ends without delay. */
 const shieldSync = () => { try { window.dispatchEvent(new Event("zerlay:focus-changed")); } catch { /* old browser */ } };
 
-export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, shield, suggestMin = null }: {
+export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, shield, suggestMin = null, prefsDialog = false }: {
   initial: FocusSession | null; prefs: Prefs; suggestMin?: number | null; tasks?: { id: string; title: string }[]; fixedTask?: { id: string; title: string };
   large?: boolean; tiers: FocusTier[]; shield?: { enabled: boolean; count: number };
+  /** The page also renders <FocusPrefs>, so the round settings button can open it. */
+  prefsDialog?: boolean;
 }) {
   const [session, setSession] = useState<FocusSession | null>(initial);
   const [minutes, setMinutes] = useState(Math.min(240, suggestMin ?? prefs.focus));
@@ -147,69 +149,125 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
     }
   }, [over, session, finish]);
 
-  const total = session?.planned_sec ?? minutes * 60;
+  const [mode, setMode] = useState<"focus" | "short" | "long">("focus");
+  const idleMin = mode === "focus" ? minutes : mode === "short" ? prefs.short : prefs.long;
+  const total = session?.planned_sec ?? idleMin * 60;
   const pct = session ? Math.min(1, elapsed / session.planned_sec) : 0;
-  const size = large ? 280 : 220;
-  const R = (size - 16) / 2, C = 2 * Math.PI * R;
   const isBreak = session?.kind === "break";
+  const card = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === card.current && !!card.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggleFull = () => {
+    try {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void card.current?.requestFullscreen?.().catch(() => toast("error", t("fullscreenNo")));
+    } catch { toast("error", t("fullscreenNo")); }
+  };
+  const round = "grid size-11 place-items-center rounded-full border border-fg/10 bg-fg/[0.06] text-fg-2 transition hover:bg-fg/[0.12] hover:text-fg disabled:opacity-40";
+  const big = "inline-flex h-14 min-w-[180px] items-center justify-center gap-2 rounded-2xl px-8 text-[16px] font-semibold tracking-wide shadow-[0_10px_28px_-14px_rgba(20,26,36,0.45)] transition disabled:opacity-60";
+  const light = `${big} bg-white text-[#2c4565] hover:bg-white`;
+  const soft = `${big} border border-fg/15 bg-fg/[0.06] text-fg hover:bg-fg/[0.1]`;
+  const status = t(`s.${!session ? (mode === "focus" ? "ready" : "breakReady") : over ? (isBreak ? "breakOver" : "timesUp") : session.status === "paused" ? "paused" : isBreak ? "break" : "focus"}`);
 
   return (
-    <div className="calm flex flex-col items-center">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90" aria-hidden="true">
-          <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="var(--color-line-strong)" strokeWidth="10" />
-          <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke={isBreak ? "var(--color-z-green)" : "var(--color-violet-2)"} strokeWidth="10" strokeLinecap="round"
-            strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset .5s linear" }} />
-        </svg>
-        <div className="absolute inset-0 grid place-content-center text-center">
-          <p className={`font-mono font-semibold tabular-nums tracking-tight ${large ? "text-6xl" : "text-5xl"}`} role="timer" aria-live="off" suppressHydrationWarning>{session ? (over ? "00:00" : fmtClock(remaining)) : fmtClock(total)}</p>
-          <p className={`mt-1 text-[12px] uppercase tracking-[0.16em] ${over ? "text-z-orange" : isBreak ? "text-z-green" : session?.status === "paused" ? "text-muted" : "text-violet-3"}`}>
-            {t(`s.${!session ? "ready" : over ? (isBreak ? "breakOver" : "timesUp") : session.status === "paused" ? "paused" : isBreak ? "break" : "focus"}`)}
-          </p>
+    <div className="calm flex w-full flex-col items-center">
+      <div ref={card} data-testid="focus-card"
+        className={`focus-glass relative flex w-full max-w-xl flex-col items-center overflow-hidden rounded-[30px] border border-fg/10 px-5 pb-6 pt-5 text-center shadow-[var(--card-shadow)] sm:px-8 sm:pb-8 ${full ? "justify-center !max-w-none !rounded-none" : ""}`}>
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full bg-violet/25 blur-3xl" />
+        {!session ? (
+          <div role="group" aria-label={t("tab.label")} className="relative flex w-full max-w-sm gap-1 rounded-full bg-fg/[0.07] p-1" data-testid="focus-tabs">
+            {(["focus", "short", "long"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+                className={`min-h-10 flex-1 rounded-full px-2 text-[13px] font-medium transition ${mode === m ? "bg-ink-900 text-fg shadow-sm" : "text-fg-2 hover:text-fg"}`}>
+                {t(`tab.${m}`)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <p className={`relative mt-7 font-display font-semibold leading-none tracking-[-0.03em] tabular-nums ${large || full ? "text-[5.5rem] sm:text-[8rem]" : "text-[4.75rem] sm:text-[6.5rem]"}`}
+          role="timer" aria-live="off" suppressHydrationWarning>
+          {session ? (over ? "00:00" : fmtClock(remaining)) : fmtClock(total)}
+        </p>
+        <p className={`relative mt-2 text-[12px] font-medium uppercase tracking-[0.18em] ${over ? "text-z-orange" : "text-fg-2"}`}>{status}</p>
+
+        <div className="relative mt-7 flex w-full flex-wrap items-center justify-center gap-2.5">
+          {!session ? (
+            <button type="button" className={light} onClick={() => begin(mode === "focus" ? "focus" : "break", idleMin)} disabled={pending} data-testid="focus-start">
+              <Play className="size-4 fill-current" aria-hidden="true" />{mode === "focus" ? t("start") : t("startBreak", { n: idleMin })}
+            </button>
+          ) : over ? null : (
+            <>
+              {session.status === "running"
+                ? <button type="button" className={soft} onClick={() => call(() => pauseFocus(session.id))} disabled={pending}><Pause className="size-4" aria-hidden="true" />{t("pause")}</button>
+                : <button type="button" className={light} onClick={() => call(() => resumeFocus(session.id))} disabled={pending}><Play className="size-4 fill-current" aria-hidden="true" />{t("resume")}</button>}
+              <Button size="lg" variant="secondary" onClick={() => finish(session)} disabled={pending} title={isBreak ? t("endBreakTitle") : t("endEarlyTitle")}><CheckCircle2 className="size-4" />{isBreak ? t("endBreak") : t("endEarly")}</Button>
+              <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); shieldSync(); router.refresh(); })} disabled={pending} title={t("cancelTitle")}><X className="size-4" />{t("cancel")}</Button>
+            </>
+          )}
         </div>
+
+        <div className="relative mt-6 flex items-center justify-center gap-3">
+          {!session ? (
+            <>
+              <button type="button" className={round} onClick={() => { setMode("focus"); setMinutes(Math.min(240, suggestMin ?? prefs.focus)); }} aria-label={t("reset")} title={t("reset")} data-testid="focus-reset"><RotateCcw className="size-[18px]" aria-hidden="true" /></button>
+              {prefsDialog ? <button type="button" className={round} onClick={() => window.dispatchEvent(new Event("zerlay:focus-prefs"))} aria-label={t("prefsBtn")} title={t("prefsBtn")} data-testid="focus-settings"><Settings2 className="size-[18px]" aria-hidden="true" /></button> : null}
+            </>
+          ) : null}
+          <button type="button" className={round} onClick={toggleFull} aria-label={full ? t("fullscreenExit") : t("fullscreen")} title={full ? t("fullscreenExit") : t("fullscreen")} aria-pressed={full} data-testid="focus-full">
+            {full ? <Minimize2 className="size-[18px]" aria-hidden="true" /> : <Maximize2 className="size-[18px]" aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+      <div className="mt-3 h-1 w-full max-w-xl overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-label={t("progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}>
+        <div className={`h-full rounded-full ${isBreak ? "bg-z-green" : "bg-violet-2"}`} style={{ width: `${pct * 100}%`, transition: "width .5s linear" }} />
       </div>
 
       {!session ? (
-        <div className="mt-6 w-full max-w-sm space-y-3">
-          {!fixedTask && tasks ? (
-            <Select aria-label={t("taskPick")} value={taskId} onChange={(e) => setTaskId(e.target.value)}>
-              <option value="">{t("noTask")}</option>
-              {tasks.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
-            </Select>
-          ) : null}
-          <div className="flex justify-center gap-1.5" role="group" aria-label={t("length")}>
-            {[suggestMin, prefs.focus, 25, 60].filter((v): v is number => !!v).filter((v, i, a) => a.indexOf(v) === i).map((m) => (
-              <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`h-8 rounded-lg px-3 text-[13px] ${minutes === m ? "bg-violet/15 text-violet-3" : "text-muted hover:bg-fg/[0.05]"}`}>{t("min", { n: m })}</button>
-            ))}
-            <label className="flex items-center gap-1 text-[12px] text-muted">
-              <span className="sr-only">{t("custom")}</span>
-              <input type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.min(240, Math.max(1, Number(e.target.value) || 1)))} className="h-8 w-16 rounded-lg border border-line-strong bg-ink-850 px-2 text-center text-[13px] text-fg" />
-            </label>
-          </div>
-          <p className="text-center text-[12.5px] text-muted" aria-live="polite">
-            {tierXp(tiers, minutes) > 0
-              ? <><Zap className="mr-1 inline size-3.5 -translate-y-px text-violet-3" aria-hidden="true" /><span className="font-medium text-violet-3">{t("earnPre", { xp: tierXp(tiers, minutes) })}</span> {t("earnPost")}</>
-              : t("minEarn", { min: tiers[0]?.min ?? 10 })}
-          </p>
-          {shield ? (
-            shield.count > 0 ? (
-              <div className="flex justify-center">
-                <button type="button" role="switch" aria-checked={useShield} onClick={() => setUseShield(!useShield)} data-testid="shield-switch"
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ring-1 ${useShield ? "bg-violet/15 text-violet-3 ring-violet/35" : "text-muted ring-line-strong hover:bg-fg/[0.05]"}`}>
-                  {useShield ? <ShieldCheck className="size-3.5" aria-hidden="true" /> : <Shield className="size-3.5" aria-hidden="true" />}
-                  {t(useShield ? "shieldOn" : "shieldOff", { n: shield.count })}
-                </button>
+        <div className="mt-5 w-full max-w-sm space-y-3">
+          {mode === "focus" ? (
+            <>
+              {!fixedTask && tasks ? (
+                <Select aria-label={t("taskPick")} value={taskId} onChange={(e) => setTaskId(e.target.value)}>
+                  <option value="">{t("noTask")}</option>
+                  {tasks.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
+                </Select>
+              ) : null}
+              <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={t("length")}>
+                {[suggestMin, prefs.focus, 25, 60].filter((v): v is number => !!v).filter((v, i, a) => a.indexOf(v) === i).map((m) => (
+                  <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`h-9 rounded-full px-3.5 text-[13px] ${minutes === m ? "bg-violet/15 font-medium text-violet-3" : "text-muted hover:bg-fg/[0.05]"}`}>{t("min", { n: m })}</button>
+                ))}
+                <label className="flex items-center gap-1 text-[12px] text-muted">
+                  <span className="sr-only">{t("custom")}</span>
+                  <input type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.min(240, Math.max(1, Number(e.target.value) || 1)))} className="h-9 w-16 rounded-full border border-line-strong bg-ink-850 px-2 text-center text-[13px] text-fg" />
+                </label>
               </div>
-            ) : <p className="text-center text-[12.5px]"><a href="/app/focus#shield-h" className="text-violet-3 hover:underline">{t("shieldSetup")}</a></p>
-          ) : null}
-          <div className="flex justify-center gap-2">
-            <Button size="lg" onClick={() => begin("focus", minutes)} loading={pending}><Play className="size-4 fill-current" />{t("start")}</Button>
-            <Button size="lg" variant="secondary" onClick={() => begin("break", prefs.short)} disabled={pending}><Coffee className="size-4" />{t("shortBreak", { n: prefs.short })}</Button>
-          </div>
+              <p className="text-center text-[12.5px] text-muted" aria-live="polite">
+                {tierXp(tiers, minutes) > 0
+                  ? <><Zap className="mr-1 inline size-3.5 -translate-y-px text-violet-3" aria-hidden="true" /><span className="font-medium text-violet-3">{t("earnPre", { xp: tierXp(tiers, minutes) })}</span> {t("earnPost")}</>
+                  : t("minEarn", { min: tiers[0]?.min ?? 10 })}
+              </p>
+              {shield ? (
+                shield.count > 0 ? (
+                  <div className="flex justify-center">
+                    <button type="button" role="switch" aria-checked={useShield} onClick={() => setUseShield(!useShield)} data-testid="shield-switch"
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ring-1 ${useShield ? "bg-violet/15 text-violet-3 ring-violet/35" : "text-muted ring-line-strong hover:bg-fg/[0.05]"}`}>
+                      {useShield ? <ShieldCheck className="size-3.5" aria-hidden="true" /> : <Shield className="size-3.5" aria-hidden="true" />}
+                      {t(useShield ? "shieldOn" : "shieldOff", { n: shield.count })}
+                    </button>
+                  </div>
+                ) : <p className="text-center text-[12.5px]"><a href="/app/focus#shield-h" className="text-violet-3 hover:underline">{t("shieldSetup")}</a></p>
+              ) : null}
+            </>
+          ) : <p className="text-center text-[12.5px] text-muted"><Coffee className="mr-1 inline size-3.5 -translate-y-px" aria-hidden="true" />{t("breakNote")}</p>}
         </div>
       ) : over ? (
         isBreak ? (
-          <div className="mt-6 w-full max-w-md rounded-2xl border border-line-strong bg-ink-900 p-4 text-center">
+          <div className="mt-6 w-full max-w-md rounded-3xl border border-line-strong bg-ink-900 p-4 text-center">
             <p className="text-[14.5px] font-medium">{t("backQ")}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Button onClick={() => finish(session)} variant="secondary" loading={pending}>{t("endBreak")}</Button>
@@ -219,21 +277,12 @@ export function FocusRunner({ initial, prefs, tasks, fixedTask, large, tiers, sh
         ) : (
           <p className="mt-6 text-[13.5px] text-muted" role="status">{t("saving")}</p>
         )
-      ) : (
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {session.status === "running"
-            ? <Button size="lg" variant="secondary" onClick={() => call(() => pauseFocus(session.id))} loading={pending}><Pause className="size-4" />{t("pause")}</Button>
-            : <Button size="lg" onClick={() => call(() => resumeFocus(session.id))} loading={pending}><Play className="size-4 fill-current" />{t("resume")}</Button>}
-          <Button size="lg" variant="secondary" onClick={() => finish(session)} disabled={pending} title={isBreak ? t("endBreakTitle") : t("endEarlyTitle")}><CheckCircle2 className="size-4" />{isBreak ? t("endBreak") : t("endEarly")}</Button>
-          <Button size="lg" variant="ghost" onClick={() => start(async () => { await abandonFocus(session.id); setSession(null); shieldSync(); router.refresh(); })} disabled={pending} title={t("cancelTitle")}><X className="size-4" />{t("cancel")}</Button>
-          {!isBreak ? (
-            <p className="w-full text-center text-[13px] text-muted">
-              {session.task_title ? t.rich("focusingOn", { task: session.task_title, b: (c) => <span className="text-fg">{c}</span> }) : null}
-              {tierXp(tiers, Math.floor(session.planned_sec / 60)) > 0 ? <><span className="text-violet-3">{t("earnPre", { xp: tierXp(tiers, Math.floor(session.planned_sec / 60)) })}</span> {t("earnPost")}</> : t("tooShort")}
-            </p>
-          ) : null}
-        </div>
-      )}
+      ) : !isBreak ? (
+        <p className="mt-4 w-full text-center text-[13px] text-muted">
+          {session.task_title ? t.rich("focusingOn", { task: session.task_title, b: (c) => <span className="text-fg">{c}</span> }) : null}
+          {tierXp(tiers, Math.floor(session.planned_sec / 60)) > 0 ? <><span className="text-violet-3">{t("earnPre", { xp: tierXp(tiers, Math.floor(session.planned_sec / 60)) })}</span> {t("earnPost")}</> : t("tooShort")}
+        </p>
+      ) : null}
       {session && !over && session.shield ? (
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet/15 px-3 py-1 text-[12.5px] font-medium text-violet-3" data-testid="shield-active">
           <ShieldCheck className="size-3.5" aria-hidden="true" />{session.status === "paused" ? t("shieldPaused") : t("shieldRunning")}

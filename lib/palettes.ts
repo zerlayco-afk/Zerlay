@@ -1,6 +1,6 @@
 /** Colour palettes a user can pick in Settings. Sage + Cream is the default. CSS lives in app/globals.css (.zapp[data-palette]). */
 export const PALETTES = [
-  { id: "sage", swatch: ["#35443d", "#8ba99a", "#dce9e1"] },
+  { id: "sage", swatch: ["#2c4565", "#9fb2d3", "#eef1f7"] },
   { id: "cloud", swatch: ["#34495a", "#829eaf", "#dce8ee"] },
   { id: "lavender", swatch: ["#2f2b3d", "#b9afcf", "#e4e0f1"] },
   { id: "momentum", swatch: ["#111827", "#7657f6", "#a7f3d0"] },

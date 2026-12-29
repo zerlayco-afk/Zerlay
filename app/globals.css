@@ -4,27 +4,27 @@
    cyan for highlights (XP, progress, galaxy). The --color-violet* tokens hold the ACCENT colour
    (violet by default, or the accent theme the user picked in the store). See docs/DESIGN.md. */
 @theme {
-  --color-ink-950: #121815;
-  --color-ink-900: #182019;
-  --color-ink-850: #1c251f;
-  --color-ink-800: #222c25;
-  --color-ink-700: #2b372f;
+  --color-ink-950: #141a24;
+  --color-ink-900: #1a2230;
+  --color-ink-850: #1e2735;
+  --color-ink-800: #232d3d;
+  --color-ink-700: #2b3648;
   --color-line: rgb(255 255 255 / 0.07);
   --color-line-strong: rgb(255 255 255 / 0.12);
-  --color-fg: #f1f4ef;
-  --color-fg-2: #dce9e1;
-  --color-muted: #a3b3aa;
-  --color-subtle: #9aaaa1;
+  --color-fg: #eef1f7;
+  --color-fg-2: #c9d2e2;
+  --color-muted: #9aa6ba;
+  --color-subtle: #93a0b5;
 
   /* Accent (Sage + Cream by default; token names kept as --color-violet*). violet-3 is the accent for text and icons. */
-  --color-violet: #8ba99a;
-  --color-violet-2: #9db8aa;
-  --color-violet-3: #a9c4b6;
-  --color-violet-deep: #6f8f7f;
-  --color-on-accent: #13201a;
+  --color-violet: #9fb2d3;
+  --color-violet-2: #b0c0dc;
+  --color-violet-3: #b7c6e0;
+  --color-violet-deep: #7f93b8;
+  --color-on-accent: #141a24;
   --color-z-cyan: #22d3ee;
 
-  --color-z-green: #a7d9bc;
+  --color-z-green: #a7d9b4;
   --color-gold: #f0b100;
   --color-z-pink: #f472b6;
   --color-z-blue: #60a5fa;
@@ -47,7 +47,7 @@
   @keyframes blink { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4 } 30% { transform: translateY(-4px); opacity: 1 } }
 }
 
-:root { color-scheme: dark; --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01); --tg-1: #f7f8f4; --tg-2: #a9c4b6; --tg-3: #b9afcf; }
+:root { --card-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 14px 36px -22px rgb(0 0 0 / 0.65); color-scheme: dark; --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01); --tg-1: #eef1f7; --tg-2: #b7c6e0; --tg-3: #c3bde0; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 body {
@@ -146,46 +146,46 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
    ========================================================================= */
 .zapp { background: var(--color-ink-950); color: var(--color-fg); }
 :root[data-theme="light"], .zapp[data-theme="light"] {
-  --color-ink-950: #f7f8f4; --color-ink-900: #ffffff; --color-ink-850: #fbfcf9; --color-ink-800: #eef3ef; --color-ink-700: #dce9e1;
-  --color-line: #e3e9e4; --color-line-strong: #cbd7cf;
-  --color-fg: #35443d; --color-fg-2: #45554d; --color-muted: #56665e; --color-subtle: #56665e;
-  --color-violet: #4f6f5f; --color-violet-2: #587a68; --color-violet-3: #4a6a5a; --color-violet-deep: #3e5a4c; --color-on-accent: #ffffff; --color-z-cyan: #0b5f73;
-  --color-z-green: #3f7a5a; --color-z-pink: #9d174d; --color-z-blue: #1d4ed8; --color-z-orange: #9a3412; --color-gold: #7a5200;
-  --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
-  --tg-1: #35443d; --tg-2: #4f6f5f; --tg-3: #6e5f96;
+  --color-ink-950: #eef1f7; --color-ink-900: #ffffff; --color-ink-850: #f6f8fb; --color-ink-800: #e6eaf3; --color-ink-700: #d9dfec;
+  --color-line: #dde3ee; --color-line-strong: #c5cee0;
+  --color-fg: #2c4565; --color-fg-2: #3e5574; --color-muted: #53627a; --color-subtle: #53627a;
+  --color-violet: #4d6872; --color-violet-2: #526d77; --color-violet-3: #3f5a66; --color-violet-deep: #36505b; --color-on-accent: #ffffff; --color-z-cyan: #0b5f73;
+  --color-z-green: #2f7344; --color-z-pink: #9d174d; --color-z-blue: #1d4ed8; --color-z-orange: #9a3412; --color-gold: #7a5200;
+  --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65); --card-shadow: 0 1px 2px rgb(44 69 101 / 0.05), 0 12px 32px -18px rgb(44 69 101 / 0.22);
+  --tg-1: #2c4565; --tg-2: #4d6872; --tg-3: #6f78a8;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]), .zapp[data-theme="system"] {
-  --color-ink-950: #f7f8f4; --color-ink-900: #ffffff; --color-ink-850: #fbfcf9; --color-ink-800: #eef3ef; --color-ink-700: #dce9e1;
-  --color-line: #e3e9e4; --color-line-strong: #cbd7cf;
-  --color-fg: #35443d; --color-fg-2: #45554d; --color-muted: #56665e; --color-subtle: #56665e;
-  --color-violet: #4f6f5f; --color-violet-2: #587a68; --color-violet-3: #4a6a5a; --color-violet-deep: #3e5a4c; --color-on-accent: #ffffff; --color-z-cyan: #0b5f73;
-  --color-z-green: #3f7a5a; --color-z-pink: #9d174d; --color-z-blue: #1d4ed8; --color-z-orange: #9a3412; --color-gold: #7a5200;
-  --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65);
-  --tg-1: #35443d; --tg-2: #4f6f5f; --tg-3: #6e5f96;
+  --color-ink-950: #eef1f7; --color-ink-900: #ffffff; --color-ink-850: #f6f8fb; --color-ink-800: #e6eaf3; --color-ink-700: #d9dfec;
+  --color-line: #dde3ee; --color-line-strong: #c5cee0;
+  --color-fg: #2c4565; --color-fg-2: #3e5574; --color-muted: #53627a; --color-subtle: #53627a;
+  --color-violet: #4d6872; --color-violet-2: #526d77; --color-violet-3: #3f5a66; --color-violet-deep: #36505b; --color-on-accent: #ffffff; --color-z-cyan: #0b5f73;
+  --color-z-green: #2f7344; --color-z-pink: #9d174d; --color-z-blue: #1d4ed8; --color-z-orange: #9a3412; --color-gold: #7a5200;
+  --surface-a: rgb(255 255 255 / 0.9); --surface-b: rgb(255 255 255 / 0.65); --card-shadow: 0 1px 2px rgb(44 69 101 / 0.05), 0 12px 32px -18px rgb(44 69 101 / 0.22);
+  --tg-1: #2c4565; --tg-2: #4d6872; --tg-3: #6f78a8;
   color-scheme: light;
   }
 }
 .zapp[data-theme="dark"] {
-  --color-ink-950: #121815; --color-ink-900: #182019; --color-ink-850: #1c251f; --color-ink-800: #222c25; --color-ink-700: #2b372f;
+  --color-ink-950: #141a24; --color-ink-900: #1a2230; --color-ink-850: #1e2735; --color-ink-800: #232d3d; --color-ink-700: #2b3648;
   --color-line: rgb(255 255 255 / 0.07); --color-line-strong: rgb(255 255 255 / 0.12);
-  --color-fg: #f1f4ef; --color-fg-2: #dce9e1; --color-muted: #a3b3aa; --color-subtle: #9aaaa1;
-  --color-violet: #8ba99a; --color-violet-2: #9db8aa; --color-violet-3: #a9c4b6; --color-violet-deep: #6f8f7f; --color-on-accent: #13201a; --color-z-cyan: #22d3ee;
-  --color-z-green: #a7d9bc; --color-z-pink: #f472b6; --color-z-blue: #60a5fa; --color-z-orange: #fb923c; --color-gold: #f0b100;
-  --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
-  --tg-1: #f7f8f4; --tg-2: #a9c4b6; --tg-3: #b9afcf;
+  --color-fg: #eef1f7; --color-fg-2: #c9d2e2; --color-muted: #9aa6ba; --color-subtle: #93a0b5;
+  --color-violet: #9fb2d3; --color-violet-2: #b0c0dc; --color-violet-3: #b7c6e0; --color-violet-deep: #7f93b8; --color-on-accent: #141a24; --color-z-cyan: #22d3ee;
+  --color-z-green: #a7d9b4; --color-z-pink: #f472b6; --color-z-blue: #60a5fa; --color-z-orange: #fb923c; --color-gold: #f0b100;
+  --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01); --card-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 14px 36px -22px rgb(0 0 0 / 0.65);
+  --tg-1: #eef1f7; --tg-2: #b7c6e0; --tg-3: #c3bde0;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   .zapp[data-theme="system"] {
-  --color-ink-950: #121815; --color-ink-900: #182019; --color-ink-850: #1c251f; --color-ink-800: #222c25; --color-ink-700: #2b372f;
+  --color-ink-950: #141a24; --color-ink-900: #1a2230; --color-ink-850: #1e2735; --color-ink-800: #232d3d; --color-ink-700: #2b3648;
   --color-line: rgb(255 255 255 / 0.07); --color-line-strong: rgb(255 255 255 / 0.12);
-  --color-fg: #f1f4ef; --color-fg-2: #dce9e1; --color-muted: #a3b3aa; --color-subtle: #9aaaa1;
-  --color-violet: #8ba99a; --color-violet-2: #9db8aa; --color-violet-3: #a9c4b6; --color-violet-deep: #6f8f7f; --color-on-accent: #13201a; --color-z-cyan: #22d3ee;
-  --color-z-green: #a7d9bc; --color-z-pink: #f472b6; --color-z-blue: #60a5fa; --color-z-orange: #fb923c; --color-gold: #f0b100;
-  --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01);
-  --tg-1: #f7f8f4; --tg-2: #a9c4b6; --tg-3: #b9afcf;
+  --color-fg: #eef1f7; --color-fg-2: #c9d2e2; --color-muted: #9aa6ba; --color-subtle: #93a0b5;
+  --color-violet: #9fb2d3; --color-violet-2: #b0c0dc; --color-violet-3: #b7c6e0; --color-violet-deep: #7f93b8; --color-on-accent: #141a24; --color-z-cyan: #22d3ee;
+  --color-z-green: #a7d9b4; --color-z-pink: #f472b6; --color-z-blue: #60a5fa; --color-z-orange: #fb923c; --color-gold: #f0b100;
+  --surface-a: rgb(255 255 255 / 0.035); --surface-b: rgb(255 255 255 / 0.01); --card-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 14px 36px -22px rgb(0 0 0 / 0.65);
+  --tg-1: #eef1f7; --tg-2: #b7c6e0; --tg-3: #c3bde0;
   color-scheme: dark;
   }
 }
@@ -249,8 +249,7 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 /* Accent buttons and chips: text colour that stays readable on every accent theme. */
 @utility text-on-accent { color: var(--color-on-accent); }
 
-/* Calm mode for the focus timer and execution screens: muted accent, no decorative background. */
-.zapp .calm { --color-violet: #6d5bb5; --color-violet-2: #8577c4; --color-violet-deep: #4c3d8f; }
+/* Calm mode for the focus timer and execution screens: no decorative background. */
 .zapp:has(.calm) .zapp-bg { opacity: 0; transition: opacity .6s; }
 
 /* Accent text on a dark canvas when the app follows a dark system theme. */
@@ -327,4 +326,19 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 @keyframes later-bubble-in { from { opacity: 0; transform: translateY(8px) scale(.9) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) {
   .later-body, .later-lid, .later-bubble, .later-walk { animation: none; }
+}
+
+/* Focus timer card: translucent sage glass (picks up the palette's accent in light and dark). */
+.focus-glass {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-violet) 24%, var(--color-ink-900)), color-mix(in srgb, var(--color-violet) 12%, var(--color-ink-950)));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.focus-glass:fullscreen { padding: 2rem; }
+
+/* Landing hero: soft mist, from the page colour into a pale accent haze. */
+.hero-mist {
+  background:
+    radial-gradient(60% 70% at 85% 20%, color-mix(in srgb, var(--color-violet) 16%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 10% 80%, color-mix(in srgb, var(--tg-3) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-ink-850), var(--color-ink-950));
 }

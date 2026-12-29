@@ -8,7 +8,8 @@ import { LOGO_PIECES } from "@/lib/logo-geometry";
  * extruded, lit and slide together on load ("zero delay"), then float and follow
  * the pointer. three.js is loaded lazily so it never blocks first paint.
  */
-export function LogoScene({ className = "" }: { className?: string }) {
+/** onDark: the logo sits on a dark panel in both themes, so it always uses its light (porcelain) colours. */
+export function LogoScene({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -48,7 +49,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
       camera.position.set(0, 0, 6.2);
 
       // Lights: violet key from the left, cool blue rim from the right
-      const purple = new THREE.PointLight(0x8ba99a, 34, 12);
+      const purple = new THREE.PointLight(0x9fb2d3, 34, 12);
       purple.position.set(-2.6, 1.2, 2.4);
       const blue = new THREE.PointLight(0x60a5fa, 14, 12);
       blue.position.set(2.8, -1.4, 1.8);
@@ -57,13 +58,13 @@ export function LogoScene({ className = "" }: { className?: string }) {
       scene.add(purple, blue, pink, new THREE.AmbientLight(0xffffff, 0.15));
 
       const material = new THREE.MeshPhysicalMaterial({
-        color: 0xf7f8f4,
+        color: 0xeef1f7,
         metalness: 0.2,
         roughness: 0.16,
         clearcoat: 1,
         clearcoatRoughness: 0.12,
         sheen: 0.4,
-        sheenColor: new THREE.Color(0xa9c4b6),
+        sheenColor: new THREE.Color(0xb7c6e0),
       });
 
       const group = new THREE.Group();
@@ -92,7 +93,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
       // Small orbiting accents in the brand's secondary colours
       const orbit = new THREE.Group();
       scene.add(orbit);
-      const accentColors = [0x8ba99a, 0xb9afcf, 0xdce5ea, 0xdce9e1];
+      const accentColors = [0x9fb2d3, 0xb9afcf, 0xdce5ea, 0xe6eaf3];
       const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
       const accents = accentColors.map((c, i) => {
         const s = new THREE.Mesh(
@@ -108,7 +109,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
       // Thin orbit ring
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.5, 0.004, 8, 160),
-        new THREE.MeshBasicMaterial({ color: 0x8ba99a, transparent: true, opacity: 0.25 }),
+        new THREE.MeshBasicMaterial({ color: 0x9fb2d3, transparent: true, opacity: 0.25 }),
       );
       ring.rotation.x = Math.PI / 2.35;
       scene.add(ring);
@@ -117,10 +118,10 @@ export function LogoScene({ className = "" }: { className?: string }) {
       const mq = window.matchMedia("(prefers-color-scheme: light)");
       const applyTheme = () => {
         const set = document.documentElement.dataset.theme;
-        const light = set === "light" || (set !== "dark" && mq.matches);
-        material.color.set(light ? 0x35443d : 0xf7f8f4);
-        material.sheenColor.set(light ? 0x4f6f5f : 0xa9c4b6);
-        (ring.material as import("three").MeshBasicMaterial).color.set(light ? 0x4f6f5f : 0x8ba99a);
+        const light = !onDark && (set === "light" || (set !== "dark" && mq.matches));
+        material.color.set(light ? 0x2c4565 : 0xeef1f7);
+        material.sheenColor.set(light ? 0x4d6872 : 0xb7c6e0);
+        (ring.material as import("three").MeshBasicMaterial).color.set(light ? 0x4d6872 : 0x9fb2d3);
         (ring.material as import("three").MeshBasicMaterial).opacity = light ? 0.35 : 0.25;
         if (reduced) renderFrame(10);
       };
@@ -229,7 +230,7 @@ export function LogoScene({ className = "" }: { className?: string }) {
         className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/z-logo.svg" alt="" className="h-[52%] w-auto opacity-90 drop-shadow-[0_0_40px_rgba(139,169,154,0.6)]" />
+        <img src="/z-logo.svg" alt="" className="h-[52%] w-auto opacity-90 drop-shadow-[0_0_40px_rgba(159,178,211,0.6)]" />
       </div>
       <div ref={hostRef} className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} />
     </div>
