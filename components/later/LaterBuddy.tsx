@@ -19,7 +19,7 @@ export function nextQuote(prev: number) {
 
 /**
  * Later floats in the corner of every app page. Tap him: he bounces and says a motivating line,
- * with a button to talk to him (the AI coach). Hidden on calm focus screens and on the coach page itself.
+ * with a button to talk to him (the AI coach). Hidden on home (Later is in the coach card there), on calm focus screens and on the coach page.
  */
 export function LaterBuddy() {
   const t = useTranslations("later");
@@ -38,7 +38,8 @@ export function LaterBuddy() {
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDoc); };
   }, [open]);
 
-  if (/^\/app\/(focus|execute|coach)(\/|$)/.test(path)) return null;
+  // Home already shows Later in the coach card; focus screens stay calm; the coach page is Later himself.
+  if (path === "/app" || /^\/app\/(focus|execute|coach)(\/|$)/.test(path)) return null;
 
   const tap = () => { setQ((p) => nextQuote(p)); setBounce((b) => b + 1); setOpen(true); };
   const mood = MOODS[q % MOODS.length];

@@ -46,6 +46,8 @@ async function finishFocus(p, uid, taskId) {
 
     // ---------------------------------------------------------------- Later, the coach character
     ok('Later sits on home next to the coach card', await p.locator('[data-testid=ask-coach] [data-testid=later-inline]').isVisible());
+    ok('Floating Later is hidden on home (he is in the coach card)', !(await p.locator('[data-testid=later-buddy]').count()));
+    await p.goto(B + '/app/tasks'); await p.waitForLoadState('networkidle');
     await p.locator('[data-testid=later-buddy] > button').click();
     const q1 = (await p.locator('[data-testid=later-quote]').innerText()).trim();
     ok('Tapping Later shows a motivating line', q1.length > 10, q1);

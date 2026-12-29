@@ -114,7 +114,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <Link href={`/app/coach?q=${encodeURIComponent(t("goalPrompt", { goal: g }))}`} title={t("planGoal")} className="underline decoration-line-strong underline-offset-2 hover:text-fg hover:decoration-violet-3">{g}</Link>{i < onboarding.goals!.length - 1 ? " ·" : ""}
                 </span>
               ))}
-              <Link href="/onboarding?edit=1" className="text-violet-3 hover:underline">{t("edit")}</Link>
+              <Link href="/onboarding?edit=1" className="-my-3 inline-flex min-h-11 items-center px-1.5 text-violet-3 hover:underline">{t("edit")}</Link>
             </p>
           ) : null}
         </div>
