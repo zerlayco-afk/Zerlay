@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/Container";
 const values = ["v1", "v2", "v3"] as const;
 /** The two co-founders, with their own photos (public/founders, resized, no metadata). */
 const founders = [
-  { id: "nurlan", name: "Nurlan Nuri", photo: "/founders/nurlan-nuri.webp" },
+  { id: "nurlan", name: "Nurlan Nuri", photo: "/founders/nurlan-nuri-2.webp" },
   { id: "togrul", name: "Togrul Yusifzade", photo: "/founders/togrul-yusifzade-2.webp" },
 ] as const;
 
