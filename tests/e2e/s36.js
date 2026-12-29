@@ -34,6 +34,9 @@ async function finishFocus(p, uid, taskId) {
     await p.goto(B + '/'); await p.waitForLoadState('networkidle');
     const startHref = await p.locator('main a:has-text("Start free")').first().getAttribute('href');
     ok('Landing "Start free" goes to /start, not the sign-up form', startHref === '/start', startHref);
+    await p.locator('[data-testid=founders]').scrollIntoViewIfNeeded(); await sleep(800);
+    const fo = await p.evaluate(() => [...document.querySelectorAll('[data-testid=founders] li')].map((li) => ({ t: li.innerText, ok: li.querySelector('img')?.complete && li.querySelector('img').naturalWidth > 0 })));
+    ok('About shows both founders with their photos', fo.length === 2 && fo[0].t.includes('Nurlan Nuri') && fo[1].t.includes('Togrul Yusifzade') && fo.every((f) => f.ok && f.t.includes('Landau School')), JSON.stringify(fo.map((f) => f.ok)));
     await p.locator('main a:has-text("Start free")').first().click();
     await p.waitForURL(/\/app\/focus(\?|$)/, { timeout: 20000 });
     ok('Start free opens the focus timer straight away', (await p.locator('[data-testid=focus-card] [role=timer]').count()) === 1);

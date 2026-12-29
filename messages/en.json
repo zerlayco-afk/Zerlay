@@ -2433,6 +2433,13 @@
       "v3": {
         "t": "Kindness over guilt",
         "b": "ZERLAY encourages you. Missed days are part of the process."
+      },
+      "founders": {
+        "title": "Meet the founders",
+        "role": "Co-Founder of ZERLAY",
+        "nurlan": "A Landau School student and young entrepreneur passionate about technology, business, and innovation. Focused on creating solutions that help people overcome procrastination and achieve their goals.",
+        "togrul": "A Landau School student and young entrepreneur interested in technology, entrepreneurship, and innovation. Dedicated to building ZERLAY and redefining the way people approach productivity.",
+        "photo": "Photo of {name}"
       }
     },
     "faq": {

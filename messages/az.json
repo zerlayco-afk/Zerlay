@@ -2433,6 +2433,13 @@
       "v3": {
         "t": "Günahkarlıq əvəzinə mehribanlıq",
         "b": "ZERLAY səni ruhlandırır. Buraxılmış günlər prosesin bir hissəsidir."
+      },
+      "founders": {
+        "title": "Təsisçilər",
+        "role": "ZERLAY-in həmtəsisçisi",
+        "nurlan": "Landau School şagirdi və texnologiya, biznes və innovasiyaya həvəsli gənc sahibkar. İnsanlara prokrastinasiyanı aşmağa və məqsədlərinə çatmağa kömək edən həllər yaradır.",
+        "togrul": "Landau School şagirdi və texnologiya, sahibkarlıq və innovasiya ilə maraqlanan gənc sahibkar. ZERLAY-i qurur və insanların məhsuldarlığa yanaşmasını yeniləyir.",
+        "photo": "{name} — foto"
       }
     },
     "faq": {
