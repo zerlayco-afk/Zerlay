@@ -3707,7 +3707,7 @@
   },
   "later": {
     "name": "Later · kouçun",
-    "aria": "Later, AI kouçun. Motivasiya cümləsi üçün toxun",
+    "aria": "Later, AI kouçun. Məsləhət və tapşırıqlar üçün toxun, yerini dəyişmək üçün sürüşdür",
     "talk": "Later ilə danış",
     "another": "Başqa cümlə",
     "close": "Bağla",
@@ -3722,6 +3722,34 @@
     "q9": "İki dəqiqəlik iş iki saatlıq narahatlıqdan yaxşıdır.",
     "q10": "Bitirdiyin hər addım məni kiçildir.",
     "q11": "Ən asan addımı seç və yalnız onu et.",
-    "q12": "Gələcəkdəki sən təşəkkür edir."
+    "q12": "Gələcəkdəki sən təşəkkür edir.",
+    "remind": "{n, plural, one {Bu gün üçün # tapşırıq qalıb. Gəl onu bitirək.} other {Bu gün üçün # tapşırıq qalıb. Birindən başlayaq.}}",
+    "unfinished": "Bitməyib",
+    "late": "gecikib",
+    "start": "Başla",
+    "startTask": "“{title}” tapşırığına fokus taymeri ilə başla",
+    "allDone": "Bu gün üçün heç nə qalmayıb. Əla.",
+    "addLabel": "Bu gün üçün tapşırıq əlavə et",
+    "addPlaceholder": "Bu gün üçün tapşırıq əlavə et",
+    "add": "Tapşırıq əlavə et",
+    "added": "Bu günə əlavə etdim. Bir bəhanə azaldı.",
+    "stay": "Burada qal (gəzmə)",
+    "letWalk": "Qoy Later gəzsin",
+    "goHome": "Küncə qaytar",
+    "dragHint": "Məni istədiyin yerə sürüşdür",
+    "tip": {
+      "home": "Siyahındakı ən kiçik tapşırıqdan başla. Sonrası asan gedəcək.",
+      "tasks": "Böyük tapşırıq? Onu aç və 10–25 dəqiqəlik addımlara böl.",
+      "galaxy": "Buradakı hər planet fokus vaxtı ilə qurulub. Seriyanı saxla, o böyüyəcək.",
+      "store": "XP-ni davam etməyə kömək edən şeylərə xərclə, məsələn seriya dondurmasına.",
+      "xp": "XP təsdiqlənmiş fokus vaxtına görə verilir. 25 sakit dəqiqə 2 dağınıq saatdan yaxşıdır.",
+      "analytics": "Ən məhsuldar saatını tap və ən çətin tapşırığı o saata qoy.",
+      "challenges": "Bu həftə bitirə biləcəyin bir çağırış seç, beş yox.",
+      "leaderboard": "Əvvəlcə özünü keçən həftəki özünlə müqayisə et.",
+      "study": "Hər gün qısa təkrar imtahandan əvvəlki bir gecədən yaxşıdır.",
+      "classes": "Ev tapşırığının vaxtı yaxınlaşır? Onu bu günə əlavə et və 10 dəqiqə ilə başla.",
+      "settings": "Xoşuna gələn palitra seç. Sevdiyin yerə qayıtmaq daha asandır.",
+      "other": "İndi kiçik addım sonra mükəmməl plandan yaxşıdır."
+    }
   }
 }

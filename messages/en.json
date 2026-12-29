@@ -3707,7 +3707,7 @@
   },
   "later": {
     "name": "Later · your coach",
-    "aria": "Later, your AI coach. Tap for a motivating line",
+    "aria": "Later, your AI coach. Tap for advice and tasks, drag to move",
     "talk": "Talk to Later",
     "another": "Another line",
     "close": "Close",
@@ -3722,6 +3722,34 @@
     "q9": "Two minutes of work beats two hours of worrying.",
     "q10": "Every step you finish makes me smaller.",
     "q11": "Pick the easiest step and do just that one.",
-    "q12": "Future you says thank you."
+    "q12": "Future you says thank you.",
+    "remind": "{n, plural, one {You still have # task for today. Let’s finish it.} other {You still have # tasks for today. Let’s start with one.}}",
+    "unfinished": "Unfinished",
+    "late": "late",
+    "start": "Start",
+    "startTask": "Start “{title}” with a focus timer",
+    "allDone": "Nothing left for today. Nice.",
+    "addLabel": "Add a task for today",
+    "addPlaceholder": "Add a task for today",
+    "add": "Add task",
+    "added": "Added to today. Eaten one excuse.",
+    "stay": "Stay here (stop walking)",
+    "letWalk": "Let Later walk around",
+    "goHome": "Back to the corner",
+    "dragHint": "Drag me anywhere",
+    "tip": {
+      "home": "Start with the smallest task on your list. Momentum does the rest.",
+      "tasks": "Big task? Open it and split it into steps of 10–25 minutes.",
+      "galaxy": "Every planet here was built with focus time. Keep the streak and it grows.",
+      "store": "Spend XP on things that help you keep going, like a streak freeze.",
+      "xp": "XP comes from verified focus time. 25 calm minutes beat 2 distracted hours.",
+      "analytics": "Look for your best hour of the day, then put your hardest task there.",
+      "challenges": "Pick one challenge you can finish this week, not five.",
+      "leaderboard": "Compare yourself with last week’s you first.",
+      "study": "Short reviews every day beat one long night before the exam.",
+      "classes": "Homework due soon? Add it to today and start with 10 minutes.",
+      "settings": "Pick a palette you enjoy. A space you like is easier to come back to.",
+      "other": "One small step now beats a perfect plan later."
+    }
   }
 }

@@ -46,17 +46,69 @@ async function finishFocus(p, uid, taskId) {
 
     // ---------------------------------------------------------------- Later, the coach character
     ok('Later sits on home next to the coach card', await p.locator('[data-testid=ask-coach] [data-testid=later-inline]').isVisible());
-    ok('Floating Later is hidden on home (he is in the coach card)', !(await p.locator('[data-testid=later-buddy]').count()));
+    ok('Floating Later is on home too', await p.locator('[data-testid=later-buddy]').isVisible());
     await p.goto(B + '/app/tasks'); await p.waitForLoadState('networkidle');
-    await p.locator('[data-testid=later-buddy] > button').click();
+    await p.evaluate(() => { localStorage.setItem('zerlay.later.remindedAt', String(Date.now())); localStorage.removeItem('zerlay.later.pos'); });
+    await p.reload(); await p.waitForLoadState('networkidle');
+    const later = p.locator('[data-testid=later-button]');
+    await later.click();
+    ok('Tapping Later gives a tip for this page', /split it into steps/.test(await p.locator('[data-testid=later-quote]').innerText()));
+    await p.locator('[data-testid=later-buddy] button[aria-label="Another line"]').click();
     const q1 = (await p.locator('[data-testid=later-quote]').innerText()).trim();
-    ok('Tapping Later shows a motivating line', q1.length > 10, q1);
     await p.locator('[data-testid=later-buddy] button[aria-label="Another line"]').click();
     const q2 = (await p.locator('[data-testid=later-quote]').innerText()).trim();
-    ok('Another tap gives a different line', q2 !== q1 && q2.length > 10, q2);
+    ok('"Another line" gives motivating lines, never the same twice', q1.length > 10 && q2.length > 10 && q1 !== q2, `${q1} / ${q2}`);
     ok('"Talk to Later" opens the coach', (await p.locator('[data-testid=later-buddy] a:has-text("Talk to Later")').getAttribute('href')) === '/app/coach');
+    ok('No unfinished tasks yet: Later says so', (await p.locator('[data-testid=later-bubble]:has-text("Nothing left for today")').count()) === 1);
+    await p.fill('#later-add', `Later task ${id}`); await p.locator('[data-testid=later-bubble] button[aria-label="Add task"]').click();
+    await p.locator('[data-testid=later-note]').waitFor({ timeout: 8000 });
+    const ltid = q(`select id from tasks where user_id='${uid}' and title='Later task ${id}' and due_date = (now() at time zone (select timezone from users where id='${uid}'))::date`);
+    ok('Later adds a task for today (server side)', ltid !== '');
+    await p.locator('[data-testid=later-tasks]').waitFor({ timeout: 8000 });
+    ok('Later lists it as unfinished, with a Start button to focus', (await p.locator(`[data-testid=later-tasks] a[href="/app/focus?task=${ltid}"]`).count()) === 1);
     await p.keyboard.press('Escape');
-    ok('Escape closes the bubble', !(await p.locator('[data-testid=later-quote]').count()));
+    ok('Escape closes the bubble', !(await p.locator('[data-testid=later-bubble]').count()));
+    // drag him somewhere else: he stays there after a reload
+    const b0 = await later.boundingBox();
+    await p.mouse.move(b0.x + 30, b0.y + 30); await p.mouse.down(); await p.mouse.move(b0.x - 100, b0.y - 120, { steps: 8 }); await p.mouse.move(b0.x - 170, b0.y - 210, { steps: 8 }); await p.mouse.up();
+    await sleep(400);
+    const b1 = await later.boundingBox();
+    ok('Later can be dragged', Math.abs(b1.x - (b0.x - 200)) < 6 && Math.abs(b1.y - (b0.y - 240)) < 6, `${Math.round(b0.x)},${Math.round(b0.y)} -> ${Math.round(b1.x)},${Math.round(b1.y)}`);
+    ok('Dragging does not open the bubble', !(await p.locator('[data-testid=later-bubble]').count()));
+    await p.reload(); await p.waitForLoadState('networkidle');
+    const b2 = await later.boundingBox();
+    ok('He remembers the spot after a reload', Math.abs(b2.x - b1.x) < 3 && Math.abs(b2.y - b1.y) < 3);
+    await later.focus(); await p.keyboard.press('ArrowLeft');
+    await sleep(350);
+    ok('Arrow keys move him too', Math.abs((await later.boundingBox()).x - (b2.x - 16)) < 3);
+    // reminder about unfinished tasks
+    await p.evaluate(() => localStorage.removeItem('zerlay.later.remindedAt'));
+    await p.reload(); await p.waitForLoadState('networkidle');
+    await p.locator('[data-testid=later-bubble]').waitFor({ timeout: 12000 });
+    ok('Later reminds about unfinished tasks on his own', /You still have 1 task for today/.test(await p.locator('[data-testid=later-quote]').innerText()));
+    await p.locator('[data-testid=later-stay]').click();
+    ok('"Stay here" stops his walks (remembered)', (await p.locator('[data-testid=later-stay]').getAttribute('aria-pressed')) === 'true' && (await p.evaluate(() => localStorage.getItem('zerlay.later.stay'))) === '1');
+    await p.locator('[data-testid=later-stay]').click();
+    await p.keyboard.press('Escape');
+    await p.goto(B + '/app/focus'); await p.waitForLoadState('networkidle');
+    ok('Later stays away from the focus screen', !(await p.locator('[data-testid=later-buddy]').count()));
+    // walking: with a fake clock, after a minute he walks somewhere and gives a tip
+    {
+      const w = await c.newPage();
+      await w.clock.install();
+      await w.goto(B + '/app/galaxy'); await w.waitForLoadState('domcontentloaded');
+      await w.locator('[data-testid=later-button]').waitFor();
+      await w.evaluate(() => localStorage.setItem('zerlay.later.remindedAt', String(Date.now())));
+      const s0 = await w.locator('[data-testid=later-button]').boundingBox();
+      await w.clock.runFor(72000);
+      await w.clock.runFor(3500);
+      await sleep(300);
+      const s1 = await w.locator('[data-testid=later-button]').boundingBox();
+      ok('Every minute or so he walks to a new spot', Math.abs(s1.x - s0.x) + Math.abs(s1.y - s0.y) > 2, `${Math.round(s0.x)},${Math.round(s0.y)} -> ${Math.round(s1.x)},${Math.round(s1.y)}`);
+      ok('…and gives a tip for the page he walked on', /planet/i.test(await w.locator('[data-testid=later-quote]').innerText().catch(() => '')));
+      await w.close();
+    }
+    await p.goto(B + '/app'); await p.waitForLoadState('networkidle');
 
     // ---------------------------------------------------------------- guests can plan and focus, without XP
     await p.goto(B + '/app/tasks'); await p.fill('input[placeholder^="Add a task"]', `Guest task ${id}`); await p.keyboard.press('Enter'); await sleep(1200);

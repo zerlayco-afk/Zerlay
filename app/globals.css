@@ -312,8 +312,11 @@ html.js:not(.reveal-ready) [data-reveal] { animation: reveal-fallback 0.6s ease-
 @keyframes later-breathe { 0%, 100% { transform: translateY(0) scale(1, 1) } 50% { transform: translateY(-2px) scale(1.015, .985) } }
 @keyframes later-pop { 0% { transform: scale(.82, 1.12) } 45% { transform: scale(1.1, .9) translateY(-6px) } 100% { transform: scale(1) } }
 @keyframes later-blink { 0%, 94%, 100% { transform: scaleY(0) } 96.5% { transform: scaleY(1) } }
+.later-walk { animation: later-walk .42s ease-in-out infinite; transform-origin: 50% 100%; }
+.later-held { transform: rotate(-8deg) scale(1.06); transition: transform .15s; }
+@keyframes later-walk { 0%, 100% { transform: translateY(0) rotate(-5deg) } 50% { transform: translateY(-6px) rotate(5deg) } }
 .later-bubble { animation: later-bubble-in .28s cubic-bezier(.2,1.4,.4,1) both; transform-origin: 90% 100%; }
 @keyframes later-bubble-in { from { opacity: 0; transform: translateY(8px) scale(.9) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) {
-  .later-body, .later-lid, .later-bubble { animation: none; }
+  .later-body, .later-lid, .later-bubble, .later-walk { animation: none; }
 }

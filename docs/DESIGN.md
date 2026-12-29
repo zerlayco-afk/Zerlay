@@ -45,6 +45,6 @@ Timer and execution screens add the `calm` class: muted violet accent (#6d5bb5),
 Later is ZERLAY's fluffy orange coach (`components/later`). He is drawn in SVG, not loaded as an image file, so he stays sharp at any size and needs no assets.
 - `Later`: the character. Eyes follow the pointer, he blinks and breathes. Moods: `happy`, `excited`, `worried`.
 - `LaterInline`: Later next to a heading. Tap him for a motivating line.
-- `LaterBuddy`: floats in the corner of every app page. Tap for a line and a "Talk to Later" button. Hidden on home (he is already in the coach card), on focus and execution pages (calm screens) and on the coach page.
+- `LaterBuddy`: lives on every app page. Drag him anywhere (or move him with arrow keys); he remembers the spot. Tap for a tip for the page, unfinished tasks with a Start button, a quick "add a task for today" box and "Talk to Later". Every 40–70 s he walks to a new spot and gives a tip ("Stay here" stops that). He reminds you of tasks still open today, at most every 2 hours. Hidden on focus and execution pages and on the coach page.
 - Lines live in `messages/*.json` under `later.q1`–`later.q12`.
 - All motion stops under `prefers-reduced-motion`.
