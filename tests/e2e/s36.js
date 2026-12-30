@@ -1,4 +1,4 @@
-// Guest mode ("Start free" opens the app without a sign-up form), the AI coach on home, the five-button phone bar,
+// Guest mode ("Start free" opens the app without a sign-up form), the AI coach on home, the six-button phone bar,
 // and colour palettes in Settings. Guests can plan and focus; the AI coach and XP need a real account.
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
@@ -212,14 +212,14 @@ async function finishFocus(p, uid, taskId) {
     ok('Momentum accent is #7657f6', mom === '#7657f6', mom);
     await c.close();
 
-    // ---------------------------------------------------------------- phone: five buttons at the bottom
+    // ---------------------------------------------------------------- phone: six buttons at the bottom
     const m = await mk({ width: 390, height: 844 });
     await m.p.goto(B + '/start'); await m.p.waitForURL(/\/app\/focus(\?|$)/, { timeout: 20000 }); await m.p.goto(B + '/app'); await m.p.waitForLoadState('networkidle');
     const tabs = m.p.locator('nav.fixed.bottom-0 li');
-    ok('Phone bar has 5 buttons, coach among them', (await tabs.count()) === 5 && (await m.p.locator('nav.fixed.bottom-0 a[href="/app/coach"]').count()) === 1);
+    ok('Phone bar has 6 buttons, coach and galaxy among them', (await tabs.count()) === 6 && (await m.p.locator('nav.fixed.bottom-0 a[href="/app/galaxy"]').count()) === 1 && (await m.p.locator('nav.fixed.bottom-0 a[href="/app/coach"]').count()) === 1);
     const small = await m.p.evaluate(() => [...document.querySelectorAll('nav.fixed.bottom-0 a, nav.fixed.bottom-0 button')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length);
     await m.p.click('nav.fixed.bottom-0 button[aria-controls=more-sheet]'); await sleep(400);
-    ok('More holds Galaxy, Store and Leaderboard', (await m.p.locator('#more-sheet a[href="/app/galaxy"]').count()) === 1 && (await m.p.locator('#more-sheet a[href="/app/planets"]').count()) === 1 && (await m.p.locator('#more-sheet a[href="/app/leaderboard"]').count()) === 1);
+    ok('More holds Store and Leaderboard', (await m.p.locator('#more-sheet a[href="/app/planets"]').count()) === 1 && (await m.p.locator('#more-sheet a[href="/app/leaderboard"]').count()) === 1);
     await m.p.goto(B + '/app'); await m.p.waitForLoadState('networkidle');
     ok('Phone bar buttons are at least 44px', small === 0, `${small} small`);
     ok('No sideways scroll on phone home', await m.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

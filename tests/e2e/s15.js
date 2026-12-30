@@ -33,10 +33,10 @@ const navHrefs = (p) => p.locator('aside nav a').evaluateAll((as) => as.map((a) 
 
   // ---------------------------------------------------------------- menus
   const sn = await navHrefs(S.p), tn = await navHrefs(T.p), pn = await navHrefs(P.p);
-  const MAIN = ['/app/focus', '/app', '/app/tasks', '/app/coach']; const head = (n, k) => n.slice(0, k).join(' ');
-  ok('Student menu: 4 main items, then Study; the rest under More', head(sn, 5) === [...MAIN, '/app/study'].join(' ') && sn.indexOf('/app/classes') > 5 && sn.includes('/app/galaxy'), sn.join(' '));
-  ok('Teacher menu: 4 main items, then Classes; the rest under More', head(tn, 5) === [...MAIN, '/app/classes'].join(' ') && tn.indexOf('/app/study') > 5 && tn.includes('/app/galaxy'), tn.join(' '));
-  ok('Personal menu: 4 main items, everything else under More', head(pn, 4) === MAIN.join(' ') && pn.indexOf('/app/study') > 4 && pn.indexOf('/app/classes') > 4 && pn.includes('/app/galaxy') && pn.includes('/app/planets'), pn.join(' '));
+  const MAIN = ['/app/focus', '/app', '/app/tasks', '/app/galaxy', '/app/planets', '/app/coach']; const head = (n, k) => n.slice(0, k).join(' ');
+  ok('Student menu: 6 main items, then Study; the rest under More', head(sn, 7) === [...MAIN, '/app/study'].join(' ') && sn.indexOf('/app/classes') > 7, sn.join(' '));
+  ok('Teacher menu: 6 main items, then Classes; the rest under More', head(tn, 7) === [...MAIN, '/app/classes'].join(' ') && tn.indexOf('/app/study') > 7, tn.join(' '));
+  ok('Personal menu: 6 main items, everything else under More', head(pn, 6) === MAIN.join(' ') && pn.indexOf('/app/study') > 6 && pn.indexOf('/app/classes') > 6 && pn.includes('/app/leaderboard'), pn.join(' '));
   ok('Every page stays reachable for every type', ['/app/study', '/app/classes', '/app/tasks', '/app/focus', '/app/analytics'].every((h) => sn.includes(h) && tn.includes(h) && pn.includes(h)));
 
   // ---------------------------------------------------------------- home pages
@@ -78,7 +78,7 @@ const navHrefs = (p) => p.locator('aside nav a').evaluateAll((as) => as.map((a) 
   await P.p.waitForTimeout(1500);
   ok('Switch account type in Settings', q(`select account_type from users where id='${P.uid}'`) === 'teacher');
   await P.p.goto(B + '/app'); await P.p.waitForLoadState('networkidle');
-  ok('Menu follows the new type', (await navHrefs(P.p))[4] === '/app/classes');
+  ok('Menu follows the new type', (await navHrefs(P.p))[6] === '/app/classes');
 
   // ---------------------------------------------------------------- Russian + phone
   q(`update users set locale='ru' where id='${S.uid}'`);
